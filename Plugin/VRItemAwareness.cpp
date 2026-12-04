@@ -1,5 +1,6 @@
 #include "VRItemAwareness.h"
 
+#include "GrabbedRefUtils.h"
 #include "HTTPManager.h"
 #include "ItemIdentifierUtils.h"
 #include "Misc.h"
@@ -795,7 +796,7 @@ namespace VRItemAwareness
             return;
         }
 
-        auto grabbedRef = player->GetGrabbedRef();
+        auto grabbedRef = GetPlayerGrabbedRef();
         if (grabbedRef) {
             SendFlatPickup(grabbedRef.get());
         } else {

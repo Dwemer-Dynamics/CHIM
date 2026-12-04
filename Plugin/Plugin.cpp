@@ -1,3 +1,4 @@
+#include "GrabbedRefUtils.h"
 #include "ItemInteraction.h"
 #include "PlaythroughSession.h"
 #include "PlayerConversationRouter.h"
@@ -9571,7 +9572,7 @@ EventHandlers {
                     // logger::info("Checking NPC via grabbed ref");
                     // logger::info("TESTopicInfoEvent {} {}", source->GetFormID(), event->topicInfoID);
 
-                    auto targetObjectRef = RE::PlayerCharacter::GetSingleton()->GetGrabbedRef();
+                    auto targetObjectRef = GetPlayerGrabbedRef();
                     if (targetObjectRef) {
                         // logger::info("Grabbed ref is null");
                         auto cameraObject2 = targetObjectRef.get();
