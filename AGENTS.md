@@ -17,6 +17,12 @@
 - Keep CHIM NPC editing routed through the existing `npc_manager.*` view and `chim_npc_manager.php` API instead of creating a second editor.
 - Validate keyboard capture is enabled only while an editable control owns focus and is released when the Settings hub closes or switches tabs.
 
+## Releases
+
+- Every push or merge to `dev` publishes a beta GitHub pre-release. Every push or merge to `main` publishes a normal release. That push or merge authorizes its release.
+- Assets are drop-in mod-manager ZIPs with one `CHIM/` top folder and a `.sha256`: `CHIM_X.Y.Z_BETA.zip` for betas, `CHIM.zip` for releases.
+- Release notes list only player-facing changes. Dwemer maintainers follow the `dwemer-plugin-release` skill.
+
 ## Testing budget and shared test resources
 
 These rules keep one change from blocking every other change on the same machine.
