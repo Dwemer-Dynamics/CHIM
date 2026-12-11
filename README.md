@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>AI Framework for Skyrim.</b></p>
+<p align="center"><b>AI Framework for Skyrim and Skyrim VR.</b></p>
 
 <p align="center">
   <a href="https://www.nexusmods.com/skyrimspecialedition/mods/126330?tab=files"><img src="https://img.shields.io/badge/Download%20CHIM-Nexus%20Mods-d98f40?style=for-the-badge" alt="Download CHIM on Nexus Mods"></a>
@@ -20,7 +20,7 @@
 
 ## What is CHIM?
 
-CHIM is a powerful AI roleplay mod for Skyrim. Any NPC can talk with you by voice or text, remember you and act on what you say. They know the world around them and keep living their lives when you are not watching.
+CHIM is a powerful AI roleplay mod for Skyrim and Skyrim VR. Any NPC can talk with you by voice or text, remember you and act on what you say. They know the world around them and keep living their lives when you are not watching.
 
 - **Every NPC can talk.** Vanilla NPCs, modded NPCs, followers and even creatures, alone or in group conversations.
 - **They remember you.** NPCs build memories, diaries and relationships, and change their view of you over time.
