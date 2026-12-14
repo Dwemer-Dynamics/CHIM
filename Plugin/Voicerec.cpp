@@ -499,11 +499,14 @@ int VoiceRecordThread(int bindedKey) {
                     // Reset the silence timer if there is audio above the threshold
                     silenceTime = 0;
                 }
-            }
 
-            // Re-add the header to the queue
-            waveInPrepareHeader(wi, &h, sizeof(h));
-            waveInAddBuffer(wi, &h, sizeof(h));
+                // Re-add the header to the queue only after its done buffer has
+                // been consumed. Re-adding headers that are still in the driver
+                // queue is a no-op on Windows (WAVERR_STILLPLAYING) but clears
+                // WHDR_DONE under Wine/Proton before the loop can read it.
+                waveInPrepareHeader(wi, &h, sizeof(h));
+                waveInAddBuffer(wi, &h, sizeof(h));
+            }
         }
 
         // Sleep for a short duration to avoid excessive CPU usage
