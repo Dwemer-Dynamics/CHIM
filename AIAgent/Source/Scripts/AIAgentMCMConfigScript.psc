@@ -59,6 +59,8 @@ float		_playback_dropoff_outside		= 70.0
 int			_toggle1OID_E
 bool		_toggleState7			= true
 
+int			_toggle_vrik_gestures
+
 
 int			_slider_lip_res
 float		_lip_res				= 500.0
@@ -515,6 +517,11 @@ event OnConfigInit()
 		_toggleState7= true
 		_toggle1OID_E = 1
 	endIf
+	if (CurrentVersion == 0 && AIAgentFunctions.isGameVR() == 1)
+		; HD capture reads the flat backbuffer, which does not show the VR view.
+		_toggleState7 = false
+		controlScript.setSoulgazeModeNative(0)
+	endIf
 	if (CurrentVersion<28)
 		_animationstate= false
 		_toggleAnimation = 1
@@ -685,16 +692,17 @@ endEvent
 
 int function GetVersion()
 
-	return 77
+	return 78
 
 endFunction
 
 event OnVersionUpdate(int a_version)
 	; a_version is the new version, CurrentVersion is the old version
 
-	if (a_version == 77 && a_version > CurrentVersion)
+	if (a_version >= 77 && a_version > CurrentVersion)
 		; Refresh hearing navigation and option IDs, retaining saved sliders and hotkeys.
-		; Keep the version 76 audio migration for saves upgrading directly to 77.
+		; Keep the version 76 audio migration for saves upgrading directly to 77 or later.
+		; Version 78 adds the VR page, which RegisterPrismaMCMEvent builds.
 		ApplyAudioMode(true)
 		RegisterPrismaMCMEvent()
 		_prismaMcmRevision += 1
@@ -945,7 +953,12 @@ EndFunction
 
 Function RegisterPrismaMCMEvent()
 	; Rebuild navigation on load without reinitializing saved settings.
-	Pages = new string[7]
+	if (AIAgentFunctions.isGameVR() == 1)
+		Pages = new string[8]
+		Pages[7] = "VR"
+	else
+		Pages = new string[7]
+	endif
 	Pages[0] = "Hotkeys"
 	Pages[1] = "Auto Activate"
 	Pages[2] = "Hearing & Awareness"
@@ -1024,7 +1037,12 @@ Function PublishPrismaMCMState()
 	endIf
 	PublishPrismaMCMEntry("Behavior", "General Behavior", "player_tts_traditional_dialogue", "Player TTS for Traditional Dialogue", "Play configured Player TTS for traditional dialogue choices.", "toggle", PrismaMCMBool(_playerTtsTraditionalDialogueState), "0|1|1||0|0")
 	PublishPrismaMCMEntry("Behavior", "General Behavior", "capture_background_chat", "Vanilla Dialogue", "When on, vanilla dialogue-menu conversations and nearby ambient NPC chatter are added to AI context. When off, neither is captured; normal dialogue and subtitles still work.", "toggle", PrismaMCMBool(_captureBackgroundChatState), "0|1|1||0|0")
-	PublishPrismaMCMEntry("Behavior", "General Behavior", "soulgaze_hd", "Soulgaze HD Mode", "Use DirectX backbuffer capture for Soulgaze.", "toggle", PrismaMCMBool(_toggleState7), "0|1|1||0|0")
+	if (AIAgentFunctions.isGameVR() == 1)
+		PublishPrismaMCMEntry("VR", "VRIK Gestures", "vrik_gestures", "CHIM Gestures in VRIK", "Add the CHIM actions to VRIK's gesture list. Bind them to gestures in VRIK's own MCM. Needs VRIK.", "toggle", PrismaMCMBool(controlScript.VrikGesturesEnabled), "0|1|1||" + PrismaMCMReadonly(controlScript.IsVrikLoaded()) + "|0")
+		PublishPrismaMCMEntry("VR", "Soulgaze", "soulgaze_hd", "Soulgaze HD Mode", "Capture the flat desktop view. Keep off in VR so Soulgaze sees what you see.", "toggle", PrismaMCMBool(_toggleState7), "0|1|1||0|0")
+	else
+		PublishPrismaMCMEntry("Behavior", "General Behavior", "soulgaze_hd", "Soulgaze HD Mode", "Use DirectX backbuffer capture for Soulgaze.", "toggle", PrismaMCMBool(_toggleState7), "0|1|1||0|0")
+	endif
 	PublishPrismaMCMEntry("Behavior", "General Behavior", "timeout", "Connection Timeout", "Timeout for requests to CHIM Server.", "slider", _timeout_int as String, "15|300|1|seconds|0|0")
 	PublishPrismaMCMEntry("Behavior", "NPC Behavior", "npc_sandbox_near", "NPCs Sandbox Near Player", "Let NPCs subtly move near the player during conversations.", "toggle", PrismaMCMBool(_toggle_npc_go_near_state), "0|1|1||0|0")
 	PublishPrismaMCMEntry("Behavior", "NPC Behavior", "npc_walk_to_target", "NPCs Walk To Target", "Let speaking NPCs walk toward their target.", "toggle", PrismaMCMBool(_toggle_npc_walk_to_target_state), "0|1|1||0|0")
@@ -1270,6 +1288,9 @@ bool Function ApplyPrismaMCMSetting(String keyName, float value)
 	elseif keyName == "soulgaze_hd"
 		_toggleState7 = enabled
 		controlScript.setSoulgazeModeNative(enabled as Int)
+	elseif keyName == "vrik_gestures"
+		controlScript.VrikGesturesEnabled = enabled
+		controlScript.RegisterVrikGestureActions()
 	elseif keyName == "timeout"
 		_timeout_int = value
 		controlScript.setConf("_timeout", value)
@@ -1496,6 +1517,8 @@ event OnPageReset(string a_page)
 	RegisterForModEvent("CHIM_InteractionChanged", "OnChimInteractionChanged")
 	_toggleChimInteraction = -1
 	_menu_hearing_preset = -1
+	_toggle1OID_E = -1
+	_toggle_vrik_gestures = -1
 
 	SetCursorFillMode(LEFT_TO_Right)
 	
@@ -1589,7 +1612,9 @@ event OnPageReset(string a_page)
 		endIf
 		_togglePlayerTtsTraditionalDialogue = AddToggleOption("Player TTS for Traditional Dialogue", _playerTtsTraditionalDialogueState)
 		_toggleCaptureBackgroundChat = AddToggleOption("Vanilla Dialogue", _captureBackgroundChatState)
-		_toggle1OID_E = AddToggleOption("Soulgaze HD Mode", _toggleState7)
+		if (AIAgentFunctions.isGameVR() != 1)
+			_toggle1OID_E = AddToggleOption("Soulgaze HD Mode", _toggleState7)
+		endif
 		_slider_timeout = AddSliderOption("Connection Timeout (seconds)", _timeout_int, "{1}")
 		_slider_maintenance_period = AddSliderOption("Maintenance period", _maintenance_period, "{0}")
 
@@ -1734,6 +1759,22 @@ event OnPageReset(string a_page)
 		_actionSendLocations = AddToggleOption("Send faction and location info", false)
 		_actionSendVoices = AddToggleOption("Send all voice samples to server", false)
 	
+	endif
+
+	if (a_page=="VR")
+		AddHeaderOption("VRIK Gestures")
+		AddEmptyOption()
+		if (controlScript.IsVrikLoaded())
+			_toggle_vrik_gestures = AddToggleOption("CHIM Gestures in VRIK", controlScript.VrikGesturesEnabled)
+			AddTextOption("Bind them in", "VRIK MCM > Gestures", OPTION_FLAG_DISABLED)
+		else
+			AddTextOption("CHIM Gestures in VRIK", "VRIK not detected", OPTION_FLAG_DISABLED)
+			AddEmptyOption()
+		endif
+
+		AddHeaderOption("Soulgaze")
+		AddEmptyOption()
+		_toggle1OID_E = AddToggleOption("Soulgaze HD Mode", _toggleState7)
 	endif
 
 endEvent
@@ -2316,6 +2357,11 @@ event OnOptionDefault(int a_option)
 		_toggleState7 = _toggleState7Default
 		SetToggleOptionValue(a_option, _toggleState7)
 
+	elseif (a_option == _toggle_vrik_gestures)
+		controlScript.VrikGesturesEnabled = true
+		controlScript.RegisterVrikGestureActions()
+		SetToggleOptionValue(a_option, true)
+
 	elseif (a_option == _slider_volume)
 		_sound_volume = _sound_volumeDefault
 		SetSliderOptionValue(a_option, _sound_volume, "{1}")
@@ -2697,6 +2743,11 @@ event OnOptionSelect(int a_option)
 			controlScript.setVoiceType(0);
 		endif		
 		SetToggleOptionValue(a_option, _toggleState3)
+	endIf
+	if (a_option == _toggle_vrik_gestures)
+		controlScript.VrikGesturesEnabled = !controlScript.VrikGesturesEnabled
+		controlScript.RegisterVrikGestureActions()
+		SetToggleOptionValue(a_option, controlScript.VrikGesturesEnabled)
 	endIf
 	if (a_option == _toggle1OID_E)
 		_toggleState7 = !_toggleState7
@@ -3110,6 +3161,9 @@ event OnOptionHighlight(int a_option)
 	endIf
 	if (a_option == _toggle1OID_E)
 		SetInfoText("Enable HD mode for Soulgaze (DirectX backbuffer access, server compression). Disable for in-game screenshots (VR users should disable).")
+	endIf
+	if (a_option == _toggle_vrik_gestures)
+		SetInfoText("Add the CHIM actions to VRIK's gesture list. Bind them to gestures in VRIK's own MCM. When off, CHIM gestures do nothing.")
 	endIf
 	
 	if (a_option == _slider_lip_int)

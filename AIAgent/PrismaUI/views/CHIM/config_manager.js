@@ -330,7 +330,9 @@
         { id: 'behavior', label: 'Behavior' },
         { id: 'sound', label: 'Sound' },
         { id: 'ai_agents', label: 'AI Agents' },
-        { id: 'tools', label: 'Tools' }
+        { id: 'tools', label: 'Tools' },
+        /* Only Skyrim VR publishes VR entries; the tab stays hidden until it does. */
+        { id: 'vr', label: 'VR', hidden: true }
     ];
     const MCM_PAGE_ALIASES = { hotkey: 'hotkeys', keys: 'hotkeys', keymaps: 'hotkeys', auto: 'auto_activate', autoactivate: 'auto_activate', agents: 'ai_agents', aiagents: 'ai_agents', audio: 'sound', tool: 'tools' };
     /* DirectInput (DIK) scan codes used by Skyrim and SkyUI keymaps.
@@ -1315,6 +1317,7 @@
             tab.setAttribute('aria-controls', `mcm-panel-${page.id}`);
             tab.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
             tab.tabIndex = index === 0 ? 0 : -1;
+            tab.hidden = Boolean(page.hidden);
             tab.addEventListener('click', () => switchMcmPage(page.id));
             list.appendChild(tab);
             const panel = document.createElement('div');
@@ -1325,7 +1328,7 @@
             panel.hidden = index !== 0;
             panels.appendChild(panel);
         });
-        list.addEventListener('keydown', (event) => tabListKeydown(event, mcmTabButtons()));
+        list.addEventListener('keydown', (event) => tabListKeydown(event, mcmTabButtons().filter((tab) => !tab.hidden)));
     }
     function requestMcmSnapshot() {
         mcmRequested = true;
@@ -1424,6 +1427,11 @@
             const page = normalizeMcmPage(entry.page);
             if (!MCM_PAGES.some((known) => known.id === page)) unknown.add(String(entry.page || 'unknown'));
         });
+        const vrTab = byId('mcm-tab-vr');
+        if (vrTab) {
+            vrTab.hidden = !mcmState.entries.some((entry) => normalizeMcmPage(entry.page) === 'vr');
+            if (vrTab.hidden && activeMcmPage === 'vr') switchMcmPage(MCM_PAGES[0].id);
+        }
         renderMcmPanel(activeMcmPage);
         const retained = mcmStaged.size ? ` ${mcmStaged.size} unsaved change${mcmStaged.size === 1 ? '' : 's'} retained.` : '';
         const summary = `${mcmState.entries.length} settings loaded.${retained}`;
