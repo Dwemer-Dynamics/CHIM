@@ -1,3 +1,4 @@
+#include "GrabbedRefUtils.h"
 #include "ItemInteraction.h"
 #include "FacialAnimationBridge.h"
 #include "ChimInteraction.h"
@@ -2925,7 +2926,7 @@ int Papyrus::setDrivenByAI(RE::BSScript::Internal::VirtualMachine* a_vm, RE::VMS
 
     if (!targetObject && REL::Module::GetRuntime() != REL::Module::Runtime::VR) {
         logger::info("Checking NPC via grabbed ref");
-        auto targetObjectRef = RE::PlayerCharacter::GetSingleton()->GetGrabbedRef();
+        auto targetObjectRef = GetPlayerGrabbedRef();
         targetObject = targetObjectRef ? targetObjectRef->GetHandle() : RE::ObjectRefHandle{};
         if (targetObject) logger::info("Checked NPC via grabbed ref {}", targetObject.get()->GetDisplayFullName());
     } else if (!targetObject) {
