@@ -382,8 +382,15 @@ int VoiceRecordThread(int bindedKey) {
     WAVEFORMATEX wfx = CreateRecordingWaveFormat();
 
     // Open the 'waveIn' recording device
-    HWAVEIN wi;
-    waveInOpen(&wi, WAVE_MAPPER, &wfx, NULL, NULL, CALLBACK_NULL | WAVE_FORMAT_DIRECT);
+    HWAVEIN wi = nullptr;
+    MMRESULT openResult = waveInOpen(&wi, WAVE_MAPPER, &wfx, NULL, NULL, CALLBACK_NULL | WAVE_FORMAT_DIRECT);
+    if (openResult != MMSYSERR_NOERROR) {
+        openResult = waveInOpen(&wi, WAVE_MAPPER, &wfx, NULL, NULL, CALLBACK_NULL);
+    }
+    if (openResult != MMSYSERR_NOERROR) {
+        logger::error("[VOICERECORD] Failed to open capture device: {}", static_cast<int>(openResult));
+        return 0;
+    }
 
     // Create buffers for audio data
     const int BUFFER_SIZE = 16000 * 2 * 2 / 8;  // Half a second of audio data
@@ -499,11 +506,14 @@ int VoiceRecordThread(int bindedKey) {
                     // Reset the silence timer if there is audio above the threshold
                     silenceTime = 0;
                 }
-            }
 
-            // Re-add the header to the queue
-            waveInPrepareHeader(wi, &h, sizeof(h));
-            waveInAddBuffer(wi, &h, sizeof(h));
+                // Re-add the header to the queue only after its done buffer has
+                // been consumed. Re-adding headers that are still in the driver
+                // queue is a no-op on Windows (WAVERR_STILLPLAYING) but clears
+                // WHDR_DONE under Wine/Proton before the loop can read it.
+                waveInPrepareHeader(wi, &h, sizeof(h));
+                waveInAddBuffer(wi, &h, sizeof(h));
+            }
         }
 
         // Sleep for a short duration to avoid excessive CPU usage
@@ -512,6 +522,7 @@ int VoiceRecordThread(int bindedKey) {
 
     // Stop recording and clean up
     waveInStop(wi);
+    waveInReset(wi);
     for (auto& h : headers)
     {
         waveInUnprepareHeader(wi, &h, sizeof(h));

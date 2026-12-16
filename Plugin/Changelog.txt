@@ -1,3 +1,19 @@
+3.5.2 - 2026-12-16
+* Added a Speech mode selector to the Prisma chatbox for Standard, Whisper, Close and Shout, separate from the other chat modes in Mode.
+* Added a VR page to the CHIM MCM in Skyrim VR, with a CHIM Gestures in VRIK toggle and Soulgaze HD Mode, which now starts off on new VR saves.
+* Added support for shared API keys assigned in DwemerDistro.
+* NPCs now remember other NPCs' lines they overheard, except whispers and private lines. @mattmk7482
+* Improved NPC memory, so each scene's memories count as one entry, middle-term memory catches up on backlogs and a failed summary no longer stalls newer ones. @mattmk7482
+* Playthrough Saves no longer include request logs, so saves are smaller and loading one keeps your current request history.
+* Removed the retired Ask Kagrenac page.
+* Fixed NPC profile edits being rolled back when you reloaded the save they were made on, and history restores switching off dynamic profile updates. @mattmk7482
+* Fixed Background Life dropping NPCs on save load, teleporting NPCs that were not stuck, missing schedule replies, losing crafted items and ignoring the connector's max tokens setting.
+* Fixed NPCs making idle comments after a conversation had already resumed. @mebiustos
+* Fixed Soulgaze failing with OpenRouter after its default vision model was retired.
+* Fixed long player lines cutting themselves off and dropping their subtitle when spoken in parts. @mattmk7482
+* Fixed grabbed objects freezing in mid-air on Skyrim 1.7.99 and later. @MarronFrui
+* Fixed push-to-talk recording no audio under Wine and Proton, and the microphone staying in use after recording. @storm1er
+
 3.5.1 - 2026-10-13
 * Added one-shot Smart Wait through Prisma chat and Skyrim's Wait menu.
 * Added optional BFA facial animation integration, disabled by default, with smoother transitions and playback fallback. Thanks @Cyberquach!
