@@ -1,3 +1,4 @@
+#include "GrabbedRefUtils.h"
 #include "ItemInteraction.h"
 #include "PlaythroughSession.h"
 #include "PlayerConversationRouter.h"
@@ -60,8 +61,8 @@
 
 using json = nlohmann::json;
 
-#define PLUGIN_VERSION "3.5.1"
-#define PLUGIN_RELEASE_DATE "2026-10-13"
+#define PLUGIN_VERSION "3.5.2"
+#define PLUGIN_RELEASE_DATE "2026-12-16"
 
 const char* GetPluginVersion()
 {
@@ -2454,9 +2455,9 @@ private:
                         l.rechatGenerated = newResponse.rechatGenerated;
 
                         if (IsPlayerActorName(l.actor)) {  // Player has talk. Remove NPC speech.
-                            SpeakManager::getInstance().deleteQueue();
-                            if (SpeakManager::getInstance().getProcessing())
-                                SpeakManager::getInstance().abortPlay(true);
+                            // A long player line arrives as several parts; the part already playing finishes.
+                            SpeakManager::getInstance().deleteQueue(false, true);
+                            SpeakManager::getInstance().abortPlaybackForIncomingPlayerLine();
                         }
                         SpeakManager::getInstance().insertInQueue(l);
 
@@ -9571,7 +9572,7 @@ EventHandlers {
                     // logger::info("Checking NPC via grabbed ref");
                     // logger::info("TESTopicInfoEvent {} {}", source->GetFormID(), event->topicInfoID);
 
-                    auto targetObjectRef = RE::PlayerCharacter::GetSingleton()->GetGrabbedRef();
+                    auto targetObjectRef = GetPlayerGrabbedRef();
                     if (targetObjectRef) {
                         // logger::info("Grabbed ref is null");
                         auto cameraObject2 = targetObjectRef.get();
