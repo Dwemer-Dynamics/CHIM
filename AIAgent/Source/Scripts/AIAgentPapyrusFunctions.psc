@@ -59,6 +59,8 @@ String		_vrikActionModeWheel = "CHIM_VRIK_ModeWheel"
 String		_vrikActionSoulgazeWheel = "CHIM_VRIK_SoulgazeWheel"
 String		_vrikActionManualAIActivate = "CHIM_VRIK_ManualAIActivate"
 String		_vrikActionHaltAI = "CHIM_VRIK_HaltAI"
+; Set from the MCM VR page. Off leaves the gesture actions unanswered.
+bool Property VrikGesturesEnabled = true Auto
 
 int		_nativeSoulGaze= 1
 
@@ -1043,6 +1045,9 @@ EndFunction
 
 Function RegisterVrikGestureAction(String modEventName, String menuLabel)
 	UnRegisterForModEvent(modEventName)
+	if (!VrikGesturesEnabled)
+		return
+	endif
 	RegisterForModEvent(modEventName, "OnVrikGestureAction")
 	VRIK.VrikAddGestureAction(modEventName, menuLabel)
 EndFunction
