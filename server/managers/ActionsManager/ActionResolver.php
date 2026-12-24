@@ -321,7 +321,7 @@ final class ActionResolver
      *     returned by its id. toast, an order with no argument, is asked like the companion orders.
      */
     public function agreedOrder(array $actions, string $playerText, string $reply, Closure $cancelWhen, array $entrances = [],
-        array $consumables = []): string
+        array $consumables = [], array $drinkIds = []): string
     {
         $options = [];
         if (!in_array(GoThroughAction::ACTION, array_column($actions, 'name'), true)) {
@@ -379,8 +379,9 @@ final class ActionResolver
                 return '';
             }
             // "Let's drink" fits every carried drink, so the weight is split between them. Their sum is the agreement,
-            // and the most likely one is drunk.
-            $drinks = array_diff_key($consumables, [ConsumeAction::TOAST_ORDER => true]);
+            // and the most likely drink is drunk. Food and potions are not added: one of them still needs its own floor.
+            $drinks = array_intersect_key($consumables, array_flip($drinkIds));
+            unset($drinks[ConsumeAction::TOAST_ORDER]);
             $drinkWeight = 0.0;
             $likeliest = '';
             foreach (array_keys($drinks) as $id) {

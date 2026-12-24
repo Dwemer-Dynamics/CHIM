@@ -150,7 +150,7 @@ final class DecisionActionResolverTest extends TestCase
         $this->assertSame('', $choosing('Raise a glass', 0.6)->agreedOrder($offered, $line, 'Aye, to the Naked Dragon!', $live, [], $carried));
         $this->assertSame('consume_2', $choosing('Nord Mead', 0.8)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried));
         // The two drinks' weights add up: 0.6 for the mead and a share for the wine stay under the floor.
-        $this->assertSame('', $choosing('Nord Mead', 0.6)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried));
+        $this->assertSame('', $choosing('Nord Mead', 0.6)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried, ConsumeAction::agreedDrinks($forms)));
         $this->assertSame(['action' => 'consume', 'action_item' => '0x0002C35A'], ConsumeAction::agreedReply('consume_2', $forms));
         $this->assertNull(ConsumeAction::agreedReply('take_seat', $forms));
         $this->assertSame('Nord Mead', ConsumeAction::itemName('0x0002C35A', $forms));
@@ -181,7 +181,15 @@ final class DecisionActionResolverTest extends TestCase
             ['base_rid' => '0002C35A', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Nord Mead'],
             ['base_rid' => '00064B2E', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'food', 'name' => 'Apple'],
         ];
-        $this->assertSame('consume_1', $split->agreedOrder($offered, "Let's drink!", 'Aye, a drink it is.', $live, [], ConsumeAction::agreedOrders($forms)));
+        $this->assertSame(['consume_1', 'consume_2'], ConsumeAction::agreedDrinks($forms));
+        $this->assertSame('consume_1', $split->agreedOrder($offered, "Let's drink!", 'Aye, a drink it is.', $live, [], ConsumeAction::agreedOrders($forms), ConsumeAction::agreedDrinks($forms)));
+        // Food is not added: the wine and an apple together reach the floor, the wine alone does not.
+        $withFood = $this->resolver(static fn (array $criteria): array => array_map(static fn (string $text): float => match (true) {
+            str_contains($text, 'own Wine') => 0.45,
+            str_contains($text, 'own Apple') => 0.35,
+            default => 0.2 / (count($criteria) - 2),
+        }, $criteria), $asked);
+        $this->assertSame('', $withFood->agreedOrder($offered, "Let's drink!", 'Aye.', $live, [], ConsumeAction::agreedOrders($forms), ConsumeAction::agreedDrinks($forms)));
 
         $seated = ConsumeAction::agreedOrders($forms, true);
         $this->assertSame('a toast', $seated[ConsumeAction::TOAST_ORDER]);

@@ -454,6 +454,19 @@ final class ConsumeAction
     }
 
     /**
+     * The ids of agreedOrders() that are drinks, whose weights agreedOrder() adds up for "let's drink".
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     * @return list<string>
+     */
+    public static function agreedDrinks(array $forms): array
+    {
+        $kinds = array_column($forms, 'consume_kind', 'name');
+
+        return array_keys(array_filter(self::agreedOrders($forms), static fn (string $name): bool => ($kinds[$name] ?? null) === 'drink'));
+    }
+
+    /**
      * The reply fields of an agreed order from agreedOrders(): consume with the form's base id as action_item, or null
      * when the order is not one of them. dialogueActionFields() still checks the item with match().
      *

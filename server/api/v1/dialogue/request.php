@@ -7400,7 +7400,8 @@ function processDialogue(
                     is_string($modelData['message'] ?? null) ? $modelData['message'] : '',
                     $pollOrder,
                     GoThroughAction::agreedOrders($movementChoices[GoThroughAction::ACTION] ?? []),
-                    $offersConsume ? ConsumeAction::agreedOrders($consumeForms, $seatedToast) : []
+                    $offersConsume ? ConsumeAction::agreedOrders($consumeForms, $seatedToast) : [],
+                    $offersConsume ? ConsumeAction::agreedDrinks($consumeForms) : []
                 ));
                 $pendingOrder->start();
                 if ($pendingOrder->isTerminated()) {
