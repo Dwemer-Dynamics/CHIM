@@ -61,8 +61,22 @@ final class ActionResolver
     private const MIN_REFERENCE_CONFIDENCE = 0.75;
     private const REFERENCE_RULE = ' Use recent_dialogue only to identify an offered person or item referenced now. '
         . 'Never take an order, consent, quantity or price from history. '
-        . 'An explicit correction replaces the earlier name. If multiple people or items still fit, choose none. '
-        . 'Never break a tie by mention order.';
+        . 'An explicit correction replaces the earlier name. If multiple people still fit, choose none. '
+        . 'Never break a tie between people by mention order. If multiple items still fit, choose the most likely one.';
+
+    /**
+     * Several items may fit a request such as "let's drink": the most likely one is chosen. Several people never are,
+     * since the wrong person is worse than no action.
+     */
+    private const ITEM_RULE = ' When several offered items fit the request, choose the most likely one, not none.';
+
+    /** The least summed weight at which items of one action that split the choice are taken (likeliestItem()). */
+    private const ITEM_SPLIT_FLOOR = 0.6;
+
+    /** The decision instruction of a Cheat Mode direction: an order the NPC carries out without refusing. */
+    private const ORDER_INSTRUCTION = 'The player typed a Cheat Mode direction: an order this NPC carries out now, without refusing. '
+        . 'Choose the one offered action the direction names, even if the NPC\'s reply does not mention it. '
+        . 'Every option is already complete. Do not invent a target, item or amount.';
 
     /** Limits of the chat call: short, since the player waits for the action. */
     private const CHAT_READ_TIMEOUT = 6.0;
@@ -92,6 +106,9 @@ final class ActionResolver
         // twice) every toast at 0.68 or more was a real toast, and the highest wrong one was 0.52.
         ToastAction::ACTION => 0.7,
     ];
+
+    /** The agreed order of a toast while seated, when the game offers no toast: drinking one carried drink. */
+    private const SEATED_TOAST_TEXT = 'the NPC raises a glass in a toast or takes a drink now.';
 
     /** The least weight at which going through one entrance is taken as agreed. */
     private const AGREED_ENTRANCE_FLOOR = 0.9;
@@ -314,7 +331,10 @@ final class ActionResolver
             $consumables = [];
         }
         // Each extra order id belongs to one kind, so an entrance and a carried item never share a text or a floor.
-        $extraTexts = array_map(self::entranceText(...), $entrances) + array_map(self::consumeText(...), $consumables);
+        $extraTexts = array_map(self::entranceText(...), $entrances);
+        foreach ($consumables as $id => $name) {
+            $extraTexts[$id] = $id === ConsumeAction::TOAST_ORDER ? self::SEATED_TOAST_TEXT : self::consumeText($name);
+        }
         foreach ($actions as $action) {
             $name = $action['name'] ?? null;
             if (is_string($name) && isset(self::AGREED_ORDERS[$name])) {
@@ -335,7 +355,8 @@ final class ActionResolver
             $result = $this->choices->choose(new ChoiceQuestion(
                 purpose: 'dialogue.agreed_order',
                 instruction: 'The player spoke to an NPC, who answered with words only. Choose the one order the player\'s line asks this NPC '
-                    . 'to carry out now and the NPC\'s reply agrees to, or none. Read the NPC\'s reply: a refusal, a question back, a joke or a delay is none.',
+                    . 'to carry out now and the NPC\'s reply agrees to, or none. Read the NPC\'s reply: a refusal, a question back, a joke or a delay is none.'
+                    . ' When several carried items fit, choose the most likely one.',
                 context: ['player_line' => self::oneLine($playerText, 1000), 'npc_reply' => self::oneLine($reply, 1000)],
                 options: $options,
                 fallback: ChoiceQuestion::NONE,
@@ -348,13 +369,31 @@ final class ActionResolver
                 return $this->chatAgreedOrder(array_column($options, 'id'), $playerText, $reply, $cancelWhen, $deadline, $extraTexts);
             }
             $floor = self::AGREED_ORDERS[$result->chosen] ?? match (true) {
+                $result->chosen === ConsumeAction::TOAST_ORDER => self::AGREED_ORDERS[ToastAction::ACTION],
                 isset($entrances[$result->chosen]) => self::AGREED_ENTRANCE_FLOOR,
                 isset($consumables[$result->chosen]) => self::AGREED_CONSUME_FLOOR,
                 default => null,
             };
+            // A choice split between drinks falls under the decision floor, but its weights are still the model's.
+            if ((!$result->isFromModel() && $result->reason !== ChoiceResult::REASON_LOW_CONFIDENCE) || $cancelWhen()) {
+                return '';
+            }
+            // "Let's drink" fits every carried drink, so the weight is split between them. Their sum is the agreement,
+            // and the most likely one is drunk.
+            $drinks = array_diff_key($consumables, [ConsumeAction::TOAST_ORDER => true]);
+            $drinkWeight = 0.0;
+            $likeliest = '';
+            foreach (array_keys($drinks) as $id) {
+                $drinkWeight += $result->probabilityOf($id);
+                if ($likeliest === '' || $result->probabilityOf($id) > $result->probabilityOf($likeliest)) {
+                    $likeliest = $id;
+                }
+            }
+            if (($result->chosen === ChoiceQuestion::NONE || isset($drinks[$result->chosen])) && $drinkWeight >= self::AGREED_CONSUME_FLOOR) {
+                return $likeliest;
+            }
 
-            return $floor !== null && $result->isFromModel() && $result->probabilityOf($result->chosen) >= $floor && !$cancelWhen()
-                ? $result->chosen : '';
+            return $floor !== null && $result->isFromModel() && $result->probabilityOf($result->chosen) >= $floor ? $result->chosen : '';
         } catch (Throwable $exception) {
             \Chim\Lib\SoftFailure::log('ActionResolver', 'Deciding whether the NPC agreed to an order', $exception);
 
@@ -439,6 +478,34 @@ final class ActionResolver
         return 'the NPC eats or drinks its own ' . self::oneLine($name, 80) . ' now.';
     }
 
+    /**
+     * The offered action a Cheat Mode direction names exactly, or null. Case, punctuation, underscores and spaces do
+     * not count, and a grouped mode names its action ("trade" is open_inventory, "receive gift" accept_gift).
+     *
+     * @param array<string, mixed> $byName Offered actions by name.
+     */
+    private static function directedLeaf(string $direction, array $byName): ?string
+    {
+        $words = self::plainWords(str_replace('_', ' ', $direction));
+        if ($words === '') {
+            return null;
+        }
+        foreach (array_keys($byName) as $leaf) {
+            if (self::plainWords(str_replace('_', ' ', (string) $leaf)) === $words) {
+                return (string) $leaf;
+            }
+        }
+        foreach (ActionGroups::definitions() as $group) {
+            foreach ($group['modes'] as $mode => $leaf) {
+                if (is_string($leaf) && isset($byName[$leaf]) && self::plainWords(str_replace('_', ' ', (string) $mode)) === $words) {
+                    return $leaf;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /** Returns the words of a text in lowercase with single spaces, so a copied phrase matches whatever its punctuation. */
     private static function plainWords(string $text): string
     {
@@ -488,7 +555,9 @@ final class ActionResolver
         array $castOffer = [],
         array $recentDialogue = [],
         ?string &$failure = null,
-        ?array $removeGearInventory = null
+        ?array $removeGearInventory = null,
+        bool $order = false,
+        bool $toastAsDrink = false
     ): array {
         $inspectCandidates = InspectAction::candidates($input, $ownerRid);
         $names = [];
@@ -520,7 +589,7 @@ final class ActionResolver
         $result = $this->resolveAction(
             $actions, $intent, $input, $reply, $inspectCandidates, $nearbyFact, $meta, $cancelWhen, $identifiedInventory,
             $consumeInventory, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer,
-            array_slice($recentDialogue, -4), $speech['hints'], $removeGearInventory
+            array_slice($recentDialogue, -4), $speech['hints'], $removeGearInventory, $order, $toastAsDrink
         );
 
         // Keep diagnostics out of the validated action fields.
@@ -725,7 +794,9 @@ final class ActionResolver
         array $castOffer = [],
         array $recentDialogue = [],
         array $nameHints = [],
-        ?array $removeGearInventory = null
+        ?array $removeGearInventory = null,
+        bool $order = false,
+        bool $toastAsDrink = false
     ): array {
         $deadline = hrtime(true) + self::DEADLINE_MS * 1_000_000;
         $byName = [];
@@ -747,6 +818,25 @@ final class ActionResolver
         $named = strtolower(str_replace([' ', '-'], '_', trim($intent)));
         if (in_array($named, [CompanionOrders::SEAT_ACTION, CompanionOrders::SLEEP_ACTION], true) && isset($byName[$named])) {
             $byName = [$named => $byName[$named]];
+        }
+        // A seated NPC is offered no toast: a toast it agreed to, or was ordered, is drinking one carried drink.
+        $toastDrink = null;
+        if ($toastAsDrink && !isset($byName[ToastAction::ACTION]) && isset($byName[ConsumeAction::ACTION])
+            && ($named === ToastAction::ACTION || ($order && self::directedLeaf($intent, [ToastAction::ACTION => []]) !== null))) {
+            $toastDrink = ConsumeAction::toastDrink(
+                ConsumeAction::offeredForms(is_array($consumeInventory) ? $consumeInventory : null),
+                self::playerText($input, $intent, $meta) . ' ' . (is_string($reply['message'] ?? null) ? $reply['message'] : '')
+            );
+            if ($toastDrink === null) {
+                return ['action' => ''];
+            }
+            $byName = [ConsumeAction::ACTION => $byName[ConsumeAction::ACTION]];
+        }
+        // A Cheat Mode direction that is exactly the name of one offered action ("toast", "trade", "accept gift") is
+        // that action. Only its options are left, and one option needs no question.
+        $directed = $order && $toastDrink === null ? self::directedLeaf($intent, $byName) : null;
+        if ($directed !== null) {
+            $byName = [$directed => $byName[$directed]];
         }
         $viaChat = fn (): array => $this->chatResolved(
             $deadline, $byName, $intent, $input, $reply, $inspectCandidates, $nearbyFact, $meta, $cancelWhen,
@@ -811,6 +901,13 @@ final class ActionResolver
                 continue;
             }
             $options[] = ['id' => 'c' . (count($options) + 1), 'description' => $description, 'answer' => $answer['answer']];
+        }
+        if ($toastDrink !== null) {
+            $options = array_values(array_filter($options, static fn (array $option): bool =>
+                strcasecmp((string) ($option['answer']['item'] ?? ''), '0x' . $toastDrink['base_rid']) === 0));
+        }
+        if (($toastDrink !== null || $directed !== null) && count($options) === 1) {
+            return self::fieldsFor($options[0]['answer'], $byName, $input, $inspectCandidates, $equipForms, $consumeForms, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer, $removeForms);
         }
         $distances = self::actorDistances($input);
         $hint = self::itemHint($reply, $identifiedInventory, $removeGearInventory, $consumeInventory, $giveItemStacks);
@@ -885,9 +982,11 @@ final class ActionResolver
             ($meta['purpose'] ?? null) === 'dialogue.director' => 'The player typed a stage direction in Director Mode. It describes what a companion does next. '
                 . 'Choose the one companion order the direction describes, or none if it describes no listed order '
                 . '(only talk, a feeling, a memory, a future or conditional plan). Do not invent a target, item or amount.',
+            $order => self::ORDER_INSTRUCTION . self::ITEM_RULE,
             default => 'Choose the one offered action that carries out the player\'s explicit request, or none. '
                 . 'Every option is already complete. Do not invent a target, item or amount. '
-                . 'Choose a sale only if the NPC agrees to the sale in its reply and the item is named in the line or reply.',
+                . 'Choose a sale only if the NPC agrees to the sale in its reply and the item is named in the line or reply.'
+                . self::ITEM_RULE,
         };
         if (($input['dialogue']['input_mode'] ?? null) === 'voice') {
             $instruction .= self::VOICE_INSTRUCTION;
@@ -897,6 +996,7 @@ final class ActionResolver
         $noneDescription = match (true) {
             $rechatNames !== [] => null,
             ($meta['purpose'] ?? null) === 'dialogue.director' => 'The direction describes none of the listed orders, or only talk, a feeling, a memory, or a future or conditional plan.',
+            $order => 'The direction names none of the listed actions, or is only talk, a feeling or a memory.',
             default => 'No listed action should happen now: the player only talked about it, asked a question or spoke hypothetically, '
                 . 'or the NPC refused, delayed or joked.',
         };
@@ -904,7 +1004,7 @@ final class ActionResolver
         $question = self::actionQuestion($purpose, $instruction, $context, $options, $meta, $cancelWhen, $noneDescription);
         if ($question === null) {
             // Too many options, or too many bytes: narrow to the requested kind of action first.
-            $options = $this->narrowed($options, $intent, $byName, $context, $purpose, $meta, $cancelWhen, $distances, $familyFailure, $deadline);
+            $options = $this->narrowed($options, $intent, $byName, $context, $purpose, $meta, $cancelWhen, $distances, $familyFailure, $deadline, $order);
             if ($options === null || ($cancelWhen !== null && $cancelWhen() === true)) {
                 // A deliberate no-action decision and a cancellation stay silent.
                 return ['action' => '', 'failure' => $options === null ? $familyFailure : null];
@@ -948,12 +1048,19 @@ final class ActionResolver
             \Chim\Lib\SoftFailure::log('ActionResolver', 'Choosing an action', $exception);
             return ['action' => '', 'failure' => ChoiceResult::REASON_CALL_FAILED];
         }
-        if (!$result->isFromModel() || $result->chosen === ChoiceQuestion::NONE || $result->reason !== null) {
+        $chosenId = $result->chosen;
+        if ($result->reason === ChoiceResult::REASON_LOW_CONFIDENCE) {
+            // The weight split between items of one action (two drinks for "let's drink") is still that action's.
+            $chosenId = self::likeliestItem($result, $options) ?? ChoiceQuestion::NONE;
+        } elseif (!$result->isFromModel() || $result->reason !== null) {
+            return ['action' => '', 'failure' => $result->reason];
+        }
+        if ($chosenId === ChoiceQuestion::NONE) {
             return ['action' => '', 'failure' => $result->reason];
         }
         $chosen = null;
         foreach ($options as $option) {
-            if ($option['id'] === $result->chosen) {
+            if ($option['id'] === $chosenId) {
                 $chosen = $option['answer'];
             }
         }
@@ -962,7 +1069,7 @@ final class ActionResolver
         }
         // A phonetic hint must not turn a weak guess into an order, even with just one offered actor.
         if (isset($question->context['possible_name_matches']) && $chosen['target'] !== ''
-            && $result->probabilityOf($result->chosen) < self::MIN_REFERENCE_CONFIDENCE
+            && $result->probabilityOf($chosenId) < self::MIN_REFERENCE_CONFIDENCE
             && in_array($chosen['action'], [
                 InspectAction::ACTION, CombatAction::ATTACK, FollowActorAction::ACTION, VampireFeedAction::ACTION,
                 GiveGoldToAction::ACTION, GiveItemToAction::ACTION, CastKnownSpellAction::ACTION,
@@ -972,7 +1079,7 @@ final class ActionResolver
         // Only tighten the configured floor when history could steer a choice between people or items.
         // Other actions also store unrelated values such as pace and task status in target and item.
         if (isset($question->context['recent_dialogue'])
-            && $result->probabilityOf($result->chosen) < self::MIN_REFERENCE_CONFIDENCE
+            && $result->probabilityOf($chosenId) < self::MIN_REFERENCE_CONFIDENCE
             && (in_array($chosen['action'], [MoveToAction::ACTION, PickUpItemAction::ACTION, GoThroughAction::ACTION], true)
                 || in_array(ActionRegistry::find($chosen['action'])?->resolution, [
                     'actor', 'follow_actor', 'gear', 'ungear', 'consume', 'sale', 'give_gold_to', 'give_item_to',
@@ -980,14 +1087,47 @@ final class ActionResolver
                 ], true))) {
             foreach ($options as $option) {
                 $alternative = $option['answer'];
-                if ($alternative['action'] === $chosen['action']
-                    && ($alternative['target'] !== $chosen['target'] || $alternative['item'] !== $chosen['item'])) {
+                // Between items the most likely one stands (ITEM_RULE). Between people a weak choice is none.
+                if ($alternative['action'] === $chosen['action'] && $alternative['target'] !== $chosen['target']) {
                     return ['action' => '', 'failure' => ChoiceResult::REASON_LOW_CONFIDENCE];
                 }
             }
         }
 
         return self::fieldsFor($chosen, $byName, $input, $inspectCandidates, $equipForms, $consumeForms, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer, $removeForms);
+    }
+
+    /**
+     * The likeliest option of a choice whose weight is split between items, or null. That option's action must have
+     * two or more options for one target that differ only by item, and their summed weight must reach
+     * ITEM_SPLIT_FLOOR and outweigh none. A choice split between people is never taken.
+     *
+     * @param list<array{id: string, description: string, answer: array<string, mixed>}> $options
+     */
+    private static function likeliestItem(ChoiceResult $result, array $options): ?string
+    {
+        $top = null;
+        foreach ($result->options as $ranked) {
+            if ($ranked['id'] !== ChoiceQuestion::NONE) {
+                $top = $ranked['id'];
+                break;
+            }
+        }
+        $answers = array_column($options, 'answer', 'id');
+        $answer = $top === null ? null : ($answers[$top] ?? null);
+        if (!is_array($answer) || ($answer['item'] ?? '') === '') {
+            return null;
+        }
+        $siblings = 0;
+        $weight = 0.0;
+        foreach ($answers as $id => $other) {
+            if (($other['action'] ?? null) === $answer['action'] && ($other['target'] ?? '') === ($answer['target'] ?? '') && ($other['item'] ?? '') !== '') {
+                $siblings++;
+                $weight += $result->probabilityOf((string) $id);
+            }
+        }
+
+        return $siblings >= 2 && $weight >= self::ITEM_SPLIT_FLOOR && $weight > $result->probabilityOf(ChoiceQuestion::NONE) ? $top : null;
     }
 
     /**
@@ -1066,6 +1206,7 @@ final class ActionResolver
         array $distances,
         ?string &$familyFailure,
         int $deadline,
+        bool $order = false,
     ): ?array {
         $familyFailure = null;
         $leafOf = static fn (array $option): string => is_string($option['answer']['action'] ?? null) ? $option['answer']['action'] : '';
@@ -1074,7 +1215,7 @@ final class ActionResolver
         if (in_array($named, $leaves, true)) {
             $leaves = [$named];
         } elseif (count($leaves) > 1) {
-            $leaf = $this->chosenFamily($leaves, $byName, $context, $purpose, $meta, $cancelWhen, $familyFailure, $deadline);
+            $leaf = $this->chosenFamily($leaves, $byName, $context, $purpose, $meta, $cancelWhen, $familyFailure, $deadline, $order);
             if ($leaf === null) {
                 return null;
             }
@@ -1103,7 +1244,7 @@ final class ActionResolver
      * @param array<string, string> $context
      * @param array<string, mixed> $meta
      */
-    private function chosenFamily(array $leaves, array $byName, array $context, string $purpose, array $meta, ?Closure $cancelWhen, ?string &$familyFailure, int $deadline): ?string
+    private function chosenFamily(array $leaves, array $byName, array $context, string $purpose, array $meta, ?Closure $cancelWhen, ?string &$familyFailure, int $deadline, bool $order = false): ?string
     {
         if (count($leaves) > ChoiceQuestion::EXTENDED_MAX_OPTIONS) {
             return '';
@@ -1118,7 +1259,10 @@ final class ActionResolver
         try {
             $question = new ChoiceQuestion(
                 purpose: $purpose . '_family',
-                instruction: 'Choose the one kind of action that carries out the player\'s explicit request, or none. '
+                instruction: ($order
+                        ? 'The player typed a Cheat Mode direction: an order this NPC carries out now, without refusing. '
+                            . 'Choose the one kind of action the direction names, even if the NPC\'s reply does not mention it, or none. '
+                        : 'Choose the one kind of action that carries out the player\'s explicit request, or none. ')
                     . 'A second question picks the target, item or amount.'
                     . (($context['input_mode'] ?? null) === 'voice' ? self::VOICE_INSTRUCTION : ''),
                 context: $context,

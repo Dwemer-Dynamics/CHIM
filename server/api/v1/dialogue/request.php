@@ -4821,6 +4821,10 @@ function processDialogue(
                 $npcId,
                 requiredGameTimestamp($input['gamets'] ?? null, 'gamets')
             );
+        // The game offers no toast to a seated NPC. A toast it agrees to, or is ordered, then drinks one carried drink.
+        $seatedToast = !$offersToast && $offersConsume && $twoStep
+            && (SceneObservation::speaker($input, $listener->rid)['state']['posture'] ?? null) === 'sitting'
+            && ConsumeAction::toastDrink($consumeForms, '') !== null;
         // An add-bounty comment may offer the same four guard actions from a fresh reading.
         // Pay's reply shape has no actions key, so that comment stays terminal. Rechat is never added.
         // The captured dialogue-action origin must still name this owner. A null origin offers nothing,
@@ -7277,7 +7281,9 @@ function processDialogue(
                     $offersCast && is_array($castSpellOffer) ? $castSpellOffer : [],
                     $rendered['sceneLines'],
                     $decisionFailure,
-                    $offersRemove ? $removeGearInventory : null
+                    $offersRemove ? $removeGearInventory : null,
+                    order: PlayerLineDelivery::isCheatLine($input),
+                    toastAsDrink: $seatedToast
                 );
                 $actionFeedback = match ($decisionFailure) {
                     ChoiceResult::REASON_LOW_CONFIDENCE => 'unclear',
@@ -7394,11 +7400,11 @@ function processDialogue(
                     is_string($modelData['message'] ?? null) ? $modelData['message'] : '',
                     $pollOrder,
                     GoThroughAction::agreedOrders($movementChoices[GoThroughAction::ACTION] ?? []),
-                    $offersConsume ? ConsumeAction::agreedOrders($consumeForms) : []
+                    $offersConsume ? ConsumeAction::agreedOrders($consumeForms, $seatedToast) : []
                 ));
                 $pendingOrder->start();
                 if ($pendingOrder->isTerminated()) {
-                    $modelData = agreedOrderReply($pendingOrder->getReturn(), $movementChoices, $offersConsume ? $consumeForms : []) + $modelData;
+                    $modelData = agreedOrderReply($pendingOrder->getReturn(), $movementChoices, $offersConsume ? $consumeForms : [], $input, $modelData) + $modelData;
                     $pendingOrder = null;
                 }
             }
@@ -8047,7 +8053,7 @@ function processDialogue(
                 $pendingOrder->resume();
             }
             $order = $pendingOrder->getReturn();
-            $orderReply = agreedOrderReply($order, $movementChoices, $offersConsume ? $consumeForms : []) + $replyData;
+            $orderReply = agreedOrderReply($order, $movementChoices, $offersConsume ? $consumeForms : [], $input, $replyData) + $replyData;
             // Toast and consume were offered on their own; a companion order or an entrance needs the orders this turn resolved.
             $orderAction = $orderReply['action'] ?? null;
             $ownOffer = ($offersToast && $orderAction === ToastAction::ACTION) || ($offersConsume && $orderAction === ConsumeAction::ACTION);
@@ -12501,9 +12507,13 @@ function withMovementRows(array $rows, array $choices): array
  *     line offered to consume; empty when consume was not offered.
  * @return array<string, string>
  */
-function agreedOrderReply(string $order, array $movementChoices, array $consumeForms): array
+function agreedOrderReply(string $order, array $movementChoices, array $consumeForms, array $input = [], array $reply = []): array
 {
-    return ConsumeAction::agreedReply($order, $consumeForms)
+    // A seated toast drinks the drink the player's line or the reply names, else the first one carried.
+    $said = (is_string($input['dialogue']['text'] ?? null) ? $input['dialogue']['text'] : '') . ' '
+        . (is_string($reply['message'] ?? null) ? $reply['message'] : '');
+
+    return ConsumeAction::agreedReply($order, $consumeForms, $said)
         ?? GoThroughAction::agreedReply($order, $movementChoices[GoThroughAction::ACTION] ?? []);
 }
 

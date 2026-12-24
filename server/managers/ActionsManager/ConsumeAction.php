@@ -74,6 +74,9 @@ final class ConsumeAction
     /** The most carried items ActionResolver::agreedOrder() asks about. */
     private const MAX_AGREED = 8;
 
+    /** The agreed-order id of a toast while seated: the game offers no toast, so the NPC drinks one carried drink. */
+    public const TOAST_ORDER = 'consume_toast';
+
     /** The consume clause when this direct line offers a consumable form. */
     /** Two-step first call: it sees no base FormIDs, so it names the item; the second call maps the name. */
     public const TWO_STEP_ACTION_ITEM = 'consume: the exact item name from your inventory.';
@@ -434,7 +437,7 @@ final class ConsumeAction
      * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
      * @return array<string, string> Order id => the item's name.
      */
-    public static function agreedOrders(array $forms): array
+    public static function agreedOrders(array $forms, bool $seatedToast = false): array
     {
         $counts = array_count_values(array_map(static fn (array $form): string => mb_strtolower($form['name']), $forms));
         $orders = [];
@@ -442,6 +445,9 @@ final class ConsumeAction
             if (count($orders) < self::MAX_AGREED && $counts[mb_strtolower($form['name'])] === 1) {
                 $orders[self::ACTION . '_' . (count($orders) + 1)] = $form['name'];
             }
+        }
+        if ($seatedToast && self::toastDrink($forms, '') !== null) {
+            $orders[self::TOAST_ORDER] = 'a toast';
         }
 
         return $orders;
@@ -454,8 +460,13 @@ final class ConsumeAction
      * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
      * @return array{action: string, action_item: string}|null
      */
-    public static function agreedReply(string $order, array $forms): ?array
+    public static function agreedReply(string $order, array $forms, string $text = ''): ?array
     {
+        if ($order === self::TOAST_ORDER) {
+            $drink = self::toastDrink($forms, $text);
+
+            return $drink === null ? null : ['action' => self::ACTION, self::ITEM_FIELD => '0x' . $drink['base_rid']];
+        }
         $name = self::agreedOrders($forms)[$order] ?? null;
         if ($name === null) {
             return null;
@@ -467,6 +478,36 @@ final class ConsumeAction
         }
 
         return null;
+    }
+
+    /**
+     * The drink a toast becomes while the NPC is seated: the carried drink the text names (the longest name, so "Alto
+     * Wine" wins over "Wine"), else the first one whose last word it says ("the mead"), else the first carried drink. Null when the NPC carries no drink.
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     * @return array{base_rid: string, base_plugin: string, consume_kind: string, name: string}|null
+     */
+    public static function toastDrink(array $forms, string $text): ?array
+    {
+        $drinks = array_values(array_filter($forms, static fn (array $form): bool => ($form['consume_kind'] ?? null) === 'drink'));
+        $plain = static fn (string $value): string => ' ' . trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($value))) . ' ';
+        $said = $plain($text);
+        $named = null;
+        $kind = null;
+        foreach ($drinks as $drink) {
+            $name = trim($plain($drink['name']));
+            if ($name !== '' && str_contains($said, ' ' . $name . ' ')
+                && ($named === null || mb_strlen($drink['name']) > mb_strlen($named['name']))) {
+                $named = $drink;
+            }
+            // "The mead" names Nord Mead by its last word.
+            $last = $name === '' ? '' : (string) substr($name, (int) strrpos(' ' . $name, ' '));
+            if ($kind === null && $last !== '' && str_contains($said, ' ' . trim($last) . ' ')) {
+                $kind = $drink;
+            }
+        }
+
+        return $named ?? $kind ?? ($drinks[0] ?? null);
     }
 
     /**
