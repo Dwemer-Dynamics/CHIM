@@ -1,0 +1,2 @@
+# Keep sample files byte-identical on every checkout, so the sample's folder hash is the same everywhere.
+* text eol=lf

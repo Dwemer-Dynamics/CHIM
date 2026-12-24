@@ -1,0 +1,224 @@
+/* chim additions for the HerikaServer pilot shell (herika-shell.twig); everything else in this folder is donor CSS. */
+
+/* Donor hub geometry: the page is exactly one viewport tall and only the embedded document scrolls, as the donor iframe
+   did (the frame ends just above the viewport bottom and the navbar and tab rows stay put). hub-navigation.css lets
+   body.hub-page > main grow with its content for the other hub pages, so the pilot pins the height here and gives
+   every box between main and the scroller a bounded flex size (min-height: 0) so content can never stretch them.
+   Nothing here hides overflow: below 800px tall the donor's 420px .embed-wrap minimum still lets the page scroll. */
+body.herika-pilot { height: 100vh; min-height: 0; }
+body.herika-pilot > main {
+    flex: 0 0 auto;
+    height: calc(100vh - var(--hub-navbar-offset));
+    min-height: 0;
+}
+body.herika-pilot > main > .top-area { flex: 0 0 auto; }
+body.herika-pilot > main > .content-area { flex: 1 1 0; min-height: 0; min-width: 0; }
+body.herika-pilot .tab-content.active { flex: 1 1 0; min-width: 0; min-height: 0; }
+body.herika-pilot .embed-wrap { position: relative; }
+/* The donor iframe document: its body is the --chim-bg surface that scrolls inside .embed-wrap. Positioned like a
+   replaced element so its content never sizes the frame. */
+body.herika-pilot .herika-embed {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--chim-bg);
+    color: var(--chim-text);
+}
+body.herika-pilot .herika-embed:focus { outline: none; }
+
+/* Hidden until focused, so the donor layout is unchanged for pointer users. */
+body.herika-pilot .herika-skip-link {
+    position: fixed;
+    top: -100px;
+    left: 10px;
+    z-index: 1100;
+    padding: 8px 12px;
+    border: 1px solid var(--chim-accent);
+    border-radius: 6px;
+    background: var(--chim-surface-1);
+    color: var(--chim-text);
+}
+body.herika-pilot .herika-skip-link:focus { top: 6px; }
+/* The logo button is the only way to switch hubs; Bootstrap's btn-link drops its focus ring, so restore the shared one. */
+body.herika-pilot .chim-navbar .navbar-brand:focus-visible { outline: 2px solid var(--chim-accent-bright, #f4b36f); outline-offset: 3px; border-radius: 6px; box-shadow: none; }
+
+body.herika-pilot [hidden] { display: none !important; }
+
+/* Library pages (library-page.twig: NPC Biographies, Oghma Infinium and its Authored Transfers view, Descriptions): one
+   top shell. The compact .chim-page-head row comes from chim-theme.css, which also paints the .content-section surface
+   (border, background, no shadow); these rules give the shared embed padding, the two equal Batch Upload / Database
+   Management disclosure cards (closed by default, a closed card is one compact row; they stack on narrow screens) and
+   the database section heading above the library toolbar. Page CSS styles only what is inside the cards and below the
+   toolbar. Different heights between the pages at one width come from their own text wrapping, not from these rules. */
+/* The theme gives every span its body face, so the title text inside the heading needs the face too. */
+body.herika-pilot .chim-library-page .chim-page-head-title,
+body.herika-pilot .chim-library-page #title-text { font-family: 'MagicCards', serif; }
+/* One header title colour: main.css paints #page-title and #title-text white with !important, which beats the orange .chim-page-head-title. */
+body.herika-pilot #page-title.chim-page-head-title,
+body.herika-pilot .chim-page-head-title #title-text { color: var(--chim-accent) !important; }
+body.herika-pilot .chim-library-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin: 0 0 30px; }
+body.herika-pilot .chim-library-card { align-self: start; min-width: 0; margin: 0; padding: 25px; }
+body.herika-pilot .chim-library-card:has(> .batch-upload:not([open])) { padding-block: 12px; }
+body.herika-pilot .chim-library-card > .batch-upload > summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; border-radius: 6px; }
+body.herika-pilot .chim-library-card > .batch-upload > summary::-webkit-details-marker { display: none; }
+body.herika-pilot .chim-library-card > .batch-upload > summary::before { content: ''; flex: none; width: 8px; height: 8px; margin-inline: 2px; border-right: 2px solid rgb(242, 124, 17); border-bottom: 2px solid rgb(242, 124, 17); transform: rotate(-45deg); transition: transform 0.2s ease; }
+body.herika-pilot .chim-library-card > .batch-upload[open] > summary::before { transform: rotate(45deg); }
+body.herika-pilot .chim-library-card > .batch-upload[open] > summary { margin-bottom: 15px; }
+body.herika-pilot .chim-library-card > .batch-upload > summary:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 4px; }
+body.herika-pilot .chim-library-card > .batch-upload > summary h2 { min-width: 0; margin: 0; font-family: 'MagicCards', serif; font-size: 1.4em; color: rgb(242, 124, 17); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); word-spacing: 6px; }
+body.herika-pilot .chim-library-database { grid-column: 1 / -1; }
+body.herika-pilot .chim-library-database .table-container { width: 100%; max-height: clamp(240px, calc(100vh - 450px), 540px); margin-top: 20px; overflow: auto; }
+body.herika-pilot .chim-library-database .table-container:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+/* One list look on every library page (Biographies, Oghma, Descriptions, Animations): count line, table cells, pager. */
+body.herika-pilot .chim-library-database .catalog-pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 15px 0 0; font-size: 0.9em; line-height: 1.5; color: #b8b8b8; }
+body.herika-pilot .chim-library-database .catalog-pagination-bar strong { color: rgb(242, 124, 17); font-weight: 600; }
+body.herika-pilot .chim-library-database .table-container th,
+body.herika-pilot .chim-library-database .table-container td { padding: 9px 10px !important; font-size: 0.8rem; line-height: 1.5; vertical-align: top !important; }
+body.herika-pilot .chim-library-database .table-container thead th { position: sticky; top: 0; z-index: 3; font-weight: 700; border-bottom: 2px solid rgba(242, 124, 17, 0.3) !important; }
+body.herika-pilot .chim-library-database .table-container td { color: #d0d0d0; border-bottom: 1px solid rgba(74, 74, 74, 0.3) !important; }
+body.herika-pilot .chim-library-database .catalog-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
+body.herika-pilot .chim-library-database .catalog-pagination a,
+body.herika-pilot .chim-library-database .catalog-pagination span { display: inline-block; min-width: 36px; padding: 6px 10px; text-align: center; border-radius: 6px; border: 1px solid #3a3a3a; background: rgba(26, 26, 26, 0.8); color: #e9efff; text-decoration: none; font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+body.herika-pilot .chim-library-database .catalog-pagination a:hover { border-color: rgba(242, 124, 17, 0.5); color: rgb(242, 124, 17); text-decoration: none; }
+body.herika-pilot .chim-library-database .catalog-pagination a:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+body.herika-pilot .chim-library-database .catalog-pagination [aria-current="page"] { background: rgba(242, 124, 17, 0.2); border-color: rgba(242, 124, 17, 0.6); color: rgb(242, 124, 17); }
+body.herika-pilot .chim-library-database .catalog-pagination [aria-disabled="true"] { opacity: 0.45; cursor: default; }
+body.herika-pilot .chim-library-database .catalog-pagination .catalog-pagination-gap { border-color: transparent; background: none; min-width: 0; padding: 6px 2px; color: #888; }
+body.herika-pilot .chim-library-database-title { margin: 0 0 15px; padding: 0; border: 0; font-family: 'MagicCards', serif; font-size: 1.6em; color: rgb(242, 124, 17); text-align: center; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); word-spacing: 6px; }
+/* The heading takes focus after a filter deep link (#entries, #table); keyboard users still see where they landed. */
+body.herika-pilot .chim-library-database-title:focus { outline: none; }
+body.herika-pilot .chim-library-database-title:focus-visible { outline: 2px solid var(--chim-accent-bright, #f4b36f); outline-offset: 4px; }
+@media (max-width: 768px) {
+    body.herika-pilot .chim-library-cards { grid-template-columns: minmax(0, 1fr); }
+    body.herika-pilot .chim-library-card { padding: 15px; }
+}
+@media (max-width: 480px) {
+    body.herika-pilot .chim-library-database-title { font-size: 1.3em; }
+}
+
+/* Library toolbar (Descriptions, NPC Biographies, Oghma Infinium): one compact panel above each entries table. Filters
+   come first, then Add New Entry (left) and Search (right); the DOM follows that visual order, so Tab does too. The
+   container query follows the embed frame width, which is narrower than the viewport beside the hub navigation. */
+body.herika-pilot .chim-library-toolbar {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+}
+body.herika-pilot .chim-library-filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; min-width: 0; }
+body.herika-pilot .chim-library-filter { display: flex; align-items: flex-start; gap: 4px 10px; flex: 1 1 auto; min-width: 0; }
+body.herika-pilot .chim-library-filter--fixed { flex: 0 0 auto; }
+body.herika-pilot .chim-library-filter-label {
+    flex: 0 0 auto;
+    padding-top: 7px;
+    color: rgb(242, 124, 17);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+body.herika-pilot .chim-library-toolbar .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+body.herika-pilot .chim-library-toolbar .alphabet-button {
+    min-height: 30px !important;
+    min-width: 30px;
+    margin: 0 !important;
+    padding: 5px 9px !important;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+/* The applied filter or sort is marked by colour and border, so the shared focus outline stays visible on top. */
+body.herika-pilot .chim-library-toolbar .alphabet-button[aria-current="page"] {
+    border-color: rgba(242, 124, 17, 0.8) !important;
+    background: #3a2d23 !important;
+    color: var(--chim-accent-bright) !important;
+}
+body.herika-pilot .chim-library-toolbar .filter-buttons input[type="text"] { width: 220px; max-width: 100%; margin: 0; }
+/* Source (library-source.js), the same on every library page: Stock ships with the install, Custom came from an upload,
+   Manual was typed in an editor. One badge per row, with an optional note such as "replaces stock". */
+body.herika-pilot .library-source { display: inline-block; padding: 2px 8px; border: 1px solid transparent; border-radius: 4px; font-size: 0.8rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+body.herika-pilot .library-source--stock { border-color: #4a4a4a; background: rgba(160, 160, 160, 0.12); color: #cfcfcf; }
+body.herika-pilot .library-source--custom { border-color: rgba(110, 160, 230, 0.5); background: rgba(110, 160, 230, 0.14); color: #a9c8f2; }
+body.herika-pilot .library-source--manual { border-color: rgba(242, 124, 17, 0.55); background: rgba(242, 124, 17, 0.14); color: rgb(255, 170, 90); }
+body.herika-pilot .library-source-note { display: block; margin-top: 3px; color: #999; font-size: 0.75rem; }
+body.herika-pilot .library-source-count { margin-left: 4px; color: #999; font-size: 0.75rem; font-weight: 400; }
+body.herika-pilot .chim-library-toolbar .action-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 0 0;
+}
+/* chim-theme boxes every .action-container (and lightens it on hover); inside the toolbar it is just a divided row. */
+body.herika-pilot .chim-library-toolbar .action-container,
+body.herika-pilot .chim-library-toolbar .action-container:hover {
+    border: 0 !important;
+    border-top: 1px solid #3a3a3a !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+body.herika-pilot .chim-library-toolbar .chim-library-filters:empty + .action-container { padding-top: 0; border-top: 0 !important; }
+body.herika-pilot .chim-library-toolbar .action-container .add-new { margin: 0 !important; }
+body.herika-pilot .chim-library-toolbar .search-container { display: flex; gap: 8px; flex: 0 1 380px; min-width: min(100%, 240px); margin: 0 0 0 auto; }
+body.herika-pilot .chim-library-toolbar .search-container input[type="text"] { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding: 7px 10px; }
+body.herika-pilot .chim-library-toolbar .search-container button { margin: 0 !important; }
+/* The donor Search is a plain <button>, so it kept the theme grey; as a form submit it would turn green. */
+body.herika-pilot .chim-library-toolbar button[type="submit"] { border-color: #505050 !important; background: #383838 !important; color: var(--chim-text) !important; }
+@container (max-width: 560px) {
+    body.herika-pilot .chim-library-filter { flex-direction: column; gap: 4px; flex-basis: 100%; }
+    body.herika-pilot .chim-library-filter-label { padding-top: 0; }
+    body.herika-pilot .chim-library-toolbar .action-container { flex-direction: column; align-items: stretch; }
+    body.herika-pilot .chim-library-toolbar .search-container { flex-basis: auto; min-width: 0; max-width: none; margin: 0; }
+    /* Narrow: the search field takes its own line and Search / Reset share the line under it. */
+    body.herika-pilot .chim-library-toolbar .search-container { flex-wrap: wrap; }
+    body.herika-pilot .chim-library-toolbar .search-container input[type="text"] { flex-basis: 100%; }
+    body.herika-pilot .chim-library-toolbar .search-container button { flex: 1 1 0; }
+}
+/* Button colour meaning: green commits a change (save, create, upload) and red is for risky actions. The theme paints every
+   submit button green, so submits that only search or filter take its neutral .btn-secondary colours. */
+body.herika-pilot :is(form.control-filters, form.event-log-toolbar, form.memory-filters, form.bgl-filters, form.profile-search, form.factions-filters) button[type="submit"]:not(.btn-save):not(.btn-danger) { border-color: #565656 !important; background: #3b3b3b !important; color: var(--chim-text) !important; }
+/* Library pages: Upload and Add New commit a change, so they take the green save colours; the Oghma review steps only preview. */
+body.herika-pilot .chim-library-page .action-button:is(.upload-csv, .add-new):not([data-dyn-preview], [data-authored-import], [data-legacy-convert]) { border-color: #4c996b !important; background: #2f714b !important; color: #fff !important; }
+
+/* Library edit dialogs (Descriptions, Oghma, NPC Biographies): one look for the intro note, numbered/titled sections,
+   side-by-side short fields, read-only stock text and the optional/advanced markers. */
+body.herika-pilot dialog .chim-edit-intro { margin: 0 0 14px; padding: 8px 12px; border-left: 3px solid rgba(242, 124, 17, 0.6); border-radius: 0 6px 6px 0; background: rgba(242, 124, 17, 0.06); color: #d8d8d8; font-size: 0.9em; line-height: 1.5; }
+body.herika-pilot dialog .chim-edit-section { min-width: 0; margin: 0 0 14px; padding: 10px 14px 14px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(0, 0, 0, 0.15); }
+body.herika-pilot dialog .chim-edit-section > legend { float: none; width: auto; margin: 0; padding: 0 6px; color: rgb(242, 124, 17); font-size: 0.95rem; font-weight: 700; line-height: 1.4; }
+body.herika-pilot dialog .chim-edit-section > small:first-of-type { margin-top: 2px; }
+body.herika-pilot dialog .chim-edit-optional { margin-left: 6px; color: #8f8f8f; font-size: 0.75rem; font-weight: 400; }
+body.herika-pilot dialog .chim-edit-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+body.herika-pilot dialog .chim-edit-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.herika-pilot dialog .chim-edit-row > div > label { margin-top: 12px; }
+body.herika-pilot dialog .chim-edit-item { margin: 0 0 12px; }
+body.herika-pilot dialog .chim-edit-item strong { display: block; color: #f0f0f0; font-size: 1.05em; }
+body.herika-pilot dialog .chim-edit-item span { color: #999; font-family: Consolas, 'Courier New', monospace; font-size: 0.85em; }
+body.herika-pilot dialog .chim-edit-sublabel { display: block; margin-top: 8px; color: #aaa; font-size: 0.8rem; font-weight: 600; }
+body.herika-pilot dialog .chim-edit-stock { margin: 4px 0 8px; padding: 8px 12px; border: 1px dashed #444; border-radius: 6px; background: rgba(20, 20, 20, 0.85); color: #bdbdbd; font-size: 0.88em; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow-y: auto; }
+body.herika-pilot dialog .chim-edit-stock strong { display: block; color: #eee; }
+body.herika-pilot dialog .chim-edit-stock-tags { color: #cfcfcf; }
+body.herika-pilot dialog .chim-edit-details { margin: 0 0 14px; padding: 8px 14px; border: 1px solid #3a3a3a; border-radius: 8px; }
+body.herika-pilot dialog .chim-edit-details > summary { color: rgb(242, 124, 17); font-weight: 700; cursor: pointer; }
+body.herika-pilot dialog .chim-edit-details[open] > summary { margin-bottom: 6px; }
+body.herika-pilot dialog .chim-edit-ro { margin: 6px 0; color: #ccc; font-size: 0.88em; overflow-wrap: anywhere; }
+body.herika-pilot dialog .chim-edit-ro > span:first-child { display: inline-block; min-width: 80px; color: #999; }
+@media (max-width: 640px) {
+    body.herika-pilot dialog .chim-edit-row, body.herika-pilot dialog .chim-edit-row--3 { grid-template-columns: minmax(0, 1fr); }
+}

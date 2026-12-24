@@ -1,0 +1,19 @@
+/* Playthrough Oghma (Control Panel): scoped to this tab. Reuses control.css card, toolbar, table panel and pills. */
+@media (min-width: 901px) {
+    .control-page[data-control-tab="oghmadynamic"] .table-container { max-height:max(320px, calc(100dvh - 420px)); }
+}
+/* Space between the intro line and the view buttons. */
+.control-page[data-control-tab="oghmadynamic"] .control-card > .control-meta { margin:0 0 10px; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-appends { min-width:820px; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-milestones { min-width:640px; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-text { min-width:280px; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-level + .oghma-dynamic-level { margin-top:4px; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-level-name { display:inline-block; margin-right:6px; color:#d5a56f; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-tags { color:#9fc79f; font-size:12px; }
+.control-page[data-control-tab="oghmadynamic"] .muted { color:#888; }
+.control-page[data-control-tab="oghmadynamic"] tr.is-suppressed > td { opacity:.55; }
+.control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-action { min-height:var(--chim-control-sm) !important; padding:5px 10px !important; margin:0 !important; font-size:12px !important; }
+.control-page[data-control-tab="oghmadynamic"] .meta-line[role="status"] { margin-top:10px; }
+@media (max-width: 600px) {
+    .control-page[data-control-tab="oghmadynamic"] .oghma-dynamic-action { min-height:36px !important; }
+}

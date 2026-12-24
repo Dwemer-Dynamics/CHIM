@@ -1,0 +1,186 @@
+Doctrine Installation
+======================
+
+These steps install and validate Doctrine ORM for CHIM. Run all
+commands from the project root:
+
+    cd /opt/chim
+
+
+1. Requirements
+---------------
+
+Install or enable:
+
+- PHP 8.4 or newer
+- PDO
+- pdo_pgsql
+- cURL for PHP (required by the LLM HTTP drivers)
+- PostgreSQL with pgvector
+- Composer
+
+Verify the PHP PostgreSQL extensions:
+
+    php -m | grep -E '^(PDO|pgsql|pdo_pgsql)$'
+
+Verify cURL for the PHP SAPI used by Apache:
+
+    php -m | grep '^curl$'
+
+After enabling a PHP extension for Apache, restart Apache so its workers load
+the updated SAPI configuration.
+
+
+2. Install Doctrine
+--------------------
+
+Install the server dependencies from the committed Composer lock file.
+
+    composer install
+
+Regenerate the Composer autoloader after changing the autoload configuration:
+
+    composer dump-autoload
+
+
+3. Configure the database
+--------------------------
+
+Create the local application configuration from the template:
+
+    cp config/config.inc.tmpl.php config/config.inc.php
+
+Set the PostgreSQL connection values in config/config.inc.php:
+
+- host
+- port
+- database
+- username
+- password
+
+Database::boot() in core/dbmanager/Database.php opens the shared Doctrine
+connection. The application role must own the database and use the public
+schema. See section 7 before starting the API and workers.
+
+
+4. Entity autoloading
+----------------------
+
+Entities use the Composer PSR-4 namespace prefix:
+
+    Chim\Core\Entities
+
+The namespace prefix maps to:
+
+    core/entities/
+
+The first mapped entity is:
+
+    core/entities/base/AbstractServer.php
+
+The application-facing class extends it without ORM attributes:
+
+    core/entities/system/Server.php
+
+AbstractServer is the persistent Doctrine entity and maps these properties:
+
+- version
+- releaseName to release_name
+- releaseDate to release_date
+
+The API badge entity follows the same structure:
+
+- core/entities/base/AbstractApiBadge.php contains the Doctrine mapping.
+- core/entities/system/ApiBadge.php is the application-facing class.
+- core/dbmanager/dao/ApiBadgeDAO.php is the Doctrine persistence bridge.
+- label is unique.
+- apiKey is mapped to api_key.
+
+The server entity follows the same DAO structure:
+
+- core/entities/base/AbstractServer.php contains the Doctrine mapping.
+- core/entities/system/Server.php is the application-facing class.
+- core/dbmanager/dao/ServerDAO.php is the Doctrine persistence bridge.
+
+The NPC and connector model follows the same structure:
+
+- core/entities/base/AbstractGameFile.php maps core_game_files.
+- core/entities/base/AbstractTtsConnector.php maps core_tts_connector.
+- core/entities/base/AbstractLlmConnector.php maps core_llm_connector.
+- core/entities/base/AbstractIttConnector.php maps core_itt_connector.
+- core/entities/base/AbstractProfile.php maps core_profiles.
+- core/entities/base/AbstractNpc.php maps core_npc.
+- core/entities/base/AbstractNpcActor.php maps core_npc_actor.
+- The application-facing classes are in core/entities/system/.
+- The repository bridges are in core/dbmanager/dao/.
+
+`core_npc_actor` uses `(plugin, refid)` as its composite primary key.
+Its `base_plugin` references `core_game_files.canonical_name`.
+Connector and profile references are represented as nullable integer foreign
+keys, while JSONB columns are mapped with Doctrine's JSON type and PostgreSQL
+JSONB column options.
+
+Entities can be loaded after including Composer's autoloader:
+
+    require __DIR__ . '/vendor/autoload.php';
+
+    $server = new \Chim\Core\Entities\Base\AbstractServer('1.0.0', 'Release Name');
+
+
+5. Validate the installation
+-----------------------------
+
+Validate the Composer configuration:
+
+    composer validate --no-check-publish
+
+Validate the entity syntax:
+
+    php -l core/entities/base/AbstractServer.php
+    php -l core/entities/system/Server.php
+
+Verify that Composer can load the entity:
+
+    php -r "require 'vendor/autoload.php'; new \Chim\Core\Entities\Base\AbstractServer('1.0.0', 'Test'); echo 'Entity loaded';"
+
+After section 7, check the database health endpoint. It checks the release
+history, required objects and defaults as well as connectivity.
+
+    curl http://localhost:8100/chim/api/v1/health/db
+
+
+6. Doctrine metadata
+---------------------
+
+Doctrine ORM uses attribute metadata from the entity classes. Applications
+that create an EntityManager should use the entity directory:
+
+    core/entities/
+
+On PHP 8.4, enable Doctrine native lazy objects when creating the Doctrine
+configuration:
+
+    $configuration->enableNativeLazyObjects(true);
+
+This avoids requiring an incompatible Symfony lazy-proxy implementation.
+
+
+7. Migrations
+--------------
+Follow section 3a of ../../install.txt. From the server root run:
+
+    php bin/migrate.php
+
+The release baseline is migrations/Version00000000000001.php. Its SQL
+lives in schema/. Keep both together. Do not run Doctrine directly for
+installation or updates. It would skip release history checks, content
+synchronization and validation. See ../../SERVER-RELEASES.md for the
+upgrade and recovery procedure.
+
+
+8. Security
+-----------
+
+Never commit config/config.inc.php because it contains local database
+credentials. The file is excluded by the project .gitignore. Keep
+config/config.inc.tmpl.php free of real credentials.

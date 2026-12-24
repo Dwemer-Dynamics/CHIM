@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "chim",
+  "version-semver": "4.0.0",
+  "description": "CHIM SKSE notification transport plugin.",
+  "supports": "windows & x64",
+  "builtin-baseline": "c76c06644034521fb761a39f8f52d8e87d1103d5",
+  "dependencies": [
+    {
+      "name": "directxtex",
+      "default-features": false
+    },
+    "directxtk",
+    "rapidcsv",
+    {
+      "name": "spdlog",
+      "features": [
+        "wchar"
+      ]
+    }
+  ]
+}

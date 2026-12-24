@@ -1,0 +1,58 @@
+{#
+  LLM, TTS, STT and ITT connectors: HerikaServer 47eaae92 ui/core/llm_connectors.php, ui/core/tts_connectors.php,
+  ui/stt_connectors.php and ui/itt_connectors.php, rendered in the pilot shell. Page header, .llm-layout/.layout split,
+  sidebar New/Import grid, list column and editor column follow the donor markup; connectors.js fills the list and the
+  editor from /api/v1/edit/<entity>. Saved keys are never sent to the page. Built from layouts/page.twig.
+#}
+{% extends 'layouts/page.twig' %}
+{# All four connector menus share LLM's compact .chim-page-head row; connector-workbench.css owns its spacing. #}
+{% set page = {class: 'connectors-page connectors-' ~ connector_tab, title: connector_title, note: connector_description,
+    head_class: 'cw-page-head', shell: true} %}
+{% block title %}{{ connector_title }} · CHIM{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/connectors.css">
+{% if connector_entity == 'music-connector' %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/music-icons.css">{% endif %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/connector-workbench.css">
+{% if connector_entity == 'stt-connector' %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/stt-connectors.css">
+<script defer src="{{ ui_base_path|e }}/assets/stt-connectors.js"></script>
+{% endif %}
+{% endblock %}
+{% block page_attrs %} data-api-base="{{ api_base_path|e }}"
+     data-ui-base="{{ ui_base_path|e }}" data-entity="{{ connector_entity|e }}" data-tab="{{ connector_tab|e }}"{% endblock %}
+{% block page_body %}
+{% import 'components/ui.twig' as ui %}
+{% set single = connector_entity in ['stt-connector', 'itt-connector', 'music-connector'] %}
+{% set transfer = connector_entity in ['llm-connector', 'tts-connector'] %}
+
+        <div class="{{ connector_entity == 'llm-connector' ? 'llm-layout' : 'layout' }} connector-layout">
+            <div class="{{ connector_entity == 'llm-connector' ? 'llm-left' : 'left-col' }} connector-list-panel">
+                {% if single and connector_entity != 'music-connector' %}<div class="summary-note" data-active-summary>Loading the connector in use…</div>{% endif %}
+                {# STT (connector-presets.js) and Music (music-connectors.js) keep one preset per service instead of New. #}
+                {% if connector_entity not in ['stt-connector', 'music-connector'] %}
+                <div class="btn-row sidebar-action-grid{{ transfer ? '' : ' single-action' }}">
+                    <a class="btn-save" data-new href="{{ ui_base_path|e }}/configuration?tab={{ connector_tab|e }}&amp;new=1">New</a>
+                    {% if transfer %}<button type="button" class="btn-secondary" data-import>Import</button>{% endif %}
+                </div>
+                {% endif %}
+                <p class="connector-transfer-status" data-transfer-status role="status"></p>
+                {% if connector_entity != 'music-connector' %}
+                {{ ui.search({label: 'Search connectors', id: 'connector-search', hidden: {tab: connector_tab}, placeholder: 'Search connectors'}) }}
+                {% endif %}
+                <div class="{{ connector_entity == 'llm-connector' ? 'conn-list' : 'list-wrap' }} connector-list" id="connector-list" aria-busy="true">
+                    {{ ui.loading('Loading connectors…', {class: 'connector-list-status'}) }}
+                </div>
+                <div class="connector-list-foot" data-list-foot></div>
+            </div>
+            <div class="{{ connector_entity == 'llm-connector' ? 'llm-right' : 'right-col' }} connector-editor-panel" id="connector-content">
+                {% if connector_entity == 'music-connector' %}
+                    {% include 'components/music-connector.twig' %}
+                {% else %}
+                    {{ ui.loading('Loading connector…') }}
+                {% endif %}
+            </div>
+        </div>
+{% endblock %}
+{% block scripts %}{% if connector_entity == 'music-connector' %}
+<script src="{{ ui_base_path|e }}/assets/music-connectors.js"></script>
+{% else %}<script src="{{ ui_base_path|e }}/assets/connector-csv.js"></script>{% if connector_entity == 'llm-connector' %}<script src="{{ ui_base_path|e }}/assets/llm-model-catalog.js"></script><script src="{{ ui_base_path|e }}/assets/connector-health.js"></script><script src="{{ ui_base_path|e }}/assets/llm-connector-test.js"></script>{% endif %}{% if connector_entity == 'stt-connector' %}<script src="{{ ui_base_path|e }}/assets/connector-presets.js"></script>{% endif %}<script src="{{ ui_base_path|e }}/assets/connectors.js"></script><script src="{{ ui_base_path|e }}/assets/connector-workbench.js"></script>{% endif %}{% endblock %}

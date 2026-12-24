@@ -1,0 +1,17 @@
+/* chim's top bar on a plugin's own web page (components/plugin-nav.twig). The page keeps its own
+   styles, so only the bar's wrapper is set here: it stays at the top while the page scrolls, on the shells' panorama.
+   top-nav.css styles the bar itself; tokens.css only defines --chim-* values. */
+.chim-plugin-nav.chim-navbar-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    line-height: 1;
+    text-align: left;
+}
+.chim-plugin-nav.chim-navbar-wrapper *,
+.chim-plugin-nav.chim-navbar-wrapper *::before,
+.chim-plugin-nav.chim-navbar-wrapper *::after { box-sizing: border-box; }
+.chim-plugin-nav a { text-decoration: none; }

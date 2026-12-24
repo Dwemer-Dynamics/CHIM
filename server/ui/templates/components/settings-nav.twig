@@ -1,0 +1,27 @@
+{#
+  Settings shares the Roleplay row's tab styling. Keep one scrolling strip for all groups on phones so
+  top-nav.js can center the current page, and keep the search button outside that strip.
+  The Global categories keep data-settings-section, so on the Settings page settings.js switches them in place and
+  marks the active one; settings-page.js guards the other links while the editor holds unsaved changes.
+#}
+{% set nav_current = nav_current|default(null) %}
+<nav class="chim-settings-nav config-navigation chim-subnav" aria-label="Settings pages">
+    <div class="chim-settings-nav-groups">
+{% for section in nav.chim|filter(section => section.menu == 'settings') %}
+        <section class="chim-settings-nav-group tab-group" aria-label="{{ section.label|e }}">
+            <span class="chim-settings-nav-head tab-group-label" aria-hidden="true">{{ section.label }}</span>
+            <ul>
+{% for item in section.items %}
+{% set on = item.key == nav_current %}
+                <li><a class="chim-settings-nav-link tab-button{{ on ? ' active' : '' }}" href="{{ (ui_base_path ~ item.href)|e }}"
+                    {%- if item.settings_section|default(false) %} data-settings-section="{{ item.key|e }}"{% endif %}
+                    {%- if on %} aria-current="page"{% endif %}><span class="chim-settings-nav-icon tab-icon" aria-hidden="true">{{ item.icon }}</span><span class="tab-label">{{ item.label }}</span></a></li>
+{% endfor %}
+            </ul>
+        </section>
+{% endfor %}
+    </div>
+    <button type="button" class="chim-settings-nav-search tab-button" data-chim-search-open aria-label="Search (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">
+        <span class="tab-icon" aria-hidden="true">🔎</span><span class="chim-settings-nav-search-text">Search</span><kbd>Ctrl K</kbd>
+    </button>
+</nav>

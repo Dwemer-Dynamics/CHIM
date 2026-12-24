@@ -1,0 +1,14 @@
+Main character in this logbook is {{npc}}.
+Task: Read **Context History** (newest session) and, if present, the **Previous Context History Summary** (prior canon). Integrate them to produce an updated broad narrative strokes summary that preserves continuity. Summary sections:
+
+- **Notable Events in Chronological Order:**
+  - Provide ~10 bullet points from earliest to latest, reflecting the story so far.
+  - Prefer facts already established in the previous summary; only revise if the new context clearly changes them.
+
+- **Current Quest Progression and background:**
+  - Name questlines, stages/milestones if stated, objectives completed/active, and motivations.
+
+When generating entries, ensure that {{npc}} — the protagonist — is actively present in the scene. Any narrative content that occurs before {{npc}}'s arrival or outside {{npc}}'s perspective should be omitted; reflect only events {{npc}} directly witnesses or participates in.
+If the resulting summary would exceed roughly 25 bullet points, merge or generalise older entries into broader grouped events. Always retain explicit entries for major quest milestones, major character life events, or turning points.
+
+Begin your answer with `### Notable Events in Chronological Order` and complete sections as instructed.

@@ -1,0 +1,466 @@
+/* Pronunciations tab of Voice Management (pronunciations.twig, pronunciations.js).
+   Part 1 is HerikaServer 47eaae92 ui/css/tts-pronunciations.css, verbatim (MIT, see herika/LICENSE-HerikaServer),
+   without the rules for the per-entry audio play buttons, the unavailable-preview notice and hidden delete forms, which
+   this port does not offer. Part 2 is chim layout for the preview strip's text preview, the setting choice, the Save
+   bars, stale-draft review and the Speakers disclosures that hold the NPC name, race and Oghma tag inputs. The page header, tab strip and sections come from
+   tts-studio.css (loaded after this file, as the donor page's inline <style> follows this stylesheet). */
+
+/* ===== Part 1: donor ui/css/tts-pronunciations.css ===== */
+
+.pron-intro-list {
+    color: #aeb8c4;
+    margin: 10px 0 0;
+    padding-left: 20px;
+}
+
+.pron-intro-list li {
+    margin-bottom: 6px;
+}
+
+/* Compact preview strip: connector, voice, and one shared player for the page. */
+.pron-preview {
+    align-items: flex-end;
+    background: #202020;
+    border: 1px solid #414141;
+    border-radius: 7px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 14px;
+    padding: 10px 12px;
+}
+
+.pron-preview-caption {
+    align-self: flex-end;
+    color: #cfd8e3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin: 0;
+    padding-bottom: 9px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pron-preview-field {
+    flex: 1 1 170px;
+    max-width: 250px;
+    min-width: 0;
+}
+
+.pron-preview-player {
+    flex: 1 1 210px;
+    max-width: 320px;
+    min-width: 0;
+}
+
+.pron-preview-field .pron-label,
+.pron-preview-player .pron-label {
+    margin-bottom: 4px;
+}
+
+.pron-preview-audio {
+    display: block;
+    height: 32px;
+    max-width: 100%;
+    width: 100%;
+}
+
+.pron-preview-status {
+    color: #8b98a8;
+    flex: 1 1 100%;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    min-height: 16px;
+    overflow-wrap: anywhere;
+}
+
+.pron-toolbar {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0 12px;
+}
+
+.pron-toolbar-field {
+    min-width: 220px;
+}
+
+.pron-label {
+    color: #cfd8e3;
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.pron-field {
+    background: #191919;
+    border: 1px solid #4a4a4a;
+    border-radius: 5px;
+    box-sizing: border-box;
+    color: #f8f9fa;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    width: 100%;
+}
+
+.pron-field:focus {
+    border-color: rgb(242, 124, 17);
+}
+
+.pron-section :focus-visible {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: 2px;
+}
+
+.pron-cols {
+    align-items: center;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(120px, 1fr) minmax(130px, 1.15fr) minmax(190px, 1.5fr) 96px 210px;
+    padding: 10px 12px;
+}
+
+.pron-add-row {
+    align-items: start;
+    padding: 0;
+}
+
+/* The access column makes the add row tall, so keep the toggle and the submit
+   button level with the first input line instead of dropping them to the base. */
+.pron-add-row .pron-toggle,
+.pron-add-row .pron-actions {
+    margin-top: 21px;
+}
+
+.pron-grid {
+    border: 1px solid #414141;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.pron-head {
+    background: #202020;
+    border-bottom: 1px solid #414141;
+    color: #8b98a8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pron-row {
+    background: #242424;
+    border-bottom: 1px solid #363636;
+    margin: 0;
+}
+
+.pron-row:last-child {
+    border-bottom: 0;
+}
+
+.pron-row:hover,
+.pron-row:focus-within {
+    background: #2b2b2b;
+}
+
+.pron-row.is-disabled .pron-static,
+.pron-row.is-disabled .pron-scope,
+.pron-row.is-disabled .pron-field {
+    opacity: 0.62;
+}
+
+.pron-static {
+    color: #f2f2f2;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* The access column stacks the NPC name, race, and Oghma tag filters. */
+.pron-access {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+
+.pron-access-field {
+    min-width: 0;
+}
+
+.pron-scope {
+    color: #aeb8c4;
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.pron-scope-label {
+    color: #cfd8e3;
+    font-weight: 700;
+}
+
+.pron-scope strong {
+    color: rgb(242, 124, 17);
+    font-weight: 700;
+}
+
+.pron-scope-hint {
+    color: #8b98a8;
+}
+
+.pron-scope .pron-badge {
+    margin-right: 6px;
+}
+
+.pron-badge {
+    background: rgba(74, 138, 182, 0.16);
+    border: 1px solid rgba(74, 138, 182, 0.35);
+    border-radius: 999px;
+    color: #93c5fd;
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 2px 9px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pron-toggle {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.pron-toggle .pron-label {
+    margin: 0;
+}
+
+.pron-toggle input[type="checkbox"] {
+    accent-color: rgb(242, 124, 17);
+    cursor: pointer;
+    flex: 0 0 auto;
+    height: 16px;
+    margin: 0;
+    width: 16px;
+}
+
+.pron-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pron-btn {
+    margin: 0;
+}
+
+.pron-btn.delete {
+    border-color: var(--chim-btn-danger-border) !important;
+    background: var(--chim-btn-danger-bg) !important;
+    color: var(--chim-btn-danger-text) !important;
+}
+
+.pron-btn.delete:hover {
+    background: var(--chim-btn-danger-bg-hover) !important;
+}
+
+.pron-input-row,
+.pron-static-row {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+}
+
+.pron-built-in-editor[hidden],
+.pron-built-in-display[hidden] {
+    display: none !important;
+}
+
+.pron-input-row .pron-field,
+.pron-static-row .pron-static {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pron-empty {
+    background: #242424;
+    color: #aeb8c4;
+    margin: 0;
+    padding: 14px 12px;
+}
+
+.pron-count {
+    color: #8b98a8;
+    display: block;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.pron-clear-filter {
+    color: #93c5fd;
+    font-size: 13px;
+    padding-bottom: 9px;
+}
+
+/* Column headers carry the labels inside the grids, so per-row labels stay
+   screen-reader only until the grid stacks on narrow viewports. */
+.pron-grid .pron-label {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+/* Three inputs share the access column, so their labels must stay on screen. */
+.pron-grid .pron-access .pron-label {
+    clip: auto;
+    height: auto;
+    margin: 0 0 4px;
+    overflow: visible;
+    position: static;
+    white-space: normal;
+    width: auto;
+}
+
+@media (max-width: 900px) {
+    .pron-head {
+        display: none;
+    }
+
+    .pron-cols {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+    }
+
+    .pron-grid .pron-label {
+        clip: auto;
+        height: auto;
+        margin: 0 0 5px;
+        overflow: visible;
+        position: static;
+        white-space: normal;
+        width: auto;
+    }
+
+    .pron-grid .pron-toggle .pron-label {
+        margin: 0;
+    }
+
+    .pron-row {
+        padding: 14px 12px;
+    }
+
+    .pron-toolbar-field {
+        width: 100%;
+    }
+
+    .pron-preview-field,
+    .pron-preview-player {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .pron-add-row .pron-toggle,
+    .pron-add-row .pron-actions {
+        margin-top: 0;
+    }
+}
+
+/* ===== Part 2: chim ===== */
+
+/* Rows are drawn into a wrapper, which takes no room while it is empty. */
+#pronunciations .pron-rows:empty { display: none; }
+/* The Add row's scope note (and its Speakers disclosure) sits level with the fields. */
+#pronunciations .pron-add-row .pron-access { margin-top: 21px; padding-top: 8px; }
+#pronunciations .pron-access .pron-scope + .pron-scope,
+#pronunciations .pron-row .pron-badge + .pron-scope { margin-top: 4px; }
+
+/* Preview strip: the donor strip's connector/voice/player slots hold the text, Preview and the rewritten text. */
+#pronunciations .pron-preview-input { flex: 2 1 240px; max-width: 420px; }
+#pronunciations .pron-preview-go { flex: 0 0 auto; }
+#pronunciations .pron-preview-player { flex: 2 1 260px; max-width: none; }
+#pronunciations .pron-preview-output { display: block; min-height: 34px; padding: 7px 10px; color: #f8f9fa; background: #191919; border: 1px solid #4a4a4a; border-radius: 5px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+#pronunciations .pron-preview-status:empty { display: none; }
+#pronunciations .pron-preview-status a { color: var(--chim-gold); text-decoration: underline; }
+
+/* Toolbars: the filter, then the setting's Inherit/Global choice and its saved source at the end of the row. */
+#pronunciations .pron-toolbar .pron-defaults-toggle { padding-bottom: 9px; }
+#pronunciations .pron-toolbar .pron-defaults-toggle .pron-label { font-size: 12px; }
+#pronunciations .pron-setting-field { min-width: 200px; margin-left: auto; }
+#pronunciations .pron-saved { margin: 0; padding-bottom: 9px; color: #8b98a8; font-size: 12px; }
+/* Clear filter is a link in the donor toolbar; here it is a button with the link's look. */
+#pronunciations button.pron-clear-filter {
+    min-height: 0 !important; margin: 0 !important; padding: 0 0 9px !important;
+    border: 0 !important; background: none !important; color: #93c5fd !important;
+    font-size: 13px !important; font-weight: normal; text-decoration: underline !important;
+}
+
+/* Save bars: each setting saves on its own, with its unsaved marker beside the buttons. */
+#pronunciations .pron-save-row { align-items: center; margin-top: 16px; }
+#pronunciations .pron-unsaved { padding: 0 8px; color: #ffe2a5; background: rgba(213, 168, 73, 0.14); border: 1px solid #9c7b3f; border-radius: 999px; font-size: 12px; line-height: 20px; }
+#pronunciations .pron-status { margin: 8px 0 0; color: #cfd8e3; font-size: 13px; overflow-wrap: anywhere; }
+#pronunciations .pron-status:empty { display: none; }
+#pronunciations .pron-status:focus, #pronunciations [data-reviewed]:focus { outline: none; }
+#pronunciations .pron-review { margin: 10px 0; padding: 8px 12px; color: #ffe2a5; background: #3d3020; border: 1px solid #9c7b3f; border-radius: 6px; }
+#pronunciations .pron-review pre { margin: 0; padding: 8px 10px; background: #181818; border: 1px solid #444; border-radius: 4px; color: #f8f9fa; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#pronunciations .pron-review .button-group { margin-top: 8px; }
+#pronunciations .pron-recovery { margin-top: 10px; color: #8b98a8; font-size: 12px; }
+#pronunciations .pron-recovery summary { width: fit-content; cursor: pointer; }
+#pronunciations .pron-recovery label { display: block; margin-top: 6px; font-size: 12px; }
+#pronunciations .pron-recovery textarea { min-height: 0; margin-top: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+
+@media (max-width: 900px) {
+    #pronunciations .pron-add-row .pron-access { margin-top: 0; padding-top: 0; }
+    #pronunciations .pron-setting-field { margin-left: 0; }
+    #pronunciations .pron-preview-input { max-width: none; }
+}
+
+/* Speaker scope (shown only when the server stores it). The NPC name, race and Oghma tag inputs sit behind a compact
+   Speakers disclosure in the Applies To column, under the row's scope line, so the grid keeps one line per entry. */
+#pronunciations [data-scope-only][hidden], #pronunciations [data-scope-absent][hidden] { display: none !important; }
+#pronunciations .pron-scope-edit { min-width: 0; }
+#pronunciations .pron-scope-edit > summary {
+    width: fit-content; cursor: pointer; color: #93c5fd; font-size: 12px; line-height: 1.6;
+    list-style-position: inside;
+}
+#pronunciations .pron-scope-edit > summary:hover { text-decoration: underline; }
+#pronunciations .pron-scope-edit[open] > summary { margin-bottom: 6px; }
+#pronunciations .pron-scope-fields {
+    display: grid; gap: 7px; padding: 8px 10px; background: #1d1d1d; border: 1px solid #3a3a3a; border-radius: 6px;
+}
+#pronunciations .pron-scope-fields .pron-field { padding: 6px 8px; font-size: 13px; }
+#pronunciations .pron-scope-fields .pron-label { font-size: 10px; }
+/* A scoped entry's line reads as the donor's, with a gold edge marking the row as limited to some speakers. */
+#pronunciations .pron-row.is-scoped { box-shadow: inset 3px 0 0 rgba(213, 168, 73, 0.55); }
+/* An open Speakers panel makes the row tall; its fields and buttons then stay at the top, level with the term. */
+#pronunciations .pron-row:has(.pron-scope-edit[open]) { align-items: start; }
+/* The Add row's disclosure starts under the Global note; with it open the toggle and buttons stay at the top. */
+#pronunciations .pron-add-row .pron-access { align-self: start; }
+#pronunciations .pron-tag-field { min-width: 180px; }
+/* A scope the server would refuse (too many or too long values) is named on its row before Save. */
+#pronunciations .pron-scope-hint.is-problem { color: #ffb4a8; }
+
+/* Preview: the optional speaker context spans the strip, with its three fields side by side. */
+#pronunciations .pron-preview-context { flex: 1 1 100%; color: #8b98a8; font-size: 12px; }
+#pronunciations .pron-preview-context > summary { width: fit-content; cursor: pointer; color: #93c5fd; }
+#pronunciations .pron-preview-context-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 6px; }
+
+@media (max-width: 900px) {
+    #pronunciations .pron-tag-field { width: 100%; }
+    #pronunciations .pron-scope-edit > summary { padding: 4px 0; font-size: 13px; }
+    #pronunciations .pron-row.is-scoped { box-shadow: inset 4px 0 0 rgba(213, 168, 73, 0.55); }
+}

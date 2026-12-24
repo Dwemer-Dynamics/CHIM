@@ -1,0 +1,16 @@
+{
+  "id": "broken",
+  "name": "Test broken",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "php": ">=8.3",
+  "entry": "ExtFixtures\\Broken\\BrokenPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Broken\\": "src/"
+    }
+  },
+  "hooks": [
+    "tts.text"
+  ]
+}

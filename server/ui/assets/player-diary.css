@@ -1,0 +1,219 @@
+/* Diary card (player-diary.js) on the Player page. It follows player.css: a plain .panel card, small muted notes and
+   the shell's own field and button colours. Switches and permission on the left, writing and entries on the right.
+   Every rule is scoped to .player-diary. */
+.player-diary .player-diary-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    align-items: start;
+}
+
+.player-diary .player-diary-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.player-diary fieldset,
+.player-diary .player-diary-part {
+    margin: 0;
+    padding: 9px 12px 10px;
+    border: 1px solid var(--chim-border);
+    border-radius: 6px;
+}
+
+.player-diary .player-diary-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.player-diary h3 {
+    margin: 0 0 6px;
+    color: var(--chim-text);
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.player-diary fieldset > p,
+.player-diary .player-diary-part > p,
+.player-diary .player-diary-preview > p {
+    margin: 4px 0;
+    font-size: .82rem;
+    line-height: 1.4;
+}
+
+.player-diary .player-diary-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
+.player-diary label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.player-diary .player-diary-preview label.checkbox {
+    margin: 8px 0 0;
+}
+
+.player-diary label.checkbox:has(input:disabled) {
+    color: var(--chim-text-muted);
+}
+
+.player-diary .form-actions {
+    gap: 6px;
+    margin: 8px 0 0;
+}
+
+.player-diary .form-actions button {
+    margin: 0 !important;
+}
+
+.player-diary .form-actions > span {
+    font-size: .8rem;
+}
+
+.player-diary .player-diary-state {
+    margin: 0;
+    font-size: .86rem;
+}
+
+.player-diary .player-diary-part-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.player-diary .player-diary-more > summary {
+    margin: 2px 0;
+    color: var(--chim-text-muted);
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+/* Shared rows such as .form-actions set their own display, which would otherwise show a hidden row. */
+.player-diary [hidden],
+.player-diary p[role="status"]:empty,
+.player-diary span[role="status"]:empty {
+    display: none !important;
+}
+
+.player-diary [tabindex="-1"]:focus {
+    outline: none;
+}
+
+.player-diary [tabindex="-1"]:focus-visible {
+    outline: 2px solid var(--chim-accent-bright);
+    outline-offset: 2px;
+}
+
+.player-diary .player-diary-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 4px 0 8px;
+    font-size: .84rem;
+}
+
+.player-diary .player-diary-facts dt {
+    color: var(--chim-text-muted);
+}
+
+.player-diary .player-diary-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.player-diary .player-diary-facts ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.player-diary .player-diary-entries {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.player-diary .player-diary-entries li {
+    padding: 6px 0;
+    border-top: 1px solid var(--chim-border);
+}
+
+.player-diary .player-diary-entries li:first-child {
+    border-top: none;
+}
+
+.player-diary .player-diary-entry-meta {
+    margin: 0 0 2px;
+    font-size: .76rem;
+}
+
+/* Entry text is stored provider output shown as plain text: keep its line breaks and wrap long words. */
+.player-diary .player-diary-entry-text {
+    margin: 0;
+    font-size: .86rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+/* Preview contents are exactly what would be sent, shown as plain text with their line breaks kept. */
+.player-diary .player-diary-preview {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--chim-border-soft);
+}
+
+.player-diary .player-diary-text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.player-diary .player-diary-lines {
+    max-height: 20rem;
+    margin: 4px 0 0;
+    padding-left: 1.6rem;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.player-diary .player-diary-lines:focus-visible {
+    outline: 2px solid var(--chim-accent-bright);
+    outline-offset: 2px;
+}
+
+.player-diary .player-diary-lines li + li {
+    margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+    .player-diary .player-diary-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .player-diary .player-diary-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .player-diary .player-diary-facts dd {
+        margin-bottom: 4px;
+    }
+}

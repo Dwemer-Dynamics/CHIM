@@ -1,0 +1,517 @@
+/* Oghma Infinium: the inline <style> of HerikaServer 47eaae92 ui/oghma_upload.php (MIT, see herika/LICENSE-HerikaServer),
+   scoped to .knowledge-page because the page shares one document with the hub instead of living in an iframe.
+   The donor `main` rule is the .herika-embed-main box. main.css, chim-theme.css and the MagicCards face come from the shell.
+   Marked "chim:" where CHIM adds or changes something. */
+/* chim: the page head, the Batch Upload / Database Management cards and the database heading are the shared library
+   shell (library-page.twig, .chim-library-page in herika/shell-pilot.css), on the Authored Transfers view too; this file
+   styles what is inside them. The Factory Catalog view keeps the embed padding below and its own narrow column. */
+
+/* chim: replaces the donor tab strip; a plain link under Database Management opens the authored-only list. */
+.knowledge-page .oghma-custom-link { margin: 14px 0 0; }
+.knowledge-page .content-section label,
+.knowledge-page .oghma-upload-label {
+    display: block;
+    font-size: 13px;
+    color: rgb(242, 124, 17);
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-top: 14px;
+}
+.knowledge-page .content-section label:first-of-type, .knowledge-page .oghma-upload-label { margin-top: 0; }
+.knowledge-page .content-section input[type="text"],
+.knowledge-page .content-section input[type="file"],
+.knowledge-page .content-section select,
+.knowledge-page .content-section textarea {
+    background-color: rgba(26, 26, 26, 0.8);
+    color: #e9efff;
+    border: 1px solid #3a3a3a;
+    padding: 10px 12px;
+    border-radius: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+.knowledge-page .content-section input:focus,
+.knowledge-page .content-section textarea:focus { border-color: rgba(242, 124, 17, 0.5); outline: none; box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.1); }
+.knowledge-page .content-section p { color: #aaa; font-size: 0.95em; line-height: 1.5; margin: 8px 0; }
+.knowledge-page code {
+    background: rgba(26, 26, 26, 0.8);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #ffeb3b;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    overflow-wrap: break-word;
+}
+.knowledge-page .button-group { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+
+/* chim: the donor's 32px ui/images/oghma_infinium.png is not shipped with chim; the hub's tab glyph stands in at the same size. */
+
+.knowledge-page .header-note {
+    max-width: 720px;
+    margin: 12px auto 0;
+    padding: 8px 12px;
+    text-align: left;
+    background: rgba(26, 26, 26, 0.6);
+    border: 1px solid #3a3a3a;
+    border-left: 3px solid rgb(242, 124, 17);
+    border-radius: 4px;
+}
+.knowledge-page .header-note > summary { cursor: pointer; color: rgb(242, 124, 17); font-size: 0.95em; }
+.knowledge-page .header-note > summary:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+.knowledge-page .header-note p { margin: 8px 0 0; }
+
+/* Entries: the category and sort filters, Add New Entry and search share the library toolbar in herika/shell-pilot.css
+   (including the exact-name category field used when /oghma-catalog/status cannot list categories). */
+.knowledge-page [data-category-pending] { padding: 8px 4px; }
+
+
+.knowledge-page .table-container table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+/* The donor theme clips tables (overflow: hidden), which disables sticky cells; the header and the row action need it. */
+/* 1080px fits every column inside the 1440px desktop frame, so the sticky Actions cell never covers Tags. */
+.knowledge-page .table-container table.oghma-entries { min-width: 1080px; overflow: visible; }
+.knowledge-page .table-container th {
+    position: sticky;
+    top: -12px;
+    z-index: 3;
+    text-align: left;
+}
+.knowledge-page .table-container td {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    white-space: pre-line;
+}
+.knowledge-page .table-container tr:hover td { background: rgba(242, 124, 17, 0.05); }
+.knowledge-page .oghma-entries th:nth-child(1), .knowledge-page .oghma-entries td:nth-child(1) { width: 10%; }
+.knowledge-page .oghma-entries th:nth-child(2), .knowledge-page .oghma-entries td:nth-child(2) { width: 8%; }
+.knowledge-page .oghma-entries th:nth-child(3), .knowledge-page .oghma-entries td:nth-child(3) { width: 18%; }
+.knowledge-page .oghma-entries th:nth-child(4), .knowledge-page .oghma-entries td:nth-child(4) { width: 8%; }
+.knowledge-page .oghma-entries th:nth-child(5), .knowledge-page .oghma-entries td:nth-child(5) { width: 17%; }
+.knowledge-page .oghma-entries th:nth-child(6), .knowledge-page .oghma-entries td:nth-child(6) { width: 8%; }
+/* Tags: wide enough for one long name per line, so commas never wrap to the start of a line. */
+.knowledge-page .oghma-entries th:nth-child(7), .knowledge-page .oghma-entries td:nth-child(7) { width: 11%; }
+.knowledge-page .oghma-entries th:nth-child(8), .knowledge-page .oghma-entries td:nth-child(8) { width: 7%; }
+.knowledge-page .oghma-entries th:nth-child(9), .knowledge-page .oghma-entries td:nth-child(9) { width: 6%; }
+.knowledge-page .oghma-entries th:nth-child(10), .knowledge-page .oghma-entries td:nth-child(10) { width: 7%; }
+/* chim: the authored list has seven columns (no Aliases/Tags/Category); Kind sits where Aliases does. */
+.knowledge-page .oghma-entries--authored th:nth-child(1), .knowledge-page .oghma-entries--authored td:nth-child(1) { width: 12%; }
+.knowledge-page .oghma-entries--authored th:nth-child(2), .knowledge-page .oghma-entries--authored td:nth-child(2) { width: 10%; }
+.knowledge-page .oghma-entries--authored th:nth-child(3), .knowledge-page .oghma-entries--authored td:nth-child(3) { width: 27%; }
+.knowledge-page .oghma-entries--authored th:nth-child(4), .knowledge-page .oghma-entries--authored td:nth-child(4) { width: 10%; }
+.knowledge-page .oghma-entries--authored th:nth-child(5), .knowledge-page .oghma-entries--authored td:nth-child(5) { width: 25%; }
+.knowledge-page .oghma-entries--authored th:nth-child(6), .knowledge-page .oghma-entries--authored td:nth-child(6) { width: 10%; }
+.knowledge-page .oghma-entries--authored th:nth-child(7), .knowledge-page .oghma-entries--authored td:nth-child(7) { width: 6%; }
+.knowledge-page .table-container .oghma-entries th:last-child,
+.knowledge-page .table-container .oghma-entries td:last-child { position: sticky; right: 0; z-index: 2; background: #222; box-shadow: -2px 0 0 #4a4a4a; white-space: nowrap; }
+.knowledge-page .table-container .oghma-entries th:last-child { z-index: 4; }
+.knowledge-page .table-container .oghma-entries tr:hover td:last-child { background: #2a2520; }
+.knowledge-page .oghma-class-cell { font-size: 1.5em; line-height: 1.4; white-space: normal; }
+.knowledge-page .oghma-class { display: inline-block; background: rgba(242, 124, 17, 0.2); color: rgb(242, 124, 17); padding: 3px 8px; margin: 2px; border-radius: 4px; font-size: 0.85em; font-weight: 500; }
+.knowledge-page .oghma-class-basic { background: rgba(242, 124, 17, 0.15); font-weight: 400; }
+.knowledge-page .oghma-muted { color: #888; font-style: italic; }
+.knowledge-page .oghma-none { color: #888; }
+/* chim: a list that could not be read again after a save keeps its rows and says so above them. */
+.knowledge-page .knowledge-list-error { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid rgba(255,107,107,.55); border-radius: 6px; background: rgba(255,107,107,.08); }
+.knowledge-page .knowledge-list-error p { margin: 0; flex: 1 1 280px; }
+
+.knowledge-page .toast-notification { white-space: pre-line; }
+
+/* Edit / Add New Oghma Entry. The donor .modal-backdrop covered only its iframe; the native dialog here is placed over the
+   same content frame (knowledge.js sizes it), so the hub stays visible above it and the dialog keeps focus and Escape. */
+dialog.oghma-modal {
+    position: fixed;
+    margin: 0;
+    padding: 20px 0;
+    border: 0;
+    border-radius: 8px;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    color: var(--chim-text, #e9efff);
+}
+dialog.oghma-modal::backdrop { background: transparent; }
+/* The dialog element is a see-through layer over the page; the shared orange frame (page-shell.css) belongs on the visible box. */
+body dialog.oghma-modal[open] { border: 0 !important; }
+body dialog.oghma-modal .modal-container { border: 1px solid var(--chim-accent, #f27c11) !important; }
+dialog.oghma-modal .modal-container {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 40px auto 24px auto;
+    max-width: 800px;
+    width: 90%;
+    padding: 30px;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.98), rgba(34, 34, 34, 0.98));
+    border-radius: 12px;
+    border: 1px solid #3a3a3a;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+/* Phone width: the dialog fills the screen with a small margin, as on Locations. */
+@media (max-width: 600px) { dialog.oghma-modal .modal-container { width: auto; margin: 12px; padding: 14px; } }
+dialog.oghma-modal .modal-header { display: block; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--chim-border-soft, #343434); background: transparent !important; }
+/* The title row is the shared .chim-dialog-head (page-shell.css); only its spacing inside this header is set here. */
+dialog.oghma-modal .modal-header .chim-dialog-head { margin: 0; padding: 0; border: 0; }
+dialog.oghma-modal .chim-dialog-head .modal-title { color: var(--chim-accent, #f27c11) !important; }
+dialog.oghma-modal .modal-title:focus { outline: none; }
+dialog.oghma-modal .modal-subtitle { margin: 6px 0 0; color: #b8b8b8; font-size: 12.5px; line-height: 1.4; }
+dialog.oghma-modal .modal-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(242, 124, 17, 0.35);
+    border-left: 3px solid rgb(242, 124, 17);
+    border-radius: 8px;
+    background: rgba(242, 124, 17, 0.08);
+    color: #d8d8d8;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+dialog.oghma-modal .modal-notice strong { color: rgb(242, 124, 17); }
+dialog.oghma-modal .modal-notice p { margin: 6px 0 0; }
+dialog.oghma-modal .modal-notice-icon { flex: 0 0 auto; font-size: 15px; line-height: 1.3; }
+dialog.oghma-modal .modal-body { max-height: calc(var(--frame-height, 100vh) - 240px); min-height: 160px; overflow-y: auto; padding: 8px 8px 0 0; }
+dialog.oghma-modal .modal-body label { display: block; margin-top: 16px; color: rgb(242, 124, 17); font-weight: 600; font-size: 13px; }
+dialog.oghma-modal .modal-body label:first-of-type { margin-top: 0; }
+dialog.oghma-modal .modal-body small { display: block; color: #999; margin-bottom: 6px; font-size: 12px; line-height: 1.4; }
+dialog.oghma-modal .modal-body input[type="text"],
+dialog.oghma-modal .modal-body input[type="number"],
+dialog.oghma-modal .modal-body textarea {
+    width: 100%;
+    margin-bottom: 12px;
+    background-color: rgba(26, 26, 26, 0.8);
+    color: #e9efff;
+    border: 1px solid #3a3a3a;
+    padding: 10px 12px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+dialog.oghma-modal .modal-body input:focus,
+dialog.oghma-modal .modal-body textarea:focus { border-color: rgba(242, 124, 17, 0.5); outline: none; box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.1); }
+dialog.oghma-modal .modal-body input.is-readonly { background-color: rgba(20, 20, 20, 0.85); color: #bdbdbd; border-style: dashed; cursor: default; }
+/* chim: the supplied text an addition is appended to, shown read-only above the field that adds to it. */
+dialog.oghma-modal .oghma-supplied { margin: 0 0 8px; padding: 8px 12px; border: 1px dashed #3a3a3a; border-radius: 6px; background: rgba(20, 20, 20, 0.85); color: #bdbdbd; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow-y: auto; }
+dialog.oghma-modal .oghma-status { margin: 8px 0 0; color: #d8d8d8; }
+dialog.oghma-modal .oghma-status[role="alert"] { color: #ffb5a5; }
+dialog.oghma-modal .modal-footer {
+    position: sticky;
+    bottom: 0;
+    /* The shared .chim-dialog-foot: the dialog's own surface, no band, only the rule above it. */
+    background: var(--chim-surface-1, #232323) !important;
+    padding: 12px 0 0;
+    margin: 14px 0 0;
+    border-top: 1px solid var(--chim-border-soft, #343434);
+    /* Paint over the few pixels the scroll area can show below the stuck footer (section borders peeked out there). */
+    box-shadow: 0 16px 0 var(--chim-surface-1, #232323);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+dialog.oghma-modal .modal-footer-note { margin: 0 auto 0 0; align-self: center; max-width: 55%; color: #999; font-size: 12px; line-height: 1.4; }
+dialog.oghma-modal [hidden] { display: none !important; }
+
+/* Factory catalog sync: donor ui/oghma_reset.php inline <style> (.wrap, .panel, .danger, .error). */
+.oghma-catalog-page .wrap { color: #eee; font-family: Arial, sans-serif; }
+.oghma-catalog-page .panel { background: #242424; border: 1px solid #444; border-radius: 10px; padding: 16px; margin: 12px 0; }
+.oghma-catalog-page .panel h2 { font-family: Arial, sans-serif; font-size: 1.05em; color: var(--chim-accent, #f27c11); word-spacing: normal; margin: 4px 0 6px; }
+.oghma-catalog-page .danger { border-color: #9f5537; }
+.oghma-catalog-page .error, .oghma-catalog-page [role="alert"] { color: #ff8f8f; }
+.oghma-catalog-page .actions, .oghma-catalog-page .knowledge-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.oghma-catalog-page code, .oghma-catalog-page dd { overflow-wrap: anywhere; }
+.oghma-catalog-page .wrap { font-size: 1.15rem; line-height: 1.5; }
+/* The donor printed each fact as "<strong>Label:</strong> value<br>"; the status list reads the same way. */
+.oghma-catalog-page dl { display: block; margin: 8px 0; line-height: 1.5; font-size: .95rem; }
+.oghma-catalog-page dt { display: inline; font-weight: bold; }
+.oghma-catalog-page dt::after { content: ':'; }
+.oghma-catalog-page dd { display: inline; margin: 0 0 0 0.3em; }
+.oghma-catalog-page dd::after { content: '\A'; white-space: pre; }
+.oghma-catalog-page [data-collisions] li { margin: 8px 0; }
+.oghma-catalog-page input[type="checkbox"] { width: auto; margin-right: 6px; }
+.oghma-catalog-page form[data-sync] { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+
+/* Authored transfers: the shared library card grid, with the reviewed write below it. */
+.oghma-authored-page .oghma-notice, .oghma-authored-page .oghma-alert { margin: 0 0 14px; padding: 10px 14px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(26, 26, 26, 0.6); }
+.oghma-authored-page .oghma-notice:empty { display: none; }
+/* The list heading takes focus from an #entries link; only keyboard focus draws the ring. */
+.knowledge-page .chim-library-database-title:focus:not(:focus-visible) { outline: none; }
+/* A #entries link lands focus on the list heading; that landing is not a keyboard stop, so it draws no ring. */
+.knowledge-page .chim-library-database-title[tabindex="-1"]:focus { outline: none; }
+/* The sync confirmation is a sentence, not a label. */
+.oghma-catalog-page [data-sync] label { text-transform: none; }
+.oghma-authored-page .oghma-notice[role="alert"], .oghma-authored-page .oghma-alert { border-color: rgba(255, 107, 107, 0.55); color: #ffb5a5; }
+.oghma-authored-page .header-note { max-width: none; margin-top: 14px; }
+.oghma-authored-page .header-note label { margin-top: 12px; }
+.oghma-authored-page [data-authored-review] .panel {
+    margin-bottom: 30px;
+    padding: 22px;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+}
+.oghma-authored-page [data-authored-review] h2 { font-family: 'MagicCards', serif; color: rgb(242, 124, 17); word-spacing: 6px; font-size: 1.35em; padding-bottom: 12px; border-bottom: 1px solid rgba(242, 124, 17, 0.2); }
+.oghma-authored-page [data-authored-review] p, .oghma-authored-page [data-authored-review] li { overflow-wrap: anywhere; }
+.oghma-authored-page pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #d0d0d0; }
+.oghma-authored-page .knowledge-toolbar, .oghma-authored-page [data-apply-form], .oghma-authored-page [data-legacy-native-form] { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.oghma-authored-page input[type="checkbox"] { width: auto; margin-right: 6px; }
+.oghma-authored-page [data-authored-rows] > li, .oghma-authored-page [data-legacy-rows] > li { margin: 10px 0; }
+.oghma-authored-page [data-authored-rows] details, .oghma-authored-page [data-legacy-rows] details { border: 1px solid #555; border-radius: 6px; padding: 10px; }
+
+@media (max-width: 768px) {
+    dialog.oghma-modal .modal-footer-note { margin: 0; max-width: 100%; }
+}
+
+/* World Oghma rules (view=dynamic): the article library's table, toolbar and modal, with the rule columns. */
+/* 1080px fits the 1440px desktop frame: wider, the sticky Actions cell covered the State and This Save columns. */
+.knowledge-page .table-container table.oghma-entries--dynamic { min-width: 1080px; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(1), .knowledge-page .oghma-entries--dynamic td:nth-child(1) { width: 14%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(2), .knowledge-page .oghma-entries--dynamic td:nth-child(2) { width: 10%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(3), .knowledge-page .oghma-entries--dynamic td:nth-child(3) { width: 24%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(4), .knowledge-page .oghma-entries--dynamic td:nth-child(4) { width: 24%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(5), .knowledge-page .oghma-entries--dynamic td:nth-child(5) { width: 7%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(6), .knowledge-page .oghma-entries--dynamic td:nth-child(6) { width: 6%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(7), .knowledge-page .oghma-entries--dynamic td:nth-child(7) { width: 8%; }
+.knowledge-page .oghma-entries--dynamic th:nth-child(8), .knowledge-page .oghma-entries--dynamic td:nth-child(8) { width: 7%; }
+.knowledge-page .oghma-entries--dynamic tr.is-off > td { opacity: .55; }
+.knowledge-page .oghma-dynamic-id { font-family: Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+.knowledge-page .oghma-entries--dynamic small { display: block; margin-top: 4px; }
+.knowledge-page .oghma-dynamic-append + .oghma-dynamic-append { margin-top: 6px; }
+.knowledge-page .oghma-dynamic-append strong { color: rgb(242, 124, 17); font-weight: 600; }
+.knowledge-page .oghma-dynamic-state { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .85em; }
+.knowledge-page .oghma-dynamic-state.is-on { background: rgba(110, 190, 110, .15); color: #9fd49f; }
+.knowledge-page .oghma-dynamic-state.is-off { background: rgba(160, 160, 160, .15); color: #bdbdbd; }
+dialog.oghma-modal textarea.oghma-dynamic-json { font-family: Consolas, monospace; font-size: 13px; min-height: 320px; }
+
+/* Keep the three Oghma links equally sized and let them wrap in narrow panels. */
+.oghma-view-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; box-sizing: border-box; width: 622px; max-width: 100%; margin: 8px auto 18px; padding: 4px;
+    border: 1px solid #4a4a4a; border-radius: 8px; background: rgba(20, 20, 20, 0.6); }
+.oghma-view-tabs .tab-button { flex: 1 1 180px; min-width: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0;
+    padding: 8px 18px; border: 1px solid transparent; border-radius: 6px; font-size: 15px; font-weight: bold; line-height: 1.2; text-decoration: none; white-space: normal; text-align: center; }
+.oghma-view-tabs .tab-button.active { border-color: rgb(242, 124, 17); }
+.oghma-view-tabs .tab-button:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+@media (max-width: 600px) { .oghma-view-tabs .tab-button { flex-basis: 100%; padding: 9px 12px; } }
+
+/* World Oghma rule form (oghma-dynamic-rules.js): three numbered steps, one card per article, a plain-language summary. */
+dialog.oghma-modal .dyn-form { padding-bottom: 4px; }
+dialog.oghma-modal .dyn-section { margin: 0 0 18px; padding: 14px 16px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(255, 255, 255, 0.02); }
+dialog.oghma-modal .dyn-section h3 { margin: 0 0 10px; color: rgb(242, 124, 17); font-size: 15px; }
+dialog.oghma-modal .dyn-json-advanced { margin: 12px 0 0; }
+dialog.oghma-modal .dyn-json-advanced > summary { cursor: pointer; color: #bdbdbd; font-size: 13px; }
+dialog.oghma-modal .dyn-json-advanced > button { margin-top: 8px; }
+dialog.oghma-modal .dyn-section > small { margin-bottom: 10px; }
+dialog.oghma-modal .dyn-field label { margin-top: 10px; }
+dialog.oghma-modal .dyn-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 14px; }
+dialog.oghma-modal .dyn-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+dialog.oghma-modal .modal-body label.dyn-kind-option { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border: 1px solid #4a4a4a;
+    border-radius: 6px; color: #e0e0e0; font-weight: 600; cursor: pointer; }
+dialog.oghma-modal label.dyn-kind-option:has(input:checked) { border-color: rgb(242, 124, 17); background: rgba(242, 124, 17, 0.12); color: rgb(242, 124, 17); }
+dialog.oghma-modal label.dyn-kind-option input { accent-color: rgb(242, 124, 17); margin: 0; }
+dialog.oghma-modal .dyn-panel { margin-top: 4px; }
+dialog.oghma-modal .modal-body select { width: 100%; padding: 8px 10px; border: 1px solid #4a4a4a; border-radius: 6px; background: rgba(30, 30, 30, 0.9); color: #e0e0e0; font-size: 14px; }
+dialog.oghma-modal details { margin-top: 10px; }
+dialog.oghma-modal details > summary { color: #cfcfcf; cursor: pointer; font-size: 13px; }
+dialog.oghma-modal details[open] > summary { margin-bottom: 6px; }
+dialog.oghma-modal .dyn-hint { margin: 6px 0 0; color: #b8b8b8; }
+dialog.oghma-modal .dyn-list { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 10px; }
+dialog.oghma-modal .dyn-append-card { margin: 0; padding: 10px 14px 12px; border: 1px solid #4a4a4a; border-radius: 8px; background: rgba(0, 0, 0, 0.25); }
+dialog.oghma-modal .dyn-append-card legend { display: flex; align-items: center; gap: 10px; padding: 0 6px; color: rgb(242, 124, 17); font-weight: 600; font-size: 13px; }
+dialog.oghma-modal .dyn-counter { display: block; margin-top: 2px; color: #888; font-size: 11.5px; text-align: right; }
+dialog.oghma-modal .dyn-counter.is-over { color: #ffb5a5; font-weight: 600; }
+dialog.oghma-modal .dyn-require { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; }
+dialog.oghma-modal .btn-base.dyn-small { padding: 4px 10px; font-size: 12px; }
+dialog.oghma-modal .dyn-summary { margin: 0 0 6px; padding: 10px 14px; border-left: 3px solid rgb(242, 124, 17); background: rgba(242, 124, 17, 0.08); color: #e6e6e6; font-size: 13.5px; }
+dialog.oghma-modal .oghma-status ul { margin: 6px 0 0; padding-left: 20px; }
+dialog.oghma-modal .dyn-conflict { margin: 10px 0 0; padding: 8px 12px; border: 1px solid rgba(255, 181, 165, 0.45); border-radius: 6px; background: rgba(255, 120, 90, 0.08); color: #ffcbbd; font-size: 13px; }
+dialog.oghma-modal .dyn-conflict a { color: rgb(242, 124, 17); }
+@media (max-width: 600px) { dialog.oghma-modal .dyn-require { grid-template-columns: 1fr 80px; } dialog.oghma-modal .dyn-require button { grid-column: 1 / -1; } }
+.knowledge-page .dyn-check { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: #ccc; font-size: 0.9em; cursor: pointer; }
+/* Dynamic Oghma tab (oghma-gameplay.js): summary strip, How It Works / Settings cards, entries table. */
+.oghma-gameplay-page .oghma-gp-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.oghma-gameplay-page .oghma-gp-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1 1 320px; }
+.oghma-gameplay-page .oghma-gp-worker { font-size: .85em; font-style: normal; }
+.oghma-gameplay-page .oghma-gp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .85em; font-weight: 600; }
+.oghma-gameplay-page .oghma-gp-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.oghma-gameplay-page .oghma-gp-badge.is-on { background: rgba(110, 190, 110, .15); color: #9fd49f; }
+.oghma-gameplay-page .oghma-gp-badge.is-shadow { background: rgba(242, 124, 17, .15); color: rgb(242, 124, 17); }
+.oghma-gameplay-page .oghma-gp-badge.is-off { background: rgba(160, 160, 160, .15); color: #bdbdbd; }
+.oghma-gameplay-page .oghma-gp-tiles { display: grid; grid-template-columns: repeat(4, minmax(92px, 1fr)); gap: 8px; flex: 0 1 auto; }
+.oghma-gameplay-page .oghma-gp-tile { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; border: 1px solid #3a3a3a; border-radius: 6px; background: #1f1f1f; color: inherit; text-decoration: none; transition: border-color .15s; }
+.oghma-gameplay-page .oghma-gp-tile:hover, .oghma-gameplay-page .oghma-gp-tile:focus-visible { border-color: rgb(242, 124, 17); }
+.oghma-gameplay-page .oghma-gp-tile-value { color: rgb(242, 124, 17); font-size: 1.35em; font-weight: 700; line-height: 1.2; }
+.oghma-gameplay-page .oghma-gp-tile-label { color: #b8b8b8; font-size: .78em; white-space: nowrap; }
+.oghma-gameplay-page .oghma-gp-how { margin: 8px 0; padding-left: 20px; line-height: 1.55; }
+.oghma-gameplay-page .oghma-gp-how li + li { margin-top: 4px; }
+.oghma-gameplay-page .oghma-gp-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 20px; }
+.oghma-gameplay-page .oghma-gp-settings-group h3 { margin: 10px 0 4px; color: #d5a56f; font-size: .78em; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.oghma-gameplay-page .oghma-gp-settings-group dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; margin: 0; font-size: .9em; }
+.oghma-gameplay-page .oghma-gp-settings-group dt, .oghma-gameplay-page .oghma-gp-settings-group dd { margin: 0; }
+.oghma-gameplay-page .oghma-gp-settings-group dt a { color: #ddd; text-decoration: none; }
+.oghma-gameplay-page .oghma-gp-settings-group dt a:hover, .oghma-gameplay-page .oghma-gp-settings-group dt a:focus-visible { color: rgb(242, 124, 17); text-decoration: underline; }
+.oghma-gameplay-page .oghma-gp-settings-group dd { text-align: right; color: #bdbdbd; font-variant-numeric: tabular-nums; }
+.oghma-gameplay-page .oghma-gp-settings-group dd.is-changed { color: rgb(242, 124, 17); font-weight: 600; }
+.oghma-gameplay-page .table-container table.oghma-entries--gameplay { min-width: 980px; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(1), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(1) { width: 13%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(2), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(2) { width: 27%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(3), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(3) { width: 16%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(4), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(4) { width: 11%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(5), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(5),
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(6), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(6) { width: 8%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(7), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(7),
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(8), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(8) { width: 7%; }
+.oghma-gameplay-page .oghma-entries--gameplay th:nth-child(9), .oghma-gameplay-page .oghma-entries--gameplay td:nth-child(9) { width: 104px; }
+.oghma-gameplay-page .oghma-entries--gameplay tr.is-off > td:not(:last-child) { opacity: .5; }
+.oghma-gameplay-page .oghma-gp-kind { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .8em; font-weight: 600; letter-spacing: .02em; }
+.oghma-gameplay-page .oghma-gp-kind.is-knows { background: rgba(110, 160, 230, .16); color: #9fc2f0; }
+.oghma-gameplay-page .oghma-gp-kind.is-fact { background: rgba(242, 124, 17, .18); color: rgb(242, 124, 17); }
+.oghma-gameplay-page .oghma-gp-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.oghma-gameplay-page .oghma-gp-kind.is-off { background: rgba(160, 160, 160, .15); color: #bdbdbd; }
+.oghma-gameplay-page .oghma-gp-kind.is-spread { background: rgba(180, 130, 220, .16); color: #cfa9ee; }
+.oghma-gameplay-page .oghma-gp-kind.is-pending { background: rgba(230, 200, 90, .16); color: #e6cf7a; }
+.oghma-gameplay-page .oghma-gp-kind.is-sev-minor { background: rgba(160, 160, 160, .15); color: #c8c8c8; }
+.oghma-gameplay-page .oghma-gp-kind.is-sev-notable { background: rgba(110, 160, 230, .16); color: #9fc2f0; }
+.oghma-gameplay-page .oghma-gp-kind.is-sev-major { background: rgba(242, 124, 17, .18); color: rgb(242, 124, 17); }
+.oghma-gameplay-page .oghma-gp-kind.is-sev-legendary { background: rgba(220, 80, 80, .18); color: #f0a0a0; }
+.oghma-gameplay-page .oghma-gp-kind.is-judge-spread { background: rgba(110, 190, 110, .15); color: #9fd49f; }
+.oghma-gameplay-page .oghma-gp-kind.is-judge-none, .oghma-gameplay-page .oghma-gp-kind.is-judge-unsure { background: rgba(160, 160, 160, .15); color: #bdbdbd; }
+.oghma-gameplay-page .oghma-gp-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.oghma-gameplay-page .oghma-gp-rumor-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px 12px; align-items: start; }
+.oghma-gameplay-page .oghma-gp-field { display: flex; flex-direction: column; gap: 3px; font-size: .9em; }
+.oghma-gameplay-page .oghma-gp-field--wide, .oghma-gameplay-page .oghma-gp-rumor-form .button-group, .oghma-gameplay-page .oghma-gp-rumor-form > p { grid-column: 1 / -1; }
+.oghma-gameplay-page .oghma-gp-rumor-form textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.oghma-gameplay-page .oghma-gp-rumor-form p { margin: 0; }
+.oghma-gameplay-page .oghma-gp-sub { margin-top: 3px; color: #8f8f8f; font-size: .82em; }
+.oghma-gameplay-page .oghma-gp-fact { line-height: 1.45; }
+.oghma-gameplay-page .oghma-gp-player { color: rgb(242, 124, 17); font-style: normal; font-weight: 600; }
+.oghma-gameplay-page .oghma-gp-when { white-space: normal; color: #bdbdbd; font-variant-numeric: tabular-nums; }
+.oghma-gameplay-page .oghma-gp-empty { margin: 14px 0 0; padding: 22px 24px; border: 1px dashed #4a4a4a; border-radius: 8px; color: #c8c8c8; text-align: center; }
+.oghma-gameplay-page .oghma-gp-empty strong { display: block; color: #eee; font-size: 1.05em; }
+.oghma-gameplay-page .oghma-gp-empty p { margin: 6px 0; }
+.oghma-gameplay-page .oghma-gp-empty ul { display: inline-block; margin: 4px 0 0; padding-left: 20px; text-align: left; line-height: 1.6; }
+.oghma-gameplay-page .oghma-entries--gameplay th:last-child, .oghma-gameplay-page .oghma-entries--gameplay td:last-child { min-width: 96px; text-align: center; }
+.oghma-gameplay-page .oghma-entries--gameplay td:last-child .action-button { margin: 0; padding: 5px 12px; font-size: .85em; }
+.oghma-gameplay-page .oghma-gp-article { color: #eee; font-weight: 600; overflow-wrap: anywhere; }
+.oghma-gameplay-page .oghma-gp-topic { margin-top: 2px; color: #7d7d7d; font-family: Consolas, monospace; font-size: .75em; overflow-wrap: anywhere; }
+.oghma-gameplay-page .oghma-gp-step { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
+.oghma-gameplay-page .oghma-gp-step-when { min-width: 30px; color: #8f8f8f; font-size: .75em; font-variant-numeric: tabular-nums; }
+.oghma-gameplay-page .oghma-gp-rumor { background: rgba(180, 130, 220, .14); color: #cfa9ee; font-weight: 400; }
+/* Dynamic Oghma's Learned / Rumors switch under the centred list title. */
+.oghma-gameplay-page .oghma-gp-list-head { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 14px; }
+.oghma-gameplay-page .oghma-gp-list-head .chim-library-database-title { margin: 0; }
+.oghma-gameplay-page .oghma-gp-list-switch { display: flex; gap: 4px; }
+.oghma-gameplay-page .oghma-gp-list-switch .alphabet-button { margin: 0 !important; padding: 5px 14px !important; }
+.oghma-gameplay-page .oghma-gp-list-switch .alphabet-button[aria-current="page"] { border-color: rgba(242, 124, 17, 0.8) !important; background: #3a2d23 !important; color: var(--chim-accent-bright) !important; }
+/* The Rumors list: a summary bar (counts by state, today's by source), then one line per happening. */
+.oghma-gameplay-page .oghma-gp-rsummary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; }
+.oghma-gameplay-page .oghma-gp-tiles--rumors { grid-template-columns: repeat(5, minmax(84px, 1fr)); }
+.oghma-gameplay-page .oghma-gp-tile[aria-current="page"] { border-color: rgb(242, 124, 17); }
+.oghma-gameplay-page .oghma-gp-today { flex: 1 1 220px; margin: 0; font-size: .88em; }
+.oghma-gameplay-page .oghma-gp-rsearch { flex-wrap: wrap; flex-basis: 760px; }
+.oghma-gameplay-page .oghma-gp-rsearch select { flex: 0 1 150px; min-width: 0; margin: 0; }
+.oghma-gameplay-page .oghma-gp-rsearch input[type="text"] { flex: 1 1 160px; }
+.oghma-gameplay-page .table-container table.oghma-entries--rumors { min-width: 1180px; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(1), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(1) { width: 25%; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(2), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(2) { width: 9%; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(3), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(3),
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(4), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(4),
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(5), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(5),
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(8), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(8) { width: 7%; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(6), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(6) { width: 12%; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(7), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(7) { width: 13%; }
+.oghma-gameplay-page .oghma-entries--rumors th:nth-child(9), .oghma-gameplay-page .oghma-entries--rumors td:nth-child(9) { width: 8%; }
+.oghma-gameplay-page .oghma-entries--rumors th:last-child, .oghma-gameplay-page .oghma-entries--rumors td:last-child { width: 104px; min-width: 96px; text-align: center; }
+.oghma-gameplay-page .oghma-entries--rumors td:last-child .action-button { margin: 0; padding: 5px 12px; font-size: .85em; }
+.oghma-gameplay-page .oghma-entries--rumors tr.is-off > td:not(:last-child) { opacity: .5; }
+.oghma-gameplay-page .oghma-gp-articles { margin-top: 5px; white-space: normal; }
+.oghma-gameplay-page .oghma-gp-articles .oghma-class { margin: 1px 2px 1px 0; padding: 1px 6px; font-size: .75em; }
+.oghma-gameplay-page .oghma-gp-articles .oghma-class.is-off { opacity: .55; text-decoration: line-through; }
+.oghma-gameplay-page .oghma-gp-reach { display: flex; justify-content: space-between; gap: 6px; font-size: .88em; white-space: nowrap; }
+.oghma-gameplay-page .oghma-gp-reach.is-due { color: #8f8f8f; }
+.oghma-gameplay-page .oghma-gp-kind.is-state-live { background: rgba(110, 190, 110, .15); color: #9fd49f; }
+.oghma-gameplay-page .oghma-gp-kind.is-state-pending { background: rgba(230, 200, 90, .16); color: #e6cf7a; }
+.oghma-gameplay-page .oghma-gp-kind.is-state-lore { background: rgba(220, 80, 80, .18); color: #f0a0a0; }
+.oghma-gameplay-page .oghma-gp-kind.is-state-suppressed, .oghma-gameplay-page .oghma-gp-kind.is-state-expired { background: rgba(160, 160, 160, .15); color: #bdbdbd; }
+@media (max-width: 760px) {
+    .oghma-gameplay-page .oghma-gp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .oghma-gameplay-page .oghma-gp-tiles--rumors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .oghma-gameplay-page .oghma-gp-rumor-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .oghma-gameplay-page .oghma-gp-rumor-form .oghma-gp-field:first-child { grid-column: 1 / -1; }
+}
+/* World State panel at the top of World Oghma (oghma-world-state.js): one header line, the hold strip, collapsed events. */
+.oghma-dynamic-rules-page .oghma-ws { --ws-imperial: #e3907f; --ws-imperial-bg: rgba(200, 80, 64, .14); --ws-sons: #8fb8e8; --ws-sons-bg: rgba(90, 140, 210, .14);
+    margin: 0 0 12px; padding: 10px 14px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.oghma-dynamic-rules-page .oghma-ws-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.oghma-dynamic-rules-page .oghma-ws-title { margin: 0; color: #eee; font-size: 1em; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; font-size: .88em; }
+.oghma-dynamic-rules-page .oghma-ws-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+.oghma-dynamic-rules-page .oghma-ws-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.oghma-dynamic-rules-page .oghma-ws-badge.is-war { background: rgba(242, 124, 17, .15); color: rgb(242, 124, 17); }
+.oghma-dynamic-rules-page .oghma-ws-badge.is-truce { background: rgba(160, 160, 160, .15); color: #d0d0d0; }
+.oghma-dynamic-rules-page .oghma-ws-badge.is-imperial { background: var(--ws-imperial-bg); color: var(--ws-imperial); }
+.oghma-dynamic-rules-page .oghma-ws-badge.is-sons { background: var(--ws-sons-bg); color: var(--ws-sons); }
+.oghma-dynamic-rules-page .oghma-ws-fact { color: #ddd; }
+.oghma-dynamic-rules-page .oghma-ws-fact-label { margin-right: 6px; color: #8f8f8f; }
+.oghma-dynamic-rules-page .oghma-ws-side { font-weight: 600; }
+.oghma-dynamic-rules-page .oghma-ws-side.is-imperial { color: var(--ws-imperial); }
+.oghma-dynamic-rules-page .oghma-ws-side.is-sons { color: var(--ws-sons); }
+.oghma-dynamic-rules-page .oghma-ws-error { color: #ffb5a5; }
+.oghma-dynamic-rules-page .oghma-ws-holds { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.oghma-dynamic-rules-page .oghma-ws-holds:empty { display: none; }
+.oghma-dynamic-rules-page .oghma-ws-hold { display: flex; flex-direction: column; min-width: 0; padding: 4px 8px; border-left: 3px solid #666; border-radius: 4px; background: #1f1f1f; cursor: default; }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-imperial { border-left-color: var(--ws-imperial); }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-sons { border-left-color: var(--ws-sons); }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-changed.is-imperial { background: var(--ws-imperial-bg); }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-changed.is-sons { background: var(--ws-sons-bg); }
+.oghma-dynamic-rules-page .oghma-ws-hold-name { overflow: hidden; color: #eee; font-size: .86em; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-hold-side { overflow: hidden; color: #9a9a9a; font-size: .74em; text-overflow: ellipsis; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-hold-bounty { overflow: hidden; color: #ff9b8a; font-size: .72em; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-hold-jarl { overflow: hidden; color: #cfcfcf; font-size: .74em; text-overflow: ellipsis; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-imperial .oghma-ws-hold-side { color: var(--ws-imperial); }
+.oghma-dynamic-rules-page .oghma-ws-hold.is-sons .oghma-ws-hold-side { color: var(--ws-sons); }
+.oghma-dynamic-rules-page .oghma-ws-events { margin: 10px 0 0; border-top: 1px solid #2e2e2e; padding-top: 8px; }
+.oghma-dynamic-rules-page .oghma-ws-events > summary { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; color: #cfcfcf;
+    font-size: .86em; cursor: pointer; list-style: none; user-select: none; }
+.oghma-dynamic-rules-page .oghma-ws-events > summary::-webkit-details-marker { display: none; }
+.oghma-dynamic-rules-page .oghma-ws-events > summary::before { content: ""; flex: 0 0 auto; width: 6px; height: 6px; border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.oghma-dynamic-rules-page .oghma-ws-events[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.oghma-dynamic-rules-page .oghma-ws-events > summary:hover, .oghma-dynamic-rules-page .oghma-ws-events > summary:focus-visible { background: rgba(242, 124, 17, .08); color: #eee; }
+.oghma-dynamic-rules-page .oghma-ws-events > summary:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 1px; }
+.oghma-dynamic-rules-page .oghma-ws-events-title { font-weight: 600; letter-spacing: .02em; }
+.oghma-dynamic-rules-page .oghma-ws-events-count { color: #9a9a9a; font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: none; }
+.oghma-dynamic-rules-page .oghma-ws-progress { position: relative; flex: 0 1 160px; height: 4px; overflow: hidden; border-radius: 2px; background: #2c2c2c; }
+.oghma-dynamic-rules-page .oghma-ws-progress > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #8fcf8f; }
+.oghma-dynamic-rules-page .oghma-ws-cards { margin-top: 8px; column-width: 280px; column-gap: 8px; }
+.oghma-dynamic-rules-page .oghma-ws-card { display: inline-block; width: 100%; margin: 0 0 8px; padding: 7px 10px 8px; break-inside: avoid; border: 1px solid #2f2f2f;
+    border-radius: 6px; background: #1b1b1b; }
+.oghma-dynamic-rules-page .oghma-ws-card.has-reached { border-color: #3a3a3a; background: #1e1e1e; }
+.oghma-dynamic-rules-page .oghma-ws-card h3 { display: flex; justify-content: space-between; margin: 0; color: #d5a56f; font-size: .72em; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .05em; }
+.oghma-dynamic-rules-page .oghma-ws-card .oghma-ws-progress { display: block; height: 2px; margin: 5px 0 5px; }
+.oghma-dynamic-rules-page .oghma-ws-count { color: #8f8f8f; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.oghma-dynamic-rules-page .oghma-ws-card ul { margin: 0; padding: 0; list-style: none; }
+.oghma-dynamic-rules-page .oghma-ws-event { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; margin: 0 -4px; padding: 2px 4px; border-radius: 4px;
+    font-size: .84em; }
+.oghma-dynamic-rules-page .oghma-ws-event:hover { background: rgba(255, 255, 255, .03); }
+.oghma-dynamic-rules-page .oghma-ws-event:not(.is-reached) { color: #6f6f6f; }
+.oghma-dynamic-rules-page .oghma-ws-dot { flex: 0 0 auto; width: 7px; height: 7px; border: 1px solid #5a5a5a; border-radius: 50%; transform: translateY(-1px); }
+.oghma-dynamic-rules-page .oghma-ws-event.is-reached .oghma-ws-dot { border-color: #8fcf8f; background: #8fcf8f; }
+.oghma-dynamic-rules-page .oghma-ws-label { flex: 1 1 0; min-width: 0; }
+.oghma-dynamic-rules-page .oghma-ws-event.is-reached .oghma-ws-label { color: #e6e6e6; }
+.oghma-dynamic-rules-page .oghma-ws-when { color: #8f8f8f; font-size: .9em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oghma-dynamic-rules-page .oghma-ws-text { flex: 1 1 100%; margin: 2px 0 4px 3px; padding-left: 9px; border-left: 2px solid #3d5a3d; color: #a3a3a3;
+    font-size: .92em; line-height: 1.4; }
+.oghma-dynamic-rules-page .oghma-ws-player { color: rgb(242, 124, 17); font-style: normal; font-weight: 600; }
+.oghma-dynamic-rules-page .oghma-ws-empty { margin: 0; color: #9e9e9e; font-size: .88em; }
+@media (max-width: 900px) { .oghma-dynamic-rules-page .oghma-ws-holds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Library cards (Batch Upload, Database Management): a tighter gap than the shell's 30px, most of all on a phone. */
+body.herika-pilot .content-grid.chim-library-cards { row-gap: 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { body.herika-pilot .content-grid.chim-library-cards { gap: 12px; } }
+/* Dynamic Oghma has three cards (How It Works, Add Rumor, Settings), so they share one row on desktop. */
+.content-grid.oghma-gp-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .content-grid.oghma-gp-cards { grid-template-columns: minmax(0, 1fr); } }

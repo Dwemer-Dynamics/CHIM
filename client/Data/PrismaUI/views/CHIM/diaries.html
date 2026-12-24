@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Read-only Diaries: pick an NPC who wrote in this game and read their diary book, newest first.
+     The native view supplies every value; this page never calls the server. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Diaries</title>
+    <link rel="stylesheet" href="diaries.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+</head>
+<body>
+    <main id="chim-diaries-panel" role="dialog" aria-modal="true" aria-labelledby="diaries-title">
+        <header class="panel-header">
+            <h2 id="diaries-title" class="panel-title">Diaries</h2>
+            <div class="panel-controls">
+                <button id="narrator-diary" class="btn-refresh" type="button">Narrator Diary</button>
+                <button id="player-diary" class="btn-refresh" type="button"><img hidden alt="" width="24" height="32"> My Diary</button>
+                <button id="diaries-refresh" class="btn-refresh" type="button" title="Read the diaries again"><span aria-hidden="true">&#8635;</span> Refresh</button>
+                <button id="diaries-close" class="btn-close" type="button" title="Close (Esc)" aria-label="Close Diaries">&times;</button>
+            </div>
+        </header>
+        <div class="diaries-layout">
+            <nav class="diaries-authors" aria-label="Diarists">
+                <ul id="diaries-authors"></ul>
+            </nav>
+            <div id="diaries-book" class="panel-body" tabindex="0" aria-label="Diary Entries">
+                <h3 id="diaries-book-title" class="diaries-book-title"></h3>
+                <div id="diaries-list"></div>
+                <div class="diaries-more">
+                    <button id="diaries-newer" class="btn-retry" type="button" hidden>Newer Entries</button>
+                    <button id="diaries-older" class="btn-retry" type="button" hidden>Older Entries</button>
+                </div>
+                <div id="loading-indicator" role="status" hidden><span class="loading-spinner"></span><span>Loading...</span></div>
+                <div id="empty-message" role="status" hidden><p>No diaries yet. Use Write Diary on an NPC's wheel.</p></div>
+                <div id="error-message" role="status" hidden>
+                    <p>Can't load diaries. Check the CHIM server.</p>
+                    <button id="diaries-retry" class="btn-retry" type="button">Retry</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="portraits.js"></script>
+    <script src="accessibility.js"></script>
+    <script src="diaries.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>

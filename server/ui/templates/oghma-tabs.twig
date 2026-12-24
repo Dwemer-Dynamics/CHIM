@@ -1,0 +1,9 @@
+{# Oghma Infinium's views, named by where the knowledge comes from: Lore Oghma (the article library), World Oghma (what
+   happened in the world: quest stages, deaths and Civil War holds, and the rules that turn them into lore) and
+   Dynamic Oghma (what play teaches NPCs). Included by knowledge.twig with oghma_tab = 'articles', 'dynamic' or
+   'gameplay'; links, so each view keeps its own page script. The view keys stay as they were so old links still work. #}
+<nav class="tab-navigation oghma-view-tabs" aria-label="Oghma views">
+    <a class="tab-button{{ oghma_tab == 'articles' ? ' active' : '' }}" href="{{ ui_base_path|e }}/configuration?tab=oghma"{% if oghma_tab == 'articles' %} aria-current="page"{% endif %}>&#x1F4DC; Lore Oghma</a>
+    <a class="tab-button{{ oghma_tab == 'dynamic' ? ' active' : '' }}" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=dynamic"{% if oghma_tab == 'dynamic' %} aria-current="page"{% endif %}>&#x1F30D; World Oghma</a>
+    <a class="tab-button{{ oghma_tab == 'gameplay' ? ' active' : '' }}" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=gameplay"{% if oghma_tab == 'gameplay' %} aria-current="page"{% endif %}>&#x1F578;&#xFE0F; Dynamic Oghma</a>
+</nav>

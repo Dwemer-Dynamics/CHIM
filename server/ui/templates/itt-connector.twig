@@ -1,0 +1,11 @@
+{# ITT connector page with the HerikaServer service cards and sample test report. #}
+{% extends 'connectors.twig' %}
+{% block styles %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/itt-connector.css">
+{% endblock %}
+{% block scripts %}
+<script src="{{ ui_base_path|e }}/assets/connectors.js" data-itt-presets></script>
+<script src="{{ ui_base_path|e }}/assets/itt-connector.js"></script>
+<script src="{{ ui_base_path|e }}/assets/connector-workbench.js"></script>
+{% endblock %}

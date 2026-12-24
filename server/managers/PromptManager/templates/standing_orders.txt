@@ -1,0 +1,1 @@
+{{player}} gave {{npc}} these lasting orders, which {{npc}} is still carrying out or has not finished yet. {{npc}} remembers them and may talk about how they are going:

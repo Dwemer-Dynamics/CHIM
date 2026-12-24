@@ -1,0 +1,933 @@
+/*
+ * CHIM Utilities window, styled from the original CHIM master menu (master_menu.css): the centred
+ * panel, the three-column header, the group title, the Tools foldout, the tool buttons and the
+ * footer help line use the original's rules and values. Rules for parts of the original menu that
+ * CHIM does not have are left out. The last sections are CHIM additions: the progress readback
+ * under each tool, the fields of Name this place, disabled buttons, keyboard focus rings and tighter spacing in short windows.
+ * The page background stays transparent so the game shows around the panel.
+ * The CHIM menu page (master_menu.html) uses these rules for the same panel, header, foldout and footer.
+ */
+
+/* Base styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e8e8e8;
+    background: transparent;
+    overflow: hidden;
+    cursor: default;
+}
+
+/* Modal container: centred, bounded by the window so the content scrolls inside it. */
+.modal-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    max-width: 1200px;
+    max-height: 90vh;
+    background: rgba(28, 28, 32, 0.98);
+    border: 2px solid rgba(242, 124, 17, 0.4);
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    animation: slideIn 0.3s ease;
+    pointer-events: auto;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Header: three columns, the title in the middle and the close button on the right. */
+.modal-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 2px solid rgba(242, 124, 17, 0.3);
+    background: rgba(20, 20, 24, 0.8);
+    position: relative;
+    z-index: 5;
+}
+
+.breadcrumb {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 1.5em;
+    font-weight: 600;
+    color: rgb(242, 124, 17);
+    letter-spacing: 0.5px;
+}
+
+.master-menu-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+/* CHIM: the server connection, a small line under the CHIM menu's title. */
+.master-menu-server {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    margin: 2px 0 0;
+    font-size: 0.8em;
+    color: #8fd18f;
+}
+
+.master-menu-server.is-offline {
+    color: #e07a6a;
+}
+
+.close-btn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    background: transparent;
+    border: none;
+    color: #e8e8e8;
+    font-size: 2em;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s, transform 0.2s;
+    pointer-events: auto;
+}
+
+.close-btn:hover {
+    color: rgb(242, 124, 17);
+    transform: scale(1.1);
+}
+
+/* Content area */
+.modal-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: visible;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Custom scrollbar */
+.modal-content::-webkit-scrollbar {
+    width: 10px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: rgba(20, 20, 24, 0.5);
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.5);
+    border-radius: 5px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(242, 124, 17, 0.7);
+}
+
+/* Settings group */
+.settings-group {
+    margin-bottom: 24px;
+    position: relative;
+    z-index: auto;
+}
+
+.settings-group:last-child {
+    margin-bottom: 0;
+}
+
+.group-title {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: rgb(242, 124, 17);
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+.group-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(242, 124, 17, 0.3);
+}
+
+/* Tool buttons */
+.setting-btn {
+    padding: 14px 18px;
+    background: rgba(40, 40, 44, 0.8);
+    border: 1px solid rgba(242, 124, 17, 0.2);
+    border-radius: 6px;
+    color: #e8e8e8;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    pointer-events: auto;
+    position: relative;
+}
+
+.setting-btn:hover {
+    background: rgba(242, 124, 17, 0.25);
+    border-color: rgba(242, 124, 17, 0.6);
+    transform: scale(1.05);
+    color: rgb(242, 124, 17);
+    box-shadow: 0 4px 12px rgba(242, 124, 17, 0.3);
+}
+
+.setting-btn:active {
+    transform: scale(0.98);
+}
+
+/* Tools foldout */
+.layout-collapsible {
+    margin-top: 14px;
+}
+
+.layout-toggle-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: rgba(40, 40, 44, 0.8);
+    border: 1px solid rgba(242, 124, 17, 0.35);
+    border-radius: 6px;
+    color: #e8e8e8;
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.layout-toggle-btn:hover {
+    background: rgba(242, 124, 17, 0.18);
+    border-color: rgba(242, 124, 17, 0.6);
+    color: rgb(242, 124, 17);
+}
+
+.layout-toggle-indicator {
+    min-width: 16px;
+    text-align: center;
+    font-size: 1.15em;
+    line-height: 1;
+}
+
+.layout-dropdown {
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid rgba(242, 124, 17, 0.25);
+    border-radius: 8px;
+    background: rgba(20, 20, 24, 0.65);
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.tools-grid .setting-btn {
+    width: 100%;
+}
+
+.layout-card {
+    background: rgba(40, 40, 44, 0.65);
+    border: 1px solid rgba(242, 124, 17, 0.16);
+    border-radius: 7px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.layout-label {
+    color: #ddd;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* The original's red button, used here for Stop. */
+.layout-reset-btn {
+    padding: 8px 14px;
+    background: rgba(231, 76, 60, 0.2);
+    border: 1px solid rgba(231, 76, 60, 0.4);
+    border-radius: 6px;
+    color: #f6d0cc;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.layout-reset-btn:hover {
+    background: rgba(231, 76, 60, 0.32);
+    border-color: rgba(231, 76, 60, 0.75);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .group-title-row {
+        gap: 10px;
+    }
+}
+
+/* Footer */
+.menu-footer {
+    padding: 12px 24px;
+    border-top: 2px solid rgba(242, 124, 17, 0.3);
+    background: rgba(20, 20, 24, 0.8);
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hint-text {
+    font-size: 0.95em;
+    color: #999;
+    font-style: italic;
+    transition: color 0.2s;
+}
+
+/* CHIM: the footer help line's states, set by the menu script; theme/default.css colours them too. */
+.hint-text.is-help-idle {
+    color: #999;
+}
+
+.hint-text.is-help-active {
+    color: #e8e8e8;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/*
+ * CHIM additions from here on. The original Tools buttons closed the menu and showed nothing;
+ * CHIM keeps the window open and shows each export's progress, result and Stop button.
+ */
+
+/* The foldout stays hidden when collapsed, whatever display its class would give it. */
+[hidden] {
+    display: none !important;
+}
+
+/* The header and footer keep their height; only the content between them gives way and scrolls. */
+.modal-header,
+.menu-footer {
+    flex: 0 0 auto;
+}
+
+.modal-content {
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+/*
+ * The footer keeps the original's resting height whatever help it shows, so the controls above it
+ * never move or get covered while the mouse is on them. A longer help text scrolls inside the
+ * footer. The automatic margins keep a short line centred as in the original.
+ */
+.menu-footer {
+    height: 50px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.hint-text {
+    margin: auto;
+}
+
+.menu-footer::-webkit-scrollbar {
+    width: 8px;
+}
+
+.menu-footer::-webkit-scrollbar-track {
+    background: rgba(20, 20, 24, 0.5);
+}
+
+.menu-footer::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.5);
+    border-radius: 4px;
+}
+
+/* The header title is a button that opens the CHIM menu. It keeps the title's icon, text and size. */
+.breadcrumb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+/* Progress readback of one tool: label and Stop, the bar, the counts and the status line. */
+.tool-readback {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(242, 124, 17, 0.2);
+}
+
+.tool-readback-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tool-progress {
+    height: 8px;
+    border: 1px solid rgba(242, 124, 17, 0.35);
+    border-radius: 4px;
+    background: rgba(20, 20, 24, 0.8);
+    overflow: hidden;
+}
+
+.tool-progress-bar {
+    width: 0;
+    height: 100%;
+    background: rgb(242, 124, 17);
+    transition: width 0.3s ease;
+}
+
+.tool-counts {
+    min-height: 1.4em;
+    font-size: 0.85em;
+    color: #bbb;
+    overflow-wrap: anywhere;
+}
+
+.tool-status {
+    min-height: 1.4em;
+    font-size: 0.9em;
+    font-style: italic;
+    color: #ddd;
+    overflow-wrap: anywhere;
+}
+
+/* Name this place: a text field, a size picker and a check box in the card's own colours. */
+.tool-input {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(20, 20, 24, 0.8);
+    border: 1px solid rgba(242, 124, 17, 0.3);
+    border-radius: 6px;
+    color: #e8e8e8;
+    font: inherit;
+    font-size: 0.95em;
+}
+
+.tool-input:focus {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: 1px;
+    border-color: rgba(242, 124, 17, 0.6);
+}
+
+.tool-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tool-row-label {
+    flex: 0 0 auto;
+    font-size: 0.85em;
+    color: #bbb;
+}
+
+.tool-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+    color: #ddd;
+    cursor: pointer;
+}
+
+.tool-check input {
+    accent-color: rgb(242, 124, 17);
+}
+
+.tool-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+
+/* The foldout bar's look at the size of the Stop button, for Rename. */
+.tool-small-btn {
+    width: auto;
+    padding: 8px 14px;
+    font-size: 0.85em;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.layout-toggle-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* A tool that cannot be used now is dimmed and does not react to the mouse. */
+.setting-btn:disabled,
+.layout-reset-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.setting-btn:disabled:hover {
+    background: rgba(40, 40, 44, 0.8);
+    border-color: rgba(242, 124, 17, 0.2);
+    transform: none;
+    color: #e8e8e8;
+    box-shadow: none;
+}
+
+.layout-reset-btn:disabled:hover {
+    background: rgba(231, 76, 60, 0.2);
+    border-color: rgba(231, 76, 60, 0.4);
+    color: #f6d0cc;
+}
+
+/*
+ * Keyboard focus ring on every control, in the way the original draws it for its header buttons.
+ * The :focus-visible rule hides the ring for mouse focus; an engine without that pseudo-class
+ * drops the rule and keeps the ring, so keyboard focus is never invisible.
+ */
+.close-btn:focus,
+.breadcrumb-btn:focus,
+.setting-btn:focus,
+.layout-toggle-btn:focus,
+.layout-reset-btn:focus {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: 2px;
+}
+
+/* The footer fills the panel's width, so its ring is drawn inside its edge. */
+.menu-footer:focus {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: -2px;
+}
+
+.menu-footer:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.close-btn:focus:not(:focus-visible),
+.breadcrumb-btn:focus:not(:focus-visible),
+.setting-btn:focus:not(:focus-visible),
+.layout-toggle-btn:focus:not(:focus-visible),
+.layout-reset-btn:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Short windows: tighter spacing, so more of each tool shows without scrolling. */
+@media (max-height: 560px) {
+    .modal-header {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .modal-content {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .menu-footer {
+        min-height: 36px;
+        height: 36px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+}
+
+/* Custom location: the card spans the grid, with a title, type chips, a description and a Background Life note. */
+.tool-card-wide {
+    grid-column: 1 / -1;
+}
+
+.tool-card-title {
+    color: rgb(242, 124, 17);
+    font-size: 1em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.tool-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tool-chips legend {
+    float: left;
+    margin-right: 4px;
+    padding: 4px 0;
+}
+
+.tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border: 1px solid rgba(242, 124, 17, 0.25);
+    border-radius: 999px;
+    background: rgba(20, 20, 24, 0.6);
+    color: #ddd;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.tool-chip input {
+    margin: 0;
+    accent-color: rgb(242, 124, 17);
+}
+
+/* Themed box instead of the browser's white checkbox, as in Create Character. */
+#place-card input[type=checkbox] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1px solid var(--chim-frame);
+    border-radius: 2px;
+    background: var(--chim-surface-sunken);
+    cursor: pointer;
+}
+
+#place-card input[type=checkbox]:checked {
+    border-color: var(--chim-accent);
+    background: var(--chim-accent);
+    box-shadow: inset 0 0 0 2px var(--chim-surface-popover);
+}
+
+#place-card input[type=checkbox]:focus-visible {
+    outline: 2px solid var(--chim-accent);
+    outline-offset: 2px;
+}
+
+.tool-chip.is-checked {
+    border-color: rgba(242, 124, 17, 0.8);
+    background: rgba(242, 124, 17, 0.16);
+    color: #f4b36f;
+}
+
+.tool-chip:focus-within {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: 1px;
+}
+
+.tool-textarea {
+    resize: vertical;
+    min-height: 3.2em;
+}
+
+.tool-note {
+    color: #c9b98f;
+}
+
+.tool-note.is-ready {
+    color: #9fd39f;
+}
+
+/* CHIM: Make this an NPC in the CHIM menu - the item, its name and short bio, and the two buttons. */
+.object-npc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.object-npc-panel[hidden] {
+    display: none;
+}
+
+.object-npc-item {
+    margin: 0;
+    font-size: 1.05em;
+}
+
+.object-npc-item-label {
+    margin-right: 6px;
+    color: #a9a7a0;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.object-npc-item.is-missing {
+    color: #e07a6a;
+}
+
+.object-npc-field[hidden] {
+    display: none;
+}
+
+.object-npc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #c9c5ba;
+    font-size: 0.9em;
+}
+
+.object-npc-field input,
+.object-npc-field select,
+.object-npc-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid rgba(172, 176, 182, 0.55);
+    border-radius: 3px;
+    background: rgba(212, 215, 219, 0.1);
+    color: #e9e5dc;
+    font: inherit;
+    font-size: 1em;
+}
+
+.object-npc-field select option {
+    background: #1d1f22;
+    color: #e9e5dc;
+}
+
+/* Same themed select as Create Character: no browser arrow, a gold chevron in its own box. */
+.object-npc-field select,
+#place-card #place-size {
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.6rem;
+    text-overflow: ellipsis;
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    color: var(--chim-text, #e9e5dc);
+    background-color: var(--chim-surface, rgba(7, 8, 10, 0.86));
+    background-image:
+        linear-gradient(45deg, transparent 48%, var(--chim-accent, #dfbe86) 50%, var(--chim-accent, #dfbe86) 72%, transparent 74%),
+        linear-gradient(-45deg, transparent 48%, var(--chim-accent, #dfbe86) 50%, var(--chim-accent, #dfbe86) 72%, transparent 74%),
+        linear-gradient(var(--chim-frame-dim, rgba(150, 154, 160, 0.28)), var(--chim-frame-dim, rgba(150, 154, 160, 0.28))),
+        linear-gradient(var(--chim-surface-raised, rgba(30, 32, 35, 0.88)), transparent);
+    background-position: right 1.125rem center, right .75rem center, right 2.25rem center, center;
+    background-size: .375rem .375rem, .375rem .375rem, 1px 55%, 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.object-npc-field select:hover:enabled,
+#place-card #place-size:hover:enabled {
+    border-color: var(--chim-accent, #dfbe86);
+}
+
+.object-npc-field select:focus-visible,
+#place-card #place-size:focus-visible {
+    outline: 2px solid var(--chim-focus, #ffffff);
+    outline-offset: 1px;
+}
+
+.object-npc-field select:disabled,
+#place-card #place-size:disabled {
+    opacity: .58;
+    cursor: default;
+}
+
+.object-npc-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.object-npc-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #c9c5ba;
+    font-size: 0.9em;
+}
+
+/* The themed box keeps its own spacing; the flex gap above already separates it from the label. */
+#object-npc-panel .object-npc-check input[type=checkbox] {
+    flex: none;
+    margin: 0;
+}
+
+.object-npc-check small {
+    color: #a9a7a0;
+    font-size: 0.95em;
+}
+
+.object-npc-status {
+    margin: 0;
+    color: #e07a6a;
+    font-size: 0.9em;
+}
+
+.object-npc-status[hidden] {
+    display: none;
+}
+
+/* The CHIM menu's Custom Location opens this window on the Custom location card alone; Utilities shows the rest. */
+body.utilities-place .layout-card:not(#place-card),
+body:not(.utilities-place) #place-card {
+    display: none;
+}
+
+/* One action column keeps Start and Stop at the same position as progress changes. */
+#utilities-modal { width: min(clamp(690px, var(--chim-tools-width, 870px), 1100px), 94vw); }
+body:not(.utilities-place) #tools-list .layout-card:not(#place-card) {
+    display: grid;
+    grid-template-columns: minmax(125px, 1fr) minmax(0, 2fr) minmax(106px, auto);
+    align-items: center;
+    gap: 14px;
+}
+body:not(.utilities-place) #tools-list .setting-btn { grid-area: 1 / 3; }
+body:not(.utilities-place) #tools-list .tool-readback { display: contents; }
+body:not(.utilities-place) #tools-list .tool-status { grid-area: 1 / 2; min-height: 0; margin: 0; }
+body:not(.utilities-place) #tools-list .tool-readback-head, body:not(.utilities-place) #tools-list .tool-progress,
+body:not(.utilities-place) #tools-list .running .setting-btn, body:not(.utilities-place) #tools-list .layout-label { display: none; }
+#tools-list .tool-counts { grid-column: 1 / -1; }
+#tools-list .tool-counts:empty { display: none; }
+body:not(.utilities-place) #tools-list .running .tool-progress { display: block; grid-area: 2 / 1 / 3 / 4; }
+body:not(.utilities-place) #tools-list .running .tool-readback-head { display: flex; grid-area: 1 / 3; }
+body:not(.utilities-place) #tools-list .layout-reset-btn { width: 100%; }
+/* Every card's action button has one size, Start, Stop and Stop all alike, and every card one top spacing. */
+body:not(.utilities-place) #tools-list .layout-card:not(#place-card) .setting-btn,
+body:not(.utilities-place) #tools-list .layout-card:not(#place-card) .layout-reset-btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 1em;
+    font-weight: 500;
+}
+@media (max-width: 630px) {
+    body:not(.utilities-place) #tools-list .layout-card:not(#place-card) { grid-template-columns: 1fr auto; gap: 6px; }
+    body:not(.utilities-place) #tools-list .tool-status { grid-area: 2 / 1 / 3 / 4; }
+    body:not(.utilities-place) #tools-list .running .tool-progress { grid-area: 3 / 1 / 4 / 4; }
+}
+body.utilities-place #place-card-title { display: none; }
+
+/* Custom location: Name, Size, Type and Description share one label style, each above its field. */
+#place-card .tool-row {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+#place-card .tool-row-label {
+    color: var(--chim-text, #ddd);
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+#place-card .tool-chips legend {
+    float: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+#place-card .tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/*
+ * Standing in a saved location: Save changes leads under it with Remove, and saving a new location
+ * moves below as a quieter button with its all-saves check box, so only one save looks primary.
+ */
+#place-card.has-place .tool-check,
+#place-card.has-place #place-create {
+    order: 1;
+}
+
+#place-card.has-place .tool-check {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--chim-frame-dim, rgba(242, 124, 17, 0.2));
+}
+
+#utilities-modal #place-card.has-place #place-create {
+    align-self: flex-start;
+    width: auto;
+    padding: 8px 14px;
+    border-color: var(--chim-frame, rgba(242, 124, 17, 0.2));
+    background: var(--chim-button-fill, rgba(40, 40, 44, 0.8));
+    color: var(--chim-text-strong, #e8e8e8);
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+#utilities-modal #place-card.has-place #place-rename:enabled {
+    border-color: var(--chim-accent, rgb(242, 124, 17));
+    background: var(--chim-primary-fill, rgba(242, 124, 17, 0.2));
+    color: var(--chim-heading, #f4b36f);
+}
+
+/* The footer is collapsed until the first help text, so an empty strip never shows at the bottom. */
+#utilities-modal .menu-footer.is-empty:not(:focus) {
+    height: 0;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+}
+
+/* The count of custom locations sits under the button that adds one, wherever that button moves. */
+#place-card.has-place #place-usage {
+    order: 1;
+}
+
+/* An empty status line takes no height, so no blank band sits under Save changes. */
+#place-card #place-status:empty {
+    min-height: 0;
+}

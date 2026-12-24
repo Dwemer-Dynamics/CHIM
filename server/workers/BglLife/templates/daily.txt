@@ -1,0 +1,7 @@
+It is {{date}}, {{time}} ({{period}}). {{npc}} is {{place}}.{{routine}}
+
+1. thought: what {{npc}} is thinking now, looking back on the last day, in three to six sentences, ending with what {{npc}} means to do next.
+2. diary (optional, last in the answer): a short diary entry of two to five sentences about the day, when there is something worth writing down.
+{{letter_rule}}
+
+Answer exactly in this shape: {{shape}}

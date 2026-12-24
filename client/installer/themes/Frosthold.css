@@ -1,0 +1,477 @@
+/* Made to sit beside Nordic UI: cold steel-blue panels, double frames with corner brackets, chamfered menu buttons, bold condensed uppercase titles. */
+:root {
+    --chim-menu-columns: 3;
+    --chim-menu-width: 970px;
+    --chim-menu-height: 66px;
+    --chim-chat-gap: 14px;
+
+    /* Palette: plain colours only, shared.css mixes several of them. */
+    --chim-surface: #0f171ee6;
+    --chim-text: #e3e9ec;
+    --chim-accent: #b8d1de;
+    --chim-frame: #66798a;
+    --chim-primary-fill: #34495a;
+
+    --chim-surface-strong: #0e151bf2;
+    --chim-surface-sunken: #070c10c4;
+    --chim-surface-popover: #111b23fb;
+    --chim-surface-raised: #1a262fd9;
+    --chim-surface-raised-hover: #2a3c4ae6;
+    --chim-backdrop-band: #0a1116b3;
+    --chim-option-fill: #121c24;
+    --chim-panel-soft: #142029b8;
+    --chim-frame-dim: #3c4c59;
+    --chim-frame-bright: #c6d4db;
+    --chim-heading: #f1f5f7;
+    --chim-text-strong: #f3f6f7;
+    --chim-text-muted: #a9b8c1;
+    --chim-text-dim: #9aabb5;
+    --chim-help-idle: #a9b8c1;
+    --chim-speaker-player: #dccba4;
+    --chim-speaker-npc: #9fc7dc;
+
+    --chim-focus: #ffffff;
+    --chim-focus-halo: #000000e6;
+
+    --chim-button-fill: linear-gradient(180deg, #1f2d38, #131c24);
+    --chim-button-fill-hover: linear-gradient(180deg, #3a5163, #23323e);
+    --chim-chat-button-fill: linear-gradient(180deg, #1f2d38, #131c24);
+    --chim-chat-button-fill-hover: linear-gradient(180deg, #3a5163, #23323e);
+    --chim-confirm-fill: #c5d5de;
+    --chim-confirm-fill-hover: #e4eef3;
+    --chim-confirm-text: #0b1217;
+
+    /* On is a steel-blue wash with a mid-blue edge, so it never matches the white focus ring. */
+    --chim-toggle-on-border: #7ea6bd;
+    --chim-toggle-on-fill: linear-gradient(180deg, #33536a, #223a4b);
+    --chim-toggle-on-fill-hover: linear-gradient(180deg, #3d6480, #2a4659);
+
+    /* Soulgaze stays a clearer, more saturated blue than the steel accent. */
+    --chim-soulgaze-border: #5f9ee0;
+    --chim-soulgaze-fill: #2a5f9a40;
+    --chim-soulgaze-border-hover: #8cbcf0;
+    --chim-soulgaze-fill-hover: #3570b266;
+
+    --chim-wash-faint: #b8d1de0d;
+    --chim-wash: #b8d1de1c;
+    --chim-wash-ring: #b8d1de2e;
+    --chim-paused-fill: #66798a2e;
+    --chim-badge-fill: #66798a38;
+    --chim-progress-fill: linear-gradient(90deg, #5a7d92, #d3e4ec);
+
+    --chim-font-display: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    --chim-font-body: 'Segoe UI', sans-serif;
+
+    /* No kit art: plain lines and the corner brackets below, drawn by this file. */
+    --chim-close-image: none;
+    --chim-close-hover-image: none;
+
+    --fh-line: #a9b6bc;
+    --fh-corner: #c9d5da;
+    --fh-corners:
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 5px top 5px / 18px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 5px top 5px / 2px 18px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 5px top 5px / 18px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 5px top 5px / 2px 18px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 5px bottom 5px / 18px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 5px bottom 5px / 2px 18px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 5px bottom 5px / 18px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 5px bottom 5px / 2px 18px no-repeat;
+    /* Small dialogs: shorter brackets close to the edge, clear of their close and answer buttons. */
+    --fh-corners-small:
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 2px top 2px / 10px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 2px top 2px / 2px 10px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 2px top 2px / 10px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 2px top 2px / 2px 10px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 2px bottom 2px / 10px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) left 2px bottom 2px / 2px 10px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 2px bottom 2px / 10px 2px no-repeat,
+        linear-gradient(var(--fh-corner), var(--fh-corner)) right 2px bottom 2px / 2px 10px no-repeat;
+}
+
+/* ===== Window frames: a strong steel line, a thin outer line and corner brackets ===== */
+#master-modal, #focus-chatbox-shell .focus-chatbox-panel {
+    border: 2px solid #9da7aa;
+    outline: 1px solid #b5bdbf;
+    outline-offset: 5px;
+}
+
+#master-modal, #utilities-modal, #bgl-panel {
+    background: var(--fh-corners), var(--chim-surface-strong);
+}
+
+/* Diaries, Settings and the NPC editor have tight padding and opaque headers: the double frame alone carries the look. */
+#chim-diaries-panel, #settings-shell, #editor-modal {
+    background: var(--chim-surface-strong);
+}
+
+#utilities-modal, #chim-confirmation .confirmation-panel, #chim-interact .interact-panel, #chim-diaries-panel,
+#bgl-panel, #settings-shell, #editor-modal, #browser-container, #browser-container #confirm section {
+    border-color: var(--fh-line);
+    border-radius: 0;
+    outline: 1px solid #8e9ca3;
+    outline-offset: 3px;
+}
+
+#chim-confirmation .confirmation-panel, #chim-interact .interact-panel, #browser-container #confirm section {
+    background: var(--fh-corners-small), var(--chim-surface-popover);
+}
+
+#focus-chatbox-shell .chatbox-targets-window, #narrator-panel, #chim-chatbox, #narrator-cue {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+#focus-chatbox-shell .chatbox-targets-window {
+    outline: 1px solid var(--chim-frame-dim);
+    outline-offset: 3px;
+}
+
+/* ===== Titles: bold condensed capitals ===== */
+#master-modal .breadcrumb, #utilities-modal .breadcrumb {
+    font: bold 32px 'Bahnschrift', sans-serif;
+    color: var(--chim-heading);
+}
+
+#master-modal .breadcrumb:before, #master-modal .breadcrumb:after {
+    content: "";
+    width: 45px;
+    height: 5px;
+    border-block: 1px solid #bdc7ca;
+    transform: skew(-40deg);
+}
+
+#focus-chatbox-shell .focus-chatbox-title, #focus-chatbox-shell .chatbox-side-header, #chim-chatbox .focus-chatbox-context-header,
+#utilities-modal .group-title, #chim-confirmation .confirmation-title, #chim-interact .interact-title,
+#chim-diaries-panel .panel-title, #bgl-panel .panel-title, #settings-shell h1, #settings-shell h2,
+#browser-container #confirm h2 {
+    font-family: var(--chim-font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+#focus-chatbox-shell .focus-chatbox-title {
+    color: var(--chim-heading);
+}
+
+#utilities-modal .group-title, #chim-diaries-panel .panel-title, #bgl-panel .panel-title, #settings-shell h1 {
+    color: var(--chim-heading);
+}
+
+/* ===== CHIM menu: chamfered steel buttons ===== */
+#master-modal .prisma-panels-layout {
+    gap: 13px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    isolation: isolate;
+    position: relative;
+    border: 0;
+    background: #aebabc;
+    clip-path: polygon(0 50%,14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%);
+    font: 18px 'Bahnschrift SemiCondensed', 'Bahnschrift', sans-serif;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 0 21px;
+}
+
+#master-modal .setting-btn:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    background: #141c23;
+    clip-path: inherit;
+}
+
+/* On (Recent Context, Info HUD): a brighter rim and a steel-blue face, brighter than Off. */
+#master-modal .prisma-panels-layout .setting-btn[aria-pressed="true"] {
+    background: #c9d9e2;
+}
+
+#master-modal .prisma-panels-layout .setting-btn[aria-pressed="true"]:before {
+    background: #243c4d;
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: white;
+}
+
+#master-modal .setting-btn:is(:focus, :hover):before {
+    background: #49606d;
+}
+
+#master-modal .setting-btn[aria-pressed="true"] .panel-state {
+    color: #ffffff;
+}
+
+/* ===== Close buttons: a framed square with the page's own × ===== */
+#master-modal .close-btn, #utilities-modal .close-btn, #chim-confirmation .confirmation-close,
+#chim-diaries-panel .panel-controls .btn-close, #bgl-panel .panel-controls .btn-close,
+#settings-shell .icon-button, #editor-modal .icon-button, #browser-container header #close {
+    border: 1px solid var(--chim-frame);
+    border-radius: 0;
+    background: var(--chim-button-fill);
+    color: var(--chim-text-strong);
+}
+
+#master-modal .close-btn:hover, #utilities-modal .close-btn:hover, #chim-confirmation .confirmation-close:hover,
+#chim-diaries-panel .panel-controls .btn-close:hover, #bgl-panel .panel-controls .btn-close:hover,
+#settings-shell .icon-button:hover, #editor-modal .icon-button:hover, #browser-container header #close:hover {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-primary-fill);
+}
+
+/* ===== Chat ===== */
+/* Only the face changes; size and weight stay on the page's chat button scale. */
+#focus-chatbox-shell .focus-btn, #focus-chatbox-shell .chat-drawer-toggle, #focus-chatbox-shell .chatbox-bgl-add {
+    border: 1px solid #c6cdd0;
+    text-transform: uppercase;
+    font-family: 'Bahnschrift', sans-serif;
+    font-size: var(--chat-btn-text, 13px);
+}
+
+#focus-chatbox-shell #chat-title, #focus-chatbox-shell .chat-drawer-title {
+    text-transform: uppercase;
+}
+
+/* The rule above and shared.css clear the meaning colours; the doubled class puts red Delete, red Stop and blue Soulgaze back. */
+#focus-chatbox-shell .focus-btn.focus-btn-danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-danger:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-stop {
+    border-color: var(--chim-stop-border);
+    background: var(--chim-stop-fill);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-stop:hover:enabled {
+    border-color: var(--chim-stop-border-hover);
+    background: var(--chim-stop-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze {
+    border-color: var(--chim-soulgaze-border);
+    background: var(--chim-soulgaze-fill);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze:hover:enabled,
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze[aria-expanded="true"] {
+    border-color: var(--chim-soulgaze-border-hover);
+    background: var(--chim-soulgaze-fill-hover);
+}
+
+/* The Scene Note card and the narrator's server hint lose the page's warm gold. */
+#focus-chatbox-shell .scene-note {
+    border-top-color: var(--chim-frame-dim);
+    border-left-color: var(--chim-accent);
+    background: var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell .scene-note-title {
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .scene-note-audience, #focus-chatbox-shell .narrator-web-note {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .scene-note-input {
+    border-color: var(--chim-frame);
+    background: #0a1116;
+}
+
+#focus-chatbox-shell .scene-note-input:focus {
+    border-color: var(--chim-frame-bright);
+    box-shadow: 0 0 0 2px var(--chim-wash-ring);
+}
+
+/* The page's orange washes on the Scene drawer become steel. */
+#focus-chatbox-shell .scene-mode button[aria-pressed="true"], #focus-chatbox-shell .scene-tag, #focus-chatbox-shell .scene-avatar {
+    color: var(--chim-accent);
+    background: var(--chim-wash-ring);
+}
+
+#focus-chatbox-shell .scene-row.will-answer, #focus-chatbox-shell .scene-row.picked {
+    background: var(--chim-wash);
+}
+
+#focus-chatbox-shell .focus-chatbox-panel .chat-composer {
+    background: #0a1015c4;
+}
+
+/* The NPC profile popup sits outside the chat shell: square its frame and turn its warm plum profile select steel. */
+#profile-dialog #profile-panel.profile-dialog-panel {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+#profile-dialog #profile-panel .profile-menu-select {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+    background-color: var(--chim-option-fill);
+    color: var(--chim-text-strong);
+}
+
+#profile-dialog #profile-panel .profile-menu-select:hover:not(:disabled) {
+    border-color: var(--chim-frame-bright);
+    background-color: var(--chim-primary-fill);
+}
+
+#profile-dialog #profile-panel .profile-menu-select option {
+    background: var(--chim-option-fill);
+    color: var(--chim-text-strong);
+}
+
+/* ===== Confirmation, Interact, Browser ===== */
+#chim-confirmation .confirmation-header, #chim-interact .interact-header, #browser-container header {
+    border-color: var(--chim-frame);
+}
+
+#browser-container header, #browser-container #status {
+    color: var(--chim-text-muted);
+}
+
+/* ===== Utilities: row status lines sit a step below the row titles ===== */
+#utilities-modal .tool-status {
+    color: var(--chim-text-muted);
+}
+
+#utilities-modal .tool-input {
+    background: #0a1116;
+}
+
+/* ===== CHIM Settings and the NPC editor ===== */
+#settings-shell .top-tab, #settings-shell .sub-tab, #editor-modal .editor-tab, #bgl-panel .bgl-tab {
+    font-family: var(--chim-font-display);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-radius: 0;
+}
+
+/* The open tab keeps the steel-blue On fill and bar, with full-strength text. */
+#settings-shell .top-tab.active, #settings-shell .sub-tab.active, #editor-modal .editor-tab.active, #bgl-panel .bgl-tab[aria-selected="true"] {
+    color: var(--chim-text-strong);
+    border-color: var(--chim-toggle-on-border);
+    box-shadow: inset 0 -2px var(--chim-accent);
+}
+
+/* The page's neutral grey cards, rows and fields take the steel palette; borders of edited and refused fields stay the page's. */
+#settings-shell .settings-content-panel, #settings-shell .settings-section {
+    border-color: var(--chim-frame-dim);
+    border-radius: 2px;
+    background: var(--chim-panel-soft);
+}
+
+#settings-shell .settings-section .settings-section, #settings-shell .settings-content-panel .settings-section {
+    background: #16222bd9;
+}
+
+#settings-shell .toggle-field, #settings-shell .context-bucket, #settings-shell .override-field, #settings-shell .profile-action-box,
+#settings-shell .profile-card:not(.active), #settings-shell .npc-card, #editor-modal .toggle-card, #editor-modal .history-section,
+#editor-modal .npc-action-card, #editor-modal .metadata-readonly, #editor-modal .history-event, #editor-modal .side-tab-head {
+    border-color: #2f3e4a;
+    background: #121c24e6;
+}
+
+#settings-shell .npc-card:hover, #settings-shell .npc-card:focus-visible {
+    border-color: var(--chim-frame-bright);
+    background: #1d2c38;
+}
+
+#settings-shell .profile-editor-toolbar, #settings-shell .toolbar {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-surface-popover);
+}
+
+/* Notices keep their coloured left edge; only the fill changes. */
+#settings-shell .notice, #editor-modal .notice {
+    background: #121c24e6;
+}
+
+#settings-shell .scope-switch {
+    background: var(--chim-surface-sunken);
+}
+
+#settings-shell :is(input, textarea):not([type="checkbox"], [type="radio"], [type="range"]),
+#editor-modal :is(input, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {
+    background: #0a1116;
+}
+
+/* Read-only values (game IDs, race) stay a lighter, quieter box than editable ones. */
+#settings-shell :is(input, textarea)[readonly], #editor-modal :is(input, textarea)[readonly] {
+    background: #18232c;
+    color: var(--chim-text-muted);
+}
+
+#settings-shell .button:not(.primary, .danger), #editor-modal .button:not(.primary, .danger) {
+    border-radius: 0;
+    background: var(--chim-button-fill);
+}
+
+#settings-shell .button:not(.primary, .danger):hover:enabled, #editor-modal .button:not(.primary, .danger):hover:enabled {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-button-fill-hover);
+}
+
+#settings-shell .pill:not(.nearby, .good), #editor-modal .inherit-button:not(.inherited) {
+    background: #2a3a46;
+    color: var(--chim-text);
+}
+
+/* The portrait frame keeps the page's standard radius; only its edge and fallback fill turn steel. */
+#settings-shell .npc-card-portrait {
+    border-color: var(--chim-frame-dim);
+    background: #0d151b;
+}
+
+/* "Global: 0.85" sits in the page's half-faded off field: full white keeps it about 4.6:1 through the fade. */
+#settings-shell .override-field.disabled .override-inherited {
+    color: #ffffff;
+}
+
+#settings-shell .mcm-value, #settings-shell .mcm-status-value:not(.off) {
+    color: var(--chim-accent);
+}
+
+/* "Not loaded" sat a shade off the steel "Loaded": a greyer, regular-weight face (about 5.5:1) reads as off. */
+#settings-shell .mcm-status-value.off {
+    color: #8595a0;
+    font-weight: 400;
+}
+
+#editor-modal .editor-actions, #editor-modal .editor-header, #settings-shell .plugins-footer {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band);
+}
+
+/* ===== Background Life map: steel labels and edges; the three state colours keep their meaning ===== */
+#bgl-panel {
+    --bgl-map-frame: #121b22;
+    --bgl-map-edge: #7e98a875;
+    --bgl-map-gold: #cfe2ec;
+    --bgl-map-place: #6e8796;
+    --bgl-map-building: #263441;
+    --bgl-map-ground-top: #18222c;
+    --bgl-map-ground-bottom: #0d1319;
+}
+
+/* The Background Life map help line starts clear of the bottom-left corner bracket. */
+#bgl-panel .bgl-map-help {
+    padding-left: 14px;
+    margin-bottom: 6px;
+}
+
+/* The custom mood box takes the square steel frame. */
+#focus-chatbox-shell .chat-mood-custom,
+#focus-chatbox-shell .chat-mood-custom-input,
+#focus-chatbox-shell .chat-mood-custom-button {
+    border-radius: 0;
+}

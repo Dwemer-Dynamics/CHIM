@@ -1,0 +1,57 @@
+{
+  "id": "Bad_Name",
+  "version": "one",
+  "api": "^1.0",
+  "entry": "NoNamespace",
+  "autoload": {
+    "psr-4": {
+      "Chim\\Evil\\": "src/"
+    }
+  },
+  "hooks": [
+    "dialogue.made.up"
+  ],
+  "colour": "red",
+  "settings": {
+    "limit": {
+      "type": "integer",
+      "default": "ten"
+    },
+    "mood": {
+      "type": "string",
+      "default": "",
+      "per_profile": true
+    }
+  },
+  "provides": {
+    "llm_drivers": [
+      "MyDriver"
+    ]
+  },
+  "requires": {
+    "game_api_level": -1
+  },
+  "game_events": [
+    "memory",
+    "weather"
+  ],
+  "games": [
+    "morrowind"
+  ],
+  "page": {
+    "title": "",
+    "url": "../outside",
+    "frame": "nav"
+  },
+  "npc_tab": {
+    "title": "A tab title longer than thirty characters",
+    "url": "../outside"
+  },
+  "pages": [
+    {
+      "id": "Main",
+      "title": "",
+      "template": "../outside.twig"
+    }
+  ]
+}

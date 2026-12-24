@@ -1,0 +1,131 @@
+/*
+  One page shell for every Configuration, Roleplay and Control Panel page.
+
+  Both shells load this file last, after the page's own styles, so it owns two things and nothing else:
+
+  1. The page gutters and top spacing. The scrolling frame (.herika-embed in herika-shell.twig, main.content in
+     shell.twig) carries them, so every page's content starts at the same place: 10% from each side on desktop,
+     4% below 1200px, 10px on narrow screens, and 10px below the frame top. Page roots add no horizontal padding, side margin or
+     max-width of their own; the scrollbar stays at the frame edge.
+  2. The page header: the one slim bar (components/ui.twig page_head, .chim-page-head) with the page name in the
+     title font and a one-line purpose beside it, and optional actions at the right end. The LLM Connectors header is
+     the reference.
+
+  Navigation, the frame border and background, and everything inside a page are left to their own files.
+*/
+:root {
+    --chim-page-gutter: 10%;
+    --chim-page-top: 10px;
+    --chim-page-bottom: 24px;
+}
+@media (max-width: 1199px) { :root { --chim-page-gutter: 4%; } }
+@media (max-width: 760px) { :root { --chim-page-gutter: 10px; --chim-page-bottom: 16px; } }
+
+/* The frame owns the gutters (percentages resolve against the frame width). */
+body.herika-pilot .herika-embed,
+body.hub-page .hub-container > .shell > main.content {
+    box-sizing: border-box;
+    padding: var(--chim-page-top) max(10px, var(--chim-page-gutter)) var(--chim-page-bottom);
+}
+
+/* Page roots fill the gutter box; the donor .herika-embed-main box (herika/api-badge.css) padded each page itself. */
+body.herika-pilot .herika-embed > .herika-embed-main {
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* The page header bar. */
+body .chim-page-head {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 14px;
+    min-height: 44px;
+    margin: 0 0 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--chim-border);
+    border-radius: var(--chim-radius-md);
+    background: var(--chim-surface-1);
+    box-shadow: none;
+    text-align: left;
+}
+body .chim-page-head > * { margin: 0; }
+body .chim-page-head .chim-page-head-title,
+body .page-header.chim-page-head .chim-page-head-title {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--chim-accent) !important;
+    font-family: var(--chim-font-title);
+    font-size: 1.3rem;
+    font-weight: normal;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    text-align: left;
+    text-shadow: none;
+    word-spacing: 8px;
+}
+body .chim-page-head .chim-page-head-title:focus { outline: none; }
+body .chim-page-head .chim-page-head-title:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: 3px; }
+body .chim-page-head .chim-page-head-note {
+    flex: 1 1 240px;
+    min-width: 0;
+    margin: 0;
+    color: var(--chim-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    text-align: left;
+}
+body .chim-page-head .chim-page-head-actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+body .chim-page-head .chim-page-head-actions:empty { display: none; }
+@media (max-width: 760px) {
+    body .chim-page-head { align-items: flex-start; flex-direction: column; }
+    body .chim-page-head .chim-page-head-note { flex-basis: auto; width: 100%; }
+    body .chim-page-head .chim-page-head-actions { margin-left: 0; }
+}
+
+/* Sub-section links that sit in the header bar (TTS: Connectors / Studio), the same size on every page that has them. */
+body .chim-page-head .tts-sections { flex: 0 0 auto; display: flex; gap: 6px; margin: -3px 0 -3px auto; padding: 0; border: 0; background: none; }
+body .chim-page-head .tts-sections .settings-tab { min-height: 30px; padding: 4px 14px; font-size: 13px; }
+@media (max-width: 760px) {
+    body .chim-page-head .tts-sections { margin: 0; }
+    body .chim-page-head .tts-sections .settings-tab { min-height: 44px; padding-inline: 8px; }
+}
+
+/* Save scope chip (save-label.js): "<save> (playing now)", a Switch save button and the save ID under Details. */
+.save-scope { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.save-scope-chip { font-weight: 600; }
+.save-scope-switch { min-height: var(--chim-control-sm, 28px); padding: 2px 10px; }
+.save-scope-details { font-size: 12px; color: var(--chim-text-muted); }
+.save-scope-details summary { cursor: pointer; }
+.save-scope-details .mono { margin-left: 6px; font-family: ui-monospace, monospace; }
+.save-scope-empty { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--chim-text-muted); }
+
+/* Shared dialog frame: one header band (title left in the title font, × right) and one footer row
+   (Cancel/secondary first, primary or danger last). Add the classes to a dialog's own elements. */
+body .chim-dialog-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--chim-border-soft, #343434); }
+body .chim-dialog-head :is(h1, h2, h3, .modal-title, .chim-dialog-title) { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--chim-accent, #f27c11); font-family: 'MagicCards', serif; font-size: 1.3rem; font-weight: normal; line-height: 1.25; word-spacing: 6px; text-shadow: none; overflow-wrap: anywhere; }
+/* !important: page and shell themes restyle every <button> with !important; the × keeps one size everywhere. */
+body .chim-dialog-close { flex: 0 0 auto !important; display: inline-flex !important; align-items: center; justify-content: center; width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; margin: 0 0 0 auto !important; padding: 0 !important; border: 1px solid var(--chim-border, #404040) !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important; color: var(--chim-text-muted, #aaa69e) !important; font: 400 20px/1 Arial, sans-serif !important; text-transform: none !important; cursor: pointer; }
+body .chim-dialog-close:hover:not(:disabled) { border-color: var(--chim-accent, #f27c11) !important; background: transparent !important; color: var(--chim-text, #f5f1e8) !important; }
+body .chim-dialog-close:focus-visible { outline: 2px solid var(--chim-accent, #f27c11); outline-offset: 2px; }
+body .chim-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--chim-border-soft, #343434); }
+body .chim-dialog-foot > :first-child:not(button) { margin-right: auto; }
+/* herika/chim-theme.css paints .modal-header/.modal-footer as grey bands and forces h2 white with !important; the
+   shared head and foot win over it so every dialog looks the same. */
+body .chim-dialog-head, body .chim-dialog-foot { background: transparent !important; box-shadow: none !important; }
+/* Every dialog box has the same orange frame. !important: page themes set their own grey dialog borders. */
+body :is(dialog[open], .modal .modal-content) { border: 1px solid var(--chim-accent, #f27c11) !important; }
+body .chim-dialog-head :is(h1, h2, h3, .modal-title, .chim-dialog-title) { color: var(--chim-accent, #f27c11) !important; font-family: 'MagicCards', serif !important; }

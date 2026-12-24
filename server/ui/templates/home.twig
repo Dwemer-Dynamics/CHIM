@@ -1,0 +1,189 @@
+{#
+  Home in the released HerikaServer shell (herika-shell.twig). Home is the first page of the Roleplay menu's Playthrough section, so
+  the shell's Playthrough row (components/chim-nav.twig) sits above it. The shell's .herika-embed is the page's only #main-content and
+  its scroller; this page adds no second main landmark.
+
+  The front page of the playthrough, everything on one page: the active playthrough and one overall status, anything
+  that needs fixing, service status as one ribbon, the Chronicle of counts, the Background Life map and roster, the
+  latest Adventure log chapter beside the player diary, then rumors, the Civil War holds, the newest letter, Soulgaze
+  picture, bard song and active quests (home-world.js), and last Skyrim Stats beside the most used words. Every world
+  block reuses its own page's read and markup and hides when it has nothing to show.
+  Status reads saved settings and cheap checks. Only Test Reply Models calls a provider, on demand.
+#}
+{% extends 'herika-shell.twig' %}
+{% block title %}Home · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/home.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/active-quests.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/roleplay.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/knowledge.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/journal-book.css">{% endblock %}
+{% block content %}
+<div class="home-page" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}">
+    <h1 class="visually-hidden">CHIM Home</h1>
+
+    {# Hero: who you are playing, when, and whether everything works. Saves lists saved playthroughs read-only;
+       the game sets the active one. #}
+    <section class="hd-hero" aria-labelledby="home-playthrough-title">
+        <div class="hd-hero-main">
+            <p class="hd-eyebrow" id="home-playthrough-title">Active playthrough <span class="home-playthrough-current" data-home-status role="status">Loading…</span></p>
+            <p class="hd-name" data-home-character>…</p>
+            <p class="hd-welcome" data-home-welcome hidden>Load a save in Skyrim to begin.</p>
+            <p class="hd-meta" data-home-scoped><span data-home-gametime></span><span class="hd-activity" data-home-activity></span></p>
+            <nav class="hd-actions" aria-label="Playthrough links">
+                <a class="hd-btn" data-event-log data-home-scoped hidden href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events">Events</a>
+                <a class="hd-btn" href="{{ ui_base_path|e }}/?section=home&amp;quickstart=1">Quickstart</a>
+                <a class="hd-btn" href="{{ ui_base_path|e }}/configuration?tab=player">Player</a>
+                <button type="button" class="hd-btn home-playthrough-browse" data-home-saves aria-haspopup="dialog">Saves</button>
+                <a class="hd-btn" href="{{ ui_base_path|e }}/?section=control&amp;tab=storage">Manage Saves</a>
+                <a class="hd-btn" href="https://github.com/Dwemer-Dynamics/CHIM/blob/dev/BETA.md" target="_blank" rel="noopener noreferrer">Beta Notes<span class="visually-hidden"> (opens in new tab)</span></a>
+                <a class="hd-btn" href="{{ distro_home_url|e }}">Distro Home<span aria-hidden="true"> ↗</span></a>
+            </nav>
+        </div>
+        <div class="hd-hero-side">
+            <p class="hd-overall" data-home-overall data-state="pending"><span class="hd-overall-dot" aria-hidden="true"></span><span data-overall-text>Checking…</span></p>
+            <div class="hd-test"><button type="button" class="hd-btn hd-btn-small home-test-result" data-health-test-result aria-haspopup="dialog" hidden></button><button type="button" class="hd-btn hd-btn-small home-test-llm" data-health-test aria-haspopup="dialog" title="Send one short request per active reply connector">Test Reply Models</button><a class="hd-link hd-refresh" href="{{ ui_base_path|e }}/?section=home"><span aria-hidden="true">↻</span>&nbsp;Refresh</a></div>
+            {# Versions as CHIM 3 showed them; the plugin version is the one the game last sent with its plugin sync. #}
+            <p class="hd-version"><span>Server: {{ server_version|e }} ({{ server_release_date|e }})</span><span>Plugin: {{ plugin_version|default('N/A')|e }}</span></p>
+        </div>
+    </section>
+    <dialog class="home-catalog-dialog home-models" aria-labelledby="home-models-title">
+        <header class="chim-dialog-head">
+            <h2 id="home-models-title">NPC Reply Models</h2>
+            <form method="dialog"><button class="home-close chim-dialog-close" aria-label="Close" autofocus>×</button></form>
+        </header>
+        <p role="status"></p>
+        <ul></ul>
+        <form method="dialog" class="chim-dialog-foot"><a class="hd-link" href="{{ ui_base_path|e }}/configuration?tab=settings&amp;settings_tab=global-connectors">AI Models</a><button class="btn-cancel">Close</button></form>
+    </dialog>
+
+    {# Only problems appear here, each with the page that fixes it; the list is hidden when all is well. #}
+    <ul class="hd-alerts" data-home-actions aria-live="polite" hidden></ul>
+
+    {# Service status (home-health.js) as one ribbon. Each item opens the page that changes it. #}
+    <section aria-label="Service status">
+        <ul class="hd-status" data-home-health>
+            {% set tiles = [
+                {key: 'server', icon: '🖥️', name: 'Server', href: '/?section=control&tab=srvlogs'},
+                {key: 'game', icon: '🎮', name: 'Game', href: '/?section=roleplay&tab=events'},
+                {key: 'llm', icon: '🧠', name: 'AI model', href: '/configuration?tab=settings&settings_tab=global-connectors'},
+                {key: 'tts', icon: '🔊', name: 'Voices', href: '/configuration?tab=ttscfg'},
+                {key: 'stt', icon: '🎤', name: 'Microphone', href: '/configuration?tab=sttcfg'},
+                {key: 'bgl', icon: '🗺️', name: 'Background Life', href: '/?section=roleplay&tab=backgroundlife'},
+            ] %}
+            {% for tile in tiles %}
+            <li class="home-health-tile" data-health="{{ tile.key }}" data-state="pending"><a href="{{ ui_base_path|e }}{{ tile.href|e }}"><span class="hd-status-icon" aria-hidden="true">{{ tile.icon }}</span><span class="home-health-name">{{ tile.name }}</span><span class="home-health-value" data-value>Checking…</span><span class="home-health-sub" data-sub></span></a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    {# Chronicle: this playthrough in numbers. The four counts that open a detail (events by type, AI requests, locations,
+       mods) come first, then CHIM's own counts (home-world.js), each opening its page; a zero is left out. #}
+    <section class="hd-card" data-home-chronicle aria-labelledby="home-chronicle-heading">
+        <div class="hd-card-head"><h2 id="home-chronicle-heading">Chronicle</h2><span class="hd-card-tools"><a class="hd-link" href="{{ ui_base_path|e }}/?section=control&amp;tab=responses">Response Queue</a><button type="button" class="home-textbutton" data-llm-refresh>Refresh Request Counts</button></span></div>
+        <div class="hd-card-body">
+            <div class="hd-numbers hd-chronicle" data-chronicle>
+                <button type="button" class="hd-number home-stat-pick" data-home-scoped data-home-event-types aria-haspopup="dialog" disabled><span class="hd-number-value" data-total-events>–</span><span class="hd-number-label">Events</span></button>
+                <button type="button" class="hd-number" data-home-llm disabled aria-describedby="home-llm-hint"><span class="hd-number-value" data-llm-value>–</span><span class="hd-number-label" data-llm-label>Requests Completed (24h)</span><span class="hd-number-note" data-llm-note>Loading…</span><span class="home-stat-cycle" data-llm-next hidden></span></button>
+                <button type="button" class="hd-number home-stat-open" data-home-locations aria-haspopup="dialog" disabled><span class="hd-number-value" data-location-count>–</span><span class="hd-number-label">Locations</span><span class="hd-number-note" data-home-location-status>Waiting for playthrough…</span></button>
+                <button type="button" class="hd-number home-stat-open" data-home-mods aria-haspopup="dialog"><span class="hd-number-value" data-mod-count>–</span><span class="hd-number-label">Mods</span><span class="hd-number-note" data-home-mod-status>Loading…</span></button>
+            </div>
+            <p data-stats-status role="status"></p>
+            <p id="home-llm-hint" class="visually-hidden">Server-wide recorded requests; completed means the stream completed. Press to cycle 24 hours, 72 hours, 7 days, lifetime.</p>
+            <p class="visually-hidden" data-llm-live role="status"></p>
+        </div>
+    </section>
+
+    {# The Background Life board: the same map (ChimBglMap) and roster panel as the Background Life page, read once
+       from bgl/maps, bgl/map and bgl/journal. Shown for every playthrough; an empty roster says how NPCs join. #}
+    <section class="hd-card hd-bgl" data-home-scoped data-home-bgl aria-labelledby="home-bgl-heading" hidden>
+        <div class="hd-card-head"><h2 id="home-bgl-heading">Background Life</h2><a class="hd-link" href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=backgroundlife">Open Background Life</a></div>
+        <div class="hd-card-body roleplay-page" data-body></div>
+    </section>
+
+    <div class="hd-world hd-story">
+        {# The latest Adventure log chapter (event-calendar), drawn as the Adventure subtab draws it. #}
+        <section class="hd-card" data-home-scoped data-home-tale aria-labelledby="home-tale-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-tale-heading">The tale so far</h2><a class="hd-link" data-tale-link href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events&amp;view=adventure">Adventure log</a></div>
+            <div class="hd-card-body roleplay-page" data-body></div>
+        </section>
+        {# The newest NPC diary entry on a parchment page; ‹ › step through the other diarists' newest entries (home-world.js). #}
+        <section class="hd-card" data-home-scoped data-home-npc-diary aria-labelledby="home-npc-diary-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-npc-diary-heading">NPC diaries</h2><a class="hd-link" data-npc-diary-link href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=diaries">Read the diary</a></div>
+            <div class="hd-card-body" data-body></div>
+        </section>
+        <section class="hd-card" data-home-diary data-home-scoped aria-labelledby="home-diary-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-diary-heading">Latest player diary entry</h2><a class="hd-link" href="{{ ui_base_path|e }}/configuration?tab=player">Open player diary</a></div>
+            <div class="hd-card-body">
+                <p class="home-muted" data-home-diary-date></p>
+                <p data-home-diary-text></p>
+            </div>
+        </section>
+    </div>
+
+    {# The world as NPCs know it: each card hides until its page has something to show. #}
+    <div class="hd-world">
+        <section class="hd-card" data-home-scoped data-home-rumors aria-labelledby="home-rumors-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-rumors-heading">Whispers in the holds</h2><a class="hd-link" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=gameplay&amp;list=rumors#entries">Rumors</a></div>
+            <div class="hd-card-body" data-body></div>
+        </section>
+        <section class="hd-card" data-home-scoped data-home-war aria-labelledby="home-war-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-war-heading">The war</h2><a class="hd-link" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=dynamic">World state</a></div>
+            <div class="hd-card-body oghma-dynamic-rules-page" data-body></div>
+        </section>
+        <section class="hd-card" data-home-scoped data-home-letter aria-labelledby="home-letter-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-letter-heading">A letter came</h2><a class="hd-link" href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=backgroundlife">All letters</a></div>
+            <div class="hd-card-body" data-body></div>
+        </section>
+        <section class="hd-card" data-home-scoped data-home-soulgaze aria-labelledby="home-soulgaze-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-soulgaze-heading">Soulgaze</h2><a class="hd-link" href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=soulgaze">Gallery</a></div>
+            <div class="hd-card-body" data-body></div>
+        </section>
+        <section class="hd-card" data-home-scoped data-home-song aria-labelledby="home-song-heading" hidden>
+            <div class="hd-card-head"><h2 id="home-song-heading">Last song</h2><a class="hd-link" href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=bardsongs">Songs</a></div>
+            <div class="hd-card-body" data-body></div>
+        </section>
+        {# The quests the loaded save tracks (active-quests.js); the full list with quest IDs is on the Player page. #}
+        <section class="hd-card" data-home-scoped aria-labelledby="home-quests-heading">
+            <div class="hd-card-head"><h2 id="home-quests-heading">Active quests</h2><a class="hd-link" href="{{ ui_base_path|e }}/configuration?tab=player#active-quests">All quests</a></div>
+            <div class="hd-card-body" data-home-quests><p class="home-muted">Reading the journal…</p><noscript><p class="error">Active quests need JavaScript.</p></noscript></div>
+        </section>
+    </div>
+
+    {# Saved game counters and the playthrough's most used words. #}
+    <div class="hd-grid hd-grid-even">
+        {# Donor home.php Skyrim Stats. Saved counters only; Refresh rereads the server and never asks the game. #}
+        <section class="hd-card" data-home-scoped data-home-skyrim aria-labelledby="home-skyrim-heading">
+            <div class="hd-card-head"><h2 id="home-skyrim-heading">Skyrim stats</h2><span class="hd-card-tools"><button type="button" class="home-textbutton" data-skyrim-all hidden>Show all</button><button type="button" class="hd-btn hd-btn-small" data-skyrim-refresh disabled>Refresh</button></span></div>
+            <div class="hd-card-body">
+                <p class="home-skyrim-captured" data-skyrim-captured>Captured: not recorded</p>
+                <p data-skyrim-status role="status">Waiting for playthrough scope…</p>
+                <div class="home-skyrim-grid" data-skyrim-grid hidden></div>
+                <p class="home-footnote" data-skyrim-note hidden></p>
+            </div>
+        </section>
+        <section class="hd-card" data-home-scoped data-home-words aria-labelledby="home-words-heading">
+            <div class="hd-card-head"><h2 id="home-words-heading">Most used words</h2><button type="button" class="hd-btn hd-btn-small" disabled>Refresh</button></div>
+            <div class="hd-card-body">
+                <p data-status role="status">Waiting for playthrough scope…</p>
+                <div class="home-cloud-box">
+                    <p class="home-cloud-readout" data-word-count aria-hidden="true"></p>
+                    <p data-layout-status></p>
+                    <svg class="home-word-cloud" role="listbox" aria-label="Recorded dialogue word cloud" aria-describedby="home-cloud-keys" hidden></svg>
+                    <p id="home-cloud-keys" class="visually-hidden">Use the arrow keys to move between words, most used first.</p>
+                </div>
+                <p class="home-sample" data-sample></p>
+                <details class="home-word-table"><summary>All displayed word counts</summary><table><thead><tr><th scope="col">Word</th><th scope="col">Count</th></tr></thead><tbody></tbody></table></details>
+            </div>
+        </section>
+    </div>
+
+    {# Footer: channels. The CHIM Wiki link is in the hero's actions. #}
+    <footer class="hd-footer">
+        {# Kept from CHIM 3: a near-invisible line that surfaces on hover. #}
+        <a class="hd-egg" href="https://c0da.es/" target="_blank" rel="noopener noreferrer">"world without wheel, charting zero deaths and echoes singing"</a>
+        <nav class="home-social" aria-label="Dwemer Dynamics channels">
+            <a href="https://www.youtube.com/@DwemerDynamics" target="_blank" rel="noopener noreferrer" title="Check out our YouTube channel"><span class="home-social-icon home-social-youtube" aria-hidden="true"></span><span class="visually-hidden">YouTube (opens in new tab)</span></a>
+            <a href="https://discord.gg/NDn9qud2ug" target="_blank" rel="noopener noreferrer" title="Join us on Discord"><span class="home-social-icon home-social-discord" aria-hidden="true"></span><span class="visually-hidden">Discord (opens in new tab)</span></a>
+            <a href="https://patreon.com/DwemerDynamics" target="_blank" rel="noopener noreferrer" title="Join our Patreon"><span class="home-social-icon home-social-patreon" aria-hidden="true"></span><span class="visually-hidden">Patreon (opens in new tab)</span></a>
+        </nav>
+    </footer>
+
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/home-locations.js"></script><script src="{{ ui_base_path|e }}/assets/home-event-types.js"></script><script src="{{ ui_base_path|e }}/assets/home-request-outcomes.js"></script><script src="{{ ui_base_path|e }}/assets/home-dialogue-words.js"></script><script src="{{ ui_base_path|e }}/assets/home-skyrim-stats.js"></script><script src="{{ ui_base_path|e }}/assets/active-quests.js"></script><script src="{{ ui_base_path|e }}/assets/home.js"></script><script src="{{ ui_base_path|e }}/assets/home-health.js"></script><script src="{{ ui_base_path|e }}/assets/place-icons.js"></script><script src="{{ ui_base_path|e }}/assets/roleplay-bgl-map.js"></script><script src="{{ ui_base_path|e }}/assets/home-world.js"></script>{% endblock %}

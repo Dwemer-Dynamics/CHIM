@@ -1,0 +1,56 @@
+/*
+  ITT Connector page additions on top of connectors.css: HerikaServer ui/itt_connectors.php service cards
+  (#itt_driver_list) and the #itt_test_modal, with the ui/tests/itt-test.php report styles (MIT, see
+  assets/herika/LICENSE-HerikaServer). Scoped to .connectors-ittcfg. "chim:" marks the additions.
+*/
+
+/* chim: services are chosen in New (Service, then Model) and under Setup, so the sidebar lists saved connectors only, as on
+   LLM. The donor service cards stay in the page, unseen; ?new=1&driver=<service> links still open that service's draft. */
+.connectors-ittcfg :is(.itt-service-list, .itt-records-title) { display: none !important; }
+
+/* Donor .conn-card as a real button, so a service can be picked with the keyboard. */
+.connectors-ittcfg button.itt-service-card { display: block; width: 100%; margin: 0; text-align: left; font: inherit; color: inherit !important; background: linear-gradient(135deg, rgba(42,42,42,.95), rgba(34,34,34,.98)) !important; border: 1px solid #3a3a3a !important; box-shadow: 0 1px 4px rgba(0,0,0,.1) !important; text-transform: none; letter-spacing: normal; }
+.connectors-ittcfg button.itt-service-card:hover { background: linear-gradient(135deg, rgba(58,58,58,.95), rgba(48,48,48,.98)) !important; border-color: #4a4a4a !important; transform: translateY(-2px); }
+.connectors-ittcfg button.itt-service-card.active { outline: 2px solid rgb(242,124,17); background: linear-gradient(135deg, rgba(52,42,32,.95), rgba(44,34,24,.98)) !important; box-shadow: 0 4px 12px rgba(242,124,17,.3) !important; }
+.connectors-ittcfg button.itt-service-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.connectors-ittcfg .itt-service-card .conn-head { display: flex; }
+.connectors-ittcfg .itt-service-card .conn-sub { display: block; }
+
+/* chim: draft checks that mirror the vision driver's rules, and the stored-but-unused metadata note. */
+.connectors-ittcfg .itt-check:empty { display: none; }
+.connectors-ittcfg .itt-check.warn { color: #ffb862; }
+.connectors-ittcfg .itt-unused-note { margin-top: 0; }
+
+/* Donor #itt_test_modal .inner and #itt_test_close, as a <dialog>. */
+.connectors-ittcfg .itt-test-dialog { width: min(1100px, 94vw); max-height: min(820px, 92vh); padding: 0; border: 1px solid #3a3a3a; border-radius: 10px; background: #0f1724; color: #f8f9fa; overflow: hidden; }
+.connectors-ittcfg .itt-test-dialog::backdrop { background: rgba(0,0,0,.66); }
+.connectors-ittcfg .itt-test-dialog .inner { position: relative; max-height: min(820px, 92vh); overflow: auto; }
+.connectors-ittcfg #itt_test_close { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; }
+/* itt-test.php report (body #2c2c2c, .status, .section, .image-container, .description-container, .response, .message). */
+.connectors-ittcfg .itt-test-report { padding: 30px 30px 20px; background: #2c2c2c; font-family: Arial, sans-serif; }
+.connectors-ittcfg .itt-test-report h2 { margin: 0 90px 20px 0; color: #fff; font-size: 2em; font-weight: 500; }
+.connectors-ittcfg .itt-test-report h3 { color: #fff; font-size: 1.5em; }
+.connectors-ittcfg .itt-test-report .status { margin-bottom: 15px; background-color: #3a3a3a; padding: 10px; border-radius: 5px; border: 1px solid #555; overflow-wrap: anywhere; }
+.connectors-ittcfg .itt-test-report .status .label { font-weight: bold; color: #f8f9fa; }
+.connectors-ittcfg .itt-test-report .ok { color: #28a745; }
+.connectors-ittcfg .itt-test-report .error { color: #dc3545; }
+.connectors-ittcfg .itt-test-report .section { display: grid; grid-template-columns: 1fr 1fr; gap: 2%; margin-bottom: 30px; }
+.connectors-ittcfg .itt-test-report .response { background-color: #3a3a3a; padding: 15px; border-radius: 5px; border: 1px solid #555; color: #f8f9fa; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.connectors-ittcfg .itt-test-report .itt-test-untested { color: #c9ced6; }
+.connectors-ittcfg .itt-test-report .message { background-color: #444; padding: 10px; border-radius: 5px; border: 1px solid #555; max-width: 800px; color: #f8f9fa; }
+.connectors-ittcfg .itt-test-report .message p { margin: 0; }
+
+@media (max-width: 640px) {
+    .connectors-ittcfg .itt-test-report { padding: 50px 14px 14px; }
+    .connectors-ittcfg .itt-test-report h2 { margin-right: 0; font-size: 1.5em; }
+    .connectors-ittcfg .itt-test-report .section { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .connectors-ittcfg button.itt-service-card { transition: none; }
+    .connectors-ittcfg button.itt-service-card:hover { transform: none; }
+}
+
+/* Match the donor Test action and the sample frame. */
+.connectors-ittcfg #btn_test_connector_inline, .connectors-ittcfg #itt_test_close { background: #204e7a !important; border-color: rgba(138,155,182,.35) !important; color: #fff; }
+.connectors-ittcfg #btn_test_connector_inline:hover, .connectors-ittcfg #itt_test_close:hover { background: #285c8f !important; }
+.connectors-ittcfg .itt-test-report .image-container img { max-width: 100%; height: auto; border: 1px solid #555; border-radius: 5px; }

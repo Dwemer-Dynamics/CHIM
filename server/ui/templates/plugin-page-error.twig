@@ -1,0 +1,18 @@
+{#
+  A plugin's UI page (/ui/plugin/<id>/<page id>) that could not be shown: its plugin failed to load, its page
+  handler threw, or its template failed. The router counts it as a failure of the plugin and answers 500; the
+  details are in the chim log ([Plugins] lines), and Server Plugins shows the plugin's last error.
+#}
+{% extends 'herika-shell.twig' %}
+{% import 'components/ui.twig' as ui %}
+{% block title %}{{ page.title }} · CHIM{% endblock %}
+{% block content %}
+<div class="herika-embed-main plugin-page-error" tabindex="-1">
+    {{ ui.page_head(page.title, plugin.name ~ ' ' ~ plugin.version) }}
+    <div class="error" role="alert">
+        <p>This plugin page could not be shown.</p>
+        <p>{{ error }}</p>
+    </div>
+    <p>The details are in the chim log, on <code>[Plugins]</code> lines that name <code>{{ plugin.id }}</code>. <a href="{{ ui_base_path|e }}/configuration?tab=serverplugins">Server Plugins</a> shows its state and last error.</p>
+</div>
+{% endblock %}

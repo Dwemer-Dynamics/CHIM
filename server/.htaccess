@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# Keep the front controller from rewriting itself.
+RewriteRule ^index\.php$ - [L]
+
+# Proxy WebSocket connections to the local notification server.
+RewriteRule ^ws/?$ ws://127.0.0.1:8101/ [P,L]
+
+# Serve cached TTS audio straight from disk; a missing file is a plain 404.
+RewriteRule ^cache/audio/[^/]+\.wav$ - [L]
+
+# Route every other request through the single application entry point.
+RewriteRule ^ index.php [QSA,L]

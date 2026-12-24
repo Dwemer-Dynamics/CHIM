@@ -1,0 +1,618 @@
+#!/usr/bin/env python3
+"""Run chim's managed update lifecycle on a DwemerDistro Linux host."""
+
+import hashlib
+from http.client import HTTPConnection, HTTPException
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+import time
+from urllib.parse import urlsplit
+
+UNIT = re.compile(r"chim(?:-[a-z0-9-]+)?")
+DATABASE = re.compile(r"chim(?:_[a-z0-9]+){0,6}")
+SYSV_INIT = Path("/etc/init.d")
+DIAGNOSTIC_DIRECTORY = Path("/var/log/chim-diagnostics")
+BACKUP_ID = re.compile(r"\d{8}T\d{6}Z-(manual|scheduled|uploaded|pre-restore|pre-reset|pre-update)-[0-9a-f]{8}")
+COUNTED_TABLES = ("core_playthrough", "core_npc", "core_memory", "core_context_event", "core_npc_diary",
+                  "core_llm_request_log")
+APP_PROBE = r"""
+$config = require $argv[1];
+if (!in_array($config['host'], ['localhost', '127.0.0.1', '::1'], true)
+    || $config['database'] !== $argv[2] || (string)$config['port'] !== $argv[3]) {
+    exit(2);
+}
+$pdo = new PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=disable',
+    $config['host'], $argv[3], $argv[2]), $config['username'], $config['password']);
+echo $pdo->query("SELECT oid::text || ':' || extract(epoch from pg_postmaster_start_time())::text
+    FROM pg_database WHERE datname = current_database()")->fetchColumn();
+"""
+
+
+def command(*args, capture=False, stdin=None, stdout=None, environment=None):
+    """Run a host command using a fixed argument list."""
+    result = subprocess.run(
+        args, check=True, stdin=stdin, stdout=subprocess.PIPE if capture else stdout,
+        env=environment,
+    )
+    return result.stdout.decode().strip() if capture else None
+
+
+def install_link(source, destination):
+    """Link shared state without replacing packaged content."""
+    if destination.is_symlink() and destination.resolve() == source.resolve():
+        return
+    destination.symlink_to(source, target_is_directory=source.is_dir())
+
+
+def open_private(path, flags):
+    """Create snapshot files privately without changing the service umask."""
+    return os.open(path, flags | os.O_NOFOLLOW, 0o600)
+
+
+class Lifecycle:
+    """Keep host-specific settings outside the release archive."""
+
+    def __init__(self, settings, active, previous, candidate, snapshot, expected):
+        """Validate the managed paths and narrowly scoped host settings."""
+        self.active, self.previous, self.candidate = active, previous, candidate
+        self.snapshot, self.expected = snapshot, expected
+        self.shared = active.parent / "shared"
+        self.runtime_user = settings["runtime_user"]
+        account = pwd.getpwnam(self.runtime_user)
+        self.runtime_group = account.pw_gid
+        self.database = settings["database"]
+        # Optional: the Control Panel backup folder that also lists pre-update backups, and how many it keeps.
+        self.backup_directory = settings.get("backup_directory")
+        self.backup_keep = settings.get("backup_keep_pre_update", 5)
+        self.socket = settings["postgres_socket"]
+        self.port = settings["postgres_port"]
+        self.manager = settings.get("service_manager", "sysv")
+        if self.manager not in ("sysv", "systemd"):
+            raise ValueError("Set service_manager to sysv or systemd")
+        self.ingress = settings["ingress_unit"].removesuffix(".service")
+        self.writers = tuple(dict.fromkeys(
+            settings[key].removesuffix(".service")
+            for key in ("app_unit", "notify_unit", "worker_unit")
+        ))
+        self.health = urlsplit(settings["health_url"])
+        units = (self.ingress, *self.writers)
+        if self.ingress in self.writers or any(not UNIT.fullmatch(unit) for unit in units):
+            raise ValueError("Configure chim-only services with distinct public ingress")
+        if (
+            not DATABASE.fullmatch(self.database) or len(self.database) > 48
+            or not Path(self.socket).is_absolute() or not Path(self.socket).is_dir()
+            or type(self.port) is not int or not 1 <= self.port <= 65535
+            or account.pw_uid == 0 or self.runtime_user == "postgres"
+        ):
+            raise ValueError("Configure a dedicated local chim database and nonprivileged runtime account")
+        if (self.health.scheme != "http" or self.health.hostname not in ("127.0.0.1", "::1")
+                or self.health.username or self.health.password or self.health.query or self.health.fragment):
+            raise ValueError("Configure an HTTP health URL on the loopback app listener")
+        if (any(path.parent.resolve() != active.parent.resolve()
+                for path in (previous, candidate, snapshot))
+                or expected not in (previous, candidate) or not active.is_symlink()
+                or any(path.is_symlink() or not path.is_dir() for path in (previous, candidate, snapshot))
+                or snapshot.stat().st_uid != 0 or snapshot.stat().st_mode & 0o077):
+            raise ValueError("Expected sibling release directories and a private root-owned snapshot")
+        for path in (active.parent, candidate):
+            info = path.stat()
+            if info.st_uid != 0 or info.st_mode & 0o022:
+                raise ValueError("The managed root and candidate must be writable only by root")
+        self.archive = snapshot / "database.dump"
+        self.metadata = snapshot / "database.json"
+        self.restored = snapshot / "restored.json"
+        self.restoring = snapshot / "restoring.json"
+        self.verified = snapshot / "verified.json"
+        self.quarantine = "chim_before_restore_" + hashlib.sha256(
+            str(snapshot).encode()
+        ).hexdigest()[:24]
+        self.clean_env = {"PATH": os.environ["PATH"], "LANG": "C", "PGCONNECT_TIMEOUT": "5"}
+
+    def as_runtime(self, *args, capture=False):
+        """Run candidate code without root or updater credentials."""
+        return command("runuser", "-u", self.runtime_user, "--", *args,
+                       capture=capture, environment=self.clean_env)
+
+    def pg(self, program, database, *args, **options):
+        """Use local peer administration on the configured cluster."""
+        return command("runuser", "-u", "postgres", "--", program, "--no-password",
+                       "--host", self.socket, "--port", str(self.port), "--username", "postgres",
+                       "--dbname", database, *args, environment=self.clean_env, **options)
+
+    def sql(self, statement):
+        """Query cluster state through the maintenance database."""
+        return self.pg("psql", "postgres", "-XAt", "-v", "ON_ERROR_STOP=1",
+                       "-c", statement, capture=True)
+
+    def database_oid(self, name):
+        """Identify a database across rename and restore operations."""
+        return self.sql(f"SELECT oid FROM pg_database WHERE datname = '{name}'")
+
+    def cluster(self):
+        """Bind a snapshot to one PostgreSQL cluster."""
+        return self.sql(
+            "SELECT system_identifier::text || ':' || current_setting('data_directory') "
+            "|| ':' || current_setting('port') FROM pg_control_system()"
+        )
+
+    def prove_database(self, release):
+        """Confirm PHP and the admin socket point to the same chim database."""
+        expected = self.sql(
+            "SELECT oid::text || ':' || extract(epoch from pg_postmaster_start_time())::text "
+            f"FROM pg_database WHERE datname = '{self.database}'"
+        )
+        actual = self.as_runtime("php", "-d", "display_errors=0", "-d", "log_errors=0", "-r",
+                                 APP_PROBE, str(release / "config/config.inc.php"),
+                                 self.database, str(self.port), capture=True)
+        if not expected or actual != expected:
+            raise ValueError("Application database does not match the configured cluster")
+
+    def prepare_diagnostics(self):
+        """Provision the shared journal without changing existing directory ownership."""
+        try:
+            try:
+                DIAGNOSTIC_DIRECTORY.mkdir(mode=0o2700)
+                created = True
+            except FileExistsError:
+                created = False
+            fd = os.open(DIAGNOSTIC_DIRECTORY, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                if created:
+                    os.fchown(fd, 0, self.runtime_group)
+                    os.fchmod(fd, 0o2770)
+                info = os.fstat(fd)
+                if (info.st_uid != 0 or info.st_gid != self.runtime_group
+                        or stat.S_IMODE(info.st_mode) != 0o2770):
+                    raise ValueError("Unexpected diagnostic directory ownership or mode")
+            finally:
+                os.close(fd)
+        except (OSError, ValueError):
+            print("chim diagnostic journal is unavailable. Check the managed log directory.", file=sys.stderr)
+
+    def prepare(self):
+        """Attach persistent files before installing the candidate's locked dependencies."""
+        # Only remove known empty package placeholders. Fail if a future package adds code here.
+        for name, entries in (("cache", ("audio", "voices")), ("log", ())):
+            destination = self.candidate / name
+            source = self.shared / name
+            if not source.is_dir():
+                raise ValueError(f"Missing shared {name} directory")
+            if not destination.is_symlink():
+                for entry in entries:
+                    directory = destination / entry
+                    if directory.is_dir() and not directory.is_symlink():
+                        (directory / ".placeholder").unlink(missing_ok=True)
+                        directory.rmdir()
+                (destination / ".placeholder").unlink(missing_ok=True)
+                destination.rmdir()
+            install_link(source, destination)
+            for directory in (destination, *(destination / entry for entry in entries)):
+                self.as_runtime("test", "-w", str(directory))
+                self.as_runtime("test", "-x", str(directory))
+
+        for name in ("config", "plugins"):
+            shared = self.shared / name
+            if shared.is_dir():
+                for entry in shared.iterdir():
+                    install_link(entry, self.candidate / name / entry.name)
+        if (self.shared / ".env").is_file():
+            install_link(self.shared / ".env", self.candidate / ".env")
+        if not (self.candidate / "config/config.inc.php").is_file():
+            raise ValueError("Missing shared config/config.inc.php")
+        self.prove_database(self.candidate)
+        vendor = self.candidate / "vendor"
+        vendor.mkdir()
+        command("chown", self.runtime_user, str(vendor))
+        self.as_runtime("composer", "--working-dir", str(self.candidate), "install", "--no-interaction",
+                        "--no-dev", "--prefer-dist", "--no-plugins", "--no-scripts")
+        self.protect_dependencies(vendor)
+        self.prepare_diagnostics()
+
+    def protect_dependencies(self, vendor):
+        """Lock each directory before changing permissions on its installed files."""
+        directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+        def protect_directory(directory):
+            # List entries only after the runtime account has lost write access.
+            os.fchown(directory, 0, self.runtime_group)
+            os.fchmod(directory, 0o750)
+            for name in os.listdir(directory):
+                info = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                if stat.S_ISLNK(info.st_mode):
+                    continue
+                if stat.S_ISDIR(info.st_mode):
+                    child = os.open(name, directory_flags, dir_fd=directory)
+                    try:
+                        protect_directory(child)
+                    finally:
+                        os.close(child)
+                    continue
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError("Composer vendor tree contains a non-regular or hard-linked file")
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+                try:
+                    info = os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ValueError("Composer vendor file changed during preparation")
+                    os.fchown(fd, 0, self.runtime_group)
+                    os.fchmod(fd, 0o750 if info.st_mode & 0o111 else 0o640)
+                finally:
+                    os.close(fd)
+
+        root = os.open(vendor, directory_flags)
+        try:
+            protect_directory(root)
+        finally:
+            os.close(root)
+
+    def service_state(self, unit):
+        """Resolve a loaded unit's active state, failing on a wrong unit name."""
+        if self.manager == "sysv":
+            result = subprocess.run(("service", unit, "status"), stdout=subprocess.DEVNULL)
+            if result.returncode == 0:
+                return "active"
+            if result.returncode == 3:
+                return "inactive"
+            if result.returncode in (1, 2) and (SYSV_INIT / unit).is_file():
+                return "failed"
+            raise ValueError(f"Unknown status for chim service {unit}: {result.returncode}")
+        properties = command("systemctl", "show", "--property=LoadState,ActiveState",
+                             unit + ".service", capture=True)
+        values = dict(line.split("=", 1) for line in properties.splitlines())
+        if values.get("LoadState") != "loaded":
+            raise ValueError(f"Service unit is not loaded: {unit}")
+        return values["ActiveState"]
+
+    def set_services(self, action, *units):
+        """Apply an action only to the configured chim services."""
+        if self.manager == "systemd":
+            command("systemctl", action, *(unit + ".service" for unit in units))
+        else:
+            for unit in units:
+                command("service", unit, action)
+
+    def require_stopped(self):
+        """Require services and existing database sessions to be fenced."""
+        for unit in (self.ingress, *self.writers):
+            if self.service_state(unit) not in ("inactive", "failed"):
+                raise ValueError(f"Service must be stopped: {unit}")
+        deadline = time.monotonic() + 5
+        while self.sql(
+            f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{self.database}' "
+            "AND backend_type = 'client backend'"
+        ) != "0":
+            if time.monotonic() >= deadline:
+                raise ValueError("The chim database still has connected sessions")
+            time.sleep(0.25)
+
+    def stop(self):
+        """Close public traffic before stopping the services that can write."""
+        for unit in (self.ingress, *self.writers):
+            self.service_state(unit)
+        self.verified.unlink(missing_ok=True)
+        self.set_services("stop", self.ingress, *self.writers)
+        self.require_stopped()
+
+    def backup(self):
+        """Write a private custom-format backup and verify it before migration."""
+        self.require_stopped()
+        self.prove_database(self.previous)
+        oid = self.database_oid(self.database)
+        if not oid:
+            raise ValueError("Dedicated chim database is missing")
+        if self.metadata.exists():
+            raise ValueError("This update already has a completed database backup")
+        draft = self.archive.with_suffix(".tmp")
+        with open(draft, "wb", opener=open_private) as stream:
+            self.pg("pg_dump", self.database, "--format=custom", "--create", stdout=stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        with draft.open("rb") as stream:
+            command("pg_restore", "--file", "/dev/null", stdin=stream)
+            stream.seek(0)
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        os.replace(draft, self.archive)
+        self.write_marker(self.metadata, {"database": self.database, "cluster": self.cluster(),
+                                         "oid": oid, "sha256": digest})
+        self.publish_backup(digest)
+
+    def publish_backup(self, digest):
+        """List the verified snapshot in Control Panel > Database as a pre-update backup, when configured.
+
+        The snapshot itself, its metadata and the rollback path stay exactly as they are: the dump is copied (never
+        linked, so the snapshot's own file is not touched) into the backup folder, readable but not writable by the
+        web server's group, with a format-1 manifest. A failure here is reported and never stops the update.
+        """
+        if not self.backup_directory:
+            return
+        try:
+            self.publish_backup_copy(Path(self.backup_directory), digest)
+        except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+            print(f"Warning: the pre-update backup was not added to Control Panel > Database ({error}).",
+                  file=sys.stderr, flush=True)
+
+    def publish_backup_copy(self, folder, digest):
+        # The backup folder belongs to the web server account. Root works only through directory descriptors opened
+        # with O_NOFOLLOW and sets owners and modes on open descriptors, so a symlink planted there gains nothing.
+        if not folder.is_absolute():
+            raise ValueError("backup_directory must be an absolute path")
+        if type(self.backup_keep) is not int or self.backup_keep < 1:
+            raise ValueError("backup_keep_pre_update must be a positive whole number")
+        parent = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            if os.fstat(parent).st_mode & 0o002:
+                raise ValueError("backup_directory must be a folder no one else can write")
+            backup_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-pre-update-" + secrets.token_hex(4)
+            draft = f".partial-{backup_id}"
+            os.mkdir(draft, 0o700, dir_fd=parent)
+            draft_fd = os.open(draft, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            try:
+                with self.archive.open("rb") as source, self.private_file("database.dump", draft_fd) as target:
+                    shutil.copyfileobj(source, target, 1024 * 1024)
+                    target.flush()
+                    os.fsync(target.fileno())
+                    size = target.tell()
+                manifest = self.backup_manifest(backup_id, digest, size)
+                with self.private_file("manifest.json", draft_fd, text=True) as stream:
+                    json.dump(manifest, stream, indent=4)
+                    stream.write("\n")
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                # Only now does the web server's group get the folder: it may list, download and delete it.
+                os.fchown(draft_fd, 0, self.runtime_group)
+                os.fchmod(draft_fd, 0o770)
+                os.rename(draft, backup_id, src_dir_fd=parent, dst_dir_fd=parent)
+            except BaseException:
+                for name in ("database.dump", "manifest.json"):
+                    try:
+                        os.unlink(name, dir_fd=draft_fd)
+                    except FileNotFoundError:
+                        pass
+                os.rmdir(draft, dir_fd=parent)
+                raise
+            finally:
+                os.close(draft_fd)
+            print(f"Listed the pre-update backup as {backup_id} in Control Panel > Database.", flush=True)
+            self.prune_backups(parent)
+        finally:
+            os.close(parent)
+
+    def private_file(self, name, dir_fd, text=False):
+        """Create a new file in a directory descriptor, owned by root and readable by the runtime group."""
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dir_fd)
+        os.fchown(fd, 0, self.runtime_group)
+        os.fchmod(fd, 0o640)
+        if text:
+            return os.fdopen(fd, "w", encoding="utf-8")
+        return os.fdopen(fd, "wb")
+
+    def backup_manifest(self, backup_id, digest, size):
+        """Describe the snapshot the way bin/db-backup.php does, from the database it was taken from.
+
+        These queries run as postgres on a database that may hold objects restored from an uploaded dump, so they
+        pin search_path to pg_catalog and use built-in functions only; nothing defined in public is evaluated.
+        """
+        def query(statement):
+            return self.pg("psql", self.database, "-qXAt", "-v", "ON_ERROR_STOP=1", "-c",
+                           "SET search_path = pg_catalog; " + statement, capture=True)
+        latest, total = (query("SELECT COALESCE(pg_catalog.max(version::pg_catalog.text), '') "
+                               "OPERATOR(pg_catalog.||) '|' OPERATOR(pg_catalog.||) pg_catalog.count(*)::pg_catalog.text "
+                               "FROM public.doctrine_migration_versions").split("|") + ["0"])[:2]
+        playthroughs = []
+        for line in query("SELECT playthrough_id::pg_catalog.text OPERATOR(pg_catalog.||) '|' OPERATOR(pg_catalog.||) "
+                          "active::pg_catalog.text FROM public.core_playthrough LIMIT 50").splitlines():
+            identifier, active = line.split("|")
+            playthroughs.append({"playthrough_id": identifier, "active": active == "true"})
+        counts = {}
+        for table in COUNTED_TABLES:
+            if query(f"SELECT pg_catalog.to_regclass('public.{table}') IS NOT NULL") == "t":
+                counts[table] = int(query(f"SELECT pg_catalog.count(*) FROM public.{table}"))
+        try:
+            build = json.loads((self.previous / "build-info.json").read_text(encoding="utf-8"))["version"]
+        except (OSError, ValueError, KeyError):
+            build = "unknown"
+        target = self.candidate.name
+        return {
+            "format": 1, "id": backup_id, "kind": "pre-update",
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "label": f"Before updating to {target}"[:80], "database": self.database,
+            "server_version": int(query("SHOW server_version_num")), "schema_version": latest,
+            "migration_count": int(total), "chim_build": str(build), "bytes": size, "sha256": digest,
+            "verified": True, "request_logs_included": True, "playthroughs": playthroughs, "row_counts": counts,
+        }
+
+    def prune_backups(self, parent):
+        """Keep the newest backup_keep_pre_update pre-update backups; protected ones are never removed.
+
+        Entries are checked with lstat and opened with O_NOFOLLOW, and files are unlinked by name inside the opened
+        directory, so a symlinked entry is skipped rather than followed.
+        """
+        listed = sorted((entry for entry in os.listdir(parent)
+                         if (match := BACKUP_ID.fullmatch(entry)) and match.group(1) == "pre-update"), reverse=True)
+        kept = 0
+        for entry in listed:
+            try:
+                if not stat.S_ISDIR(os.stat(entry, dir_fd=parent, follow_symlinks=False).st_mode):
+                    continue
+                entry_fd = os.open(entry, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            except OSError:
+                continue
+            try:
+                if ".protected" in os.listdir(entry_fd):
+                    continue
+                kept += 1
+                if kept <= self.backup_keep:
+                    continue
+                for name in ("database.dump", "manifest.json"):
+                    try:
+                        os.unlink(name, dir_fd=entry_fd)
+                    except FileNotFoundError:
+                        pass
+            finally:
+                os.close(entry_fd)
+            try:
+                os.rmdir(entry, dir_fd=parent)
+            except OSError:
+                pass
+
+    def write_marker(self, path, data):
+        """Persist a marker before relying on it to identify database state."""
+        temporary = path.with_suffix(".tmp")
+        with open(temporary, "w", encoding="utf-8", opener=open_private) as stream:
+            json.dump(data, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        fd = os.open(self.snapshot, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def migrate(self):
+        """Run the packaged Doctrine migrations while writers remain stopped."""
+        self.require_stopped()
+        metadata = json.loads(self.metadata.read_text(encoding="utf-8"))
+        if (metadata["database"] != self.database or metadata["cluster"] != self.cluster()
+                or metadata["oid"] != self.database_oid(self.database)
+                or not self.archive.is_file()):
+            raise ValueError("The migration target does not match the verified backup")
+        with self.archive.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != metadata["sha256"]:
+                raise ValueError("Database backup checksum failed before migration")
+        self.prove_database(self.candidate)
+        # Run the candidate's release history and content checks while the previous server is fenced.
+        self.as_runtime("php", str(self.candidate / "bin/migrate.php"))
+
+    def restore(self):
+        """Restore an exact replacement while retaining the migrated database for recovery."""
+        self.require_stopped()
+        metadata = json.loads(self.metadata.read_text(encoding="utf-8"))
+        if metadata["cluster"] != self.cluster() or metadata["database"] != self.database:
+            raise ValueError("Backup identifies another PostgreSQL cluster or database")
+        current = self.database_oid(self.database)
+        saved = self.database_oid(self.quarantine)
+        if self.restored.exists():
+            restored = json.loads(self.restored.read_text(encoding="utf-8"))
+            if current and restored["oid"] == current and saved == metadata["oid"]:
+                self.prove_database(self.previous)
+                return
+            raise ValueError("Restored database identity changed")
+        with self.archive.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != metadata["sha256"]:
+                raise ValueError("Database backup checksum failed")
+            stream.seek(0)
+            if current == metadata["oid"] and not saved:
+                self.write_marker(self.restoring, {"original_oid": current})
+                self.sql(f'ALTER DATABASE "{self.database}" RENAME TO "{self.quarantine}"')
+                print(f"Preserved pre-restore database as {self.quarantine}", flush=True)
+            elif (saved != metadata["oid"] or not self.restoring.is_file()
+                  or json.loads(self.restoring.read_text(encoding="utf-8"))["original_oid"] != saved):
+                raise ValueError(f"Unknown restore state. Keep writers stopped and inspect {self.quarantine}")
+            elif current:
+                incomplete = "chim_partial_restore_" + secrets.token_hex(10)
+                self.sql(f'ALTER DATABASE "{self.database}" RENAME TO "{incomplete}"')
+                print(f"Preserved unverified replacement database as {incomplete}", flush=True)
+            self.pg("pg_restore", "postgres", "--create", "--exit-on-error", stdin=stream)
+        self.prove_database(self.previous)
+        self.write_marker(self.restored, {"oid": self.database_oid(self.database)})
+
+    def start(self):
+        """Start the selected release's private services and keep ingress fenced."""
+        if (self.active.resolve() != self.expected
+                or self.service_state(self.ingress) not in ("inactive", "failed")):
+            raise ValueError("Selected release or ingress fence changed before startup")
+        self.check_restore()
+        self.set_services("start", *self.writers)
+
+    def check_restore(self):
+        """Keep an interrupted database replacement from serving traffic."""
+        if self.restoring.exists():
+            if (not self.restored.is_file()
+                    or json.loads(self.restored.read_text(encoding="utf-8"))["oid"]
+                    != self.database_oid(self.database)):
+                raise ValueError("PostgreSQL restore has not completed")
+
+    def request_health(self, suffix):
+        """Read one bounded local response without redirects or proxies."""
+        connection = HTTPConnection(self.health.hostname, self.health.port or 80, timeout=2)
+        try:
+            connection.request("GET", self.health.path.rstrip("/") + "/api/v1/health" + suffix)
+            response = connection.getresponse()
+            if response.status != 200:
+                raise ValueError(f"Health route returned HTTP {response.status}")
+            return json.loads(response.read(8192))
+        finally:
+            connection.close()
+
+    def verify(self):
+        """Wait for the expected release, its database, notification API and worker service."""
+        if (self.active.resolve() != self.expected
+                or self.service_state(self.ingress) not in ("inactive", "failed")):
+            raise ValueError("Selected release or ingress fence changed during verification")
+        self.check_restore()
+        self.prove_database(self.expected)
+        desired = json.loads(self.as_runtime(
+            "php", "-d", "display_errors=0", "-r",
+            r'require $argv[1]; echo json_encode(Chim\Lib\ServerBuild::healthFields());',
+            str(self.expected / "lib/ServerBuild.php"), capture=True,
+        ))["server"]
+        deadline = time.monotonic() + 35
+        while time.monotonic() < deadline:
+            try:
+                base = self.request_health("")
+                if (base.get("status") == "ok" and base.get("server") == desired
+                        and self.request_health("/db").get("database") == "ok"
+                        and self.request_health("/internal").get("internal") == "ok"
+                        and all(self.service_state(unit) == "active" for unit in self.writers)):
+                    self.write_marker(self.verified, {"release": str(self.expected)})
+                    return
+            except (OSError, ValueError, HTTPException):
+                pass
+            time.sleep(1)
+        raise ValueError("Expected web, PostgreSQL, notification and worker health did not converge")
+
+    def resume(self):
+        """Open public traffic only for the selected, previously verified release."""
+        if self.active.resolve() != self.expected:
+            raise ValueError("Selected release changed before reopening traffic")
+        self.check_restore()
+        if (not self.verified.is_file()
+                or json.loads(self.verified.read_text(encoding="utf-8"))["release"] != str(self.expected)
+                or any(self.service_state(unit) != "active" for unit in self.writers)):
+            raise ValueError("The active release and its private services must be verified before resume")
+        self.set_services("start", self.ingress)
+        if self.service_state(self.ingress) != "active":
+            raise ValueError("Public chim ingress did not start")
+
+
+def main():
+    """Validate the operator-owned settings and execute one updater phase."""
+    if len(sys.argv) != 7 or os.geteuid() != 0:
+        raise ValueError("Run the lifecycle as root through the managed chim updater")
+    action, *paths = sys.argv[1:]
+    if action not in ("prepare", "stop", "backup", "migrate", "start", "verify", "resume", "restore"):
+        raise ValueError("Unknown lifecycle action")
+    configuration = Path(os.environ.get("CHIM_LIFECYCLE_CONFIG", "/etc/chim/lifecycle.json"))
+    with configuration.open(encoding="utf-8") as stream:
+        metadata = os.fstat(stream.fileno())
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o022:
+            raise ValueError("The lifecycle configuration must be a root-owned regular file")
+        settings = json.load(stream)
+    lifecycle = Lifecycle(settings, *map(Path, paths))
+    getattr(lifecycle, action)()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        sys.exit(f"chim lifecycle failed: {error}")

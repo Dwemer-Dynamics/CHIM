@@ -1,0 +1,499 @@
+#!/usr/bin/env python3
+"""Run privileged chim database jobs that the Control Panel queued: restore a backup, discard a kept database.
+
+Installed as root at /usr/local/libexec/chim-dbadmin with one sudoers rule:
+
+    www-data ALL=(root) NOPASSWD: /usr/local/libexec/chim-dbadmin run
+
+so the web server can start it but cannot pass it anything. "run" processes the pending request files in the backup
+folder's .jobs directory, one at a time, and writes a status file beside each. Every decision that matters comes from
+the root-owned /etc/chim/dbadmin.json (database, roles, folders, units); a request only names a backup id or a kept
+database, and both are checked against strict patterns and the configured folder.
+
+A restore never drops or overwrites the live database:
+  1. check the backup: manifest, SHA-256, a full pg_restore --list, a schema no newer than the installed code;
+  2. make a verified safety backup of the live database (bin/db-backup.php --pre-restore, as the web user);
+  3. create a new database owned by the application role, create its allowlisted extensions as postgres, and load the
+     dump into it as the application role itself, so the dump's SQL never runs with superuser rights;
+  4. close connections to the live database for a moment and swap names: live -> <db>_rp_<job>, new -> live;
+  5. run pending migrations, give the plugin schemas back to the plugin role, start the configured units and wait
+     for the health check;
+  6. if 4-5 fail, swap back and drop the failed copy. The previous database is kept until discarded from the page.
+"""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from http.client import HTTPConnection, HTTPException
+from urllib.parse import urlsplit
+import fcntl
+
+CONFIG = Path(os.environ.get("CHIM_DBADMIN_CONFIG", "/etc/chim/dbadmin.json"))
+LOCK = Path("/run/chim-dbadmin.lock")
+DATABASE = re.compile(r"chim(?:_[a-z0-9]+){0,5}")
+UNIT = re.compile(r"chim(?:-[a-z0-9-]+)?")
+JOB = re.compile(r"[0-9a-f]{32}")
+BACKUP = re.compile(r"\d{8}T\d{6}Z-(?:manual|scheduled|uploaded|pre-restore|pre-reset|pre-update)-[0-9a-f]{8}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+ALLOWED_EXTENSIONS = ("plpgsql", "vector")
+# Pre-update dumps (bin/chim-lifecycle) are whole-database dumps: they also hold the CREATE DATABASE entry and any
+# leftover test schemas. Those entries are left out of the restore list. chim uses public and one schema
+# per server plugin, plugin_<id> (PluginSchemas::schemaOf()).
+LEFT_OUT = re.compile(r"\d+; \d+ \d+ (?:(?:DATABASE|DATABASE PROPERTIES|COMMENT - DATABASE) |.*\bchim_test_[a-z0-9_]+\b)")
+LEFT_OUT_SCHEMA = re.compile(r"chim_test_[a-z0-9_]+")
+PLUGIN_SCHEMA = re.compile(r"plugin_[a-z][a-z0-9_]*")
+REQUEST_MAX_BYTES = 4096
+MANIFEST_MAX_BYTES = 65536
+# The dump loads with --no-owner --no-privileges, so after the migrations the plugin schemas go back to the
+# chim_plugins role with its grants (PluginSchemas::setUpInstalled()). That step only warns: plugins still run,
+# unguarded, until Scan on Server Plugins sets it up again.
+MIGRATE = (
+    r'require $argv[1]; try {'
+    r' $applied = Chim\Managers\ServerStatus\ServerStatus::runPendingMigrations();'
+    r' printf("Applied %d chim migrations.\n", count($applied));'
+    r' } catch (Throwable $error) {'
+    r' fwrite(STDERR, "Chim migrations failed (" . $error::class . ").\n"); exit(1); }'
+    r' try { Chim\Managers\PluginManager\PluginSchemas::setUpInstalled(); echo "Set up the plugin schemas.\n"; }'
+    r' catch (Throwable $error) { fwrite(STDERR, "Plugin schemas not set up (" . $error::class . ").\n"); }'
+)
+READ_CONFIG = r'$c = require $argv[1]; echo json_encode(["host" => $c["host"], "port" => (int) $c["port"], ' \
+              r'"database" => $c["database"], "username" => $c["username"], "password" => $c["password"], ' \
+              r'"directory" => $c["database_backup_directory"] ?? ""]);'
+
+
+class JobError(Exception):
+    """A job failed with a message that is safe to show on the page."""
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def command(*args, capture=False, stdin=None, environment=None, timeout=1800):
+    """Run a host command with a fixed argument list; never a shell."""
+    result = subprocess.run(args, check=False, stdin=stdin, timeout=timeout, env=environment,
+                            stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode != 0:
+        detail = result.stderr.decode(errors="replace").strip().splitlines()[-1:] or [""]
+        raise JobError(f"{Path(args[0]).name} failed (exit {result.returncode}): {detail[0][:300]}")
+    return result.stdout.decode() if capture else None
+
+
+# The backup folder and its .jobs directory belong to the web server account, which could plant symlinks or swap
+# entries at any moment. Root therefore never opens a path there by name: every access goes through a directory file
+# descriptor with O_NOFOLLOW, files are checked with fstat on the open descriptor, and modes and owners are set on
+# that descriptor, never on a path.
+NOFOLLOW_DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+def open_dir(name, dir_fd=None):
+    """Open one directory without following a symlink at its last component."""
+    return os.open(name, NOFOLLOW_DIR, dir_fd=dir_fd)
+
+
+def read_small(name, dir_fd, limit, owner=None):
+    """Read a small regular file in a directory, refusing symlinks, other file types and oversize files."""
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit or (owner is not None and info.st_uid != owner):
+            raise JobError(f"{name} is not a plain file of the expected owner and size.")
+        with os.fdopen(os.dup(fd), "rb") as stream:
+            return stream.read(limit + 1).decode("utf-8")
+    finally:
+        os.close(fd)
+
+
+def write_json(data, name, dir_fd, group):
+    """Publish a small JSON file in a directory: a fresh private file, then an atomic rename over the name."""
+    temporary = f".{name}.{secrets.token_hex(8)}.tmp"
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dir_fd)
+    try:
+        os.fchown(fd, 0, group)
+        os.fchmod(fd, 0o640)
+        with os.fdopen(os.dup(fd), "w", encoding="utf-8") as stream:
+            json.dump(data, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(fd)
+    # rename() replaces the directory entry itself; it never follows a symlink planted at the target name.
+    os.replace(temporary, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+
+
+class Admin:
+    """Holds the validated host settings and runs one job at a time."""
+
+    def __init__(self, settings):
+        self.app = Path(settings["app_dir"])
+        self.php = settings["php"]
+        self.runtime_user = settings["runtime_user"]
+        account = pwd.getpwnam(self.runtime_user)
+        self.runtime_uid, self.runtime_gid = account.pw_uid, account.pw_gid
+        self.database = settings["database"]
+        self.app_role = settings["app_role"]
+        self.socket = settings["postgres_socket"]
+        self.port = settings["postgres_port"]
+        self.backups = Path(settings["backup_directory"])
+        self.health = urlsplit(settings["health_url"])
+        self.manager = settings.get("service_manager", "none")
+        self.units = list(settings.get("stop_units", []))
+        if (not DATABASE.fullmatch(self.database) or len(self.database) > 40
+                or not DATABASE.fullmatch(self.app_role) or self.app_role == "postgres"
+                or account.pw_uid == 0 or self.runtime_user == "postgres"
+                or not Path(self.socket).is_absolute() or type(self.port) is not int or not 1 <= self.port <= 65535):
+            raise ValueError("Configure a dedicated chim database, application role and nonprivileged web user")
+        if not self.app.is_absolute() or not (self.app / "bin/db-backup.php").is_file() or not Path(self.php).is_file():
+            raise ValueError("app_dir and php must name an installed chim and its PHP binary")
+        if not self.backups.is_absolute() or self.backups.is_symlink() or not self.backups.is_dir():
+            raise ValueError("backup_directory must be an existing real folder")
+        if self.manager not in ("none", "sysv", "systemd") or any(not UNIT.fullmatch(unit) for unit in self.units):
+            raise ValueError("Set service_manager to none, sysv or systemd and stop_units to chim-* units")
+        if (self.health.scheme != "http" or self.health.hostname not in ("127.0.0.1", "::1")
+                or self.health.username or self.health.query or self.health.fragment):
+            raise ValueError("Configure an HTTP health URL on the loopback app listener")
+        self.jobs = self.backups / ".jobs"
+        self.state = {}
+        self.clean_env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "PGCONNECT_TIMEOUT": "5"}
+
+    # PostgreSQL ------------------------------------------------------------------------------------------------
+
+    def pg(self, program, database, *args, capture=False, stdin=None):
+        """Use local peer administration as postgres on the configured cluster."""
+        return command("runuser", "-u", "postgres", "--", program, "--no-password", "--host", self.socket,
+                       "--port", str(self.port), "--username", "postgres", "--dbname", database, *args,
+                       capture=capture, stdin=stdin, environment=self.clean_env)
+
+    def sql(self, statement, database="postgres"):
+        return self.pg("psql", database, "-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement, capture=True).strip()
+
+    def exists(self, name):
+        return self.sql(f"SELECT 1 FROM pg_database WHERE datname = '{name}'") == "1"
+
+    def close_connections(self, name):
+        """Refuse new connections to one database and end the open ones."""
+        self.sql(f'ALTER DATABASE "{name}" WITH ALLOW_CONNECTIONS false')
+        deadline = time.monotonic() + 15
+        while True:
+            left = self.sql(f"SELECT count(*) FROM (SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                            f"WHERE datname = '{name}' AND pid <> pg_backend_pid()) ended")
+            if self.sql(f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{name}'") == "0":
+                return
+            if time.monotonic() > deadline:
+                raise JobError(f"Connections to the database did not close ({left} still open).")
+            time.sleep(0.5)
+
+    def rename(self, old, new):
+        self.sql(f'ALTER DATABASE "{old}" RENAME TO "{new}"')
+
+    # Application -----------------------------------------------------------------------------------------------
+
+    def as_runtime(self, *args, capture=False, environment=None):
+        env = dict(self.clean_env, **(environment or {}))
+        return command("runuser", "-u", self.runtime_user, "--", *args, capture=capture, environment=env)
+
+    def app_config(self):
+        """Read the application's own database settings, so the dump loads as that role."""
+        data = json.loads(self.as_runtime(self.php, "-d", "display_errors=0", "-r", READ_CONFIG,
+                                          str(self.app / "config/config.inc.php"), capture=True))
+        if data["database"] != self.database or data["username"] != self.app_role:
+            raise ValueError("dbadmin.json and config/config.inc.php name different databases or roles")
+        if Path(data["directory"] or "/").resolve() != self.backups.resolve():
+            raise ValueError("dbadmin.json and config/config.inc.php name different backup folders")
+        return data
+
+    def migration_versions(self):
+        """Use the same ordered release history as the server before touching the active database."""
+        files = (self.app / "core/dbmanager/migrations").glob("Version*.php")
+        return sorted("Chim\\Migrations\\" + path.stem for path in files if re.fullmatch(r"Version\d{14}", path.stem))
+
+    def release_history(self, applied):
+        """The history a database that applied these migrations must have: an uninterrupted prefix."""
+        return self.migration_versions()[:len(applied)]
+
+    def services(self, action):
+        for unit in self.units:
+            if self.manager == "systemd":
+                command("systemctl", action, unit + ".service")
+            elif self.manager == "sysv":
+                command(f"/etc/init.d/{unit}", action)
+
+    def healthy(self):
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            try:
+                connection = HTTPConnection(self.health.hostname, self.health.port or 80, timeout=3)
+                connection.request("GET", self.health.path.rstrip("/") + "/api/v1/health/db")
+                response = connection.getresponse()
+                body = json.loads(response.read(8192)) if response.status == 200 else {}
+                connection.close()
+                if body.get("database") == "ok":
+                    return True
+            except (OSError, ValueError, HTTPException):
+                pass
+            time.sleep(1)
+        return False
+
+    # Jobs ------------------------------------------------------------------------------------------------------
+
+    def jobs_fd(self):
+        """Open the .jobs directory of the backup folder, refusing symlinks at either level."""
+        backups = open_dir(str(self.backups))
+        try:
+            return open_dir(".jobs", backups)
+        finally:
+            os.close(backups)
+
+    def pending(self):
+        try:
+            fd = self.jobs_fd()
+        except FileNotFoundError:
+            return []
+        try:
+            names = set(os.listdir(fd))
+        finally:
+            os.close(fd)
+        found = []
+        for name in sorted(names):
+            job_id = name[: -len(".request.json")] if name.endswith(".request.json") else ""
+            if JOB.fullmatch(job_id) and f"{job_id}.status.json" not in names and job_id not in self.state:
+                found.append(job_id)
+        return found
+
+    def read_request(self, job_id):
+        fd = self.jobs_fd()
+        try:
+            raw = read_small(f"{job_id}.request.json", fd, REQUEST_MAX_BYTES, owner=self.runtime_uid)
+        except JobError:
+            raise JobError("The request file is not a plain file from the web server.") from None
+        finally:
+            os.close(fd)
+        request = json.loads(raw)
+        if not isinstance(request, dict) or request.get("format") != 1 or request.get("job_id") != job_id:
+            raise JobError("The request file is not a request this helper understands.")
+        if request.get("action") == "restore" and set(request) == {"format", "job_id", "action", "backup_id", "requested_at"} \
+                and isinstance(request["backup_id"], str) and BACKUP.fullmatch(request["backup_id"]):
+            return request
+        if request.get("action") == "discard" and set(request) == {"format", "job_id", "action", "database", "requested_at"} \
+                and isinstance(request["database"], str) and self.kept_name(request["database"]):
+            return request
+        raise JobError("The request names an unknown action or an invalid target.")
+
+    def kept_name(self, name):
+        return re.fullmatch(re.escape(self.database) + r"_rp_[0-9a-f]{12}", name) is not None
+
+    def status(self, job_id, **fields):
+        """Record a job's progress. The status lives in memory and is only ever written, never read back."""
+        current = self.state.setdefault(job_id, {})
+        current.update(fields, job_id=job_id, updated_at=now())
+        fd = self.jobs_fd()
+        try:
+            write_json(current, f"{job_id}.status.json", fd, self.runtime_gid)
+        finally:
+            os.close(fd)
+
+    def run(self):
+        for job_id in self.pending():
+            self.status(job_id, state="running", phase="checking", started_at=now(), message="Checking the request.")
+            try:
+                request = self.read_request(job_id)
+                self.status(job_id, action=request["action"])
+                if request["action"] == "restore":
+                    result = self.restore(job_id, request["backup_id"])
+                else:
+                    self.status(job_id, phase="deleting",
+                                message="Deleting the kept database. This can take a few minutes on a slow disk.")
+                    result = self.discard(request["database"])
+                self.status(job_id, state="succeeded", phase="done", finished_at=now(), **result)
+            except Exception as error:  # Any failure must end the job, or the page would wait on it forever.
+                if isinstance(error, JobError):
+                    message = str(error)
+                elif isinstance(error, OSError):
+                    message = f"The job failed: {error.strerror or error.__class__.__name__} ({error.filename or ''})."
+                else:
+                    message = f"The job failed ({error.__class__.__name__})."
+                print(f"chim-dbadmin job {job_id}: {error}", file=sys.stderr)
+                self.status(job_id, state="failed", finished_at=now(), message=message)
+
+    def discard(self, name):
+        if not self.exists(name):
+            raise JobError("That kept database no longer exists.")
+        self.sql(f'DROP DATABASE "{name}" WITH (FORCE)')
+        return {"message": f"The kept database {name} was deleted.", "database": name}
+
+    def check_backup(self, backup_id):
+        backups = open_dir(str(self.backups))
+        try:
+            try:
+                folder = open_dir(backup_id, backups)
+            except (FileNotFoundError, NotADirectoryError, OSError):
+                raise JobError("That backup no longer exists.") from None
+            try:
+                manifest = json.loads(read_small("manifest.json", folder, MANIFEST_MAX_BYTES))
+                fd = os.open("database.dump", os.O_RDONLY | os.O_NOFOLLOW, dir_fd=folder)
+                try:
+                    if not stat.S_ISREG(os.fstat(fd).st_mode):
+                        raise JobError("The backup's dump is not a plain file.")
+                    with os.fdopen(os.dup(fd), "rb") as stream:
+                        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                finally:
+                    os.close(fd)
+            finally:
+                os.close(folder)
+        finally:
+            os.close(backups)
+        if (not isinstance(manifest, dict) or manifest.get("format") != 1 or manifest.get("id") != backup_id
+                or manifest.get("verified") is not True
+                or not isinstance(manifest.get("sha256"), str) or not SHA256.fullmatch(manifest["sha256"])
+                or not isinstance(manifest.get("schema_version"), str)):
+            raise JobError("The backup's manifest is not one this helper understands.")
+        if digest != manifest["sha256"]:
+            raise JobError("The backup's dump does not match its checksum.")
+        dump = self.backups / backup_id / "database.dump"
+        # Read as the web user, so root never opens the dump by a path the web user controls. The dump may still be
+        # swapped after the checksum; it is only ever loaded as the application role, so that gains nothing.
+        contents = self.as_runtime("pg_restore", "--list", str(dump), capture=True)
+        extensions, schemas = set(), set()
+        for line in contents.splitlines():
+            match = re.match(r"\d+; \d+ \d+ (EXTENSION|SCHEMA) - (\S+)", line)
+            if match:
+                (extensions if match.group(1) == "EXTENSION" else schemas).add(match.group(2))
+        schemas = {schema for schema in schemas
+                   if not LEFT_OUT_SCHEMA.fullmatch(schema) and not PLUGIN_SCHEMA.fullmatch(schema)}
+        if not extensions <= set(ALLOWED_EXTENSIONS) or not schemas <= {"public"}:
+            raise JobError("The backup holds schemas or extensions chim does not use.")
+        versions = self.migration_versions()
+        count = manifest.get("migration_count")
+        schema = manifest.get("schema_version")
+        if type(count) is not int or schema not in versions or versions.index(schema) + 1 != count:
+            raise JobError("This backup does not match a supported CHIM release. Check the server version.")
+        return manifest, dump, contents, sorted(extensions)
+
+    def restore(self, job_id, backup_id):
+        config = self.app_config()
+        manifest, dump, contents, extensions = self.check_backup(backup_id)
+        if not self.exists(self.database):
+            raise JobError("The live chim database is missing.")
+
+        self.status(job_id, phase="safety_backup", message="Making a safety backup of the current database.")
+        report = json.loads(self.as_runtime(self.php, str(self.app / "bin/db-backup.php"), "--pre-restore",
+                                            f"--label=Before restoring {backup_id}", capture=True))
+        safety = report.get("id")
+        if not isinstance(safety, str) or not BACKUP.fullmatch(safety):
+            raise JobError("The safety backup did not finish, so nothing was restored.")
+        self.status(job_id, safety_backup_id=safety)
+
+        token = job_id[:12]
+        staged, kept, failed = (f"{self.database}_rn_{token}", f"{self.database}_rp_{token}",
+                                f"{self.database}_rf_{token}")
+        self.status(job_id, phase="loading", message="Loading the backup into a new database.")
+        live = self.sql(f"SELECT pg_encoding_to_char(encoding) || '|' || datcollate || '|' || datctype "
+                        f"FROM pg_database WHERE datname = '{self.database}'").split("|")
+        if len(live) != 3 or any(not re.fullmatch(r"[A-Za-z0-9_.@-]+", part) for part in live):
+            raise JobError("The live database's encoding could not be read.")
+        self.sql(f'CREATE DATABASE "{staged}" OWNER "{self.app_role}" TEMPLATE template0 '
+                 f"ENCODING '{live[0]}' LC_COLLATE '{live[1]}' LC_CTYPE '{live[2]}'")
+        try:
+            for extension in extensions:
+                self.sql(f'CREATE EXTENSION IF NOT EXISTS "{extension}"', staged)
+            # Extension entries are created above as postgres; everything else loads as the application role.
+            keep = [line for line in contents.splitlines()
+                    if not re.match(r"\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION) ", line) and not LEFT_OUT.match(line)]
+            # The list goes into a fresh root-owned folder the web user can read but not change.
+            private = tempfile.mkdtemp(prefix="chim-dbadmin-")
+            try:
+                os.chmod(private, 0o755)
+                listing = os.path.join(private, "restore.list")
+                with open(listing, "x", encoding="utf-8") as stream:
+                    stream.write("\n".join(keep) + "\n")
+                os.chmod(listing, 0o644)
+                self.as_runtime("pg_restore", "--no-password", "--host", str(config["host"]),
+                                "--port", str(config["port"]), "--username", self.app_role, "--dbname", staged,
+                                "--no-owner", "--no-privileges", "--exit-on-error", "--use-list", listing,
+                                str(dump), environment={"PGPASSWORD": config["password"]})
+            finally:
+                shutil.rmtree(private, ignore_errors=True)
+            # Asked as the application role: the loaded objects came from the dump and may be hostile, so postgres must
+            # never evaluate them (a crafted type and max() aggregate would otherwise run as a superuser).
+            loaded = self.as_runtime("psql", "--no-password", "--host", str(config["host"]), "--port", str(config["port"]),
+                                     "--username", self.app_role, "--dbname", staged, "-qXAt", "-v", "ON_ERROR_STOP=1",
+                                     "-c", "SET search_path = pg_catalog; "
+                                     "SELECT version::pg_catalog.text FROM public.doctrine_migration_versions ORDER BY 1",
+                                     capture=True, environment={"PGPASSWORD": config["password"]}).strip()
+            applied = loaded.splitlines()
+            if (applied != self.release_history(applied) or len(applied) != manifest["migration_count"]
+                    or applied[-1:] != [manifest["schema_version"]]):
+                raise JobError("The loaded database does not match the backup's schema version.")
+        except Exception:
+            self.sql(f'DROP DATABASE IF EXISTS "{staged}" WITH (FORCE)')
+            raise
+
+        self.status(job_id, phase="swapping", message="Switching to the restored database.", kept_database=kept)
+        self.services("stop")
+        swapped = False
+        try:
+            self.close_connections(self.database)
+            self.rename(self.database, kept)
+            self.rename(staged, self.database)
+            swapped = True
+            self.status(job_id, phase="migrating", message="Bringing the restored database up to date.")
+            self.as_runtime(self.php, "-r", MIGRATE, str(self.app / "managers/ServerStatus/ServerStatus.php"))
+            self.services("start")
+            self.status(job_id, phase="verifying", message="Waiting for the server to answer with the restored database.")
+            if not self.healthy():
+                raise JobError("The server did not report a healthy database after the restore.")
+        except Exception as error:
+            self.status(job_id, phase="rolling_back", message="Putting the previous database back.")
+            try:
+                if swapped:
+                    self.close_connections(self.database)
+                    self.rename(self.database, failed)
+                    self.rename(kept, self.database)
+                elif self.exists(kept) and not self.exists(self.database):
+                    self.rename(kept, self.database)
+                self.sql(f'ALTER DATABASE "{self.database}" WITH ALLOW_CONNECTIONS true')
+                for name in (staged, failed):
+                    self.sql(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+            finally:
+                self.services("start")
+            raise JobError(f"The restore was undone and the previous database is live again: {error}") from error
+        return {
+            "message": f"Restored backup {backup_id}. The previous database is kept as {kept} until you delete it.",
+            "backup_id": backup_id, "kept_database": kept,
+        }
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] != "run" or os.geteuid() != 0:
+        sys.exit("Usage: chim-dbadmin run (as root, through its sudoers rule)")
+    with CONFIG.open(encoding="utf-8") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+            sys.exit("chim-dbadmin: the configuration must be a root-owned file no one else can write")
+        settings = json.load(stream)
+    admin = Admin(settings)
+    LOCK.touch(mode=0o600, exist_ok=True)
+    with LOCK.open("r+") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return  # The running helper picks up new requests before it exits.
+        while admin.pending():
+            admin.run()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+        sys.exit(f"chim-dbadmin failed: {error}")

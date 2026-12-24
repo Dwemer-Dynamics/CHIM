@@ -1,0 +1,111 @@
+{# Soulgaze: the gallery of kept frames, uploads and tool results, and the stored looks of NPCs and places.
+   Included by roleplay.twig for tab=soulgaze. ?view=looks opens Descriptions; anything else opens the Gallery.
+
+   Gallery (roleplay-soulgaze-gallery.js, /edit/gallery): every picture and video, newest first, with a viewer, upload,
+   delete, an editable description, Use as NPC portrait, Describe appearance (writes the NPC's appearance), Lock as
+   location description (place captures) and the local or paid Reimagine / Animate tools (Reimagine can first read the
+   character's distinctive traits with ITT and add them to its prompt). ?portrait_for=<character_id> opens
+   it as the NPC portrait picker. Files are served by /api/v1/gallery/file.
+
+   Descriptions (roleplay-soulgaze.js, /edit/playthrough/{id}/looks): the playthrough's NPC looks and every place look.
+   Prompts show a look's authored text while it has any, else the text described from a frame.
+
+   Inputs: ui_base_path, api_base_path (the edit API), api_root_path, roleplay_scope (?playthrough=, may be null).
+   Styles: roleplay-soulgaze.css, scoped to [data-soulgaze]. #}
+<div id="roleplay-content">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/roleplay-soulgaze.css">
+<div class="soulgaze" data-soulgaze>
+<nav class="sg-views" aria-label="Soulgaze views">
+    <button type="button" class="sg-view" data-sg-view="gallery" aria-pressed="true">Gallery</button>
+    <button type="button" class="sg-view" data-sg-view="looks" aria-pressed="false">Descriptions</button>
+</nav>
+<details class="sg-help"><summary>How To Capture</summary>
+<ul>
+    <li>Tap the <b>Soulgaze key</b> to capture this place.</li>
+    <li>Double-tap it to capture the NPC under your crosshair; the picture also becomes their portrait.</li>
+    <li>Hold it to have the NPC comment, or use the chat window's Soulgaze menu.</li>
+</ul>
+<p>Descriptions use the <a href="{{ ui_base_path|e }}/configuration?tab=ittcfg">ITT connector</a>. Kept frames, gallery space and background vision are in <a href="{{ ui_base_path|e }}/configuration?tab=settings&amp;settings_tab=world">Settings → World &amp; Lore</a>.</p>
+</details>
+
+<section class="sg-gallery" aria-label="Gallery" data-sg-gallery data-sg-panel="gallery"
+    data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}"
+    data-playthrough="{{ roleplay_scope|default('')|e }}">
+<div class="sg-picker" data-sg-picker hidden></div>
+<div class="sg-bar">
+    <div class="sg-filters" role="group" aria-label="Show">
+        <button type="button" class="sg-filter" data-sg-source="" aria-pressed="true">All</button>
+        <button type="button" class="sg-filter" data-sg-source="captures" aria-pressed="false">Captures</button>
+        <button type="button" class="sg-filter" data-sg-source="player" aria-pressed="false">Player Portraits</button>
+        <button type="button" class="sg-filter" data-sg-source="upload" aria-pressed="false">Uploads</button>
+        <button type="button" class="sg-filter" data-sg-source="tools" aria-pressed="false">Tool Results</button>
+        <button type="button" class="sg-filter" data-sg-source="video" aria-pressed="false">Videos</button>
+    </div>
+    <input type="search" class="sg-search" placeholder="Search descriptions, names, places" aria-label="Search the gallery" data-sg-search>
+    <label class="save-button sg-upload">Upload<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-sg-upload></label>
+    <span class="sg-status" data-sg-usage role="status"></span>
+</div>
+<div role="alert" class="sg-alert" data-sg-alert hidden></div>
+<p class="sg-empty" data-sg-loading>Loading the gallery…</p>
+<ul class="sg-grid" data-sg-grid hidden></ul>
+<p class="sg-empty" data-sg-empty hidden></p>
+<div class="sg-more"><button type="button" class="secondary" data-sg-more hidden>Show more</button></div>
+<dialog class="sg-viewer" data-sg-viewer aria-label="Gallery item">
+    <div class="sg-viewer-media" data-sg-media></div>
+    <div class="sg-viewer-side">
+        <div class="sg-viewer-head chim-dialog-head"><div class="sg-viewer-title"><b class="chim-dialog-title" data-sg-title></b><span class="sg-meta" data-sg-meta></span></div><button type="button" class="chim-dialog-close" data-sg-close aria-label="Close">&times;</button></div>
+        <label class="sg-field">Description<textarea rows="5" maxlength="4096" data-sg-description></textarea></label>
+        <div class="sg-actions"><button type="button" class="save-button" data-sg-save>Save description</button><span class="sg-saved" data-sg-saved role="status"></span></div>
+        <div class="sg-row" data-sg-portraits></div>
+        <div class="sg-actions">
+            <button type="button" class="secondary" data-sg-player>Use as player portrait</button>
+            <button type="button" class="secondary" data-sg-copy-player hidden>Save a copy</button>
+        </div>
+        <label class="sg-field">NPC<input type="search" list="sg-npc-list" placeholder="Type an NPC name" data-sg-npc autocomplete="off"><datalist id="sg-npc-list" data-sg-npc-list></datalist></label>
+        <div class="sg-actions">
+            <button type="button" class="secondary" data-sg-portrait title="Show this picture on the NPC's card">Use as NPC portrait</button>
+            <button type="button" class="secondary" data-sg-appearance title="Describe the NPC with their vision connector, save their appearance and fill the picture description">Describe appearance</button>
+        </div>
+        <div class="sg-actions">
+            <button type="button" class="secondary" data-sg-location title="Store this as the place's description and lock it">Lock as location description</button>
+        </div>
+        <label class="sg-field">Tools (local ComfyUI or paid third-party services)<select data-sg-tool><option value="">Choose a tool…</option></select></label>
+        <label class="sg-check" title="Before reimagining, the vision (ITT) connector lists freckles, moles, scars, skin tone, eye colour and gaze, and unusual lip colour, and they are added to the prompt. One extra vision call."><input type="checkbox" data-sg-traits> Read distinctive traits first (ITT)</label>
+        <div class="sg-actions">
+            <button type="button" class="secondary" data-sg-run>Run tool</button>
+            <a class="secondary sg-link" data-sg-open target="_blank" rel="noopener">Open</a>
+            <a class="secondary sg-link" data-sg-download>Download</a>
+            <button type="button" class="danger sg-danger" data-sg-delete>Delete</button>
+        </div>
+        <div role="status" class="sg-viewer-status" data-sg-viewer-status></div>
+        <div class="sg-actions sg-nav">
+            <button type="button" class="secondary" data-sg-prev aria-label="Previous">‹</button>
+            <button type="button" class="secondary" data-sg-next aria-label="Next">›</button>
+        </div>
+    </div>
+</dialog>
+</section>
+
+<section class="soulgaze-looks" aria-label="Stored descriptions" data-soulgaze-looks data-sg-panel="looks" hidden
+    data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}"
+    data-playthrough="{{ roleplay_scope|default('')|e }}">
+<div class="sg-bar">
+    <div class="sg-filters" role="group" aria-label="Show">
+        <button type="button" class="sg-filter" data-sg-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="sg-filter" data-sg-filter="npc" aria-pressed="false">NPCs</button>
+        <button type="button" class="sg-filter" data-sg-filter="location" aria-pressed="false">Places</button>
+    </div>
+    <input type="search" class="sg-search" placeholder="Search names and text" aria-label="Search descriptions" data-sg-search>
+    <a class="sg-status" data-sg-vision href="{{ ui_base_path|e }}/configuration?tab=settings&amp;settings_tab=world" title="Background Vision is in Settings → World &amp; Lore" aria-live="polite"></a>
+</div>
+<div role="alert" class="sg-alert" data-sg-alert hidden></div>
+<p class="sg-empty" data-sg-loading>Loading descriptions…</p>
+<ul class="sg-list" data-sg-list hidden></ul>
+<p class="sg-empty" data-sg-empty hidden>No descriptions are stored yet. Use Soulgaze in game, or turn on Background Vision in Settings → World &amp; Lore.</p>
+<h2 class="sg-subhead">What NPCs See</h2>
+<p class="sg-help">Each time an NPC is asked for a reply, the game scans what is in front of its eyes: people and objects in its line of sight. Turn it on with NPC Sight in <a href="{{ ui_base_path|e }}/configuration?tab=settings&amp;settings_tab=context-knowledge">Settings → Context &amp; Memory</a>.</p>
+<ul class="sg-list" data-sg-perception hidden></ul>
+<p class="sg-empty" data-sg-perception-empty>No scans yet.</p>
+</section>
+</div>
+</div>

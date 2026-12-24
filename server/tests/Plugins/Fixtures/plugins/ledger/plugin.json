@@ -1,0 +1,28 @@
+{
+  "id": "ledger",
+  "name": "Test ledger",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\Ledger\\LedgerPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Ledger\\": "src/"
+    }
+  },
+  "hooks": [],
+  "settings": {
+    "currency": {
+      "type": "enum",
+      "default": "septim",
+      "options": [
+        "septim",
+        "gold"
+      ],
+      "label": "Currency"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 100
+    }
+  }
+}

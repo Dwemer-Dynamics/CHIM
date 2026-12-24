@@ -1,0 +1,2 @@
+It is still {{date}}, {{time}} ({{period}}). {{npc}} is {{place}}. Just now: {{outcome}}
+{{npc}} now decides what to do next, right away: go on to something else here, go somewhere, or stay and do something here.

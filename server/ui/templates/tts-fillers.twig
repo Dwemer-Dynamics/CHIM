@@ -1,0 +1,38 @@
+{# Manage the shared library without contacting a voice provider. #}
+{% extends 'herika-shell.twig' %}
+{% block title %}Filler Lines · CHIM{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings-sections.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tts-studio.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tts-studio-providers.css">
+{% endblock %}
+{% block content %}
+<div class="herika-embed-main voice-management studio-static">
+    {% import 'components/ui.twig' as ui %}
+    {% set sections %}{% include 'tts-sections.twig' with {tts_section: 'studio', tts_exact: false} %}{% endset %}
+    {{ ui.page_head('TTS Studio', 'Voice samples, fallback voices, filler lines and pronunciations for every TTS service', {actions_html: sections, focusable: true}) }}
+    {% include 'tts-studio-tabs.twig' with {studio_tab: 'fillers'} %}
+    <div id="tts-fillers" class="tab-content active" data-url="{{ tts_api_path|e }}/studio/fillers">
+        <p class="page-note">All voices share these lines. CHIM makes the clips in the background as you meet NPCs; paid providers may charge per clip. Turn them on or off with Filler Lines in Settings, Common.</p>
+        <p class="tts-hint" role="status" id="filler-status">Loading lines…</p>
+        <div class="content-section">
+            <h2 class="tts-section-title">Custom Lines</h2>
+            <form id="filler-form">
+                <label for="filler-text" id="filler-label">New Line</label>
+                <div class="filler-row">
+                    <input id="filler-text" type="text" required maxlength="64" autocomplete="off" aria-describedby="filler-limit" disabled>
+                    <button class="action-button save-button" type="submit" id="filler-save" disabled>Add Line</button>
+                    <button class="action-button" type="button" id="filler-cancel" hidden>Cancel</button>
+                </div>
+                <p class="tts-hint" id="filler-limit">Keep it short: about 60 characters. Clips longer than three seconds are skipped.</p>
+            </form>
+            <div id="filler-custom"></div>
+        </div>
+        <div class="content-section">
+            <h2 class="tts-section-title">Built-In Lines</h2>
+            <div id="filler-shipped"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/tts-fillers.js"></script>{% endblock %}

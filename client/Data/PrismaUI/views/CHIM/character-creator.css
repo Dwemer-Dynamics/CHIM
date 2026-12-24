@@ -1,0 +1,240 @@
+/* The creator shares the launcher view and its active theme. */
+#master-modal.creating-character { width:min(1160px,95vw); max-height:94vh; }
+#master-modal.creating-character .modal-content { min-height:0; overflow-y:auto; }
+#master-modal [hidden] { display:none !important; }
+#creator-panel { width:100%; text-align:left; color:var(--chim-text); }
+#creator-panel .cc-toolbar { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+#creator-panel h2 { font-size:1.3rem; font-weight:500; color:var(--chim-heading); margin-right:auto; }
+#creator-panel #creator-list { width:min(19rem,100%); }
+/* Item NPC reuses the creator toolbar: a small Back beside the plain title; Create NPC is the same size. */
+#object-npc-panel .cc-toolbar { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+#object-npc-panel .cc-toolbar h2 { margin:0 auto 0 0; padding:0; border:0; font-size:1.3rem; font-weight:500; color:var(--chim-heading); }
+#object-npc-panel .cc-toolbar button, #object-npc-panel .object-npc-actions button {
+    font:inherit; color:var(--chim-text); background:var(--chim-surface-raised); border:1px solid var(--chim-frame);
+    border-radius:4px; padding:.47rem .65rem; min-width:0; min-height:0; cursor:pointer;
+}
+#object-npc-panel .cc-toolbar button:hover, #object-npc-panel .object-npc-actions button:hover { background:var(--chim-surface-raised-hover); border-color:var(--chim-accent); }
+#object-npc-panel .cc-toolbar button:focus-visible, #object-npc-panel .object-npc-actions button:focus-visible { outline:2px solid var(--chim-accent); }
+#creator-panel button, #creator-panel select, #creator-panel input, #creator-panel textarea {
+    font:inherit; color:var(--chim-text); background:var(--chim-surface-raised); border:1px solid var(--chim-frame);
+    border-radius:4px; padding:.47rem .65rem; min-width:0;
+}
+#creator-panel button, #creator-panel summary { cursor:pointer; }
+#creator-panel button:hover:not(:disabled) { background:var(--chim-surface-raised-hover); border-color:var(--chim-accent); }
+#creator-panel button:focus-visible, #creator-panel input:focus, #creator-panel select:focus, #creator-panel textarea:focus { outline:2px solid var(--chim-accent); }
+/* Suppress the embedded browser's silver bezel and keep the native select as the form control. */
+#creator-panel select {
+    -webkit-appearance:none;
+    appearance:none;
+    cursor:pointer;
+    padding:.52rem 2.6rem .52rem .75rem;
+    line-height:1.3;
+    text-overflow:ellipsis;
+    color:var(--chim-text-strong);
+    border-color:var(--chim-frame);
+    background-color:var(--chim-surface-strong);
+    background-image:
+        linear-gradient(45deg, transparent 48%, var(--chim-accent) 50%, var(--chim-accent) 72%, transparent 74%),
+        linear-gradient(-45deg, transparent 48%, var(--chim-accent) 50%, var(--chim-accent) 72%, transparent 74%),
+        linear-gradient(var(--chim-frame-dim),var(--chim-frame-dim)),
+        linear-gradient(var(--chim-surface-raised),transparent);
+    background-position:right 1.125rem center,right .75rem center,right 2.25rem center,center;
+    background-size:.375rem .375rem,.375rem .375rem,1px 55%,100% 100%;
+    background-repeat:no-repeat;
+}
+#creator-panel select:hover:enabled, #creator-panel select[aria-expanded=true] {
+    border-color:var(--chim-accent);
+    background-color:var(--chim-surface-raised-hover);
+}
+#creator-panel select:focus { outline:1px solid var(--chim-accent); outline-offset:2px; }
+#creator-panel select:disabled { opacity:.58; cursor:default; }
+#creator-panel select[data-protection], #creator-panel select[data-disposition] { text-transform:capitalize; }
+
+/* Outside the scrolling modal so the last row can open upwards without clipping. */
+#creator-options {
+    position:fixed;
+    z-index:20;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:.25rem;
+    border:1px solid var(--chim-accent);
+    border-radius:5px;
+    background:var(--chim-surface-popover);
+    color:var(--chim-text);
+    box-shadow:0 6px 20px rgba(0,0,0,.55);
+    text-align:left;
+}
+#creator-options [role=option] {
+    padding:.53rem 1.9rem .53rem .65rem;
+    cursor:pointer;
+    position:relative;
+    border-radius:3px;
+    overflow-wrap:anywhere;
+}
+#creator-options [aria-selected=true] { color:var(--chim-accent); background:var(--chim-primary-fill); }
+#creator-options [aria-selected=true]::after {
+    content:"";
+    position:absolute;
+    top:50%;
+    right:.8rem;
+    width:.42rem;
+    height:.42rem;
+    background:var(--chim-accent);
+    transform:translateY(-50%) rotate(45deg);
+}
+#creator-options .active { color:var(--chim-text-strong); background:var(--chim-surface-raised-hover); }
+#creator-options .active[aria-selected=true] { color:var(--chim-accent); background:var(--chim-primary-fill-hover); }
+#creator-options::-webkit-scrollbar { width:7px; }
+#creator-options::-webkit-scrollbar-thumb { background:var(--chim-frame); border-radius:4px; }
+#creator-panel option { color:var(--chim-text); background:var(--chim-surface-popover); }
+#creator-panel textarea { display:block; width:100%; min-height:4rem; resize:vertical; }
+/* Themed box instead of the browser's white checkbox, matching the dark selects. */
+#creator-panel input[type=checkbox], #object-npc-panel input[type=checkbox] { appearance:none; -webkit-appearance:none; width:1rem; height:1rem; margin:0 .4rem 0 0; vertical-align:-.15rem; border:1px solid var(--chim-frame); border-radius:2px; background:var(--chim-surface-sunken); cursor:pointer; }
+#creator-panel input[type=checkbox]:checked, #object-npc-panel input[type=checkbox]:checked { border-color:var(--chim-accent); background:var(--chim-accent); box-shadow:inset 0 0 0 2px var(--chim-surface-popover); }
+#creator-panel input[type=checkbox]:focus-visible, #object-npc-panel input[type=checkbox]:focus-visible { outline:2px solid var(--chim-accent); outline-offset:2px; }
+#creator-panel .cc-check { display:block; margin-top:.8rem; }
+#creator-panel .cc-identity { display:grid; gap:.8rem; grid-template-columns:repeat(6,minmax(0,1fr)); margin-bottom:.75rem; }
+#creator-panel .cc-identity label { grid-column:span 2; display:grid; gap:.3rem; }
+#creator-panel .cc-identity label:nth-child(n+4) { grid-column:span 3; }
+#creator-panel .cc-identity details { grid-column:1/-1; }
+#creator-panel summary, #creator-message { color:var(--chim-accent); margin-bottom:.45rem; }
+#creator-panel .cc-identity details textarea { margin-bottom:.5rem; }
+#creator-panel .char-create > .cc-actions button:first-child:enabled { background:var(--chim-primary-fill); }
+/* Reload Saved reloads the draft, so it sits apart from the save buttons. */
+#creator-panel .char-create > .cc-actions > button:last-child { margin-left:auto; }
+#creator-panel .cc-wardrobe button, #creator-panel .cc-faces button { padding:.3rem; font-size:.88rem; }
+#creator-panel button[aria-pressed=true] { color:var(--chim-accent); border-color:var(--chim-accent); background:var(--chim-primary-fill); }
+@media(max-width:760px) {
+    #creator-panel .cc-identity label { grid-column:1/-1; }
+    #creator-panel .cc-preview { grid-template-columns:1.5fr 1fr; }
+    #creator-panel .cc-options { grid-column:1/-1; }
+    #creator-panel .cc-wardrobe { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Keep the wardrobe and search inside the profile panel on narrow screens. */
+.char-create { grid-column:1/-1; min-width:0; width:100%; color:var(--chim-text); }
+.char-create [role=status] { color:var(--chim-accent); margin:.25rem 0 .8rem; }
+.char-create fieldset { border:1px solid var(--chim-frame-dim); border-radius:5px; min-width:0; margin:1rem 0; padding:1rem; }
+.char-create legend, .char-create h3 { font-size:1rem; color:var(--chim-accent); font-weight:700; margin:1rem 0 .4rem; }
+.char-create .cc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); align-items:end; gap:.8rem; }
+.char-create .cc-actions, .char-create .cc-list > div { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.6rem 0; }
+.char-create .cc-actions :is(input,select), .char-create .cc-list span { flex:1 1 14rem; min-width:0; overflow-wrap:anywhere; }
+.char-create select { max-width:100%; width:100%; }
+.char-create input[type=number] { width:6rem; }
+.char-create small { display:block; color:var(--chim-text-muted); font-size:.85rem; line-height:1.5; }
+.char-create .cc-list { max-height:21rem; overflow:auto; }
+.char-create .cc-list > div { padding:.55rem; margin:0; border-bottom:1px solid var(--chim-frame-dim); background:var(--chim-surface-sunken); }
+.char-create .cc-missing { margin:.6rem 0; padding:.7rem; border-left:3px solid var(--chim-accent); background:var(--chim-surface-raised); overflow-wrap:anywhere; }
+.char-create .cc-unavailable span, .char-create [data-replacement] { color:var(--chim-accent); }
+.char-create [data-replacement][hidden] { display:none; }
+.char-create .cc-list > div:nth-child(even) { background:var(--chim-surface-raised); }
+.char-create button[aria-pressed=true], .char-create > .cc-actions button:first-child:enabled { border-color:var(--chim-accent); color:var(--chim-accent); }
+.char-create button:disabled { opacity:.55; }
+.char-create { container-type:inline-size; }
+.char-create .cc-preview { display:grid; grid-template-columns:minmax(15rem,1.35fr) minmax(15rem,1.35fr) minmax(12rem,1fr); gap:1rem; align-items:start; margin:.4rem 0 .8rem; }
+.char-create .cc-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; align-items:end; }
+.char-create .cc-options label { margin:0; min-width:0; display:grid; gap:.35rem; }
+/* Face names are long: the Face select and Random Face span both option columns, using the space beside the tall previews. */
+.char-create .cc-options :is(label:has(> select[data-face]),[data-random]) { grid-column:1/-1; }
+.char-create .cc-options :is(select,button) { margin:0; min-height:38px; }
+.char-create :is(.cc-faces,.cc-wardrobe) { display:grid; gap:.6rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.char-create .cc-wardrobe { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.char-create [data-browser] { background:var(--chim-surface-sunken); border:1px solid var(--chim-frame); border-radius:8px; margin-top:.75rem; padding:0 .75rem .75rem; }
+.char-create :is(.cc-faces,.cc-wardrobe) button { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.4rem; padding:4px 4px 7px; height:auto; min-width:0; white-space:normal; overflow-wrap:anywhere; font-size:.85rem; line-height:1.25; background:var(--chim-surface-raised); border:2px solid var(--chim-frame); border-radius:8px; }
+.char-create :is(.cc-faces,.cc-wardrobe) button[aria-pressed=true] { border-color:var(--chim-accent); background:var(--chim-primary-fill); color:var(--chim-accent); }
+.char-create :is(.cc-faces,.cc-wardrobe) button:is(:hover,:focus-visible) { border-color:var(--chim-accent); }
+.char-create .cc-faces { max-height:24rem; overflow-y:auto; align-content:start; }
+.char-create .cc-outfit > small { display:block; text-align:center; font-size:.8rem; }
+.char-create .cc-faces img { display:block; width:100%; height:auto; border-radius:min(24px,14.286%) / min(24px,12.857%); aspect-ratio:9/10; }
+.char-create .cc-current { text-align:center; overflow-wrap:anywhere; line-height:1.25; font-size:.88rem; }
+.char-create .cc-outfit { position:relative; display:block; min-width:0; }
+.char-create .cc-outfit [data-preset] { width:100%; height:100%; }
+#creator-panel .cc-outfit .cc-enlarge {
+    position:absolute; top:.55rem; right:.55rem; width:2rem; height:2rem; padding:0; border:0;
+    background:transparent; cursor:zoom-in; color:var(--chim-text-strong);
+}
+#creator-panel .cc-current .cc-enlarge { inset:0; width:100%; height:100%; }
+#creator-panel .cc-enlarge::after {
+    content:''; position:absolute; top:0; right:0; width:2rem; height:2rem; border-radius:4px;
+    background:rgba(15,16,18,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E") center / 65% no-repeat;
+}
+#creator-panel .cc-current .cc-enlarge::after { top:.4rem; right:.4rem; }
+#creator-panel .cc-enlarge:is(:hover,:focus-visible)::after { outline:1px solid var(--chim-accent); }
+#creator-zoom:not([hidden]) {
+    position:fixed; inset:0; z-index:10000; display:grid; place-items:center; background:rgba(0,0,0,.78);
+}
+#creator-zoom .cc-zoom-panel {
+    width:min(90vw,49vh,30rem); padding:.65rem; background:var(--chim-surface-raised);
+    border:1px solid var(--chim-frame); border-radius:8px; color:var(--chim-text-strong);
+}
+#creator-zoom .cc-zoom-bar { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
+#creator-zoom strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#creator-zoom button { background:var(--chim-surface-sunken); color:var(--chim-text); border:1px solid var(--chim-frame); padding:.4rem .7rem; border-radius:4px; cursor:pointer; font:inherit; }
+#creator-zoom button:is(:hover,:focus-visible) { border-color:var(--chim-accent); }
+#creator-zoom .cc-model { cursor:zoom-out; }
+.char-create .cc-model { display:block; position:relative; width:100%; aspect-ratio:5/8; overflow:hidden; border-radius:4px; opacity:0; }
+.char-create .cc-model.cc-ready { opacity:1; background:url('creator/studio.png') center / cover; }
+.char-create .cc-current .cc-outfit { max-width:16rem; margin:0 auto .45rem; }
+.char-create .cc-model > span { position:absolute; inset:0; overflow:hidden; }
+/* A 128 by 160 head tile sits at (96, 0) in the 320 by 512 body render. */
+.char-create .cc-model > .cc-head { inset:0 30% 68.75%; }
+.char-create .cc-model img { position:absolute; max-width:none; height:auto; }
+.char-create .cc-model > .cc-reference img { height:100%; object-fit:contain; }
+/* A Phantasm worn-armour still, already drawn on CHIM's star field. */
+.char-create .cc-model > img.cc-worn { inset:0; width:100%; height:100%; object-fit:contain; }
+/* The full-body picture of a placed character, already drawn on CHIM's star field; the frame shows the star field
+   while it is being drawn. */
+.char-create .cc-figure { display:flex; flex-direction:column; align-items:center; gap:.4rem; margin:.4rem 0 .8rem; }
+.char-create .cc-figure-frame {
+    line-height:0; border:1px solid var(--chim-frame); border-radius:8px; overflow:hidden;
+    background:#111 url('navbarback.png') 88.57% center / auto 100% no-repeat;
+}
+.char-create .cc-figure-frame img { display:block; width:300px; height:440px; max-width:none; }
+.char-create .cc-faces button:disabled { opacity:1; }
+@container (max-width:54rem) {
+    .char-create .cc-preview { grid-template-columns:1.5fr 1fr; }
+    .char-create .cc-options { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .char-create .cc-wardrobe { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container (max-width:34rem) {
+    .char-create .cc-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .char-create .cc-preview { gap:.5rem; }
+    .char-create .cc-wardrobe { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .char-create .cc-faces { gap:.3rem; }
+    .char-create .cc-current, .char-create .cc-faces button { font-size:.76rem; }
+}
+
+/* Basic and Advanced share one editable draft. */
+#creator-panel .cc-basic .cc-advanced,
+#creator-panel .cc-basic .cc-identity,
+#creator-panel .cc-basic > fieldset,
+#creator-panel .char-create:not(.cc-basic) .cc-idea,
+#creator-panel .char-create [role=status]:empty { display:none; }
+#creator-panel .cc-generator { margin-bottom:1rem; }
+#creator-panel .cc-mode, #creator-panel .cc-sections, #creator-panel .cc-idea {
+    display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; margin-bottom:.8rem;
+}
+#creator-panel .cc-mode button { min-width:7rem; }
+#creator-panel .cc-idea { margin-top:1.35rem; gap:.8rem; }
+#creator-panel .cc-idea label { flex:1 1 100%; color:var(--chim-accent); }
+#creator-panel .cc-idea textarea { margin-top:.5rem; line-height:1.5; padding:.8rem; }
+#creator-panel .cc-idea small { flex:1 1 17rem; }
+#creator-panel .cc-idea button { min-width:11rem; background:var(--chim-primary-fill); border-color:var(--chim-accent); }
+#creator-panel .cc-idea button:hover:enabled { background:var(--chim-primary-fill-hover); }
+#creator-panel .cc-sections button { text-transform:capitalize; }
+#creator-panel .cc-locks { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.55rem; padding:.7rem; background:var(--chim-surface-sunken); }
+#creator-panel .cc-locks label { cursor:pointer; }
+#creator-panel .cc-review {
+    display:grid; grid-template-columns:minmax(8rem,18%) 1fr minmax(11rem,23%);
+    align-items:start; gap:1.3rem; padding:1rem 0; margin-bottom:.7rem;
+    border-block:1px solid var(--chim-frame-dim); overflow-wrap:anywhere;
+}
+#creator-panel .cc-review > img { width:100%; border-radius:min(24px,14.286%) / min(24px,12.857%); }
+#creator-panel .cc-review-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.35rem; }
+#creator-panel .cc-review-heading button { border-color:var(--chim-accent); color:var(--chim-accent); }
+#creator-panel .cc-review h3 { margin:0; font-size:1.4rem; }
+#creator-panel .cc-review strong { font-weight:normal; color:var(--chim-text-muted); }
+#creator-panel .cc-review p { margin-top:.65rem; line-height:1.4; white-space:pre-line; }
+@media(max-width:760px) {
+    #creator-panel .cc-review { grid-template-columns:1fr 1fr; }
+    #creator-panel .cc-review > div:first-of-type { grid-column:1/-1; grid-row:1; }
+}

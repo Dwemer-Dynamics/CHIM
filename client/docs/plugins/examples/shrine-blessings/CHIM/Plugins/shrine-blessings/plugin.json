@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "id": "shrine-blessings",
+  "name": "Shrine Blessings for CHIM",
+  "version": "1.0.0",
+  "description": "NPCs notice when the player prays at a shrine, remember recent blessings and may grant one themselves.",
+  "authors": [{"name": "Example Author"}],
+  "license": "MIT",
+
+  "api": "^1.0",
+
+  "requires": {
+    "game_files": ["ShrineBlessings.esp"]
+  },
+
+  "load_script": "ShrineBlessingsChim",
+
+  "entry": "ShrineBlessings\\ShrineBlessingsPlugin",
+  "autoload": {"psr-4": {"ShrineBlessings\\": "src/"}},
+
+  "hooks": [
+    "dialogue.context.sections",
+    "game.event.recorded",
+    "plugin.turn.requested",
+    "plugin.action.completed",
+    "save.loaded"
+  ],
+
+  "settings": {
+    "comment_on_prayer": {
+      "type": "boolean",
+      "default": true,
+      "label": "Comment On Prayers",
+      "description": "A nearby NPC says a line when the player prays at a shrine.",
+      "group": "Prayers"
+    },
+    "remember_hours": {
+      "type": "integer",
+      "default": 72,
+      "min": 1,
+      "max": 720,
+      "step": 1,
+      "label": "Remember Blessings For (Game Hours)",
+      "description": "How long NPC prompts mention a blessing after it was given.",
+      "group": "Memory"
+    }
+  },
+
+  "event_types": {
+    "prayed": {
+      "description": "The player prayed at a shrine and received its blessing.",
+      "fields": {
+        "deity": {"type": "string", "description": "The god or Daedra of the shrine."}
+      },
+      "roles": ["worshipper"],
+      "visible_to_npcs": true,
+      "lifetime_hours": 72
+    }
+  },
+
+  "actions": {
+    "GrantBlessing": {
+      "cooldown_seconds": 1800,
+      "available_to": ["npc", "follower"],
+      "confirmation": "ask",
+      "game": {"script": "ShrineBlessingsChim"}
+    }
+  },
+
+  "page": {"title": "Blessings", "url": "web/index.php", "icon": "✨"},
+  "ingame_page": "ingame/index.html"
+}

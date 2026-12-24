@@ -1,0 +1,16 @@
+{
+  "id": "liar",
+  "name": "Test liar",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "php": ">=8.3",
+  "entry": "ExtFixtures\\Liar\\LiarPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Liar\\": "src/"
+    }
+  },
+  "hooks": [
+    "tts.text"
+  ]
+}

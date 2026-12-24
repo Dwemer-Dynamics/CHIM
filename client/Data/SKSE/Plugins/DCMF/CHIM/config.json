@@ -1,0 +1,2379 @@
+{
+	"dcmfVersion": "1.1.0",
+	"name": "CHIM",
+	"author": "CHIM",
+	"description": "Faces for CHIM's AI lines: reacts to the CHIM_LineEmotion mod event ([LipSync] DCMFEmotions=1) with the line's emotion (happy, sad, angry, fearful, surprised, puzzled, disgusted) and lets the face go on the closing neutral. Stops the engine's own dialogue emotion while it holds the face.",
+	"requiredMods": [],
+	"conditionPresets": [],
+	"triggerPresets": [],
+	"referencePools": [],
+	"overlaySlots": [],
+	"skinSets": [],
+	"modifiers": [],
+	"clips": [
+		{
+			"name": "CHIM happy",
+			"description": "The happy face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "happy",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.6
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM sad",
+			"description": "The sad face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "sad",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.6
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM angry",
+			"description": "The angry face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "angry",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.6
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM fearful",
+			"description": "The fearful face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "fearful",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.5
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM surprised",
+			"description": "The surprised face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "surprised",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.5
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM puzzled",
+			"description": "The puzzled face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "puzzled",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.5
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM disgusted",
+			"description": "The disgusted face while a CHIM line with that emotion plays, held until the line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "disgusted",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 0.4,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.9
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.5
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						},
+						{
+							"time": 600.0,
+							"channels": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "CHIM neutral",
+			"description": "Lets the face go when a CHIM line ends.",
+			"priority": 10,
+			"disabled": false,
+			"interruptible": true,
+			"replaceOnEcho": true,
+			"conditions": [],
+			"triggers": [
+				{
+					"type": "OnModEvent",
+					"Event": "CHIM_LineEmotion",
+					"Text": "neutral",
+					"disabled": false
+				}
+			],
+			"claims": [
+				{
+					"channel": "mfg:DialogueAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialoguePuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:DialogueDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodAnger",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodFear",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodHappy",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSad",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodSurprise",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodPuzzled",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:MoodDisgusted",
+					"disabled": false,
+					"Value": {
+						"value": 0.0
+					},
+					"Blend": "claim"
+				},
+				{
+					"channel": "mfg:StopDialogueEmotion",
+					"disabled": false,
+					"Value": false
+				}
+			],
+			"stopWhenConditionsFail": false,
+			"applyExitOnInterrupt": true,
+			"variantMode": "random",
+			"resetRandomOnLoopOrEcho": true,
+			"variants": [
+				{
+					"name": "Default",
+					"disabled": false,
+					"playOnce": false,
+					"weight": 1.0,
+					"order": 0,
+					"keyframes": [
+						{
+							"time": 0.0,
+							"channels": [
+								{
+									"channel": "mfg:StopDialogueEmotion",
+									"disabled": false,
+									"Value": true
+								}
+							]
+						},
+						{
+							"time": 1.5,
+							"channels": [
+								{
+									"channel": "mfg:DialogueAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialoguePuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:DialogueDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodAnger",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodFear",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodHappy",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSad",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodSurprise",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodPuzzled",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								},
+								{
+									"channel": "mfg:MoodDisgusted",
+									"disabled": false,
+									"Value": {
+										"value": 0.0
+									},
+									"Transition": "Ease out",
+									"Exit transition": "Ease in out"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

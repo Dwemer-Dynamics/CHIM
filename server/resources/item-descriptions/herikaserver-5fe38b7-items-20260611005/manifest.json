@@ -1,0 +1,61 @@
+{
+    "format": "chim-item-description-catalog",
+    "format_version": 2,
+    "catalog_version": "herikaserver-5fe38b7-items-20260611005-tags1",
+    "game": "The Elder Scrolls V: Skyrim",
+    "rows_file": "descriptions.json",
+    "rows_bytes": 519316,
+    "rows_sha256": "0acdd4744f89392d572ac275a3ff51d61ae48a820201dbad64a80fb59148de33",
+    "row_count": 1155,
+    "row_fields": [
+        "plugin",
+        "baseid",
+        "name",
+        "description",
+        "tags"
+    ],
+    "row_checksum": "row_sha256 is the SHA-256 of the JSON object of row_fields in this order, encoded with unescaped slashes and unescaped Unicode.",
+    "key_rules": "plugin is the plugin file name as the donor wrote it; it is matched trimmed and lowercased. baseid is the FormID local to the plugin, eight uppercase hexadecimal digits with the load-order byte zero (00xxxxxx); a .esl plugin, always light, only has 00000xxx.",
+    "fields_digest_sha256": "afd84ccaa5f940947198fddbfd967564230103210e3bdb1d74565922dfb9a388",
+    "not_shipped_file": "not-shipped.json",
+    "not_shipped_sha256": "3ae6e1785c745be6c347760113d26e2155ba3a3120d87ca8d9ba2a97da5e96de",
+    "not_shipped_counts": {
+        "spells": 102,
+        "factions": 15,
+        "review": 2
+    },
+    "license_file": "LICENSE-HerikaServer",
+    "license_sha256": "bed8763d9e25a1f6e5ccb0a6b94296d66d34951719b1735396b82f7482894aff",
+    "donor": {
+        "repository": "Dwemer-Dynamics/HerikaServer",
+        "commit": "5fe38b770ac5f0c989d24ae2e2e24ac758e35351",
+        "license": "MIT, copyright (c) 2023-2024 Augusto Beiro and others; full notice in LICENSE-HerikaServer",
+        "files": {
+            "items": {
+                "path": "data/descriptions_20241114001.sql",
+                "bytes": 197366,
+                "sha256": "44157bc92728a95e633249711d16e7bbb0704bf17f1f577c7f8676fcdbe34d14",
+                "git_blob": "bcd417bb862711a05cb796fc0fbc6e3c90f2e68a",
+                "tuples": 1157
+            },
+            "spells": {
+                "path": "data/spell_descriptions.sql",
+                "bytes": 10214,
+                "sha256": "dd5f58e0e93b0a7c8f4eb32bbcf4fc2b7eca9d213508ef66d07e369b2c5f9968",
+                "git_blob": "749a95bc3d251decc20af752b14901e263d71488",
+                "tuples": 102
+            },
+            "factions": {
+                "path": "data/faction_descriptions.sql",
+                "bytes": 3259,
+                "sha256": "4198d4d2d9716a90884948497e65584c8034670e999f6c6a550bb5604fd219ad",
+                "git_blob": "4fb1521c6bda2fc5eabaffe8bf5cb1e77df4bd23",
+                "tuples": 15
+            }
+        },
+        "gates": "debug/db_updates.php lines 3928-4142: descriptions, descriptions_custom, descriptions_defaults 20241114001, spell_descriptions 20241129001, faction_descriptions 20250115001, descriptions_schema_plugin_column 20260611005, descriptions_defaults 20260611005 and the combined_descriptions view",
+        "fresh_rows": 1274
+    },
+    "provenance": "Final factory rows of a fresh donor install, reconstructed by replaying the donor gate code on PostgreSQL 15 and checked field by field against an independent parse of the same blobs. Item rows only; text kept exactly. Not a claim of independent lore accuracy.",
+    "tags": "tags is added by CHIM, not the donor: pipe-separated item tags, empty for most rows; \"alcohol\" marks the alcoholic drinks."
+}

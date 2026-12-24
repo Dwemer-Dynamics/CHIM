@@ -1,0 +1,215 @@
+/*
+  LLM, TTS, STT and ITT connector pages. Page-local <style> blocks of HerikaServer 47eaae92
+  ui/core/llm_connectors.php, ui/core/tts_connectors.php, ui/stt_connectors.php and ui/itt_connectors.php
+  (MIT, see assets/herika/LICENSE-HerikaServer), scoped to .connectors-page. Shared button, card and header styles come
+  from the pilot shell's main.css and chim-theme.css, as they did on the donor. "chim:" marks the additions.
+  The donor page was an iframe, so its 100vh is the frame height: connectors.js sets --connector-vh from the frame.
+*/
+.connectors-page { --connector-frame: calc(var(--connector-vh, 1vh) * 100); }
+
+/* chim: all four menus use the compact .chim-page-head row; its spacing and the shared shell live in connector-workbench.css. */
+
+.connectors-page .notice { margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(242,124,17,.25); background: rgba(42,42,42,.9); color: #e7cfac; }
+
+/* TTS/STT/ITT split layout (.layout, .left-col, .right-col, .list-wrap, .conn-card). */
+.connectors-page .layout { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 18px; align-items: start; }
+.connectors-page .left-col, .connectors-page .right-col { background: linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); border: 1px solid #3a3a3a; border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.03); }
+.connectors-page .left-col { position: sticky; top: 90px; max-height: calc(var(--connector-frame) - 110px); overflow: hidden; display: flex; flex-direction: column; }
+.connectors-page .list-wrap { display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: calc(var(--connector-frame) - 190px); padding-right: 4px; }
+.connectors-sttcfg .list-wrap { max-height: calc(var(--connector-frame) - 280px); }
+.connectors-ittcfg .list-wrap { max-height: calc(var(--connector-frame) - 250px); }
+.connectors-page .group-title { color: #f3d6a8; font-family: 'MagicCards', serif; word-spacing: 6px; font-size: 1.05em; margin: 8px 0 0; }
+.connectors-page .conn-card { position: relative; border: 1px solid #3a3a3a; border-radius: 10px; background: linear-gradient(135deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); padding: 12px; cursor: pointer; transition: all .2s ease; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.connectors-page .conn-card:hover { background: linear-gradient(135deg, rgba(58,58,58,.95), rgba(48,48,48,.98)); transform: translateY(-2px); border-color: #4a4a4a; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.connectors-page .conn-card.active { outline: 2px solid rgb(242,124,17); background: linear-gradient(135deg, rgba(52,42,32,.95), rgba(44,34,24,.98)); box-shadow: 0 4px 12px rgba(242,124,17,.3); }
+.connectors-page .conn-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.connectors-page .conn-name { min-width: 0; color: #e9efff; font-family: 'MagicCards', serif; word-spacing: 6px; font-size: 1.05em; overflow-wrap: anywhere; }
+.connectors-page .conn-badge { flex: none; max-width: 55%; color: #9fb1c9; font-size: 11px; border: 1px solid #4a4a4a; border-radius: 999px; padding: 2px 8px; overflow-wrap: anywhere; }
+.connectors-page .conn-sub { color: #9fb1c9; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+.connectors-page .conn-usage { color: #9fb1c9; font-size: 12px; margin-top: 8px; }
+.connectors-page .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.connectors-page .btn-row .btn-save, .connectors-page .btn-row .btn-primary, .connectors-page .btn-row .btn-secondary, .connectors-page .btn-row .btn-danger { margin: 0; }
+.connectors-page .placeholder { padding: 24px; border: 1px dashed #4a4a4a; border-radius: 10px; background: rgba(20,20,20,.65); color: #9fb1c9; }
+/* chim: Bootstrap's loading-skeleton .placeholder (inline-block, 50% opacity, wait cursor) would otherwise apply. */
+.connectors-page .placeholder { display: block; min-height: 0; vertical-align: baseline; opacity: 1; cursor: auto; }
+.connectors-page .placeholder strong { display: block; color: #e9efff; margin-bottom: 6px; }
+.connectors-page .placeholder p { margin: 0 0 6px; }
+.connectors-page .summary-note { padding: 10px 12px; border: 1px dashed rgba(138,155,182,.25); border-radius: 8px; background: #0c0f14; color: #97a6ba; font-size: 12px; margin-bottom: 12px; line-height: 1.5; }
+.connectors-page .orm-note { padding: 6px 10px; font-size: 12px; color: #97a6ba; border-bottom: 1px dashed rgba(138,155,182,.25); background: #0c0f14; border-radius: 8px; margin-bottom: 12px; }
+.connectors-page .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.connectors-page .field-block { min-width: 0; margin-bottom: 12px; }
+.connectors-page .field-block.wide { grid-column: 1 / -1; }
+.connectors-page .field-block label { display: block; color: #fff; font-weight: 700; margin-bottom: 6px; }
+.connectors-page .field-block input[type=text], .connectors-page .field-block input[type=url], .connectors-page .field-block input[type=number], .connectors-page .field-block select, .connectors-page .field-block textarea { width: 100%; box-sizing: border-box; margin: 0; background: rgba(26,26,26,.82); color: #eef3ff; border: 1px solid #3a3a3a; border-radius: 6px; padding: 10px 12px; }
+.connectors-page .field-block input:focus, .connectors-page .field-block select:focus, .connectors-page .field-block textarea:focus { outline: none; border-color: rgba(242,124,17,.45); box-shadow: 0 0 0 3px rgba(242,124,17,.09); }
+.connectors-page .field-block textarea { min-height: 90px; resize: vertical; }
+.connectors-page .field-help { color: #8fa0bb; font-size: 12px; margin-top: 5px; line-height: 1.45; }
+.connectors-page .api-key-notice { margin-top: 6px; font-size: 12px; }
+.connectors-page .api-key-notice.warn { color: #ffb862; }
+.connectors-page .api-key-notice.ok { color: #6dd19c; }
+.connectors-page .meta-group { border-top: 1px solid rgba(242,124,17,.12); margin-top: 8px; padding-top: 16px; }
+.connectors-page .meta-group h3 { font-family: 'MagicCards', serif; word-spacing: 6px; font-size: 1.2em; font-weight: normal; color: #f3d6a8; margin: 0 0 14px; }
+.connectors-page .settings-empty-note { padding: 10px 12px; border: 1px dashed rgba(138,155,182,.25); border-radius: 8px; background: #0c0f14; color: #97a6ba; font-size: 12px; }
+.connectors-page .inline-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* LLM split layout (llm_connectors.php .llm-layout, .llm-left, .conn-list, .conn-li). */
+.connectors-page .llm-layout { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 16px; align-items: stretch; }
+.connectors-page .llm-left { display: flex; flex-direction: column; height: calc(var(--connector-frame) - (2.2em * 1.2) - 55px); overflow: hidden; padding: 12px; border: 1px solid #3a3a3a; border-radius: 10px; background: linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); box-shadow: 0 2px 8px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.03); position: sticky; top: calc((2.2em * 1.2) + 50px); }
+.connectors-page .llm-right { min-width: 0; }
+.connectors-page .conn-list { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; overflow: auto; }
+.connectors-page .conn-li { position: relative; border: 1px solid #3a3a3a; background: linear-gradient(135deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); border-radius: 10px; padding: 12px; cursor: pointer; transition: all .2s ease; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.connectors-page .conn-li:hover { background: linear-gradient(135deg, rgba(58,58,58,.95), rgba(48,48,48,.98)); transform: translateY(-2px); border-color: #4a4a4a; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.connectors-page .conn-li.active { outline: 2px solid rgb(242,124,17); background: linear-gradient(135deg, rgba(52,42,32,.95), rgba(44,34,24,.98)); box-shadow: 0 4px 12px rgba(242,124,17,.3); }
+.connectors-page .conn-li .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.connectors-page .conn-li .title { min-width: 0; font-weight: 600; color: #e9efff; overflow-wrap: anywhere; }
+.connectors-page .conn-li .badge { flex: none; max-width: 55%; font-size: 11px; padding: 2px 6px; border: 1px solid #4a4a4a; border-radius: 999px; color: #9fb1c9; overflow-wrap: anywhere; white-space: normal; }
+.connectors-page .conn-li .sub { font-size: 12px; color: #9fb1c9; margin-top: 3px; overflow-wrap: anywhere; }
+.connectors-page .conn-li .actions { position: relative; z-index: 1; display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.connectors-page .conn-li .actions button { margin: 0; }
+.connectors-page .wide-centered { max-width: 1300px; margin: 0 auto; padding-bottom: calc((2.2em * 1.2) + 50px); }
+.connectors-llm .form-container { max-width: 1300px; padding: 14px; border: 1px solid #3a3a3a; border-radius: 10px; background: linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); box-shadow: 0 2px 8px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.03); }
+.connectors-page .two-col-llm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.connectors-page .two-col-llm > * { min-width: 0; }
+.connectors-page .kv-grid { display: grid; grid-template-columns: 220px 1fr; gap: 8px 12px; align-items: center; }
+.connectors-page .kv-grid > * { min-width: 0; }
+.connectors-page .inline-num { width: 90px; }
+.connectors-page .two-col-llm label { color: #fff !important; }
+.connectors-page .service-picker { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
+.connectors-page .service-icons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* chim: provider tiles carry the provider name; the donor's provider images are not bundled (see report). */
+.connectors-page .service-icon { width: auto; min-width: 56px; height: 56px; margin: 0; padding: 0 10px; border: 1px solid rgba(138,155,182,.3); border-radius: 8px; cursor: pointer; opacity: .8; background: rgba(26,26,26,.82) !important; color: #e9efff !important; font-size: 13px; font-weight: 600; line-height: 1.15; box-shadow: none !important; transform: none !important; }
+.connectors-page .service-icon:hover { opacity: 1; border-color: rgba(242,124,17,.5); }
+.connectors-page .service-icon.active { outline: 2px solid rgb(242,124,17); opacity: 1; background: rgba(52,42,32,.95) !important; }
+.connectors-page .service-icon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.connectors-page #service_label { color: #fff !important; }
+.connectors-page .tip-label { position: relative; cursor: help; }
+.connectors-page .tip-label::after { content: attr(data-tip); position: absolute; left: 0; top: 120%; max-width: 560px; width: max-content; padding: 8px 10px; background: #0c0f14; color: #cfe0ff; border: 1px solid rgba(138,155,182,.35); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.35); white-space: normal; line-height: 1.3; font-size: 12px; font-weight: normal; opacity: 0; transform: translateY(-4px); transition: opacity .12s ease, transform .12s ease; pointer-events: none; z-index: 9999; }
+/* chim: hidden tips take no layout, so the right column's tips cannot widen the frame's scroll area. */
+.connectors-page .tip-label::after { display: none; max-width: min(560px, 60vw); }
+.connectors-page .tip-label:hover::after, .connectors-page label:focus-within > .tip-label::after, .connectors-page label:focus-within .tip-label::after { display: block; opacity: 1; transform: translateY(0); }
+.connectors-page .orm-muted { color: #97a6ba; }
+.connectors-page .orm-info-box { border: 1px solid rgba(138,155,182,.3); background: #0d1117; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.connectors-page .list-filters { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; flex-wrap: nowrap; }
+.connectors-page .list-filters input[type="text"] { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; background: rgba(26,26,26,.8); color: #e9efff; border: 1px solid #3a3a3a; border-radius: 6px; padding: 8px 12px; transition: all .2s ease; }
+.connectors-page .list-filters input[type="text"]:focus { border-color: rgba(242,124,17,.5); outline: none; box-shadow: 0 0 0 3px rgba(242,124,17,.1); }
+/* chim: Search is not a save, so it takes the neutral secondary colours instead of the green submit style. */
+.connectors-page .list-filters button[type=submit]:is(.btn-primary, .btn-secondary) { flex: none; margin: 0; padding: 7px 14px; border-color: #565656 !important; background: #3b3b3b !important; color: var(--chim-text) !important; }
+/* The donor's Export (and LLM card Clone) were submit buttons, which the shared theme paints green. Clone creates a connector, so it keeps green; Export only reads, so it takes the neutral secondary colours. */
+.connectors-page button.btn-primary[data-card-clone] { border-color: #4c996b !important; background: #2f714b !important; color: #fff !important; }
+.connectors-page button.btn-primary[data-export] { border-color: #565656 !important; background: #3b3b3b !important; color: var(--chim-text) !important; }
+.connectors-page .collapsible { margin-top: 8px; border: 1px solid #3a3a3a; border-radius: 10px; background: linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.connectors-page .collapsible-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; cursor: pointer; user-select: none; color: #e9efff; font-weight: 600; transition: background .2s ease; list-style: none; }
+.connectors-page .collapsible-header::-webkit-details-marker { display: none; }
+.connectors-page .collapsible-header:hover { background: rgba(58,58,58,.3); }
+.connectors-page .collapsible-header::after { content: '\25BE'; font-size: 12px; color: #9fb1c9; transition: transform .12s ease; }
+.connectors-page .collapsible[open] .collapsible-header { border-bottom: 1px solid #3a3a3a; }
+.connectors-page .collapsible[open] .collapsible-header::after { transform: rotate(180deg); }
+.connectors-page .collapsible-content { padding: 12px; }
+.connectors-page .label-with-toggle { display: flex; align-items: center; gap: 24px; margin-bottom: 12px; }
+.connectors-page .label-with-toggle input[type="checkbox"] { accent-color: #176529; transform: scale(1.8); transform-origin: center; cursor: pointer; margin: 0 0 0 8px; }
+.connectors-page .label-with-toggle .tip-label { flex: 1; }
+.connectors-page .form-container input[type="text"], .connectors-page .form-container input[type="number"], .connectors-page .form-container input[type="url"], .connectors-page .form-container select, .connectors-page .form-container textarea { width: 100%; box-sizing: border-box; margin: 0 0 6px; background: rgba(26,26,26,.8); color: #e9efff; border: 1px solid #3a3a3a; border-radius: 6px; padding: 10px 12px; font-size: 14px; transition: all .2s ease; }
+.connectors-page .form-container input.inline-num { width: 90px; }
+.connectors-page .form-container input:focus, .connectors-page .form-container select:focus, .connectors-page .form-container textarea:focus { border-color: rgba(242,124,17,.5); outline: none; box-shadow: 0 0 0 3px rgba(242,124,17,.1); background: rgba(34,34,34,.9); }
+.connectors-page .form-container textarea { resize: vertical; font-family: inherit; }
+.connectors-page .form-container label { color: #fff; font-weight: 600; display: inline-block; margin-bottom: 6px; margin-top: 8px; }
+.connectors-page .form-container input[type="range"] { width: 100%; margin: 0; }
+.connectors-page .advanced-box { border: 1px solid #4a4a4a; border-radius: 10px; padding: 10px; margin-top: 12px; }
+.connectors-page .advanced-box-title { font-weight: 600; color: #e9efff; margin-bottom: 4px; }
+.connectors-page .advanced-box .hint { display: block; margin-bottom: 8px; color: #9fb1c9; }
+.connectors-page .connector-placeholder { border: 1px solid #3a3a3a; background: linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); color: #9fb1c9; border-radius: 10px; padding: 18px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.connectors-page .connector-placeholder strong { display: block; font-weight: 600; color: #e9efff; margin-bottom: 6px; }
+
+/* chim: whole-card link; the card's own buttons sit above it. */
+.connectors-page .conn-link { color: inherit !important; text-decoration: none !important; }
+.connectors-page .conn-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.connectors-page .conn-link:focus-visible { outline: none; }
+.connectors-page :is(.conn-li, .conn-card):has(.conn-link:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.connectors-page .conn-usage.in-use { color: #6dd19c; }
+.connectors-musiccfg .music-key-status::before { content: '●'; margin-right: 6px; font-size: 10px; }
+.connectors-page.connectors-musiccfg .connector-list-panel .music-key-status[data-status=linked] { color: #79d5a2; }
+.connectors-page.connectors-musiccfg .connector-list-panel .music-key-status[data-status=missing] { color: #ffc278; }
+/* chim: stored-value tags beside a control (default, unavailable driver, unknown number). */
+.connectors-page .value-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid #4a4a4a; border-radius: 999px; color: #9fb1c9; font-size: 11px; font-weight: normal; vertical-align: middle; }
+.connectors-page .value-tag.warn { border-color: rgba(255,184,98,.45); color: #ffb862; }
+.connectors-page .connector-list-status, .connectors-page .connector-transfer-status { margin: 0 0 8px; color: #9fb1c9; font-size: 12px; }
+.connectors-page .connector-transfer-status:empty { display: none; }
+.connectors-page .connector-list-foot { flex: none; margin-top: 10px; color: #9fb1c9; font-size: 12px; }
+.connectors-page .connector-list-foot p { margin: 0 0 4px; }
+.connectors-page .connector-list-foot .pages { display: flex; justify-content: space-between; gap: 10px; }
+.connectors-page a:not([class*="btn-"]):not(.conn-link) { color: #efb474; }
+.connectors-page .connector-save-status { margin: -4px 0 10px; color: #e7cfac; font-size: 13px; }
+.connectors-page .connector-save-status:empty { display: none; }
+.connectors-page .connector-readiness button { margin: 0 0 0 8px; padding: 2px 10px; font-size: 12px; }
+.connectors-page .key-return { margin-top: 4px; font-size: 12px; }
+.connectors-page .btn-row.sidebar-action-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.connectors-page .sidebar-action-grid > :is(a,button) { width: 100%; text-align: center; }
+.connectors-page .single-action > a { grid-column: 1 / -1; }
+.connectors-page .connector-action-dialog { width: min(560px, 94vw); padding: 18px; border: 1px solid #3a3a3a; border-radius: 12px; background: linear-gradient(180deg, #2a2a2a, #222); color: #e9efff; }
+.connectors-page .connector-action-dialog::backdrop { background: rgba(0,0,0,.66); }
+.connectors-page .connector-action-dialog :is(h3, p) { overflow-wrap: anywhere; }
+.connectors-page .connector-action-dialog h3 { margin: 12px 0 6px; font-size: 14px; }
+.connectors-page .connector-action-dialog label { display: block; margin: 6px 0; font-weight: 600; font-size: 13px; }
+.connectors-page .connector-action-dialog :is(input, select) { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; background: rgba(26,26,26,.82); color: #eef3ff; border: 1px solid #3a3a3a; border-radius: 6px; padding: 8px 10px; }
+.connectors-page .connector-action-dialog :is(input, select):focus { outline: none; border-color: rgba(242,124,17,.45); box-shadow: 0 0 0 3px rgba(242,124,17,.09); }
+.connectors-page .connector-action-dialog .btn-row { margin: 14px 0 0; }
+
+/* HerikaServer 47eaae92 LLM service artwork and full-width numeric entries. */
+.connectors-llm .service-icon { display: grid; place-items: center; flex: 0 0 56px; width: 56px; min-width: 0; padding: 0 !important; overflow: hidden; background: transparent !important; }
+.connectors-llm .service-icon[data-service='dwemerdistro'] { background: #a54f05 !important; }
+.connectors-llm .service-icon img { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; }
+/* A service with no artwork (llama.cpp) shows its initials, as the connector list and the New dialog draw it. */
+.connectors-llm .service-mono { display: grid; place-items: center; place-self: stretch; width: 56px; height: 56px; background: linear-gradient(hsl(220 12% 34%), hsl(220 12% 20%)); color: #fff; font: 700 19px/1 'Segoe UI', Arial, sans-serif; letter-spacing: .5px; }
+.connectors-llm .form-container input.inline-num { width: 100%; }
+
+/* The donor Test overlay has a 1200px cap, a dark panel and Close in the upper-right corner. */
+.connectors-llm .llm-test-dialog { width: min(90vw, 1200px); max-width: none; min-height: min(80vh, 720px); max-height: 90vh; padding: 18px; overflow: auto; background: #2a2a2a; color: #e8eef9; border-color: rgba(138,155,182,.4); }
+.connectors-llm .llm-test-dialog h2 { margin: 0 78px 12px 0; color: rgb(242,124,17) !important; font: 700 20px Arial,sans-serif !important; word-spacing: normal; }
+.connectors-llm .llm-test-dialog [data-close-test] { position: absolute; top: 8px; right: 10px; }
+.connectors-llm .llm-test-status { border: 1px solid #555; border-radius: 8px; padding: 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.connectors-llm .llm-test-status[data-outcome='pass'] { color: #8de2a4; }
+.connectors-llm .llm-test-status[data-outcome='warn'] { color: #ffd180; }
+
+/* LLM OpenRouter model/provider lists and notes (llm_connectors.php .orm-dropdown, .orm-item, .orm-head, .orm-note, .orm-err,
+   #service_tos_warning, decision-model note). chim: the list is fixed to the viewport because the editor scrolls inside the frame,
+   and the keyboard-highlighted option shares the hover colour. */
+.connectors-llm .orm-dropdown { position: fixed; z-index: 9999; box-sizing: border-box; max-height: 360px; overflow: auto; overscroll-behavior: contain; background: #111; color: #e9efff; border: 1px solid rgba(138,155,182,.3); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.connectors-llm .orm-dropdown .orm-head { position: sticky; top: 0; padding: 8px 10px; font-weight: bold; background: #0c0f14; border-bottom: 1px solid rgba(138,155,182,.3); }
+.connectors-llm .orm-dropdown .orm-head-link { float: right; font-weight: normal; font-size: 12px; color: #ffb862; }
+.connectors-llm .orm-dropdown .orm-note { margin: 0; padding: 6px 10px; border-radius: 0; font-size: 12px; color: #97a6ba; border-bottom: 1px dashed rgba(138,155,182,.25); background: #0c0f14; }
+.connectors-llm .orm-item { padding: 8px 10px; cursor: pointer; border-bottom: 1px solid rgba(138,155,182,.15); overflow-wrap: anywhere; }
+.connectors-llm .orm-item:last-child { border-bottom: none; }
+.connectors-llm .orm-item:hover, .connectors-llm .orm-item[aria-selected="true"] { background: #1a1f29; }
+.connectors-llm .orm-item[aria-selected="true"] { box-shadow: inset 3px 0 0 rgb(242,124,17); }
+.connectors-llm .orm-sub { font-size: 12px; margin-top: 2px; }
+.connectors-llm .orm-empty { padding: 8px 10px; }
+.connectors-llm .orm-err { padding: 8px 10px; color: #ff6b6b; }
+.connectors-llm .orm-info-box { margin: 0 0 8px; overflow-wrap: anywhere; }
+.connectors-llm .orm-info-title { font-weight: 600; margin-bottom: 4px; }
+.connectors-llm .decision-note { margin: -4px 0 8px; font-size: 12px; }
+.connectors-llm .decision-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 13px; }
+.connectors-llm [data-decision-problem] { margin: -4px 0 8px; }
+.connectors-llm #service_tos_warning { color: #ffd2a6; }
+.connectors-llm #service_tos_warning a { color: #ffb862; text-decoration: underline; }
+
+/* Donor breakpoints; the list stays bounded so dozens of records cannot push the editor away. */
+@media (max-width: 1100px) { .connectors-page .llm-layout { grid-template-columns: minmax(220px, 300px) 1fr; } }
+@media (max-width: 1000px) { .connectors-page .two-col-llm { grid-template-columns: 1fr; } }
+@media (max-width: 980px) {
+    .connectors-page .layout { grid-template-columns: 1fr; }
+    .connectors-page .left-col { position: relative; top: auto; max-height: none; }
+    .connectors-page .list-wrap { max-height: 420px; }
+    .connectors-page .editor-grid, .connectors-page .inline-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) { .connectors-page .llm-layout { grid-template-columns: minmax(200px, 260px) 1fr; } .connectors-page .kv-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+    .connectors-page .llm-layout { grid-template-columns: 1fr; }
+    .connectors-page .llm-left { position: relative; top: auto; height: auto; max-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .connectors-page :is(.conn-li, .conn-card, .service-icon) { transition: none; }
+    .connectors-page :is(.conn-li, .conn-card):hover { transform: none; }
+}
+/* chim: connector menus do not show where a connector is used or assigned (sidebar usage rows, the editor header
+   usage line, the STT/ITT "connector in use" summary). The data and the assignments themselves are unchanged. */
+.connectors-page :is(.conn-usage, .cw-usage, [data-active-summary]) { display: none !important; }

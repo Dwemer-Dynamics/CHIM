@@ -1,0 +1,20 @@
+{#
+  A plugin's web page with the frame "shell": the page's own HTML inside the page shell, under the
+  compact page head, as a Twig page of the plugin is shown. The plugin wrote the HTML as a body fragment.
+  window.chimPlugin carries the plugin's id, name, installed version and base URLs for its scripts.
+  npc_tab: the page is the plugin's tab inside the core NPC editor, which already names the tab, so no page head.
+#}
+{% extends 'herika-shell.twig' %}
+{% import 'components/ui.twig' as ui %}
+{% block title %}{{ page.title }} · CHIM{% endblock %}
+{% block content %}
+{% if npc_tab|default(false) %}
+{# No top bar to leave room for, and the editor sizes the frame to the page, so the shell's minimum height goes too. #}
+<style>body.hub-page { padding-top: 0; --hub-navbar-offset: 0px; } .embed-wrap { min-height: 0; }</style>
+{% endif %}
+<div class="herika-embed-main plugin-web-page" tabindex="-1">
+    {% if not npc_tab|default(false) %}{{ ui.page_head(page.title, plugin.name ~ ' ' ~ plugin.version) }}{% endif %}
+    <script>window.chimPlugin = {{ plugin_urls|json_encode|raw }};</script>
+    {{ body|raw }}
+</div>
+{% endblock %}

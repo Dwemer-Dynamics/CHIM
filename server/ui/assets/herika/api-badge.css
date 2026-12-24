@@ -1,0 +1,181 @@
+/* HerikaServer 47eaae92 ui/core/api_badge.php inline <style>, verbatim except the two lines marked 'chim pilot'. MIT, see LICENSE-HerikaServer. */
+    /* Match oghma_upload page layout and colors */
+    /* chim pilot: the donor page's own <main> is the .herika-embed-main box inside the hub embed. */
+    .herika-embed-main {
+        /* Compact responsive gutter instead of a fixed 10% on every viewport. */
+        padding: 10px clamp(10px, 2.5vw, 34px) 24px;
+        width: 100%;
+        margin: 0;
+    }
+
+    footer {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        height: 20px;
+        background: #031633;
+        z-index: 100;
+    }
+
+    @font-face {
+        font-family: 'MagicCards';
+        src: url('MagicCardsNormal.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+    }
+
+    /* Page header is the shared compact inline row (.chim-page-head in chim-theme.css). */
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    .content-section {
+        background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #3a3a3a;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .content-section:hover {
+        border-color: #4a4a4a;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .content-section h2, .content-section h3 {
+        font-family: 'MagicCards', serif;
+        color: rgb(242, 124, 17);
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        word-spacing: 6px;
+        margin-bottom: 15px;
+        font-size: 1.4em;
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    .section-header h2 {
+        margin: 0;
+    }
+    .full-width-section { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+        .content-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Cards and grids styled like oghma sections */
+    .provider-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; }
+    .provider-card {
+        background: linear-gradient(135deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        border:1px solid #3a3a3a;
+        border-radius:10px;
+        padding:14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    .provider-card:hover {
+        border-color: #4a4a4a;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        transform: translateY(-1px);
+    }
+    .provider-card .provider-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+    .provider-card .provider-title { display:flex; align-items:center; gap:10px; color:#e0e0e0; }
+    .provider-card .provider-icon { 
+        width:28px; 
+        height:28px; 
+        border-radius:6px; 
+        background: linear-gradient(135deg, rgba(58, 58, 58, 0.9), rgba(48, 48, 48, 0.9)); 
+        display:flex; 
+        align-items:center; 
+        justify-content:center; 
+        font-size:16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .provider-card .provider-links { display:flex; gap:10px; }
+    .provider-card .provider-links a { font-size:12px; color: rgb(242,124,17); text-decoration: underline; }
+    .provider-card .provider-body { display:flex; gap:8px; align-items:center; }
+    .provider-card input[type="password"], .provider-card input[type="text"] { 
+        flex:1; 
+        background: rgba(26, 26, 26, 0.8); 
+        color: #e9efff; 
+        border: 1px solid #3a3a3a; 
+        border-radius: 6px; 
+        padding: 10px 12px;
+        transition: all 0.2s ease;
+    }
+    .provider-card input[type="password"]:focus, .provider-card input[type="text"]:focus {
+        border-color: rgba(242, 124, 17, 0.5);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.1);
+        background: rgba(34, 34, 34, 0.9);
+    }
+    .provider-card .provider-subtext { margin-top:8px; color:#bdbdbd; font-size:12px; }
+    .provider-card .provider-subtext ul { margin:4px 0 0 18px; padding:0; }
+    .provider-card .provider-subtext li { line-height:1.4; }
+    .provider-card .provider-subtext .desc { margin:0 0 2px 0; color:#cfcfcf; }
+
+    #custom-keys { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; }
+    .custom-card { 
+        background: linear-gradient(135deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98)); 
+        border:1px solid #3a3a3a; 
+        border-radius:10px; 
+        padding:14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    .custom-card:hover {
+        border-color: #4a4a4a;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        transform: translateY(-1px);
+    }
+    .custom-card.has-key { 
+        box-shadow: 0 0 0 1px rgba(45,106,79,0.35) inset, 0 1px 4px rgba(0, 0, 0, 0.1); 
+        border-color:#2d6a4f; 
+    }
+    .custom-card.has-key:hover {
+        box-shadow: 0 0 0 1px rgba(45,106,79,0.5) inset, 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+    .custom-card .provider-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+    .custom-card .provider-title { display:flex; align-items:center; gap:10px; color:#e0e0e0; }
+    .custom-card .provider-icon { 
+        width:28px; 
+        height:28px; 
+        border-radius:6px; 
+        background: linear-gradient(135deg, rgba(58, 58, 58, 0.9), rgba(48, 48, 48, 0.9)); 
+        display:flex; 
+        align-items:center; 
+        justify-content:center; 
+        font-size:16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .custom-card .provider-body { display:flex; gap:8px; align-items:center; }
+    .custom-card input[type="password"], .custom-card input[type="text"] { 
+        flex:1; 
+        background: rgba(26, 26, 26, 0.8); 
+        color: #e9efff; 
+        border: 1px solid #3a3a3a; 
+        border-radius: 6px; 
+        padding: 10px 12px;
+        transition: all 0.2s ease;
+    }
+    .custom-card input[type="password"]:focus, .custom-card input[type="text"]:focus {
+        border-color: rgba(242, 124, 17, 0.5);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.1);
+        background: rgba(34, 34, 34, 0.9);
+    }
+    .custom-card label {
+        color: rgb(242, 124, 17);
+        font-weight: 600;
+        display: block;
+        margin-top: 10px;
+        margin-bottom: 6px;
+    }
+
+    @media (max-width: 900px) {
+        .provider-grid { grid-template-columns: 1fr; }
+        #custom-keys { grid-template-columns: 1fr; }
+    }

@@ -1,0 +1,3 @@
+These sentences of your answer tell how {{npc}} changed, and the reader knows no other time than today:
+{{sentences}}
+Write the whole text again, the same in everything else, stating directly how {{npc}} is in place of those sentences, or leaving them out when they add nothing. Answer with the whole text only, in a similar length.

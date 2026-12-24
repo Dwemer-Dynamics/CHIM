@@ -1,0 +1,28 @@
+{#
+  Cost Breakdown (Control Panel › Monitoring), after HerikaServer ui/audit.php: Today, a date picker with Apply Date, an
+  ISO week picker with Apply Week, the period's USD total and a pie of cost by request purpose with a hide/show legend.
+  cost-breakdown.js reads GET /edit/cost-breakdown?period=day|week&date=YYYY-MM-DD and builds the result with safe DOM.
+  The address stays bookmarkable as ?section=control&tab=audit&period=day|week&date=YYYY-MM-DD; Apply Week sends the
+  week's Monday as the date. Browsers without a native week picker get an ISO week-year and week number pair instead.
+#}
+<div class="control-toolbar cost-toolbar">
+<a class="btn-base cost-today" href="{{ ui_base_path|e }}/?section=control&amp;tab=audit&amp;period=day" data-cost-today>Today</a>
+<form class="control-filters cost-filter" method="get" action="{{ ui_base_path|e }}/" data-cost-date-form>
+<input type="hidden" name="section" value="control">
+<input type="hidden" name="tab" value="audit">
+<input type="hidden" name="period" value="day">
+<label>Date<input type="date" name="date" min="0001-01-01" max="9999-12-31" required></label>
+<button type="submit">Apply Date</button>
+</form>
+<form class="control-filters cost-filter" method="get" action="{{ ui_base_path|e }}/" data-cost-week-form novalidate>
+<input type="hidden" name="section" value="control">
+<input type="hidden" name="tab" value="audit">
+<input type="hidden" name="period" value="week">
+<input type="hidden" name="date" value="">
+<label data-cost-week-native>Week<input type="week" name="week" min="0001-W01" max="9999-W52" aria-describedby="cost-week-error"></label>
+<button type="submit">Apply Week</button>
+<p class="cost-week-error error" id="cost-week-error" data-cost-week-error hidden></p>
+</form>
+</div>
+<p class="control-meta">Days and weeks (Monday to Sunday) are counted in UTC. Amounts are in US dollars. Per-request costs are in <a href="{{ ui_base_path|e }}/?section=control&amp;tab=requests">Request Logs</a>.</p>
+<div id="control-content"><p role="status">Loading cost totals…</p></div>

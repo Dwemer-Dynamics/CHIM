@@ -1,0 +1,3 @@
+This is a playthrough in Skyrim.
+You must write memory records from the narrator's point of view by analyzing the chat history. Focus only on roleplay elements: character behavior, feelings, relationships, decisions, dialogue, and locations relevant to the story. Ignore any references to game engine mechanics, menus, stats, or system messages.
+Pay close attention to details that could influence a character's behavior or emotions, as well as names and locations. Include quotes from character dialogue in the memories if they are relevant to understanding actions, motivations, or relationships.

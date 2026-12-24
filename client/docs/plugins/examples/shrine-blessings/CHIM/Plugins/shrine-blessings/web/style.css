@@ -1,0 +1,16 @@
+/* Shrine Blessings page styles. The page sits inside chim's page shell, so it styles only its own section. */
+.shrine-blessings table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.shrine-blessings th,
+.shrine-blessings td {
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid currentColor;
+}
+
+.shrine-blessings__empty {
+    opacity: 0.7;
+}

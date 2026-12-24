@@ -1,0 +1,111 @@
+/* Descriptions: the inline <style> of HerikaServer 47eaae92 ui/description_upload.php (MIT, see herika/LICENSE-HerikaServer),
+   scoped to .descriptions-page because the page shares one document with the hub instead of living in an iframe.
+   The donor `main` rule is the .herika-embed-main box. main.css, chim-theme.css and the MagicCards face come from the shell.
+   Marked "chim:" where CHIM adds or changes something. */
+/* chim: the page head, the Batch Upload / Database Management cards and the database heading are the shared library
+   shell (library-page.twig, .chim-library-page in herika/shell-pilot.css); this file styles what is inside them. */
+.descriptions-page label { display: block; margin-top: 15px; margin-bottom: 5px; color: rgb(242, 124, 17); font-weight: bold; }
+.descriptions-page input[type="text"],
+.descriptions-page input[type="file"],
+.descriptions-page textarea,
+dialog.desc-modal input[type="text"],
+dialog.desc-modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #3a3a3a;
+    background: rgba(26, 26, 26, 0.8);
+    color: #e9efff;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+.descriptions-page input[type="text"]:focus,
+.descriptions-page textarea:focus,
+dialog.desc-modal input[type="text"]:focus,
+dialog.desc-modal textarea:focus { border-color: rgba(242, 124, 17, 0.5); outline: none; box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.1); background: rgba(34, 34, 34, 0.9); }
+dialog.desc-modal textarea { resize: vertical; min-height: 80px; }
+.descriptions-page .button-group { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+.descriptions-page .content-section p { color: #ddd; }
+.descriptions-page code { background: rgba(26, 26, 26, 0.8); padding: 2px 6px; border-radius: 3px; color: #ddd; }
+/* Upload is green through the shared library rule in herika/shell-pilot.css; Export uses the accent. */
+.descriptions-page .action-button.export-csv { background-color: rgba(242, 124, 17, 0.8); }
+.descriptions-page .action-button.export-csv:hover { background-color: rgba(242, 124, 17, 1); }
+
+.descriptions-page .table-container table { width: 100%; table-layout: fixed; border-collapse: collapse; background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98)); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+.descriptions-page th, .descriptions-page td { padding: 12px; text-align: left; border-bottom: 1px solid #3a3a3a; word-wrap: break-word; overflow-wrap: break-word; hyphens: auto; vertical-align: top; }
+.descriptions-page th { background: linear-gradient(135deg, rgba(58, 58, 58, 0.9), rgba(48, 48, 48, 0.9)); color: rgb(242, 124, 17); font-weight: bold; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.descriptions-page tr:hover { background: rgba(58, 58, 58, 0.5); }
+.descriptions-page .table-container th:nth-child(1), .descriptions-page .table-container td:nth-child(1) { width: 11%; min-width: 100px; }
+.descriptions-page .table-container th:nth-child(2), .descriptions-page .table-container td:nth-child(2) { width: 14%; min-width: 120px; }
+.descriptions-page .table-container th:nth-child(3), .descriptions-page .table-container td:nth-child(3) { width: 17%; min-width: 130px; }
+.descriptions-page .table-container th:nth-child(4), .descriptions-page .table-container td:nth-child(4) { width: 40%; min-width: 220px; }
+.descriptions-page .table-container th:nth-child(5), .descriptions-page .table-container td:nth-child(5) { width: 9%; min-width: 80px; }
+.descriptions-page .table-container th:nth-child(6), .descriptions-page .table-container td:nth-child(6) { width: 9%; min-width: 80px; }
+/* The header row stays in view while the bounded table scrolls. The donor theme clips tables, which defeats sticky cells. */
+.descriptions-page .table-container table { overflow: visible; }
+.descriptions-page .table-container th { position: sticky; top: 0; z-index: 1; background: #303030; }
+.descriptions-page td.desc-text { white-space: pre-line; }
+.descriptions-page .desc-none, dialog.desc-modal .desc-none { color: #888; font-style: italic; }
+
+/* The letter filter, Add New Entry and search share the library toolbar in herika/shell-pilot.css. */
+.descriptions-page .desc-alert:empty { display: none; }
+.descriptions-page .desc-alert { margin: 0 0 14px; padding: 10px 14px; border: 1px solid rgba(255, 107, 107, 0.55); border-radius: 8px; background: rgba(255, 107, 107, 0.08); color: #ffb5a5; }
+.descriptions-page .toast-notification { white-space: pre-line; }
+
+/* Edit / Add New Description and the reviewed import / reset. The donor .modal-backdrop covered only its iframe; the native
+   dialog is placed over the same content frame (descriptions.js sizes it), so the hub stays visible above it. */
+dialog.desc-modal { position: fixed; margin: 0; padding: 20px 0; border: 0; border-radius: 8px; max-width: none; max-height: none; overflow-y: auto; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); color: var(--chim-text, #e9efff); }
+/* The dialog element is a see-through layer over the page; the shared orange frame (page-shell.css) belongs on the visible box. */
+body dialog.desc-modal[open] { border: 0 !important; }
+body dialog.desc-modal .modal-container { border: 1px solid var(--chim-accent, #f27c11) !important; }
+dialog.desc-modal::backdrop { background: transparent; }
+dialog.desc-modal .modal-container { position: relative; top: auto; left: auto; transform: none; margin: 40px auto 24px auto; max-width: 800px; width: 90%; padding: 30px; background-color: #2a2a2a; border-radius: 8px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); }
+dialog.desc-modal.desc-modal-wide .modal-container { max-width: 1000px; }
+/* Phone width: the dialog fills the screen with a small margin, as on Locations. */
+@media (max-width: 600px) { dialog.desc-modal .modal-container { width: auto; margin: 12px; padding: 14px; } }
+/* The title row and its close button are the shared .chim-dialog-head (page-shell.css); this sets only the band. */
+dialog.desc-modal .modal-header { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--chim-border-soft, #343434); background: transparent !important; }
+dialog.desc-modal .chim-dialog-head .modal-title { color: var(--chim-accent, #f27c11) !important; }
+dialog.desc-modal .modal-title:focus { outline: none; }
+/* No minimum height: a short window (nothing to remove) otherwise kept an empty band under its footer. */
+dialog.desc-modal .modal-body { padding: 8px 8px 0 0; max-height: calc(var(--frame-height, 100vh) - 240px); min-height: 0; overflow-y: auto; }
+dialog.desc-modal .modal-body label { display: block; margin-top: 15px; color: rgb(242, 124, 17); font-weight: bold; }
+dialog.desc-modal .modal-body label:first-of-type { margin-top: 0; }
+/* Confirmation sentences stay in sentence case. */
+dialog.desc-modal label.desc-check { text-transform: none; }
+dialog.desc-modal .modal-body label.desc-check { margin-top: 0; color: #ccc; font-weight: 400; font-size: 0.9em; }
+dialog.desc-modal .modal-body label.desc-check input { width: auto; margin-right: 6px; }
+dialog.desc-modal .modal-body small { display: block; color: #888; margin-bottom: 5px; }
+dialog.desc-modal .modal-body input[readonly] { background-color: #2a2a2a; cursor: not-allowed; }
+dialog.desc-modal .desc-label { display: block; margin-top: 15px; color: rgb(242, 124, 17); font-weight: bold; }
+dialog.desc-modal .desc-supplied { margin: 0 0 8px; padding: 8px 12px; border: 1px dashed #3a3a3a; border-radius: 6px; background: rgba(20, 20, 20, 0.85); color: #bdbdbd; font-size: 0.9em; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 8em; overflow-y: auto; }
+dialog.desc-modal .desc-supplied-name { display: block; color: #f0f0f0; }
+dialog.desc-modal .desc-status { margin: 10px 0 0; color: #ddd; }
+dialog.desc-modal .desc-status[role="alert"] { color: #ffb5a5; }
+dialog.desc-modal .modal-footer { position: sticky; bottom: 0; background: var(--chim-surface-1, #232323) !important; box-shadow: 0 16px 0 var(--chim-surface-1, #232323); padding: 12px 0 0; margin: 14px 0 0; border-top: 1px solid var(--chim-border-soft, #343434); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+dialog.desc-modal .modal-footer label.desc-check { margin: 0 auto 0 0; }
+dialog.desc-modal .desc-review-table { overflow-x: auto; max-height: 40vh; margin: 10px 0; }
+dialog.desc-modal .desc-review-table table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+dialog.desc-modal .desc-review-table th, dialog.desc-modal .desc-review-table td { padding: 8px; border-bottom: 1px solid #3a3a3a; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+dialog.desc-modal .desc-review-table th { color: rgb(242, 124, 17); }
+dialog.desc-modal .desc-review-table th:first-child { width: 30%; }
+dialog.desc-modal pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; color: #d0d0d0; }
+dialog.desc-modal .desc-review-pages { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+dialog.desc-modal [hidden] { display: none !important; }
+
+/* chim: on a phone the six columns stay within the frame; compact cells keep each row's Edit button whole and focusable. */
+@media (max-width: 600px) {
+    .descriptions-page .table-container th:nth-child(1), .descriptions-page .table-container td:nth-child(1) { width: 17%; }
+    .descriptions-page .table-container th:nth-child(2), .descriptions-page .table-container td:nth-child(2) { width: 17%; }
+    .descriptions-page .table-container th:nth-child(3), .descriptions-page .table-container td:nth-child(3) { width: 17%; }
+    .descriptions-page .table-container th:nth-child(4), .descriptions-page .table-container td:nth-child(4) { width: 22%; }
+    .descriptions-page .table-container th:nth-child(5), .descriptions-page .table-container td:nth-child(5) { width: 12%; }
+    .descriptions-page .table-container th:nth-child(6), .descriptions-page .table-container td:nth-child(6) { width: 15%; }
+    .descriptions-page td, .descriptions-page th { overflow-wrap: anywhere; }
+    .descriptions-page td .action-button.edit { margin: 0; min-width: 0 !important; padding: 4px 6px !important; font-size: 0.9em; white-space: nowrap; }
+}
+
+/* Library cards (Batch Upload, Database Management): a tighter gap than the shell's 30px, most of all on a phone. */
+body.herika-pilot .content-grid.chim-library-cards { row-gap: 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { body.herika-pilot .content-grid.chim-library-cards { gap: 12px; } }

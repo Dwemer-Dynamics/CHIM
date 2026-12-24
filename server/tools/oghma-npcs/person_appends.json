@@ -1,0 +1,136 @@
+{
+  "_comment": "Person facts for the NPC articles, added at the end of existing bundled dynamic Oghma rules by apply_person_appends.py. Each rule keeps its earlier appends (and their indexes) unchanged; these only add the same news to the article of the person it is about. Written for chim from the rules' own facts.",
+  "appends": {
+    "mq202.esbern-found": [
+      {"topic": "esbern", "advanced_text": "Esbern was found alive, hiding in the Ratway Warrens beneath Riften, and has gone back to the Blades with Delphine."}
+    ],
+    "mq205.paarthurnax": [
+      {"topic": "paarthurnax", "advanced_text": "{{player}} climbed to the summit of the Throat of the World and spoke with Paarthurnax."}
+    ],
+    "mqpaarthurnax.slain": [
+      {"topic": "paarthurnax", "basic_text": "Paarthurnax is dead, slain at the summit of the Throat of the World by {{player}} at the demand of the Blades."}
+    ],
+    "mq106.delphine-revealed": [
+      {"topic": "delphine", "advanced_text": "Delphine of the Sleeping Giant Inn has shown herself to be one of the last of the Blades, and is hunting the cause of the dragons' return."}
+    ],
+    "mqpaarthurnax.blades-demand": [
+      {"topic": "delphine", "advanced_text": "Delphine will not help the Dragonborn further until the dragon Paarthurnax is dead."},
+      {"topic": "esbern", "advanced_text": "Esbern has called for Paarthurnax's death for his part in Alduin's Dragon War."},
+      {"topic": "paarthurnax", "advanced_text": "The Blades, Delphine and Esbern, have demanded Paarthurnax's death for his part in the Dragon War."}
+    ],
+    "c03.skjor-killed": [
+      {"topic": "skjor", "basic_text": "Skjor of the Companions was killed by the Silver Hand."}
+    ],
+    "c04.kodlak-killed": [
+      {"topic": "kodlak_whitemane", "basic_text": "Kodlak Whitemane was killed when the Silver Hand attacked Jorrvaskr."}
+    ],
+    "c05.silver-hand-destroyed": [
+      {"topic": "kodlak_whitemane", "basic_text": "The Companions avenged Kodlak by destroying the Silver Hand's strongholds."}
+    ],
+    "c06.new-harbinger": [
+      {"topic": "kodlak_whitemane", "basic_text": "Kodlak Whitemane has been laid to rest, and {{player}} has succeeded him as Harbinger.", "advanced_text": "Kodlak's spirit was freed of the beast blood at the Tomb of Ysgramor, so he could go to Sovngarde."}
+    ],
+    "mg05.savos-aren-killed": [
+      {"topic": "savos_aren", "basic_text": "Arch-Mage Savos Aren was killed at the College when Ancano loosed the power of the orb from Saarthal."},
+      {"topic": "ancano", "basic_text": "Ancano, the Thalmor adviser, turned on the College of Winterhold and sealed himself in the Hall of the Elements.", "advanced_text": "Ancano killed the Arch-Mage, Savos Aren, while seizing the orb from Saarthal."}
+    ],
+    "mg08.eye-of-magnus": [
+      {"topic": "ancano", "basic_text": "Ancano was killed by {{player}} at the College of Winterhold when he tried to seize the Eye of Magnus."}
+    ],
+    "tg04.karliah": [
+      {"topic": "karliah", "advanced_text": "The Thieves Guild has named Karliah as its hidden enemy and the murderer of Gallus."}
+    ],
+    "tg05.mercer-revealed": [
+      {"topic": "karliah", "advanced_text": "Karliah survived Mercer Frey's ambush at Snow Veil Sanctum and has shown that Mercer, not she, murdered Gallus."},
+      {"topic": "mercer_frey", "advanced_text": "Mercer Frey ambushed Karliah at Snow Veil Sanctum; it was he, not she, who murdered the Nightingale Gallus."}
+    ],
+    "tg06.mercer-exposed": [
+      {"topic": "mercer_frey", "advanced_text": "Mercer Frey has been exposed as a traitor to the Guild: he murdered Gallus and emptied the vault."},
+      {"topic": "karliah", "advanced_text": "Karliah's name has been cleared within the Guild: Mercer Frey was the one who killed Gallus."}
+    ],
+    "tg07.mercer-hunted": [
+      {"topic": "mercer_frey", "advanced_text": "Mercer Frey has fled Riften for Irkngthand, meaning to steal a great treasure and leave Skyrim for good."}
+    ],
+    "tg08b.mercer-dead": [
+      {"topic": "mercer_frey", "advanced_text": "Mercer Frey was killed by {{player}} at Irkngthand, and the Skeleton Key he stole was recovered."},
+      {"topic": "karliah", "advanced_text": "Karliah and {{player}} hunted Mercer Frey down at Irkngthand and recovered the Skeleton Key."}
+    ],
+    "db06.gaius-maro": [
+      {"topic": "gaius_maro", "basic_text": "Gaius Maro was killed; letters found on him seemed to tie him to a plot against the Emperor."}
+    ],
+    "db07.cicero": [
+      {"topic": "cicero", "advanced_text": "Cicero went mad, attacked Astrid and fled the Falkreath sanctuary for Dawnstar."},
+      {"topic": "astrid", "advanced_text": "Astrid was attacked by Cicero, the Keeper of the Night Mother, who then fled to Dawnstar."}
+    ],
+    "db10.sanctuary-burned": [
+      {"topic": "astrid", "basic_text": "Astrid died when the Penitus Oculatus burned the Dark Brotherhood's sanctuary near Falkreath.", "basic_tags_add": "falkreath", "advanced_text": "Astrid had betrayed her own Listener, {{player}}, to Commander Maro before the sanctuary fell."}
+    ],
+    "dbdestroy.sanctuary-destroyed": [
+      {"topic": "astrid", "basic_text": "Astrid was killed when the Dark Brotherhood's sanctuary near Falkreath was wiped out at the Penitus Oculatus's request.", "basic_tags_add": "falkreath"}
+    ],
+    "dlc1vq02.serana-home": [
+      {"topic": "serana", "basic_text": "Serana has woken from a sleep of centuries and returned to Castle Volkihar.", "basic_tags_add": "volkihar"},
+      {"topic": "lord_harkon", "advanced_text": "Harkon's daughter Serana has returned to him after centuries, with the Elder Scroll she carried."}
+    ],
+    "dlc1vq02.serana-home-refused": [
+      {"topic": "serana", "basic_text": "Serana has woken from a sleep of centuries and returned to Castle Volkihar.", "basic_tags_add": "volkihar"},
+      {"topic": "lord_harkon", "advanced_text": "Harkon's daughter Serana has returned to him after centuries, with the Elder Scroll she carried."}
+    ],
+    "dlc1vq03v.moth-priest": [
+      {"topic": "lord_harkon", "advanced_text": "Lord Harkon had a Moth Priest of the Imperial Library seized to read the Elder Scrolls for him."},
+      {"topic": "dexion_evicus", "basic_text": "Dexion Evicus, a Moth Priest of the Imperial Library, was seized by the Volkihar vampires.", "basic_tags_add": "volkihar"}
+    ],
+    "dlc1vq05.soul-cairn": [
+      {"topic": "valerica", "basic_text": "Valerica, Serana's mother, was found hiding in the Soul Cairn with an Elder Scroll.", "basic_tags_add": "volkihar"},
+      {"topic": "serana", "advanced_text": "Serana found her mother, Valerica, hiding in the Soul Cairn."}
+    ],
+    "dlc1vq08.harkon-destroyed": [
+      {"topic": "lord_harkon", "basic_text": "Lord Harkon has been destroyed by {{player}}, and his plan to blot out the sun has failed.", "basic_tags_add": "dawnguard"}
+    ],
+    "dlc1hunter.fort-dawnguard": [
+      {"topic": "isran", "basic_text": "Isran has rebuilt the Dawnguard at Fort Dawnguard to hunt vampires."}
+    ],
+    "dlc1hunter.recruits": [
+      {"topic": "isran", "basic_text": "Isran has brought the crossbow-maker Sorine Jurard and the troll-tamer Gunmar into the Dawnguard."}
+    ],
+    "dlc1vampire.chalice-plot": [
+      {"topic": "lord_harkon", "advanced_text": "Two of Harkon's vampires, Stalf and Salonia, plotted against him and were killed in Redwater Den."}
+    ],
+    "dlc1vq03h.prophecy": [
+      {"topic": "lord_harkon", "advanced_text": "Harkon seeks to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun."}
+    ],
+    "dlc1vq03v.prophecy": [
+      {"topic": "lord_harkon", "advanced_text": "Harkon seeks to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun."}
+    ],
+    "dlc1elder.dexion-blind-volkihar": [
+      {"topic": "dexion_evicus", "basic_text": "Dexion Evicus was struck blind reading the Elder Scrolls before Lord Harkon's court.", "basic_tags_add": "volkihar"}
+    ],
+    "dlc1elder.dexion-blind-dawnguard": [
+      {"topic": "dexion_evicus", "basic_text": "Dexion Evicus was struck blind reading the Elder Scrolls at Fort Dawnguard.", "basic_tags_add": "dawnguard"}
+    ],
+    "dlc2mq04.nchardak-book": [
+      {"topic": "neloth", "advanced_text": "Neloth recovered one of Hermaeus Mora's Black Books from the Dwarven ruin of Nchardak."}
+    ],
+    "dlc2mq06.storn-dies": [
+      {"topic": "storn_crag-strider", "basic_text": "Storn Crag-Strider died in the Skaal village when Hermaeus Mora took the Skaal's secrets from him."}
+    ],
+    "dlc2tt2.ildari": [
+      {"topic": "neloth", "advanced_text": "Neloth's former apprentice Ildari Sarothril, who had been attacking him through a heart stone, was destroyed beneath Highpoint Tower."}
+    ],
+    "ms01.forsworn-conspiracy": [
+      {"topic": "madanach", "advanced_text": "The Forsworn murders in Markarth were ordered by Madanach from his cell in Cidhna Mine."}
+    ],
+    "ms02.madanach-escaped": [
+      {"topic": "madanach", "basic_text": "Madanach broke out of Cidhna Mine with his Forsworn and leads them from the wilds again."}
+    ],
+    "ms02.madanach-killed": [
+      {"topic": "madanach", "basic_text": "Madanach was killed in Cidhna Mine during an escape attempt."}
+    ],
+    "ms09.thorald-200": [
+      {"topic": "thorald_gray-mane", "basic_text": "Thorald Gray-Mane was freed from the Thalmor's Northwatch Keep and has returned to Whiterun."}
+    ],
+    "ms09.thorald": [
+      {"topic": "thorald_gray-mane", "basic_text": "Thorald Gray-Mane was freed from the Thalmor's Northwatch Keep and has returned to Whiterun."}
+    ]
+  }
+}

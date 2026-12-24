@@ -1,0 +1,7 @@
+/*
+ * CHIM theme override: loaded after theme/default.css on every themed page, and shipped empty.
+ * A theme pack replaces this file to restyle the views, for example by setting the --chim-* tokens
+ * of theme/default.css on :root or by adding page rules scoped by the same element IDs. Image paths
+ * here are relative to this folder. For supported layout tokens see client/docs/design/prisma-themes.md.
+ * Keep controls, input, visibility and navigation with CHIM.
+ */

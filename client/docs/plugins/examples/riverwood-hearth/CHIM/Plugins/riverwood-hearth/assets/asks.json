@@ -1,0 +1,3 @@
+{"asks": [
+  {"name": "share_gossip", "kind": "decide", "prompt": "assets/asks/share_gossip.md", "options": "yes_no"}
+]}

@@ -1,0 +1,5 @@
+# Opt-in example: applies log retention once a day (install as /etc/cron.d/chim-log-maintenance).
+# With llm_request_log_retention_days = 0 in config/config.inc.php the run only reports; set a number of days to prune.
+SHELL=/bin/sh
+PATH=/usr/bin:/bin
+17 4 * * * www-data cd /opt/chim && /usr/bin/timeout -k 5s 600s /opt/chim-runtime/php-8.4.27/bin/php bin/log-maintenance.php > /dev/null

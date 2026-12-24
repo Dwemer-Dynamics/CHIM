@@ -1,0 +1,427 @@
+/* Voice Management (TTS Studio and Pronunciations pages).
+   Part 1 is HerikaServer 47eaae92 ui/xtts_clone.php inline <style>, verbatim for the elements these pages draw
+   (MIT, see herika/LICENSE-HerikaServer). Lines marked "chim" are changed; provider-only rules (fallback voice
+   cards, sync/unsync/delete-provider buttons, speaker and voice-list items, copy buttons, info link, loading
+   overlay) are left out because those controls are not offered. Part 2 is chim layout for what the donor page
+   has no equivalent for. Controls, inputs and surfaces come from the pilot shell's donor main.css/chim-theme.css. */
+
+/* ===== Part 1: donor ui/xtts_clone.php ===== */
+
+    /* Font Face Declaration */
+    @font-face {
+        font-family: 'MagicCards';
+        src: url('MagicCardsNormal.ttf') format('truetype'); /* chim: bundled font */
+        font-weight: normal;
+        font-style: normal;
+    }
+
+    /* Page Header Styling */
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        border-radius: 10px;
+        border: 1px solid #3a3a3a;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .page-header h1 {
+        margin-bottom: 8px;
+        font-family: 'MagicCards', serif;
+        word-spacing: 8px;
+        font-size: 2.2em;
+        color: rgb(242, 124, 17);
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .page-subtitle {
+        margin: 0 0 10px 0;
+        color: #bbb;
+        font-size: 1.1em;
+        line-height: 1.6;
+    }
+
+    .voice-management > .page-note { margin: 0 0 12px; }
+
+    .page-note {
+        color: #f0ad4e;
+        font-size: 0.9em;
+        margin: 10px 0 0 0;
+    }
+
+    /* Content Section Headers */
+    .content-section h1, .indent5 h1, .content-section h2.tts-section-title {
+        font-family: 'MagicCards', serif;
+        font-size: 1.3em;
+        color: rgb(242, 124, 17);
+        word-spacing: 8px;
+        text-align: left;
+        margin: 0 0 12px;
+    }
+
+    /* Form Container Styling */
+    .form-container {
+        background: linear-gradient(135deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #3a3a3a;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-container:hover {
+        border-color: rgba(242, 124, 17, 0.3);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    /* Content Layout Improvements */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .content-section {
+        background: linear-gradient(135deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #3a3a3a;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .content-section:hover {
+        border-color: rgba(242, 124, 17, 0.3);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .full-width-section {
+        grid-column: 1 / -1;
+    }
+
+    /* Voice list styling */
+    .response-container {
+        margin-top: 15px;
+        padding: 15px;
+        background: linear-gradient(135deg, rgba(44, 44, 44, 0.8), rgba(38, 38, 38, 0.9));
+        border: 1px solid #3a3a3a;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.02);
+    }
+
+    .button-container {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .play-btn {
+        opacity: 0.4;
+        background: none;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        padding: 4px;
+        font-size: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .play-btn:hover {
+        opacity: 1 !important;
+        transform: scale(1.1);
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid rgba(242, 124, 17, 0.2);
+        padding-bottom: 10px;
+    }
+
+    .tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 12px 24px;
+        background: linear-gradient(180deg, rgba(42, 42, 42, 0.8), rgba(34, 34, 34, 0.9));
+        border: 2px solid #3a3a3a;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        color: #cfd8e3;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: -2px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-label {
+        line-height: 1.1;
+    }
+
+    .tab-status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: 1px solid transparent;
+    }
+
+    .tab-status.configured {
+        background: rgba(74, 138, 182, 0.16);
+        color: #93c5fd;
+        border-color: rgba(74, 138, 182, 0.35);
+    }
+
+    .tab-btn:hover {
+        background: linear-gradient(180deg, rgba(58, 58, 58, 0.9), rgba(48, 48, 48, 1));
+        color: rgb(242, 124, 17);
+        border-color: rgba(242, 124, 17, 0.3);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+        border-color: rgba(242, 124, 17, 0.5);
+        border-bottom: 2px solid rgba(42, 42, 42, 0.95);
+        color: rgb(242, 124, 17);
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 4px 8px rgba(242, 124, 17, 0.2);
+    }
+
+    .voice-management .tab-content {
+        display: none;
+    }
+
+    .voice-management .tab-content.active {
+        display: block;
+    }
+
+    .voice-status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .voice-status-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, rgba(58, 58, 58, 0.8), rgba(48, 48, 48, 0.9));
+        cursor: pointer;
+        border: 1px solid #3a3a3a;
+        border-radius: 8px;
+        color: #f8f9fa;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .voice-status-item:hover {
+        background: linear-gradient(135deg, rgba(74, 74, 74, 0.9), rgba(64, 64, 64, 1));
+        border-color: rgba(242, 124, 17, 0.5);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .voice-status-item .voice-name {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .voice-status-item .voice-id {
+        font-size: 11px;
+        color: #aaa;
+        margin-right: 8px;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-container {
+            padding: 15px;
+        }
+
+        .content-section {
+            padding: 15px;
+        }
+
+        .page-header {
+            padding: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8em;
+        }
+
+        .content-section h1, .indent5 h1, .content-section h2.tts-section-title {
+            font-size: 1.25em;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 1.5em;
+        }
+
+        .content-section h1, .indent5 h1, .content-section h2.tts-section-title {
+            font-size: 1.2em;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+    }
+
+/* File Requirements box: the donor writes these as inline style="" attributes on the XTTS tab's box, its title and its note. */
+.voice-requirements { margin-top: 20px; padding: 15px; background: #1f1f1f; border: 1px solid #404040; border-radius: 6px; }
+.voice-requirements-title { margin: 0 0 10px 0; font-weight: 600; color: rgb(242, 124, 17); }
+.voice-requirements ul { margin: 0; padding-left: 20px; }
+.voice-requirements-note { margin: 10px 0 0 0; font-size: 0.9em; color: #aaa; }
+/* The donor upload form: style="margin-top: 20px", its field wrapper style="margin-bottom: 15px", label display: block; margin-bottom: 8px and the file input width: 100%; max-width: 500px; padding: 8px. */
+.voice-management .tts-upload-form { margin-top: 20px; }
+.voice-management .tts-upload-field { margin-bottom: 15px; }
+.voice-management .tts-upload-field label,
+.voice-management .tts-replace label,
+.voice-management [data-role="audition-block"] label { display: block; margin-bottom: 8px; }
+.voice-management input[type="file"] { width: 100%; max-width: 500px; padding: 8px; }
+
+/* ===== Part 2: chim ===== */
+
+/* The pilot shell's own .tab-content (config-hub.css) is the hub frame; the donor tab inside it stays a plain block. */
+.voice-management .tab-content { border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* Tabs are links to the two pages; .button gives them the donor theme's button box, as the donor's <button> tabs had. */
+.voice-management .tab-nav a.tab-btn { flex-direction: column; text-decoration: none; }
+.voice-management .page-header h1:focus { outline: none; }
+.voice-management .page-header h1:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: 4px; }
+
+/* Status lines, hints and callouts (the donor page reports through its .message box and alerts). */
+.voice-management .tts-hint { margin: 6px 0 0; color: #aaa; font-size: 0.85rem; overflow-wrap: anywhere; }
+.voice-management .tts-hint:empty { display: none; }
+.voice-management .tts-hint:focus, .voice-management .tts-error:focus { outline: none; }
+.voice-management .tts-error { margin: 10px 0; padding: 8px 12px; color: #ffc0b4; background: rgba(198, 83, 83, 0.14); border: 1px solid var(--chim-danger); border-radius: 6px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.voice-management .tts-over { color: #ffc0b4 !important; font-weight: 600; }
+.voice-management #tts-studio > .tts-error { margin: 0 0 20px; }
+
+/* Several New Voices: a second upload form under the single one, with one result line per file. */
+.voice-management .tts-batch-form { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.voice-management .tts-batch-form h3 { margin: 0 0 10px; font-family: var(--chim-font-title, 'MagicCards', serif); font-size: 1.15em; font-weight: normal; letter-spacing: 0.02em; word-spacing: 6px; }
+.voice-management .tts-batch-results { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow-y: auto; font-size: 0.85rem; overflow-wrap: anywhere; }
+.voice-management .tts-batch-results li { margin: 2px 0; color: #ccc; }
+.voice-management .tts-batch-results li[data-result="saved"] { color: #8fd694; }
+.voice-management .tts-batch-results li[data-result="unknown"], .voice-management .tts-batch-results li[data-result="refused"] { color: #ffc0b4; }
+
+/* Library tools: Refresh beside the filter and its count, on the donor's button row. */
+.voice-management .tts-library-tools { align-items: flex-end; margin-top: 0; }
+.voice-management .tts-filter { flex: 0 1 22rem; min-width: 0; }
+.voice-management .tts-filter label { display: block; margin-bottom: 4px; }
+.voice-management .tts-library-tools > .tts-hint { margin: 0 0 9px; }
+
+/* The grid scrolls on its own once a large library would push the selected voice far down the page. */
+.voice-management .voice-status-grid { max-height: min(46vh, 26rem); overflow-y: auto; margin-bottom: 0; padding: 2px; list-style: none; }
+.voice-management .voice-status-grid:empty { display: none; }
+.voice-management .voice-status-item { gap: 8px; min-width: 0; margin: 0; }
+.voice-management .voice-status-item[aria-current="true"] { border-color: rgba(242, 124, 17, 0.65) !important; background: #342b24 !important; box-shadow: inset 3px 0 var(--chim-accent) !important; }
+/* The tile's name is the button that opens the voice; it keeps the tile's text look, not the theme's button box. */
+.voice-management .voice-status-item button.voice-name {
+    display: block; min-width: 0; min-height: 0 !important; margin: 0 !important; padding: 2px 0 !important;
+    border: 0 !important; background: none !important; color: inherit !important;
+    font-size: 0.95rem !important; font-weight: 500; text-align: left; overflow-wrap: anywhere;
+}
+.voice-management .voice-status-item[aria-current="true"] button.voice-name { color: var(--chim-accent-bright) !important; }
+.voice-management .voice-status-item button.play-btn {
+    min-height: 0 !important; margin: 0 !important; padding: 4px 6px !important;
+    border: 0 !important; background: none !important; color: #fff !important; font-size: 12px !important; opacity: 0.4;
+}
+.voice-management .voice-status-item:hover button.play-btn { opacity: 0.8; }
+.voice-management .voice-status-item button.play-btn:hover:not(:disabled) { opacity: 1; color: var(--chim-accent-bright) !important; }
+
+/* Section titles are h2 (one h1 per page); they keep the donor h1 look from body h1 in chim-theme.css. */
+.voice-management .content-section h2.tts-section-title { font-weight: normal; letter-spacing: 0.02em; }
+/* Selected voice: a voice ID can hold "_", which MagicCards has no glyph for, so the title keeps the body font. */
+.voice-management .content-section h2.tts-voice-title { font-family: inherit; font-size: 1.5em; font-weight: 700; word-spacing: normal; overflow-wrap: anywhere; }
+.voice-management .tts-voice-title:focus { outline: none; }
+.voice-management .tts-voice-title:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: 4px; }
+.voice-management .tts-detail > p[data-role="empty"] { text-align: center; color: #bbb; }
+.voice-management .tts-detail-grid { margin-bottom: 0; }
+.voice-management .tts-detail-grid:has(> [data-role="audition-block"][hidden]) { grid-template-columns: minmax(0, 1fr); }
+.voice-management .tts-detail-grid > .form-container { min-width: 0; margin-bottom: 0; }
+.voice-management .form-container h3 { margin: 0 0 10px; font-size: 1.15rem; }
+.voice-management .tts-replace { margin-top: 20px; padding-top: 15px; border-top: 1px solid #3a3a3a; }
+.voice-management .tts-sample-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 0.9rem; }
+.voice-management .tts-sample-facts dt { color: #cfd8e3; font-weight: 700; }
+.voice-management .tts-sample-facts dd { margin: 0; overflow-wrap: anywhere; }
+.voice-management .tts-sample-facts [hidden] { display: none; }
+.voice-management [data-role="audition-block"] select,
+.voice-management [data-role="audition-block"] textarea { margin-bottom: 4px; }
+.voice-management [data-role="audition-block"] textarea { min-height: 0; }
+.voice-management [data-role="audition-block"] .tts-hint + label { margin-top: 14px; }
+.voice-management .tts-cost { margin: 10px 0 0; padding: 6px 10px; color: #ffe2a5; background: rgba(156, 123, 63, 0.14); border-left: 3px solid #9c7b3f; border-radius: 4px; font-size: 0.85rem; }
+.voice-management .tts-confirm { margin: 12px 0 0; padding: 10px 12px; color: #ffe2a5; background: #3d3020; border: 1px solid #9c7b3f; border-radius: 6px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.voice-management .tts-confirm p { margin: 0; }
+.voice-management .tts-confirm p:focus { outline: none; }
+.voice-management .tts-confirm .button-group { margin-top: 10px; }
+.voice-management .tts-player audio { display: block; width: 100%; max-width: 700px; margin-top: 8px; }
+.voice-management .tts-player .button-group { margin-top: 8px; }
+.voice-management .tts-player > .tts-hint:first-child { margin-top: 0; }
+
+/* Filler Lines uses the same Studio controls for custom and built-in lines. */
+#tts-fillers .filler-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid #ffffff1f;
+}
+#tts-fillers .filler-row label, #filler-text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#tts-fillers .filler-row label { cursor: pointer; flex-basis: 8rem; }
+#tts-fillers input[type="checkbox"] { width: 18px; height: 18px; flex: none; accent-color: #dbb578; }
+#tts-fillers label:has(input:not(:checked)) { color: #aaa; }
+#tts-fillers .action-button { margin: 0; }
+#tts-fillers [hidden] { display: none; }
+#tts-fillers #filler-shipped { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); column-gap: 24px; }
+#tts-fillers #filler-status { margin-block: 10px; }
+#tts-fillers > .page-note { color: #c9c2b6; }
+#tts-fillers #filler-text { padding: 8px; }
+
+/* Filler Lines and Pronunciations do not read the TTS connectors, so their provider tabs show no status rather than a
+   wrong "Not checked" for services that have no connector. The chip keeps its space, so the tab strip has the same
+   height on every Studio tab. */
+.studio-static [data-provider-status] { visibility: hidden; }

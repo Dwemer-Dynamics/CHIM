@@ -1,0 +1,213 @@
+/* Made to sit beside Edge UI: dark charcoal panels, fine gold rules at the top and bottom edges, diamond icons, serif titles and restrained gold accents. */
+:root {
+    --chim-menu-columns: 3;
+    --chim-menu-width: 960px;
+    --chim-menu-height: 70px;
+    --chim-surface: #1c1b1bf0;
+    --chim-text: #eeeae4;
+    --chim-accent: #e7c278;
+    --chim-frame: #827454;
+    --chim-primary-fill: #453e2c;
+    --chim-font-display: 'Georgia', serif;
+    --chim-font-body: 'Segoe UI', sans-serif;
+    /* Charcoal layers under the gold. */
+    --chim-surface-popover: #1f1e1c;
+    --chim-surface-sunken: #121211d9;
+    --chim-option-fill: #1a1918;
+    --chim-backdrop-band: transparent;
+    --chim-heading: #f3ead6;
+    --chim-speaker-npc: var(--chim-accent);
+    /* The player reads in cool silver: apart from the gold NPC names, and never Soulgaze blue. */
+    --chim-speaker-player: #c9cdd2;
+    /* Fine gold rule at the top and bottom of every window, fading out at both ends; no side lines. */
+    --gilded-rule: linear-gradient(90deg, transparent, var(--chim-accent) 14%, var(--chim-accent) 86%, transparent);
+    /* The kit's knotwork close square does not suit the gold rules; the plain × is framed below instead. */
+    --chim-close-image: none;
+    --chim-close-hover-image: none;
+    /* The confirming answer: a solid soft gold with dark text, as before. */
+    --chim-confirm-fill: #d9b36a;
+    --chim-confirm-fill-hover: #ecd09a;
+    --chim-confirm-text: #17150f;
+    --chim-badge-fill: #e7c27826;
+}
+
+#master-modal, #focus-chatbox-shell .focus-chatbox-panel {
+    border: 0;
+    border-top: 2px solid var(--chim-accent);
+    border-bottom: 2px solid var(--chim-accent);
+    /* Drop shared.css's 5px outer ring, which read as a second frame outside the gold rules. */
+    box-shadow: 0 22px 50px #0009;
+}
+
+/* The other windows keep their border widths; the gold rule is drawn on the top and bottom edges only. */
+#master-modal, #focus-chatbox-shell .focus-chatbox-panel,
+#focus-chatbox-shell .chatbox-targets-window,
+#chim-chatbox,
+#narrator-cue,
+#narrator-panel,
+#utilities-modal,
+#chim-interact .interact-panel,
+#chim-confirmation .confirmation-panel,
+#chim-diaries-panel,
+#chim-status-hud,
+#bgl-panel,
+#settings-shell,
+#editor-modal,
+#browser-container,
+#browser-container #confirm section,
+#startup,
+#profile-dialog #profile-panel {
+    border-radius: 0;
+    border-image-source: var(--gilded-rule);
+    border-image-slice: 1;
+    border-image-width: 1;
+    border-image-outset: 0;
+}
+
+#utilities-modal,
+#chim-interact .interact-panel,
+#chim-confirmation .confirmation-panel,
+#chim-diaries-panel,
+#bgl-panel,
+#settings-shell,
+#editor-modal,
+#browser-container {
+    background: var(--chim-surface);
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    background: linear-gradient(90deg, #fff1,transparent);
+    border: 0;
+    border-left: 1px solid var(--chim-frame);
+    font-size: 17px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: linear-gradient(90deg, #a3864e90, #c3ab611f);
+}
+
+#master-modal .prisma-panels-layout .menu-glyph {
+    padding: 6px;
+    width: 35px;
+    height: 35px;
+    border: 1px solid #bfa86c66;
+    transform: rotate(45deg);
+    margin: 0 10px 0 4px;
+}
+
+#master-modal .menu-glyph svg {
+    transform: rotate(-45deg);
+}
+
+#master-modal .modal-header {
+    margin: 0 30px;
+    padding-inline: 0;
+}
+
+#master-modal .breadcrumb {
+    grid-column: 1/3;
+    justify-self: start;
+}
+
+/* The connection line sits under the title, clear of the Player, Settings and Close buttons. */
+#master-modal .master-menu-server {
+    grid-column: 1/3;
+    grid-row: 2;
+    justify-self: start;
+    margin-left: 40px;
+}
+
+/* Utilities' close has no border of its own; it takes the same fine square as the CHIM menu's. */
+#utilities-modal .close-btn {
+    border: 1px solid var(--chim-frame);
+}
+
+#master-modal .menu-gear {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+/* NPC wheel: the serif caps are too wide for the slots, so the slot labels take a condensed sans face. */
+#npc-wheel .npc-slot {
+    --chim-font-display: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Segoe UI', sans-serif;
+}
+
+/* Window titles: gold serif, as on the CHIM menu. */
+#utilities-modal .breadcrumb,
+#chim-interact .interact-title,
+#chim-diaries-panel .panel-title,
+#bgl-panel .panel-title,
+#settings-shell h1,
+#editor-modal h2,
+#browser-container header,
+#startup h1 {
+    color: var(--chim-accent);
+}
+
+#utilities-modal .breadcrumb {
+    font-family: var(--chim-font-display);
+    letter-spacing: .18em;
+}
+
+/* Close buttons: a plain × in a fine square, gold on hover. */
+#utilities-modal .close-btn,
+#chim-confirmation .confirmation-close,
+#chim-diaries-panel .panel-controls .btn-close,
+#bgl-panel .panel-controls .btn-close,
+#settings-shell .icon-button,
+#editor-modal .icon-button,
+#focus-chatbox-shell .focus-btn-close,
+#profile-dialog .profile-menu-close {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+    background: transparent;
+    color: var(--chim-text);
+}
+
+#utilities-modal .close-btn:hover,
+#chim-confirmation .confirmation-close:hover,
+#chim-diaries-panel .panel-controls .btn-close:hover,
+#bgl-panel .panel-controls .btn-close:hover,
+#settings-shell .icon-button:hover,
+#editor-modal .icon-button:hover,
+#focus-chatbox-shell .focus-btn-close:hover:enabled,
+#profile-dialog .profile-menu-close:hover {
+    border-color: var(--chim-accent);
+    background: var(--chim-primary-fill);
+    color: var(--chim-accent);
+}
+
+/* Secondary lines a step quieter than the titles beside them. */
+#utilities-modal .tool-status,
+#bgl-panel .bgl-roster td small {
+    color: var(--chim-text-muted);
+}
+
+/* The private narrator box and Chat's NPC profile popup take the gold serif title of the windows around them. */
+#narrator-panel .profile-menu-target,
+#profile-dialog #profile-panel .profile-menu-target {
+    color: var(--chim-accent);
+    font-family: var(--chim-font-display);
+}
+
+/* Profiles: the sticky toolbar and the strip above it hide content scrolling behind them,
+   so they stay opaque, in the window's own charcoal rather than Classic's near-black. */
+#settings-shell .profile-editor-toolbar,
+#settings-shell .profile-editor-toolbar::before {
+    background: #1d1c1c;
+}
+
+/* Override rows: charcoal like the cards around them. An unticked row's value and its
+   "Global: ..." hint sit under the page's disabled fade (opacity .48), so they start from the
+   full text colour to stay legible through it. */
+#settings-shell .override-field {
+    background: #201f1d;
+}
+
+#settings-shell .override-field .override-inherited {
+    color: var(--chim-text);
+}
+
+#settings-shell .override-field.disabled :is(input, select) {
+    color: var(--chim-text);
+}

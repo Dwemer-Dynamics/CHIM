@@ -1,0 +1,7 @@
+Update the goals of {{npc}}. Goals are never deleted: an active goal can be completed or abandoned, and new goals can be added.
+- Answer with one JSON object {"ops": [...]} and nothing else. Each operation is one of:
+  {"op": "add", "text": "<the new goal, one sentence>"}
+  {"op": "complete", "id": "<id of an active goal>"}
+  {"op": "abandon", "id": "<id of an active goal>"}
+- Use only the ids shown in brackets in the sheet, and only for active goals. Add at most {{max_new_goals}} goals.
+- Answer {"ops": []} if nothing changed.

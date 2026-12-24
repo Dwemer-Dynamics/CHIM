@@ -1,0 +1,30 @@
+{#
+  The search dialog of the HerikaServer shell (herika-shell.twig), opened with Ctrl K (Cmd K) on any page or the
+  Settings bar's Search button. settings-search.js fills it.
+  The pages it finds are every page of the top bar menus and the TTS Studio tabs (ui/nav.php), written into the
+  dialog here. Settings, connectors, prompts, plugins, profiles and NPCs are read from the API the first time the
+  dialog opens, so pages that never search read nothing.
+#}
+{% set search_pages = [] %}
+{% for menu in nav.menus %}
+{% for section in menu.sections %}
+{% for item in section.items %}
+{% set search_pages = search_pages|merge([{label: item.label, icon: item.icon|default(''), where: menu.label ~ ' › ' ~ section.label, href: ui_base_path ~ item.href}]) %}
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% for item in nav.studio %}
+{% set search_pages = search_pages|merge([{label: item.label, icon: '📢', where: 'Settings › TTS Studio', href: ui_base_path ~ item.href}]) %}
+{% endfor %}
+<dialog class="chim-search" data-chim-search aria-label="Search" data-ui-base="{{ ui_base_path|e }}" data-api-base="{{ search_api_base|e }}"
+        data-api-root="{{ search_api_root|e }}" data-pages="{{ search_pages|json_encode|e }}">
+    <div class="chim-search-field">
+        <span aria-hidden="true">🔎</span>
+        <input type="search" class="chim-search-input" role="combobox" aria-label="Search settings, pages, connectors, prompts, plugins, profiles and NPCs"
+               aria-expanded="true" aria-controls="chim-search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false"
+               placeholder="Search settings, pages, connectors, prompts, plugins, profiles, NPCs…">
+        <kbd>Esc</kbd>
+    </div>
+    <div class="chim-search-results" id="chim-search-results" role="listbox" aria-label="Results"></div>
+    <p class="chim-search-status" role="status" aria-live="polite"></p>
+</dialog>

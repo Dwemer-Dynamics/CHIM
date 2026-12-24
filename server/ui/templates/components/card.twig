@@ -1,0 +1,30 @@
+{#
+  A card: the canonical .content-section box with its heading, for pages built from layouts/page.twig.
+  Use with embed, because a card has a body:
+
+    {% embed 'components/card.twig' with {card: {id: 'keys-custom-title', title: 'Custom Keys'}} %}
+        {% block body %}…{% endblock %}
+    {% endembed %}
+
+  card:
+    id          the heading id; the box is aria-labelledby it.
+    title       the h2 text.
+    element     'section' (default) or 'div'.
+    class       extra classes on the box (full-width-section, a page's own class).
+    region      true adds role="region" (needed on a div, which is not a landmark by itself).
+    attrs_html  more attributes after aria-labelledby, starting with a space; printed as they are, so only static
+                markup belongs here.
+    header      true wraps the heading in .section-header, which some pages style.
+#}
+{% set card = {element: 'section', class: '', region: false, attrs_html: '', header: false}|merge(card|default({})) %}
+{% set tag = card.element == 'div' ? 'div' : 'section' %}
+<{{ tag }} class="content-section{{ card.class ? ' ' ~ card.class : '' }}"{% if card.region %} role="region"{% endif %} aria-labelledby="{{ card.id }}"{{ card.attrs_html|raw }}>
+{% if card.header %}
+            <div class="section-header">
+                <h2 id="{{ card.id }}">{{ card.title }}</h2>
+            </div>
+{% else %}
+            <h2 id="{{ card.id }}">{{ card.title }}</h2>
+{% endif %}
+{% block body %}{% endblock %}
+        </{{ tag }}>

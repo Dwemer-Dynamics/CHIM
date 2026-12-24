@@ -1,0 +1,78 @@
+{#
+  Locations has no HerikaServer Configuration page. Its donor is the read-only "Travel To Locations" stat card and
+  "Available Locations" modal of HerikaServer 47eaae92 ui/home.php (Name / FormID table, close-btn) for the record modal.
+  The page itself uses the library layout of Oghma and Items (library-page.twig): compact page head, then one catalog
+  section with the shared library toolbar (Source, Hold, Type and Cleared filters above Add Custom Location and search),
+  the count line, the table and the pager. It has no Batch Upload or Database Management cards.
+  locations.js reads and writes /api/v1/edit/locations. Game locations come from the game's Send locations export and
+  only get overrides here; custom locations are created, edited and deleted here or in the game.
+#}
+{% extends 'library-page.twig' %}
+{% set library_page_class = 'locations-page' %}
+{% block title %}Locations · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/locations.css">{% endblock %}
+{% block library_toast %}{% endblock %}
+{% block library_title %}Locations{% endblock %}
+{% block library_intro %}Game locations synced from Skyrim and your custom locations, kept in one list{% endblock %}
+{% block library_notices %}
+    <section class="locations-sync" aria-label="Game location sync" data-location-sync>
+        <p data-location-sync-summary>Reading the sync state…</p>
+        <p class="locations-sync-warning" data-location-sync-warning hidden></p>
+    </section>
+{% endblock %}
+{% block library_cards %}{% endblock %}
+{% block library_database_heading %}<h2 id="locations-list-heading" class="chim-library-database-title visually-hidden" tabindex="-1">All Locations</h2>{% endblock %}
+{% block library_database_body %}
+        <p class="locations-sub" data-location-scope></p>
+        {# Shared library toolbar (herika/shell-pilot.css): filters, then the actions and search, in visual and Tab order. #}
+        <form class="chim-library-toolbar" role="search" data-location-filters>
+            <div class="chim-library-filters">
+                <div class="chim-library-filter chim-library-filter--fixed">
+                    <strong class="chim-library-filter-label" id="locations-source-label">Source:</strong>
+                    <div class="filter-buttons" role="group" aria-labelledby="locations-source-label">
+                        <button type="button" class="alphabet-button" data-location-source="all" aria-pressed="false">All</button>
+                        <button type="button" class="alphabet-button" data-location-source="game" aria-pressed="false" title="Exported from the game with Send Locations">Game</button>
+                        <button type="button" class="alphabet-button" data-location-source="shared" aria-pressed="false" title="Custom locations every save sees">Custom (Shared)</button>
+                        <button type="button" class="alphabet-button" data-location-source="playthrough" aria-pressed="false" title="Custom locations of the current save only">Custom (This Save)</button>
+                    </div>
+                </div>
+                <div class="chim-library-filter chim-library-filter--fixed locations-selects">
+                    <label><span class="chim-library-filter-label">Hold:</span><select name="hold"><option value="">Any hold</option></select></label>
+                    <label><span class="chim-library-filter-label">Type:</span><select name="tag"><option value="">Any type</option></select></label>
+                    <label><span class="chim-library-filter-label">Cleared:</span><select name="cleared"><option value="">Any</option><option value="cleared">Cleared</option><option value="not_cleared">Not cleared</option></select></label>
+                </div>
+            </div>
+            <div class="action-container">
+                <button type="button" class="action-button add-new" data-location-add>Add custom location</button>
+                <button type="button" data-location-refresh>Refresh</button>
+                <div class="search-container">
+                    <input type="text" name="q" maxlength="80" autocomplete="off" placeholder="Search locations..." aria-label="Search name or editor ID">
+                    <button type="submit" class="action-button edit">Search</button>
+                    <button type="button" data-location-clear-filters>Clear</button>
+                </div>
+            </div>
+        </form>
+        <p class="locations-status" data-location-list-status role="status" tabindex="-1">Loading locations…</p>
+        <button type="button" data-location-retry hidden>Retry loading list</button>
+        <div class="table-container" tabindex="0" role="region" aria-label="Locations">
+            <table>
+                <thead><tr><th scope="col">Name</th><th scope="col">Source</th><th scope="col">Hold</th><th scope="col">Type</th><th scope="col">Cleared</th></tr></thead>
+                <tbody data-location-list></tbody>
+            </table>
+        </div>
+        <nav class="catalog-pagination" aria-label="Location pages">
+            <button type="button" data-location-prev disabled>&laquo; Previous</button>
+            <span data-location-range></span>
+            <button type="button" data-location-next disabled>Next &raquo;</button>
+        </nav>
+        <dialog class="locations-modal" data-location-dialog aria-labelledby="locations-editor-heading">
+            <div class="modal-content">
+                <button type="button" class="close-btn" data-location-close aria-label="Close">&times;</button>
+                <div data-location-editor>
+                    <h3 id="locations-editor-heading" tabindex="-1">No location selected</h3>
+                    <p data-location-editor-status role="status" tabindex="-1"></p>
+                </div>
+            </div>
+        </dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/place-icons.js"></script><script src="{{ ui_base_path|e }}/assets/locations.js"></script>{% endblock %}

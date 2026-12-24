@@ -1,0 +1,10 @@
+{
+  "id": "solstheim",
+  "name": "Solstheim",
+  "order": 20,
+  "worldspace": {"plugin": "Dragonborn.esm", "baseid": "00000800", "editor_id": "DLC2SolstheimWorld"},
+  "cells": {"x0": -8, "y0": -8, "x1": 31, "y1": 31},
+  "levels": [32, 16, 8, 4],
+  "regions": "none",
+  "attribution": "Terrain built from your own game files"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "watcher",
+  "name": "Test watcher",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\Watcher\\WatcherPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Watcher\\": "src/"
+    }
+  },
+  "hooks": [
+    "playthrough.deleted",
+    "playthrough.started",
+    "save.created",
+    "dialogue.context.sections"
+  ],
+  "actions": {
+    "ShareRumor": {}
+  },
+  "workers": {
+    "tidy": {}
+  }
+}

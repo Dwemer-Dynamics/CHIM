@@ -1,0 +1,5 @@
+- The answer replaces the old text whole and is read alone, by someone who never saw any other version. State how {{npc}} is, in the simple present. Nothing in it may tell that something changed or compare with another time: no "still", "now", "anymore", "no longer", "remains", "lately", "used to", "once", "has become", "has begun to", "has learned", "has evolved", "has softened", "has deepened", "less ... than", "longer than before" or the like. Example: not "her laugh comes slower now, less like armor", but "she laughs slowly, at her own pace".
+- The person described must be recognisable as the one in the original.
+- Lasting traits only. No single scenes, days, places, errands, purchases or objects {{npc}} handled lately.
+- Plain text without Markdown.
+- Read your text once more before answering and rewrite every sentence that breaks these rules.

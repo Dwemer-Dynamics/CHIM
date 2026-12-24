@@ -1,0 +1,12 @@
+{#
+  Control Panel › Playthrough Management › Other timelines: rollbacks the server kept as timeline branches, listed and
+  answered by timelines.js through GET /edit/timelines and POST /edit/timelines/{branch_id}/keep|delete
+  (X-Chim-Request: timelines). The section shell is static; the script fills the list after each read.
+#}
+<section class="pt-copy-section tl-section" aria-labelledby="tl-title" data-timelines>
+<h2 id="tl-title" class="pt-copy-heading">Other Timelines</h2>
+<p class="control-meta pt-copy-intro">When you load a save from long before your latest play, what happened after that save is kept here as another timeline instead of being deleted. NPCs only know the timeline you loaded. Load a later save from a kept timeline and CHIM puts it back. Delete a timeline to remove it for good.</p>
+<p class="pt-copy-status" data-tl-status role="status" tabindex="-1"></p>
+<p class="pt-copy-error error" data-tl-error role="alert" tabindex="-1"></p>
+<div data-tl-content aria-busy="true"><p role="status">Loading timelines…</p></div>
+</section>

@@ -1,0 +1,288 @@
+/* Installed before the selected palette in the same override stylesheet. */
+:root {
+    --chim-menu-gap: 8px;
+    --chim-chat-height: 495px;
+    --chim-font-control: var(--chim-font-body);
+    --chim-frame-image: none;
+    --chim-divider-image: none;
+    --chim-frame-dim: var(--chim-frame);
+    --chim-frame-bright: var(--chim-accent);
+    --chim-text-strong: var(--chim-text);
+    /* Secondary and small text stay a step quieter than body text, mixed toward the panel. */
+    --chim-text-muted: color-mix(in srgb, var(--chim-text) 74%, var(--chim-surface));
+    --chim-text-dim: color-mix(in srgb, var(--chim-text) 56%, var(--chim-surface));
+    --chim-help-idle: var(--chim-text-muted);
+    --chim-input-focus-ring: color-mix(in srgb, var(--chim-text) 70%, transparent);
+    --chim-heading: var(--chim-text);
+    --chim-speaker-npc: var(--chim-accent);
+    --chim-speaker-player: var(--chim-text);
+    --chim-help-active: var(--chim-text);
+    --chim-enabled: var(--chim-accent);
+    --chim-enabled-border: var(--chim-frame);
+    /* Palette fills used in color-mix() below must be plain colours, not gradients. */
+    --chim-primary-fill-hover: color-mix(in srgb, var(--chim-primary-fill), var(--chim-accent) 18%);
+    /* The Info HUD stays see-through over the game. */
+    --chim-hud-surface: color-mix(in srgb, var(--chim-surface) 80%, transparent);
+    --chim-surface-strong: var(--chim-surface);
+    /* Raised cards, buttons and soft panels take a faint wash of the theme's own text colour, not grey. */
+    --chim-surface-raised: color-mix(in srgb, var(--chim-text) 8%, transparent);
+    --chim-surface-raised-hover: color-mix(in srgb, var(--chim-text) 15%, transparent);
+    --chim-panel-soft: color-mix(in srgb, var(--chim-text) 4%, transparent);
+    /* On switches, open tabs and chosen cards: an accent wash, never the white focus ring. */
+    --chim-toggle-on-border: color-mix(in srgb, var(--chim-accent) 62%, transparent);
+    --chim-toggle-on-fill: linear-gradient(180deg, color-mix(in srgb, var(--chim-accent) 30%, transparent), color-mix(in srgb, var(--chim-accent) 16%, transparent));
+    --chim-toggle-on-fill-hover: linear-gradient(180deg, color-mix(in srgb, var(--chim-accent) 40%, transparent), color-mix(in srgb, var(--chim-accent) 24%, transparent));
+    --chim-button-fill: var(--chim-surface-raised);
+    --chim-button-fill-hover: var(--chim-primary-fill);
+    --chim-chat-button-fill: var(--chim-surface-raised);
+    --chim-chat-button-fill-hover: var(--chim-primary-fill);
+    --chim-progress-fill: var(--chim-accent);
+}
+
+#master-modal, #focus-chatbox-shell .focus-chatbox-panel {
+    border-image: none;
+    border: 1px solid var(--chim-frame);
+    border-radius: 0;
+    background: var(--chim-surface);
+    box-shadow: 0 22px 50px #0009,0 0 0 5px #13151955;
+}
+
+#master-modal .modal-header, #master-modal .menu-footer, #focus-chatbox-shell .focus-chatbox-header {
+    background: transparent;
+    border-color: var(--chim-frame);
+}
+
+/* Connected stays green, mixed with the theme's text so it reads on dark and light panels alike. */
+#master-modal .master-menu-server:not(.is-offline) {
+    color: color-mix(in srgb, var(--chim-text) 55%, #2f9e4c);
+    font: 13px var(--chim-font-body);
+}
+
+#master-modal .breadcrumb {
+    font: normal 30px var(--chim-font-display);
+    letter-spacing: .19em;
+    color: var(--chim-accent);
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    background: transparent;
+    color: var(--chim-text);
+    font: 18px var(--chim-font-body);
+    border: 1px solid var(--chim-frame);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Keep the On fill of Recent Context and Info HUD, which the transparent rule above would clear. */
+#master-modal .prisma-panels-layout .setting-btn[aria-pressed="true"] {
+    background: var(--chim-toggle-on-fill);
+    border-color: var(--chim-toggle-on-border);
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: var(--chim-primary-fill);
+    color: var(--chim-text);
+    border-color: var(--chim-accent);
+    box-shadow: inset 3px 0 var(--chim-accent);
+}
+
+#master-modal .modal-content {
+    padding: 22px 30px;
+}
+
+#master-modal .menu-footer {
+    padding: 13px;
+}
+
+#master-modal .menu-version {
+    color: var(--chim-text);
+    opacity: .66;
+}
+
+#master-modal .hint-text {
+    font: italic 16px var(--chim-font-body);
+    color: var(--chim-text);
+}
+
+#master-modal #menu-close, #focus-chatbox-shell .focus-btn-close {
+    background: transparent;
+    color: var(--chim-text);
+    border: 1px solid var(--chim-frame);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* The transparent fill above also clears the kit's hover art, so hover gets its own fill. */
+#master-modal #menu-close:hover {
+    background: var(--chim-primary-fill);
+    border-color: var(--chim-accent);
+}
+
+#focus-chatbox-shell .focus-chatbox-title {
+    font: 23px var(--chim-font-display);
+    letter-spacing: .06em;
+    color: var(--chim-accent);
+}
+
+/* Danger, Stop, Soulgaze and primary buttons keep their default meaning fills, tinted by the theme tokens. */
+#focus-chatbox-shell .chat-drawer-toggle,
+#focus-chatbox-shell .focus-btn:not(.focus-btn-danger, .focus-btn-stop, .focus-btn-soulgaze, .focus-btn-primary),
+#focus-chatbox-shell #chat-input {
+    color: var(--chim-text);
+    background: transparent;
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+#focus-chatbox-shell #chat-halt {
+    border-color: var(--chim-stop-border);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell #chat-send {
+    background: var(--chim-primary-fill);
+    border-color: var(--chim-accent);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell #chat-input::placeholder {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .focus-chatbox-story-log {
+    font: 18px var(--chim-font-body);
+}
+
+#focus-chatbox-shell .chat-shortcut-help {
+    color: var(--chim-accent);
+    border-color: var(--chim-frame);
+}
+
+#focus-chatbox-shell .focus-chatbox-story-log>div {
+    padding-block: 7px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: -3px;
+}
+#focus-chatbox-shell .focus-btn:not(.focus-btn-danger, .focus-btn-stop, .focus-btn-soulgaze, .focus-btn-primary):enabled:hover,
+#focus-chatbox-shell .chat-drawer-toggle:hover {
+    background: var(--chim-primary-fill);
+}
+
+/* The startup Connection window sits beside #master-modal: theme it from the same tokens. */
+#startup {
+    background: var(--chim-surface);
+    color: var(--chim-text);
+    border-color: var(--chim-frame);
+    font-family: var(--chim-font-body);
+}
+
+#startup header, #startup #startup-notice {
+    border-color: var(--chim-frame);
+}
+
+#startup h1, #startup h2 {
+    font-family: var(--chim-font-display);
+    color: var(--chim-heading);
+}
+
+#startup p, #startup #startup-build {
+    color: var(--chim-text-muted);
+}
+
+#startup #startup-notice {
+    color: var(--chim-text);
+}
+
+#startup #startup-health[data-state="compatible"], #startup #startup-socket[data-state="connected"] {
+    color: var(--chim-good-text);
+}
+
+#startup #startup-health:is([data-state="offline"], [data-state="mismatch"]), #startup #startup-socket[data-state="offline"] {
+    color: var(--chim-bad-text);
+}
+
+#startup .connection-strip {
+    background: var(--chim-panel-soft);
+    border-left-color: var(--chim-accent);
+}
+
+#startup .connection-strip span, #startup label {
+    color: var(--chim-accent);
+}
+
+#startup input, #startup button {
+    color: var(--chim-text);
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+#startup input {
+    background: var(--chim-surface-sunken);
+}
+
+#startup button {
+    background: var(--chim-button-fill);
+}
+
+#startup button:enabled:hover {
+    background: var(--chim-button-fill-hover);
+}
+
+#startup button:hover, #startup :focus {
+    outline-color: var(--chim-focus);
+}
+
+/* Chat's NPC profile popup sits outside the chat shell, so it takes the theme's text face here. */
+#profile-dialog #profile-panel {
+    font-family: var(--chim-font-body);
+    color: var(--chim-text);
+}
+
+@media (max-height: 720px) {
+    #master-modal {
+        --chim-menu-height: 46px;
+        --chim-menu-gap: 6px;
+    }
+    #master-modal .modal-content {
+        padding-block: 12px;
+    }
+}
+
+/* The custom mood box over the composer. */
+#focus-chatbox-shell .chat-mood-custom {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-popover);
+}
+
+#focus-chatbox-shell .chat-mood-custom-label {
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .chat-mood-custom-input {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .chat-mood-custom-input:focus {
+    border-color: var(--chim-accent);
+}
+
+#focus-chatbox-shell .chat-mood-custom-error {
+    color: var(--chim-bad-text);
+}
+
+#focus-chatbox-shell .chat-mood-custom-button {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .chat-mood-custom-button.is-primary {
+    border-color: var(--chim-confirm-fill);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}

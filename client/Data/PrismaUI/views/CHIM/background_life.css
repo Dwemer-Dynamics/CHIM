@@ -1,0 +1,699 @@
+/* Background Life page layout. Colours come from the theme tokens (theme/default.css), so a theme
+   pack restyles the frame, tabs and buttons with the other CHIM pages. */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: transparent;
+    color: #e9e5dc;
+}
+
+#bgl-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(1080px, var(--chim-roster-width, 1180px), 1500px);
+    max-width: 92vw;
+    height: 84vh;
+    max-height: 940px;
+    border: 1px solid;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.panel-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid;
+}
+
+.panel-title {
+    font-size: 1.3em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bgl-tabs {
+    display: flex;
+    gap: 4px;
+    flex: 1 1 auto;
+}
+
+.bgl-tab {
+    min-height: 30px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.panel-controls {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.panel-controls button,
+.btn-action,
+.btn-danger {
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.panel-controls .btn-close {
+    width: 28px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.bgl-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-bottom: 1px solid;
+}
+
+.bgl-status {
+    margin-left: auto;
+    text-align: right;
+}
+
+.panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+}
+
+.bgl-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.bgl-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.bgl-roster {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bgl-roster th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.bgl-roster td {
+    padding: 8px 10px;
+    vertical-align: top;
+    border-top: 1px solid;
+}
+
+.bgl-roster td.bgl-routine {
+    white-space: nowrap;
+}
+
+.bgl-roster td small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.bgl-roster .bgl-when {
+    white-space: nowrap;
+}
+
+.bgl-roster tr.is-selected td {
+    border-top-width: 1px;
+}
+
+.bgl-name strong {
+    font-size: 15px;
+}
+
+.bgl-name strong:focus {
+    outline-offset: 2px;
+}
+
+.bgl-state-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bgl-actions {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.bgl-action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.bgl-actions button + button {
+    margin-left: 6px;
+}
+
+.bgl-action-buttons button + button {
+    margin-left: 0;
+}
+
+/* Run, Queued and Queuing... share one width so the row's buttons stay aligned. */
+.bgl-action-buttons button:first-child {
+    min-width: 74px;
+    justify-content: center;
+    text-align: center;
+}
+
+/* The outcome of the row's last Run now, under its buttons. */
+/* Zero width with a full minimum keeps the note to the buttons' width, so it never widens the column. */
+.bgl-roster td small.bgl-run-note {
+    width: 0;
+    min-width: 100%;
+    margin: 6px 0 0;
+    white-space: normal;
+    text-align: right;
+}
+
+/* ===== History tab ===== */
+.bgl-history-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+}
+
+.bgl-history-bar label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.bgl-history-bar select {
+    min-width: 220px;
+    max-width: 360px;
+    min-height: 28px;
+    padding: 0 8px;
+    border: 1px solid;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.bgl-history-count {
+    flex: 1 1 auto;
+    font-size: 12px;
+}
+
+.bgl-history-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.bgl-history-list {
+    list-style: none;
+}
+
+.bgl-entry {
+    padding: 10px 2px;
+    border-top: 1px solid;
+}
+
+.bgl-entry:first-child {
+    border-top: 0;
+}
+
+.bgl-entry-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+/* A plain label, not a button: no border or bold, so a controller user does not try to select it. */
+.bgl-kind {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 0;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.bgl-entry-time {
+    font-size: 12px;
+}
+
+.bgl-entry-title {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.bgl-entry-text {
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bgl-entry-note {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.bgl-history-state {
+    padding: 24px 0;
+}
+
+.bgl-history-more {
+    padding: 10px 0 4px;
+}
+
+.bgl-confirm-text {
+    margin-right: 8px;
+}
+
+.bgl-note,
+.bgl-placeholder {
+    padding: 12px 0;
+}
+
+.bgl-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 640px;
+}
+
+.bgl-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+#bgl-loading {
+    flex-direction: row;
+}
+
+.loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+#bgl-panel.is-stale .panel-body {
+    opacity: 0.55;
+}
+
+.bgl-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+@media (max-width: 760px) {
+    .panel-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .bgl-tabs {
+        order: 3;
+        flex-basis: 100%;
+    }
+    .bgl-history-bar {
+        flex-wrap: wrap;
+    }
+    .bgl-history-count {
+        order: 3;
+        flex-basis: 100%;
+    }
+    .panel-controls .btn-text {
+        font-size: 12px;
+    }
+}
+
+/* ===== Map tab (bgl_map.js) ===== */
+.bgl-map-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 14px;
+}
+
+.bgl-map-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bgl-map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.bgl-map-crumb {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-right: 10px;
+    font-size: 13px;
+}
+
+.bgl-map-crumb-world {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bgl-map-crumb-world:disabled {
+    text-decoration: none;
+    cursor: default;
+}
+
+/* The map switcher, in the breadcrumb's first place on the world view when there is more than one map. */
+.bgl-map-crumb-maps {
+    padding: 1px 4px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: 4px;
+    background: var(--chim-surface, #1a1c20);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bgl-map-crumb-maps[hidden],
+.bgl-map-crumb-world[hidden] {
+    display: none;
+}
+
+.bgl-map-crumb-note {
+    font-size: 12px;
+}
+
+.bgl-map-toolbar .btn-action {
+    min-width: 32px;
+}
+
+/* Notes over the map's bottom-right corner: terrain still being built, and a town's capture date. */
+.bgl-map-layers {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bgl-map-building {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* When the town's local map was saved: plain, not the italic of work in progress. */
+.bgl-map-capture {
+    font-style: normal;
+}
+
+.bgl-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-right: auto;
+    font-size: 12px;
+}
+
+.bgl-map-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bgl-map-key {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border: 2px solid;
+    border-radius: 50%;
+}
+
+.bgl-map-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 200px;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 3px;
+}
+
+.bgl-map-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+
+.bgl-map-canvas.is-over-pin {
+    cursor: pointer;
+}
+
+.bgl-map-canvas.is-dragging {
+    cursor: grabbing;
+}
+
+.bgl-map-canvas:focus {
+    outline: none;
+}
+
+.bgl-map-card {
+    position: absolute;
+    z-index: 2;
+    max-width: 280px;
+    padding: 8px 10px;
+    border: 1px solid;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.bgl-map-card-history {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.bgl-map-card-keys {
+    display: block;
+    margin-top: 6px;
+}
+
+.bgl-map-card-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.bgl-map-card-entry + .bgl-map-card-entry {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid;
+}
+
+.bgl-map-card strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bgl-map-help {
+    font-size: 12px;
+}
+
+.bgl-map-side {
+    flex: 0 0 260px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bgl-map-side h3 {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    padding-left: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.bgl-map-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.bgl-map-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bgl-map-entry .bgl-map-key {
+    margin-top: 4px;
+}
+
+.bgl-map-entry-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bgl-map-entry-text small {
+    font-size: 12px;
+}
+
+.bgl-map-note {
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .bgl-map-layout {
+        flex-direction: column;
+    }
+    .bgl-map-side {
+        flex: 0 0 auto;
+        max-height: 30vh;
+    }
+}
+
+.bgl-name .list-portrait { display: inline-block; position: relative; width: 34px; height: 38px; overflow: hidden; border-radius: 5px; border: 1px solid var(--chim-frame-dim); background: var(--chim-surface-raised); vertical-align: middle; margin-right: 9px; }
+.bgl-name .list-portrait svg, .bgl-name .list-portrait img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+.bgl-name .list-portrait svg { fill: var(--chim-text-muted); opacity: 0.6; }
+.bgl-name .list-portrait img { object-fit: cover; }
+.bgl-name strong { display: inline; vertical-align: middle; }
+.bgl-roster .btn-action { padding: 5px 8px; min-height: 28px; }
+.bgl-state-badge { padding: 3px 7px; font-weight: 600; }
+
+/* A long NPC name stays on one line and ends in an ellipsis; its title holds the full name. */
+.bgl-name { white-space: nowrap; }
+.bgl-name strong {
+    display: inline-block;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The Own routine key keeps its own silver rim, so it is never read as a gold town marker. */
+#bgl-panel .bgl-map-legend .bgl-map-key.bgl-own,
+#bgl-panel .bgl-map-entry .bgl-map-key.bgl-own {
+    border-color: var(--bgl-own);
+}
+
+/* Column headers use the body face near the cell size; the condensed display face read too small here. */
+#bgl-panel #bgl-roster .bgl-roster th {
+    font-family: var(--chim-font-body, inherit);
+    font-size: 13px;
+    letter-spacing: normal;
+}
+
+/* The map's NPC list heading and History's NPC label read like the tabs and the other labels. */
+#bgl-panel #bgl-map .bgl-map-side h3,
+#bgl-panel #bgl-history .bgl-history-bar label {
+    font-family: var(--chim-font-control, inherit);
+    font-size: 13px;
+    letter-spacing: normal;
+}
+
+/* Room under the last History entry and Load more, so neither is clipped by the panel's edge. */
+.bgl-history-scroll { padding-bottom: 16px; }

@@ -1,0 +1,5 @@
+{{npc}} may also do one thing for money in this run, or nothing:
+- {"name": "work"}: work a shift at {{npc}}'s job.{{job_rule}}
+- {"name": "sell", "item": "...", "count": 1}: sell some of what {{npc}} carries at the market here, or to a merchant here. Use the exact name from the list; the market sets the price. To sell several things at once, use "items": [{"item": "...", "count": 2}, ...] instead of "item" and "count" (at most 6).{{sell_rule}}{{buy_line}}
+A standing order from {{player}} to sell something is carried out this way, at the market or to a merchant here, once {{npc}} has it with them, everything the order names in one action; then add "order": its number to the action. Only do it when it fits {{npc}} and the hour; most of the time a sleeping or resting {{npc}} does nothing. Never sell what {{npc}} needs or treasures.
+The action carries out what the thought ends with, never something the thought argues against. Put it in the same JSON object, right after "thought", as "action": {"name": "...", ..., "reason": "why, in a few words"}, or leave "action" out when the thought ends with carrying on as before.

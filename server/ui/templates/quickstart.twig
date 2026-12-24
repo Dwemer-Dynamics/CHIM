@@ -1,0 +1,175 @@
+{# First-run setup and Home share one server-wide form. #}
+{% extends 'herika-shell.twig' %}
+{% block title %}Quickstart · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/quickstart.css">{% endblock %}
+{% block content %}
+{% import 'components/ui.twig' as ui %}
+{{ ui.page_head('Quickstart', 'Connect an AI and voices to start playing') }}
+<div class="qs" data-api-base="{{ api_base_path|e }}" data-home="{{ ui_base_path|e }}/?section=home">
+    <div data-setup>
+        <section aria-labelledby="qs-choose">
+            <div class="qs-heading">
+                <h2 id="qs-choose"><span>1</span> Choose An AI Provider</h2>
+                <button type="button" data-skip>Skip Setup →</button>
+            </div>
+            <div class="qs-options" role="group" aria-label="AI provider">
+                {% for id, item in {
+                    openrouter: ['OpenRouter', 'openrouter.jpg', 'Pay as you go. Choose from a wide range of AI models.'],
+                    ploofy: ['Ploofy', 'ploofy.png', 'Monthly subscription for fast, in-character conversations.'],
+                    nanogpt: ['Nano-GPT', 'nanogpt.jpg', 'Use multiple AI models with one subscription.'],
+                    local: ['DwemerDistro LLM', 'dwemerdistro.webp', 'Run AI on your own computer. No API key required.']
+                } %}
+                    <button type="button" data-provider="{{ id }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">
+                        <img src="{{ ui_base_path|e }}/assets/herika/llm/{{ item[1] }}" width="36" height="36" alt="">
+                        <strong>{{ item[0] }}</strong><span>{{ item[2] }}</span>
+                        {% if loop.first %}<small>Recommended</small>{% endif %}
+                    </button>
+                {% endfor %}
+            </div>
+        </section>
+        <div class="qs-grid">
+            <section class="qs-panel">
+                <h2><span>2</span> <b data-heading>Connect OpenRouter</b></h2>
+                <div data-cloud>
+                    <div data-entry hidden>
+                        <label for="qs-key">API Key</label>
+                        <input type="password" id="qs-key" autocomplete="off" spellcheck="false" maxlength="4096" aria-describedby="qs-note">
+                    </div>
+                    <p id="qs-note" data-key-note role="status">Checking DwemerDistro…</p>
+                </div>
+                <p data-local hidden>Load a chat model in <a href="{{ distro_home_url|replace({'index.php':'lmstudio.php'})|e }}" target="_blank" rel="noopener">LM Studio ↗</a>, then select it below. No API key is needed.</p>
+                <label data-override hidden><input type="checkbox" data-single> Use One Custom Model For All Text Tasks</label>
+                <div data-custom hidden>
+                    <label for="qs-model">Model</label>
+                    <div class="qs-line"><input id="qs-model" list="qs-models" placeholder="Choose or type a model" autocomplete="off" spellcheck="false"><button type="button" data-models>Load Models</button></div>
+                    <datalist id="qs-models"></datalist>
+                    <p>This model handles dialogue, decisions and background tasks.</p>
+                </div>
+                <div class="qs-scheduling">
+                    <label><input type="checkbox" data-scheduling aria-describedby="qs-scheduling-note"> Single Model Mode</label>
+                    <p id="qs-scheduling-note">Runs every task on one model. Combat and dialogue get priority, and Turbo Replies are paused.</p>
+                </div>
+                <div data-context hidden>
+                    <label for="qs-context">Context Window</label>
+                    <select id="qs-context" aria-describedby="qs-context-note">
+                        <option value="">Choose…</option>
+                        <option value="under8k">Less than 8K</option>
+                        <option value="8k">8K</option>
+                        <option value="16k">16K</option>
+                        <option value="32k">32K</option>
+                        <option value="64k">64K or more</option>
+                    </select>
+                    <p id="qs-context-note" data-context-note>Load models to detect it, or choose the context length your model is loaded with in LM Studio.</p>
+                    <p class="qs-warn" data-thinking hidden>Thinking models are slow and may break replies. Prefer an instruct model.</p>
+                </div>
+                <fieldset class="qs-size" data-sizes>
+                    <legend>Prompt Size <small class="chim-keep-case" data-size-current></small></legend>
+                    {# Each card shows a short size line; the full description stays in the tooltip and the radio's description. #}
+                    {% for id, item in {
+                        recommended: ['Recommended', '5,000 tokens', 'Full context for the best roleplay. About 5,000 tokens in a typical scene.'],
+                        reduced: ['Reduced', '3,250 tokens', 'About 3,250 tokens, with lighter lore and history and fewer small gameplay events (no furniture use, eating or gathering).'],
+                        simple: ['Simple', '1,750 tokens', 'About 1,750 tokens. No lore, short history, fewer scene details.']
+                    } %}
+                        <label title="{{ item[2] }}"><input type="radio" name="qs-size" value="{{ id }}" aria-describedby="qs-size-{{ id }}" {{ loop.first ? 'checked' }}> <span><b data-size-name="{{ id }}">{{ item[0] }}</b> <small aria-hidden="true">{{ item[1] }}</small><span id="qs-size-{{ id }}" hidden>{{ item[2] }}</span></span></label>
+                    {% endfor %}
+                    <p class="qs-warn" data-size-warn hidden>Larger prompts make local replies slower and can exceed your model's context.</p>
+                    <details data-simple-list hidden>
+                        <summary>What Simple Leaves Out</summary>
+                        <ul>
+                            <li>Lore articles, Short-Term Memory (Compact) and gap memories</li>
+                            <li>History cut to the last 25 events (at most 2,500 tokens) and 1 recalled memory</li>
+                            <li>Most small gameplay events: only puzzle pillars, shrines, standing stones, discovered places, learned spells and persuasion stay on</li>
+                            <li>The NPC's skills text, appearance and what it can see</li>
+                            <li>Doors and passages, nearby creatures and loose items, and item descriptions</li>
+                            <li>Nearby people's gear, summaries and looks, and the quest journal</li>
+                        </ul>
+                    </details>
+                </fieldset>
+                <div data-bundle hidden>
+                    <p data-local-pause hidden>Local setup pauses Background Life, automatic enrolment, Sentiments and rumors.</p>
+                    <details>
+                        <summary>Everything That Changes</summary>
+                        <ul>
+                            <li data-local-idle>Background Life, Sentiments and rumors run when idle if enabled.</li>
+                            <li>Recollections wait for 20 memories instead of 10</li>
+                            <li>Fewer unprompted remarks: event comments 25, at most 2 unprompted lines per 10 minutes, overheard remarks 5%</li>
+                            <li>One reply at a time, waiting up to 45 seconds for the first words</li>
+                            <li>Still on: NPC replies, combat barks, quest and book comments, memory summaries, Recollections, biography autofill and memory search</li>
+                        </ul>
+                    </details>
+                </div>
+                <div class="qs-turbo" data-turbo-box hidden>
+                    <label><input type="checkbox" data-turbo> Turbo Replies</label>
+                    <div class="qs-note" data-turbo-warn hidden>
+                        <p class="qs-warn">Turbo sends each NPC line to up to three providers at once and uses the fastest. Every provider asked may bill you, so a line can cost up to 3x the prompt cost, sometimes more. Applies to Standard and Powerful dialogue only.</p>
+                        <p class="qs-warn" data-turbo-nano hidden>Turbo picks providers directly, so Nano-GPT bills these replies pay-as-you-go, outside any subscription.</p>
+                        <p>To turn it off later, open <a href="{{ ui_base_path|e }}/configuration?tab=llm" target="_blank" rel="noopener">LLM Connectors ↗</a>, edit the Standard or Powerful connector and clear Turbo.</p>
+                    </div>
+                </div>
+                <div class="qs-router" data-router hidden>
+                    <label><input type="checkbox" data-router-use aria-describedby="qs-router-note"> <span>Use OpenRouter As Backup <small>Optional</small></span></label>
+                    <div data-router-entry hidden>
+                        <label for="qs-router">OpenRouter key</label>
+                        <input type="password" id="qs-router" autocomplete="off" spellcheck="false" maxlength="4096" aria-describedby="qs-router-note">
+                    </div>
+                    <p id="qs-router-note" data-router-note role="status"></p>
+                </div>
+                <details data-details>
+                    <summary>View Recommended Models</summary>
+                {% for provider, models in {
+                    openrouter: ['DeepSeek V4.1 Flash', 'MiniMax M3', 'DeepSeek V4.1 Flash', 'Gemma 4 31B', 'MiMo 2.6 Pro', 'Decision model', 'Gemma 4 31B'],
+                    ploofy: ['Swift', 'Sage', 'Sage', 'Swift', 'Novelist', 'Small background or the optional decision model', 'Gemma 4 31B via OpenRouter, or off'],
+                    nanogpt: ['DeepSeek V4.1 Flash', 'MiniMax M3', 'DeepSeek V4.1 Flash', 'Gemma 4 31B', 'MiMo 2.6 Pro', 'Decision model', 'Gemma 4 31B']
+                } %}
+                    <dl data-defaults="{{ provider }}" {% if provider != 'openrouter' %}hidden{% endif %}>
+                        <dt>Standard &amp; default background</dt><dd>{{ models[0] }}</dd>
+                        <dt>Powerful</dt><dd>{{ models[1] }}</dd>
+                        <dt>Director</dt><dd>{{ models[2] }}</dd>
+                        <dt>Small background</dt><dd>{{ models[3] }}</dd>
+                        <dt>Large background</dt><dd>{{ models[4] }}</dd>
+                        <dt>Decisions</dt><dd>{{ models[5] }}</dd>
+                        <dt>Vision</dt><dd>{{ models[6] }}</dd>
+                    </dl>
+                {% endfor %}
+                </details>
+                <div class="qs-line"><button type="button" data-test>Test Dialogue</button></div>
+                <p role="status" data-test-result></p>
+                <div class="qs-review" data-review hidden>
+                    <div data-conflicts></div>
+                    <ul data-pins></ul>
+                    <p data-overrides></p>
+                </div>
+            </section>
+            <section class="qs-panel">
+                <h2><span>3</span> Speech &amp; Microphone</h2>
+                <label><input type="checkbox" data-speech checked> Use Recommended Speech Services</label>
+                <div data-audio>
+                    <div class="qs-service"><div><strong>NPC Voices</strong> · PocketTTS</div><span data-tts>Checking…</span></div>
+                    <div class="qs-service"><div><strong>Speech Recognition</strong> · Parakeet</div><span data-stt>Checking…</span></div>
+                    <p data-service-note>Start both services in DwemerDistro. You can also type in chat.</p>
+                </div>
+                <p data-keep hidden>Your current NPC voice and speech recognition settings will stay in place.</p>
+                <div class="qs-line"><button type="button" data-mic>Test Microphone</button><a href="{{ ui_base_path|e }}/tts-studio" target="_blank" rel="noopener">Preview Voices ↗</a></div>
+                <p role="status" data-mic-result></p>
+            </section>
+        </div>
+        <footer>
+            <div class="qs-checks" role="status" aria-label="Setup checks">
+                <span data-ai>Checking AI…</span><span data-voice>Checking voices…</span><span data-listen>Checking speech…</span>
+            </div>
+            <div class="qs-scope">
+                <p role="alert" data-error></p>
+            </div>
+            <button type="button" class="qs-primary" data-save>Save Setup →</button>
+        </footer>
+    </div>
+    <section class="qs-panel" data-done hidden>
+        <h2 tabindex="-1">Settings Saved</h2>
+        <ul data-summary></ul>
+        <p>Start Skyrim with CHIM enabled and load a save. The first load initializes CHIM in the background: it sends your locations, factions and voice samples. Open chat to speak to an NPC or bind Push to Talk in the game settings.</p>
+        <p>Want followers to remember more and talk more? <a href="{{ ui_base_path|e }}/configuration?tab=profiles&amp;starters=1">Add the Followers starter profile</a></p>
+        <div class="qs-line"><a class="qs-primary" href="{{ ui_base_path|e }}/?section=home">Go to Home →</a><a href="{{ ui_base_path|e }}/configuration?tab=player">Edit player biography</a></div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/quickstart.js"></script>{% endblock %}

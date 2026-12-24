@@ -1,0 +1,11 @@
+{"scripts": [
+  {"name": "rest at camp", "description": "A companion sits on the camp seat, says a word, rests an hour and stands up.",
+   "params": [
+     {"name": "who", "type": "actor", "default": {"role": "follower"}},
+     {"name": "seat", "type": "form", "default": "CampRest.esp:0x000D62"}],
+   "program": [
+     {"type": "sit", "actor": {"param": "who"}, "furniture": {"param": "seat"}},
+     {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "Say one short thing about resting at camp."},
+     {"type": "wait", "minutes": 60},
+     {"type": "stand", "actor": {"param": "who"}}]}
+]}

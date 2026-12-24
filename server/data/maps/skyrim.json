@@ -1,0 +1,10 @@
+{
+  "id": "skyrim",
+  "name": "Skyrim",
+  "order": 10,
+  "worldspace": {"plugin": "Skyrim.esm", "baseid": "0000003C", "editor_id": "Tamriel"},
+  "cells": {"x0": -96, "y0": -96, "x1": 95, "y1": 95},
+  "levels": [32, 16, 8, 4],
+  "regions": "holds",
+  "attribution": "Terrain built from your own game files"
+}

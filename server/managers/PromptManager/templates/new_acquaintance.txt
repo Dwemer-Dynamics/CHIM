@@ -1,0 +1,1 @@
+{{npc}} met {{player}} only recently and has talked with {{player}} just a few times. Unless the sections above say they already know each other, they are still barely acquainted: {{npc}} uses {{player}}'s name only if {{player}} has told it, and even then rarely, and does not act as if they share a long past.

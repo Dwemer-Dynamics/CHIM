@@ -1,0 +1,195 @@
+/*
+ * CHIM confirmation: the original CHIM confirmation panel, centred over the game, asking a
+ * purchase (Cancel, Buy), a payment (Cancel, Give gold), an arrest (Cancel, Submit, Resist), an
+ * archived save rollback (Later, Delete, Keep) or an NPC action (Cancel, Confirm). Cancel
+ * is the resting choice and has keyboard focus, but is drawn quiet (no fill, muted text). Buy, Give
+ * gold, Submit, Keep and Confirm are the one solid, accented button. Resist and Delete carry the danger red,
+ * and red marks nothing else. Focus is always visible, because the keyboard is the main way to answer.
+ */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    background: transparent;
+    color: #f2f2f2;
+    user-select: none;
+}
+
+.confirmation-root {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.confirmation-backdrop {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+}
+
+.confirmation-panel {
+    position: relative;
+    width: min(520px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--chim-frame);
+    border-radius: 6px;
+    background: rgba(18, 18, 22, 0.96);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+}
+
+.confirmation-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#chim-confirmation[data-kind="rollback"] .confirmation-title,
+#chim-confirmation[data-kind="version"] .confirmation-title { color: #ffd36a; }
+#chim-confirmation[data-kind="rollbackDelete"] .confirmation-title,
+#chim-confirmation[data-kind="connection"] .confirmation-title,
+#chim-confirmation[data-kind="pluginIssues"] .confirmation-title,
+#chim-confirmation[data-kind="incompatible"] .confirmation-title { color: #ff9487; }
+
+.confirmation-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #f2f2f2;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #d8d8d8;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.confirmation-close:hover,
+.confirmation-close:focus {
+    border-color: var(--chim-frame-bright);
+    color: #ffffff;
+    outline: none;
+}
+
+.confirmation-close:focus {
+    box-shadow: 0 0 0 2px var(--chim-accent);
+}
+
+/* The question arrives as plain text with blank lines between its three parts. */
+.confirmation-message {
+    padding: 18px 16px;
+    color: #ddd;
+    font-size: 16px;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+}
+
+@media (max-width: 520px) {
+    #chim-confirmation[data-kind="rollback"] .confirmation-button {
+        width: 100%;
+    }
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px 16px;
+}
+
+.confirmation-button {
+    min-width: 120px;
+    min-height: 38px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    padding: 8px 14px;
+    color: #f2f2f2;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Stronger than the original ring: the focused button is the one Enter will press. */
+.confirmation-button:focus {
+    outline: none;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px var(--chim-accent);
+}
+
+.confirmation-button-cancel {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: #b8b8b8;
+}
+
+.confirmation-button-cancel:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f2f2f2;
+}
+
+.confirmation-button-accept {
+    border-color: var(--chim-confirm-fill);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}
+
+.confirmation-button-accept:hover {
+    background: var(--chim-confirm-fill-hover);
+}
+
+/* The theme's danger tokens when a theme is linked, a plain red otherwise. */
+.confirmation-button-resist {
+    border-color: var(--chim-danger-border, rgba(196, 98, 86, 0.6));
+    background: var(--chim-danger-fill, rgba(112, 32, 26, 0.72));
+}
+
+.confirmation-button-resist:hover {
+    border-color: var(--chim-danger-border-hover, rgba(226, 124, 110, 0.82));
+    background: var(--chim-danger-fill-hover, rgba(140, 40, 32, 0.86));
+}
+
+/* The tint never hides the focus edge: Enter presses the focused button. */
+.confirmation-root[data-kind="purchase"] .confirmation-button-cancel:focus {
+    border-color: #ffffff;
+}
+
+@media (max-width: 420px) {
+    .confirmation-button {
+        flex: 1 1 100%;
+    }
+}
+
+.confirmation-button { min-width: 104px; min-height: 36px; text-align: center; }

@@ -1,0 +1,16 @@
+/build/
+/out/
+/.vs/
+/vcpkg_installed/
+CMakeUserPresets.json
+*.dll
+*.pdb
+*.exe
+*.lib
+*.obj
+*.log
+# Papyrus bytecode is generated; a reviewed authoritative plugin/CHIM.esp may be source.
+*.pex
+__pycache__/
+# Background Life terrain tiles, built in game from the player's own textures; never shipped.
+Data/PrismaUI/views/CHIM/cache/

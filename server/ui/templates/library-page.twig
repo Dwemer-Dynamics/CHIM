@@ -1,0 +1,56 @@
+{#
+  Shared top shell of the library pages (NPC Biographies, Oghma Infinium and its Authored Transfers view, Descriptions),
+  rendered in the pilot shell. One markup for the compact page head, the two Batch Upload / Database Management
+  disclosure cards and the database section heading; its styles are the .chim-library-page rules in
+  herika/shell-pilot.css, beside the shared .chim-library-toolbar the database section places under its heading.
+
+  Pages extend this layout and fill blocks: library_title, library_intro, library_batch, library_manage and
+  library_database_body (library_database_title too, unless the page script renders the heading itself). Optional:
+  library_toast (the donor toast, on by default), library_head_actions, library_notices (between the head and the
+  cards), library_cards (replace both cards, e.g. read-only info cards; empty for none) and library_database (replace
+  the whole database section). Variables a page may set before its blocks:
+    library_page_class      root classes the page script and page CSS select on
+    library_batch_id        id of the Batch Upload card (deep-link target)
+    library_manage_id       id of the Database Management card (deep-link target)
+    library_manage_hook     bare data attribute on the Database Management <details>, for the page script
+    library_database_id     id of the database section
+    library_database_title_id   id of the database heading (default "entries", the #entries deep link)
+#}
+{% extends 'herika-shell.twig' %}
+{% block content %}
+<div class="herika-embed-main chim-library-page {{ library_page_class|default('') }}" tabindex="-1" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}">
+    {% block library_toast %}<div id="toast" class="toast-notification" role="status" aria-live="polite"><span class="message"></span></div>{% endblock %}
+
+    <div class="page-header chim-page-head">
+        <h1 id="page-title" class="chim-page-head-title"><span id="title-text">{% block library_title %}{% endblock %}</span></h1>
+        <p class="page-subtitle chim-page-head-note">{% block library_intro %}{% endblock %}</p>
+        {%- block library_head_actions %}{% endblock %}
+    </div>
+    {% block library_notices %}{% endblock %}
+
+    {% block library_cards %}
+    <div class="content-grid chim-library-cards">
+        <section class="content-section chim-library-card"{% if library_batch_id ?? false %} id="{{ library_batch_id|e }}"{% endif %} aria-labelledby="library-batch-title">
+            <details class="batch-upload">
+            <summary><h2 id="library-batch-title">Batch upload</h2></summary>
+            {% block library_batch %}{% endblock %}
+            </details>
+        </section>
+
+        <section class="content-section chim-library-card"{% if library_manage_id ?? false %} id="{{ library_manage_id|e }}"{% endif %} aria-labelledby="library-manage-title">
+            <details class="batch-upload"{% if library_manage_hook ?? false %} {{ library_manage_hook|e }}{% endif %}>
+            <summary><h2 id="library-manage-title">Database management</h2></summary>
+            {% block library_manage %}{% endblock %}
+            </details>
+        </section>
+    </div>
+    {% endblock %}
+
+    {% block library_database %}
+    <div class="full-width-section chim-library-database"{% if library_database_id ?? false %} id="{{ library_database_id|e }}"{% endif %}>
+        {% block library_database_heading %}<h2 id="{{ library_database_title_id|default('entries')|e }}" class="chim-library-database-title visually-hidden" tabindex="-1">{% block library_database_title %}{% endblock %}</h2>{% endblock %}
+        {% block library_database_body %}{% endblock %}
+    </div>
+    {% endblock %}
+</div>
+{% endblock %}

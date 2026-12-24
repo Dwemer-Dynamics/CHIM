@@ -1,0 +1,419 @@
+/*
+ * Action Catalog, scoped to .action-catalog-page: one toolbar, the grouped action list, the editor dialog with its
+ * three tabs, the Test an NPC dialog, and the collapsed Interact recipes panel. The page shell
+ * (page-shell.css) owns the gutters and the header bar. Switches use the shared .chim-switch from chim-theme.css.
+ */
+
+.action-catalog-page [hidden] { display: none !important; }
+.action-catalog-page .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.action-catalog-page .helper-text { color: var(--chim-text-muted, #aaa69e); font-size: 0.88em; line-height: 1.4; margin: 0; }
+.action-catalog-page .ac-section-text { margin: 0; color: #d0d6df; line-height: 1.45; }
+.action-catalog-page .action-button { width: auto; margin: 0; }
+.action-catalog-page .action-button:focus-visible, .action-catalog-page .action-modal-close:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page .ac-danger-button { border-color: rgba(220, 110, 110, 0.45) !important; color: #ffb3b3 !important; }
+.action-catalog-page code { overflow-wrap: anywhere; }
+
+/* ---- Toolbar ---------------------------------------------------------------------------------------- */
+.action-catalog-page .ac-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: var(--chim-radius-md, 10px);
+    background: rgba(28, 28, 28, 0.97);
+}
+.action-catalog-page .ac-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.action-catalog-page .ac-search { flex: 0 1 260px; min-width: 180px; }
+.action-catalog-page .ac-search input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--chim-control, 36px);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #4a4a4a;
+    background: #1c1c1c;
+    color: var(--chim-text, #f5f1e8);
+}
+.action-catalog-page .ac-search input:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 1px; border-color: rgba(242, 124, 17, 0.45); }
+.action-catalog-page .ac-toolbar-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.action-catalog-page .ac-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.action-catalog-page .ac-chips input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; clip-path: inset(50%); pointer-events: none; }
+.action-catalog-page .ac-chips label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid #3a3a3a;
+    background: #232323;
+    color: #e6e2d8;
+    font-size: 0.86em;
+    cursor: pointer;
+    user-select: none;
+}
+.action-catalog-page .ac-chips label:hover { border-color: rgba(242, 124, 17, 0.4); color: var(--chim-accent-bright, #ff9738); }
+.action-catalog-page .ac-chips input[type="radio"]:checked + label { border-color: rgba(242, 124, 17, 0.65); background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)); color: var(--chim-accent-bright, #ff9738); }
+.action-catalog-page .ac-chips input[type="radio"]:focus-visible + label { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page .ac-chip-count { color: var(--chim-text-muted, #aaa69e); font-size: 0.9em; }
+.action-catalog-page .ac-toolbar-status { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84em; color: var(--chim-gold, #ddb574); }
+.action-catalog-page .ac-list-status:empty { display: none; }
+
+.action-catalog-page .ac-notice { margin: 0 0 10px; padding: 8px 12px; border: 1px solid rgba(216, 165, 76, 0.35); border-radius: 8px; background: rgba(98, 73, 27, 0.18); color: #e8dcc4; }
+.action-catalog-page .ac-notice p { margin: 0 0 4px; }
+.action-catalog-page .ac-notice p:last-child { margin-bottom: 0; }
+.action-catalog-page .ac-notice ul { margin: 4px 0 0; padding-left: 20px; }
+.action-catalog-page .ac-notice-error { border-color: rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.25); color: #ffd0d0; }
+
+/* ---- Grouped list ----------------------------------------------------------------------------------- */
+.action-catalog-page .ac-list { display: grid; gap: 6px; }
+.action-catalog-page .ac-group { border: 1px solid var(--chim-border-soft, #343434); border-radius: var(--chim-radius-md, 10px); background: #1d1d1d; overflow: hidden; }
+.action-catalog-page .ac-group-head { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-bottom: 1px solid var(--chim-border-soft, #343434); background: #242424; }
+.action-catalog-page .ac-group-head h2 { margin: 0; font-family: inherit; font-size: 0.82em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chim-gold, #ddb574); }
+.action-catalog-page .ac-group-count { color: var(--chim-text-muted, #aaa69e); font-size: 0.8em; }
+.action-catalog-page .ac-group-switch { margin-left: auto; }
+.action-catalog-page .ac-group-switch b { min-width: 0; color: var(--chim-text-muted, #aaa69e); font-weight: 600; }
+.action-catalog-page .ac-switch input:focus-visible + span { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page .ac-switch input:disabled + span { opacity: 0.45; cursor: not-allowed; }
+.action-catalog-page .ac-switch input:indeterminate + span { border-color: #8a6a2a; background: #4a3a1a; }
+.action-catalog-page .ac-switch input:indeterminate + span::after { left: 12px; }
+
+.action-catalog-page .ac-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 1px 10px;
+    border-top: 1px solid #2a2a2a;
+    cursor: pointer;
+}
+.action-catalog-page .ac-group-rows > .ac-row:first-child { border-top: 0; }
+.action-catalog-page .ac-row:hover { background: rgba(242, 124, 17, 0.05); }
+.action-catalog-page .ac-row[data-enabled="0"] .action-name-text { color: #9d978c; }
+.action-catalog-page .ac-row-switch { display: flex; align-items: center; min-height: 24px; }
+.action-catalog-page .ac-row-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.action-catalog-page .ac-row-main:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; border-radius: 4px; }
+.action-catalog-page .action-name-text { flex: 0 0 auto; max-width: 45%; color: #f6e5bf; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Action names show in Title Case (list rows and the editor title); the stored label keeps its own case. */
+.action-catalog-page :is(.action-name-text, #ac-detail-title) { text-transform: capitalize; }
+.action-catalog-page .ac-row-summary { flex: 1 1 auto; min-width: 0; color: #b9b4aa; font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.action-catalog-page .ac-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.action-catalog-page .ac-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(138, 155, 182, 0.35);
+    background: rgba(55, 66, 84, 0.28);
+    color: #c9d3e5;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.action-catalog-page .ac-badge-changed { border-color: rgba(242, 124, 17, 0.45); background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)); color: var(--chim-accent-bright, #ff9738); }
+.action-catalog-page .ac-badge-bad { border-color: rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.32); color: #ffb3b3; }
+.action-catalog-page .ac-badge-source { border-color: rgba(109, 209, 156, 0.4); background: rgba(25, 77, 50, 0.28); color: #8fdcb3; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+.action-catalog-page .ac-badge-warn { border-color: rgba(216, 165, 76, 0.45); background: rgba(98, 73, 27, 0.3); color: #f0cf8a; }
+/* "Also needs" under a row: the other setting that keeps a switched-on action from being offered. */
+.action-catalog-page .ac-row-needs { grid-column: 2 / -1; margin: -3px 0 4px; color: #c8b48a; font-size: 0.82em; line-height: 1.35; }
+.action-catalog-page .ac-row-needs a,
+.action-catalog-page .ac-group-note a,
+.action-catalog-page .ac-facts a,
+.action-catalog-page .ac-notice a { color: var(--chim-accent-bright, #ff9738); }
+.action-catalog-page .ac-group-note { margin: 0; padding: 3px 10px; border-bottom: 1px solid #2a2a2a; color: var(--chim-text-muted, #aaa69e); font-size: 0.82em; }
+.action-catalog-page .ac-technical > summary { cursor: pointer; color: var(--chim-text-muted, #aaa69e); font-size: 0.9em; }
+.action-catalog-page .ac-technical > .ac-facts { margin-top: 6px; font-size: 0.92em; }
+.action-catalog-page .empty-filter-state { padding: 14px 16px; border: 1px solid var(--chim-border-soft, #343434); border-radius: 10px; color: var(--chim-gold, #ddb574); }
+.action-catalog-page .empty-filter-state p { margin: 0 0 8px; }
+
+/* ---- Interact recipes (collapsed) ------------------------------------------------------------------- */
+.action-catalog-page .ac-fold { margin-top: 14px; border: 1px solid var(--chim-border-soft, #343434); border-radius: 10px; background: #1d1d1d; }
+.action-catalog-page .ac-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; cursor: pointer; }
+.action-catalog-page .ac-fold > summary:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: -2px; }
+.action-catalog-page .ac-fold-title { color: var(--chim-gold, #ddb574); font-weight: 700; }
+.action-catalog-page .ac-fold-note { color: var(--chim-text-muted, #aaa69e); font-size: 0.86em; }
+.action-catalog-page .ac-fold-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+
+/* ---- Dialogs ---------------------------------------------------------------------------------------- */
+.action-catalog-page dialog.action-modal-panel {
+    width: min(860px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(90vh, 900px);
+    padding: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--chim-radius-lg, 14px);
+    border: 1px solid #3a3a3a;
+    background: #1b1b1b;
+    color: #f8f9fa;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.action-catalog-page dialog.ac-wide-dialog { width: min(1120px, calc(100vw - 32px)); }
+/* The action editor keeps its top edge in place when a tab of another height is chosen, instead of re-centring. */
+.action-catalog-page dialog.ac-editor-dialog { margin-top: 5vh; margin-bottom: auto; }
+.action-catalog-page dialog.action-modal-panel[open] { display: flex; }
+.action-catalog-page dialog.action-modal-panel::backdrop { background: rgba(0, 0, 0, 0.7); }
+.action-catalog-page .action-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 10px 14px 6px; border-bottom: 1px solid #333; }
+/* Title and close match the shared dialog head (.chim-dialog-head / .chim-dialog-close in page-shell.css), which the
+   shared ui.modal macro does not emit yet. */
+.action-catalog-page .action-modal-title { margin: 0 0 2px; font-family: "MagicCards", serif; font-size: 1.3rem; font-weight: normal; line-height: 1.25; color: var(--chim-accent, #f27c11); word-spacing: 6px; overflow-wrap: anywhere; }
+.action-catalog-page .action-modal-title:focus { outline: none; }
+.action-catalog-page .action-modal-subtitle { margin: 0; color: var(--chim-text-muted, #aaa69e); font-size: 0.86em; overflow-wrap: anywhere; }
+.action-catalog-page .action-modal-subtitle:empty { display: none; }
+.action-catalog-page .action-modal-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--chim-border, #404040);
+    background: transparent;
+    color: var(--chim-text-muted, #aaa69e);
+    font: 400 20px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+.action-catalog-page .action-modal-close:hover { border-color: var(--chim-accent, #f27c11); color: var(--chim-text, #f5f1e8); }
+/* The theme forces dialog titles white and restyles every button with !important, which hid the two rules above;
+   these match .chim-dialog-head / .chim-dialog-close in page-shell.css with the same weight. */
+.action-catalog-page .action-modal-header .action-modal-title { color: var(--chim-accent, #f27c11) !important; font-family: 'MagicCards', serif !important; font-size: 1.3rem !important; font-weight: normal !important; text-shadow: none !important; }
+.action-catalog-page .action-modal-header .action-modal-close { width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; margin: 0 0 0 auto !important; padding: 0 !important; border: 1px solid var(--chim-border, #404040) !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important; color: var(--chim-text-muted, #aaa69e) !important; font: 400 20px/1 Arial, sans-serif !important; text-transform: none !important; }
+.action-catalog-page .action-modal-header .action-modal-close:hover { border-color: var(--chim-accent, #f27c11) !important; color: var(--chim-text, #f5f1e8) !important; }
+/* Test An NPC ends with the shared Close footer below its scrolling body. */
+.action-catalog-page .ac-dialog-foot { flex: 0 0 auto; margin: 0; padding: 10px 14px 12px; }
+.action-catalog-page .action-modal-body { flex: 1 1 auto; min-height: 0; padding: 10px 14px 12px; overflow: auto; }
+.action-catalog-page .ac-preview { display: grid; gap: 10px; align-content: start; }
+.action-catalog-page .action-modal-body h4 { margin: 6px 0 0; color: #f3d8a0; font-size: 0.95em; }
+
+/* The editor: tabs, panels, Advanced and one save bar. */
+.action-catalog-page .ac-editor { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.action-catalog-page .ac-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid #333; }
+.action-catalog-page .ac-tabs [role="tab"]:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: -2px; }
+.action-catalog-page .ac-editor-top { display: grid; gap: 8px; }
+.action-catalog-page .ac-editor-top:not(:empty) { margin-bottom: 10px; }
+.action-catalog-page .ac-editor-top > div:empty { display: none; }
+.action-catalog-page .ac-panel, .action-catalog-page .ac-panel-part { display: grid; gap: 8px; align-content: start; }
+.action-catalog-page .ac-panel-part:empty { display: none; }
+.action-catalog-page .ac-field { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.action-catalog-page .ac-field > * { flex: 1 1 100%; min-width: 0; }
+.action-catalog-page .ac-field > .ac-meta-note { flex: 1 1 0; }
+.action-catalog-page .ac-field > .ac-meta-hint { flex: 0 0 auto; margin-left: auto; }
+.action-catalog-page .ac-field > .ac-meta-hint:empty { display: none; }
+.action-catalog-page .ac-field-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 22px; }
+.action-catalog-page .ac-field-head > label:not(.chim-switch) { color: #e4e0d6; font-weight: 600; font-size: 0.92em; }
+.action-catalog-page .ac-field-switch strong { color: #e4e0d6; font-size: 0.92em; }
+.action-catalog-page .ac-field-head .ac-small-button { margin-left: auto !important; }
+.action-catalog-page .ac-editor :is(select, input[type="text"], input[type="number"], textarea),
+.action-catalog-page .ac-meta-form :is(select, input[type="text"], input[type="number"], textarea),
+.action-catalog-page .ac-preview-form :is(input[type="text"], input[type="search"], select) {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #4a4a4a;
+    background: #141414;
+    color: #f8f9fa;
+    font: inherit;
+}
+.action-catalog-page .ac-editor textarea, .action-catalog-page .ac-meta-form textarea { resize: vertical; line-height: 1.4; }
+.action-catalog-page .ac-editor input[type="number"] { max-width: 14em; }
+.action-catalog-page :is(.ac-editor, .ac-meta-form, .ac-preview-form) :is(select, input, textarea):focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 1px; border-color: rgba(242, 124, 17, 0.45); }
+.action-catalog-page :is(.ac-editor, .ac-meta-form) :is(select, input, textarea):disabled { opacity: 0.6; cursor: not-allowed; }
+.action-catalog-page :is(.ac-editor, .ac-meta-form, .ac-preview-form) [aria-invalid="true"] { border-color: rgba(220, 110, 110, 0.85); }
+.action-catalog-page .ac-rule-set { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 6px 10px; border: 1px solid #333; border-radius: 8px; }
+.action-catalog-page .ac-rule-set > legend { padding: 0 6px; color: #f3d8a0; font-weight: 700; font-size: 0.92em; }
+.action-catalog-page .ac-rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; }
+.action-catalog-page .ac-rule-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; }
+.action-catalog-page .ac-rule-label { color: #c9d3e5; font-size: 0.85em; }
+.action-catalog-page .ac-hour-row { display: flex; align-items: center; gap: 6px; }
+.action-catalog-page .ac-editor input.ac-rule-hour { width: 5em; }
+.action-catalog-page .ac-advanced { margin-top: 8px; border-top: 1px solid #333; padding-top: 8px; }
+.action-catalog-page .ac-advanced > summary { cursor: pointer; color: var(--chim-text-muted, #aaa69e); font-weight: 600; }
+.action-catalog-page .ac-advanced-body { display: grid; gap: 8px; margin-top: 10px; font-size: 0.92em; }
+.action-catalog-page .ac-editor-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; border-top: 1px solid #333; background: #161616; }
+.action-catalog-page .ac-editor-bar .ac-meta-status { flex: 1 1 200px; padding: 0; border: 0; background: none; }
+.action-catalog-page .ac-close-guard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border-bottom: 1px solid rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.3); color: #ffd0d0; }
+.action-catalog-page .ac-close-guard p { margin: 0; }
+
+/* ---- Shared editor pieces, also used by the recipe editor and the offer preview ---------------------- */
+.action-catalog-page .json-preview { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.45; color: #d5deee; background: #121212; border: 1px solid #333; border-radius: 6px; padding: 8px 10px; }
+.action-catalog-page .ac-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; }
+.action-catalog-page .ac-facts dt { color: #e4e9f2; font-weight: 650; }
+.action-catalog-page .ac-facts dd { margin: 0; color: #d0d6df; overflow-wrap: anywhere; }
+.action-catalog-page .ac-points { margin: 0; padding-left: 20px; color: #d0d6df; line-height: 1.45; }
+.action-catalog-page .ac-points li { margin: 2px 0; }
+.action-catalog-page .status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid #4a4a4a; }
+.action-catalog-page .status-pill.custom { color: #6dd19c; border-color: rgba(109, 209, 156, 0.45); background: rgba(25, 77, 50, 0.3); }
+.action-catalog-page .status-pill.base { color: #c9d3e5; border-color: rgba(138, 155, 182, 0.35); background: rgba(55, 66, 84, 0.28); }
+.action-catalog-page .status-pill.scope { color: #f3d8a0; border-color: rgba(216, 165, 76, 0.35); background: rgba(98, 73, 27, 0.3); }
+.action-catalog-page .status-pill.disabled { color: #ffb3b3; border-color: rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.32); }
+.action-catalog-page .advanced-section { min-width: 0; padding: 12px; border: 1px solid #383838; border-radius: 10px; background: #202020; }
+.action-catalog-page .advanced-section h4, .action-catalog-page .advanced-section h5 { margin: 0 0 8px; color: #f3d8a0; font-size: 1em; }
+.action-catalog-page .advanced-section h5 { margin-top: 12px; font-size: 0.92em; }
+.action-catalog-page .action-code-hint, .action-catalog-page .action-owner-hint { display: block; margin-top: 2px; color: rgb(100, 149, 237); font-family: "Courier New", monospace; font-size: 0.86em; overflow-wrap: anywhere; }
+.action-catalog-page .action-owner-hint { color: #9aa7bd; }
+.action-catalog-page .ac-meta-form { display: grid; gap: 12px; margin-top: 12px; }
+.action-catalog-page .ac-meta-status { margin: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #333; color: var(--chim-gold, #ddb574); font-size: 0.9em; }
+.action-catalog-page .ac-meta-status.is-error { color: #ffd0d0; border-color: rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.25); }
+.action-catalog-page .ac-meta-status:focus-visible, .action-catalog-page .ac-meta-review:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page .ac-meta-field { min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid #333; border-radius: 8px; background: #151515; }
+.action-catalog-page .ac-meta-field[disabled] { opacity: 0.7; }
+.action-catalog-page .ac-meta-field legend { padding: 0 6px; color: #f3d8a0; font-weight: 700; }
+.action-catalog-page .ac-meta-field legend .status-pill { font-weight: normal; vertical-align: middle; }
+.action-catalog-page .ac-meta-controls { display: grid; grid-template-columns: minmax(120px, 160px) minmax(0, 1fr); gap: 10px 14px; align-items: start; }
+.action-catalog-page .ac-meta-mode, .action-catalog-page .ac-meta-value { display: grid; gap: 4px; min-width: 0; }
+.action-catalog-page .ac-meta-mode > label, .action-catalog-page .ac-meta-value > label:not(.ac-meta-check) { color: #c9d3e5; font-size: 0.85em; }
+.action-catalog-page .ac-meta-check { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; color: #e0e0e0; cursor: pointer; }
+.action-catalog-page .ac-meta-check input { width: 18px; height: 18px; margin: 0; }
+.action-catalog-page .ac-meta-hint { font-size: 0.8em; }
+.action-catalog-page .ac-meta-error { margin: 2px 0 0; color: #ffb3b3; font-size: 0.9em; }
+.action-catalog-page .ac-meta-note { font-size: 0.82em; }
+.action-catalog-page .ac-meta-values { margin-top: 10px; font-size: 0.9em; }
+.action-catalog-page .ac-meta-text { white-space: pre-wrap; }
+.action-catalog-page .ac-meta-problem { margin-top: 6px; padding: 8px 10px; border: 1px solid rgba(220, 110, 110, 0.45); border-radius: 8px; background: rgba(96, 32, 32, 0.2); color: #ffd0d0; }
+.action-catalog-page .ac-meta-problem p { margin: 0 0 6px; }
+.action-catalog-page .ac-meta-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.action-catalog-page .ac-meta-review p, .action-catalog-page .ac-meta-confirm p { margin: 0 0 8px; }
+.action-catalog-page .ac-meta-blocked { border-width: 2px; border-left-width: 5px; overflow-wrap: anywhere; }
+/* The recipe editor's save bar stays reachable at the bottom of the page scroller. */
+.action-catalog-page .ac-meta-bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #333; border-radius: 8px; background: rgba(22, 26, 32, 0.98); }
+.action-catalog-page .ac-meta-count { color: var(--chim-gold, #ddb574); font-size: 0.9em; }
+
+
+/* ---- Test an NPC (offer preview) -------------------------------------------------------------------- */
+.action-catalog-page .ac-preview-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; align-items: start; }
+.action-catalog-page .ac-preview-form > .ac-meta-error, .action-catalog-page .ac-preview-form > .ac-meta-buttons, .action-catalog-page .ac-preview-form > [data-ac-preview-results] { grid-column: 1 / -1; }
+.action-catalog-page .ac-preview-form > .ac-meta-error { margin: 0; }
+/* Advanced (Character ID, Request ID) spans the form under Find, its two fields side by side when open. */
+.action-catalog-page .ac-preview-form > .ac-preview-advanced { grid-column: 1 / -1; display: block; }
+.action-catalog-page .ac-preview-advanced > summary { cursor: pointer; color: #c9d3e5; font-size: 0.9em; }
+.action-catalog-page .ac-preview-advanced[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.action-catalog-page .ac-preview-advanced[open] > summary { grid-column: 1 / -1; }
+.action-catalog-page .ac-preview-form > .ac-meta-error:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page .ac-preview-row { display: grid; gap: 4px; min-width: 0; }
+.action-catalog-page .ac-preview-row > label { color: #c9d3e5; font-size: 0.9em; }
+.action-catalog-page .ac-preview-inline { display: flex; gap: 8px; min-width: 0; }
+.action-catalog-page .ac-preview-inline input { flex: 1 1 auto; min-width: 0; }
+.action-catalog-page .ac-preview-form select { padding: 4px; }
+.action-catalog-page .ac-preview-form #ac-preview-request { font-family: "Courier New", monospace; }
+.action-catalog-page .ac-preview-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.action-catalog-page .ac-preview-pages .helper-text { flex: 1 1 auto; text-align: center; }
+/* The theme paints submit buttons green; Show preview only reads, so it keeps the neutral colours. */
+.action-catalog-page button[type="submit"].action-button.secondary { border-color: #565656 !important; background: #3b3b3b !important; color: var(--chim-text) !important; }
+.action-catalog-page .ac-preview-result { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid #333; }
+.action-catalog-page .ac-preview-result-title { margin: 0; font-family: "MagicCards", serif; word-spacing: 6px; color: #e6b76c; font-size: 1.15em; overflow-wrap: anywhere; }
+.action-catalog-page .ac-preview-result-title:focus { outline: none; }
+.action-catalog-page .ac-preview-result-title:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+.action-catalog-page [data-ac-preview-body] { display: grid; gap: 10px; min-width: 0; }
+.action-catalog-page [data-ac-preview-body]:empty { display: none; }
+.action-catalog-page .ac-preview-turn .ac-facts { margin-top: 8px; }
+.action-catalog-page .ac-preview-action { min-width: 0; }
+.action-catalog-page .ac-preview-action .action-name-text { display: block; max-width: none; white-space: normal; }
+.action-catalog-page .ac-preview-extra { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.action-catalog-page .ac-preview-extra li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid #333; border-radius: 8px; }
+.action-catalog-page .ac-preview-table-wrap { margin-top: 8px; max-height: 520px; overflow: auto; border: 1px solid #333; border-radius: 8px; }
+.action-catalog-page .ac-preview-table { width: 100%; margin: 0; border-collapse: collapse; background: transparent; }
+.action-catalog-page .ac-preview-table th { position: sticky; top: 0; z-index: 1; padding: 8px 10px; text-align: left; font-weight: 700; color: var(--chim-accent, #f27c11); background: #141414; border: 0; border-bottom: 2px solid rgba(242, 124, 17, 0.5); }
+.action-catalog-page .ac-preview-table td { padding: 8px 10px; vertical-align: top; color: #e0e0e0; background: transparent; border: 0; border-top: 1px solid #333; overflow-wrap: anywhere; }
+.action-catalog-page .ac-preview-table tbody tr:first-child td { border-top: 0; }
+.action-catalog-page .ac-preview-table tr[data-gate="closed"] td:first-child { box-shadow: inset 3px 0 rgba(220, 110, 110, 0.6); }
+.action-catalog-page .ac-preview-table .ac-meta-note { margin: 4px 0 0; }
+.action-catalog-page .ac-preview-table .ac-preview-open { text-align: right; white-space: nowrap; }
+
+/* ---- Interact recipe editor ------------------------------------------------------------------------- */
+.action-catalog-page .ac-rc-editor { padding-top: 12px; border-top: 1px solid #333; }
+.action-catalog-page .ac-rc-editor .ac-meta-form { margin-top: 0; }
+.action-catalog-page .ac-rc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.action-catalog-page .ac-rc-steps-note { margin: 0; align-self: center; }
+.action-catalog-page .ac-rc-step-list, .action-catalog-page .ac-rc-stock { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.action-catalog-page .ac-rc-stock li { padding: 6px 10px; border: 1px solid #333; border-radius: 8px; overflow-wrap: anywhere; }
+.action-catalog-page .ac-rc-stock p { margin: 0; }
+.action-catalog-page .ac-rc-stock .ac-rc-stock-line { margin-bottom: 4px; color: #e0e0e0; }
+.action-catalog-page .ac-rc-step-box { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid #333; border-radius: 8px; background: #1a1a1a; }
+.action-catalog-page .ac-rc-step-box > legend { padding: 0 6px; color: #e6b76c; font-weight: 700; }
+.action-catalog-page .ac-rc-step-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; }
+/* Each column keeps its own row heights; without this the shorter Effect column stretches to the Amount hint. */
+.action-catalog-page .ac-rc-step-grid > .ac-meta-value { align-content: start; }
+.action-catalog-page .ac-rc-requires { min-width: 0; margin: 0; padding: 0; border: 0; }
+.action-catalog-page .ac-rc-requires > legend { padding: 0; margin-bottom: 2px; color: #c9d3e5; font-size: 0.85em; }
+.action-catalog-page .ac-rc-require-row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.action-catalog-page .ac-rc-step-buttons { justify-content: flex-end; }
+.action-catalog-page .ac-rc-add { align-items: center; margin-top: 8px; }
+.action-catalog-page .ac-rc-stock-details { margin-top: 8px; }
+.action-catalog-page .ac-rc-steps > .ac-meta-error:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+
+/* ---- Narrow screens --------------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .action-catalog-page .ac-toolbar { position: static; }
+    .action-catalog-page .ac-search { flex: 1 1 100%; }
+    .action-catalog-page .ac-toolbar-buttons { margin-left: 0; }
+    /* The category chips wrap onto rows, as filters do on the other library pages, instead of running off the edge. */
+    .action-catalog-page .ac-category-chips label { flex: 0 0 auto; }
+    .action-catalog-page .ac-row { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 4px 10px; }
+    .action-catalog-page .ac-row-edit { grid-column: 3; grid-row: 1; }
+    .action-catalog-page .ac-row-main { flex-direction: column; align-items: stretch; gap: 2px; }
+    .action-catalog-page .action-name-text { max-width: none; }
+    .action-catalog-page .ac-badges { grid-column: 2; justify-content: flex-start; }
+    .action-catalog-page .ac-badges:not(:has(.ac-badge:not([hidden]))) { display: none; }
+    .action-catalog-page dialog.action-modal-panel, .action-catalog-page dialog.ac-wide-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+    .action-catalog-page dialog.ac-editor-dialog { margin-top: 8px; }
+    .action-catalog-page .action-modal-header, .action-catalog-page .action-modal-body, .action-catalog-page .ac-editor-bar, .action-catalog-page .ac-close-guard { padding-left: 12px; padding-right: 12px; }
+    .action-catalog-page .ac-tabs { padding: 0 6px; }
+    .action-catalog-page .ac-facts { grid-template-columns: 1fr; gap: 2px; }
+    .action-catalog-page .ac-facts dd { margin-bottom: 6px; }
+    .action-catalog-page .ac-preview-form { grid-template-columns: 1fr; }
+    .action-catalog-page .ac-meta-controls, .action-catalog-page .ac-rc-step-grid { grid-template-columns: 1fr; }
+    .action-catalog-page .ac-preview-table-wrap { max-height: none; overflow: visible; border: 0; }
+    .action-catalog-page .ac-preview-table, .action-catalog-page .ac-preview-table tbody,
+    .action-catalog-page .ac-preview-table tr, .action-catalog-page .ac-preview-table td { display: block; width: 100%; box-sizing: border-box; }
+    .action-catalog-page .ac-preview-table thead { display: none; }
+    .action-catalog-page .ac-preview-table tbody tr { margin-bottom: 8px; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+    .action-catalog-page .ac-preview-table td:first-child { border-top: 0; }
+    .action-catalog-page .ac-preview-table td:not(:first-child):not(.ac-preview-open)::before { content: attr(data-label); display: block; margin-bottom: 4px; color: #e6b76c; font-size: 0.85em; }
+    .action-catalog-page .ac-preview-table .ac-preview-open { text-align: left; }
+    .action-catalog-page .ac-preview-table .ac-preview-open:empty { display: none; }
+    .action-catalog-page .ac-preview-inline { flex-wrap: wrap; }
+    .action-catalog-page .ac-preview-inline input { flex-basis: 100%; }
+    .action-catalog-page .ac-rc-step-buttons { justify-content: flex-start; }
+    /* The hub nav leaves a phone little height, so the in-page save bar scrolls with the form instead of covering it. */
+    .action-catalog-page .ac-meta-bar { position: static; }
+}
+
+/* The theme styles every button as a control with !important; the row and the tabs are text, so they undo it. */
+.action-catalog-page .ac-row-main,
+.action-catalog-page .ac-tabs [role="tab"] {
+    justify-content: flex-start;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    font-size: inherit !important;
+    font-weight: inherit;
+}
+.action-catalog-page .ac-row-main { padding: 3px 0 !important; color: inherit !important; }
+.action-catalog-page .ac-row-main:hover:not(:disabled) { filter: none; }
+.action-catalog-page .ac-tabs [role="tab"] { transition: none; padding: 9px 14px !important; border-bottom: 2px solid transparent !important; color: var(--chim-text-muted, #aaa69e) !important; font-weight: 600; }
+.action-catalog-page .ac-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--chim-accent, #f27c11) !important; color: var(--chim-text, #f5f1e8) !important; }
+.action-catalog-page .ac-small-button { min-height: var(--chim-btn-height-sm) !important; padding: 4px 10px !important; font-size: var(--chim-btn-font-size-sm) !important; }
+@media (max-width: 760px) {
+    .action-catalog-page .ac-tabs [role="tab"] { padding: 9px 10px !important; }
+}
+

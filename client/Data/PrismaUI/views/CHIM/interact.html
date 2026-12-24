@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Interact chooser: lists the actions native code allows for the target and sends back one choice, or a described
+     action with an optional item and magic choice when native code offers the Describe box.
+     Native code supplies every word on the panel and owns opening, closing and what a choice does. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Interact</title>
+    <link rel="stylesheet" href="interact.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+</head>
+<body>
+    <div id="chim-interact" class="interact-root" role="dialog" aria-modal="true"
+         aria-labelledby="interact-title" aria-describedby="interact-status interact-outcome-message" data-state="closed" hidden>
+        <div class="interact-backdrop"></div>
+        <div class="interact-panel">
+            <div class="interact-header">
+                <div class="interact-heading">
+                    <h1 id="interact-title" class="interact-title">Interact</h1>
+                    <p id="interact-target" class="interact-target"></p>
+                </div>
+            </div>
+            <p id="interact-status" class="interact-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div id="interact-describe" class="interact-describe" hidden>
+                <label for="interact-intent" class="interact-describe-label">Describe What You Do</label>
+                <textarea id="interact-intent" class="interact-intent" rows="3" spellcheck="false"
+                          placeholder="Pour the potion over the wound, then bandage it."></textarea>
+                <div class="interact-describe-row">
+                    <button id="interact-item" class="interact-chip" type="button" aria-haspopup="listbox">No Item</button>
+                    <label id="interact-count-wrap" class="interact-count" hidden>Amount
+                        <input id="interact-count" type="number" min="1" max="100" value="1">
+                    </label>
+                    <button id="interact-magic" class="interact-chip" type="button" aria-haspopup="listbox">No Spell</button>
+                    <span id="interact-bytes" class="interact-bytes" aria-hidden="true"></span>
+                </div>
+            </div>
+            <div id="interact-picker" class="interact-picker" hidden>
+                <input id="interact-picker-search" class="interact-picker-search" type="search" placeholder="Search" aria-label="Search">
+                <ul id="interact-picker-list" class="interact-picker-list" role="listbox" aria-label="Choices"></ul>
+            </div>
+            <ul id="interact-actions" class="interact-actions" role="listbox" aria-labelledby="interact-title" hidden></ul>
+            <div id="interact-outcome" class="interact-outcome" role="status" aria-atomic="true" hidden>
+                <p id="interact-outcome-label" class="interact-outcome-label"></p>
+                <p id="interact-outcome-message" class="interact-outcome-message"></p>
+            </div>
+            <div class="interact-footer">
+                <p class="interact-hint" aria-hidden="true"></p>
+                <button id="interact-cancel" class="interact-button" type="button">Cancel</button>
+                <button id="interact-send" class="interact-button interact-send" type="button" hidden>Send</button>
+            </div>
+        </div>
+    </div>
+    <script src="interact.js"></script>
+</body>
+</html>

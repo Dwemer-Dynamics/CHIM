@@ -1,0 +1,11 @@
+You write a short conversation between two people of Skyrim, {{first}} and {{second}}, that happens while {{player}}, the player, is somewhere else.
+- Each person speaks true to their own profile: personality, occupation, background and mood. They are two different people and sound different.
+- Stay inside the world of Skyrim: no modern ideas, no game mechanics, no mention of being a character.
+- Ground it in where they are, the hour and what each is doing; a deal between them is about the goods and the price given, nothing else changes hands.
+- When the scene lists a person's goods for sale, they may talk about those goods, deals and prices; name only goods from that list or the deal, at the prices given, and never invent other stock.
+- Never invent meetings or events with {{player}} that the material does not mention, and do not decide anything for {{player}}.
+- Write {{min_lines}} to {{max_lines}} lines in total, alternating mostly, each one or two sentences of spoken words only, without stage directions.
+- Only when the two clearly agree in these lines to meet again at a named place, today or tomorrow, add to the object "meet": {"place": "the exact place name", "time": "HH:MM", "minutes": how long they will wait, "day": "today" or "tomorrow"}; otherwise leave meet out.
+{{language}}
+Answer with one JSON object and nothing else:
+{"lines": [{"speaker": "{{first}}", "text": "..."}, {"speaker": "{{second}}", "text": "..."}], "summary": "One sentence on what they talked about."}

@@ -1,0 +1,6 @@
+{"triggers": [
+  {"script": "rest at camp", "event": "event",
+   "filter": {"type": "plugin.camp-rest.camp_made"},
+   "args": {"who": "{{actor.companion}}", "seat": "{{seat}}"},
+   "cooldown_minutes": 60}
+]}

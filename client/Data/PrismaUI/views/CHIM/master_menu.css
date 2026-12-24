@@ -1,0 +1,551 @@
+/* Connection panel shares the menu colours and remains scrollable at high scale. */
+#startup[hidden], #master-modal[hidden] { display: none !important; }
+#startup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(720px, 92vw);
+    max-height: 92vh;
+    overflow: auto;
+    background: var(--chim-surface-strong, #101216);
+    color: #f3ede0;
+    border: 1px solid #887a61;
+    box-shadow: 0 12px 60px #0009;
+    font-size: 16px;
+}
+#startup header, #startup .address-row { display: flex; align-items: center; gap: 12px; }
+#startup header { padding: 14px 28px; border-bottom: 1px solid #ffffff32; }
+#startup header img { width: 36px; height: 36px; }
+#startup h1 { font-size: 24px; letter-spacing: 3px; }
+#startup .connection-strip { padding: 14px; background: #ffffff08; border-left: 2px solid #a28d69; }
+#startup-health[data-state="compatible"], #startup-socket[data-state="connected"] { color: #a7d3a0; }
+#startup-health[data-state="offline"], #startup-health[data-state="mismatch"], #startup-socket[data-state="offline"] { color: #f0ab96; }
+#startup-build { margin-left: auto; color: #c4bba7; font-size: 14px; }
+#startup-body { padding: 22px 28px; }
+#startup h2 { font-size: 21px; margin-bottom: 10px; }
+#startup p { color: #c9c7be; font-size: 15px; line-height: 1.45; }
+#startup .connection-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: center; }
+#startup .connection-strip span, #startup label { display: block; font-size: 14px; color: #d6bf91; margin-bottom: 5px; }
+#startup strong { overflow-wrap: anywhere; }
+#startup-guide { margin: 14px 0 0; }
+#startup label { margin-top: 15px; }
+/* A status note above the settings, not a hint under the last field. */
+#startup #startup-notice { margin: 6px 0 20px; padding-bottom: 18px; border-bottom: 1px solid #ffffff32; color: #e3d6b8; }
+#startup input, #startup button { font: inherit; color: inherit; border: 1px solid #777; padding: 9px 12px; border-radius: 3px; }
+#startup input { flex: 1; min-width: 0; background: #08090c; }
+#startup button { background: #282b30; min-width: 124px; cursor: pointer; }
+#startup #startup-close { min-width: 34px; padding: 2px; font-size: 23px; }
+#startup button:disabled { opacity: .55; }
+#startup button:hover, #startup :focus { outline: 2px solid #ffda89; }
+@media (max-width: 620px) {
+    #startup .connection-strip { grid-template-columns: 1fr 1fr; }
+    #startup-body, #startup header { padding: 14px; }
+}
+
+/* Keep the primary choices and display switches in keyboard order. */
+#master-modal { width: min(clamp(640px, var(--chim-menu-width, 850px), 1120px), 94vw); }
+#hud-layout:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--chim-frame-dim, #ffffff32);
+}
+#hud-layout .group-title { margin: 0; padding: 0; border: 0; }
+/* The HUD Layout title is the fold's button: it reads as the heading, with a chevron that turns down when open. */
+#hud-layout-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+#hud-layout-toggle::after {
+    content: '';
+    width: 0.4em;
+    height: 0.4em;
+    border-right: 2px solid var(--chim-accent, #dfbe86);
+    border-bottom: 2px solid var(--chim-accent, #dfbe86);
+    transform: rotate(-45deg);
+}
+#hud-layout-toggle[aria-expanded="true"]::after { transform: translateY(-0.15em) rotate(45deg); }
+#hud-layout-toggle:hover { color: var(--chim-accent, #dfbe86); }
+#hud-layout-toggle:focus-visible { outline: none; border-color: var(--chim-focus, #ffffff); }
+#hud-layout-body:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+#hud-layout label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--chim-text, #e9e5dc); }
+/* Same themed select as Item NPC: theme colours, no browser arrow, an accent chevron in its own box. */
+#hud-layout select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: auto;
+    min-width: 11em;
+    padding: 6px 2.6rem 6px 8px;
+    color: var(--chim-text, #e9e5dc);
+    border: 1px solid var(--chim-frame, #acb0b6);
+    border-radius: 3px;
+    font: inherit;
+    cursor: pointer;
+    background-color: var(--chim-surface, rgba(7, 8, 10, 0.86));
+    background-image:
+        linear-gradient(45deg, transparent 48%, var(--chim-accent, #dfbe86) 50%, var(--chim-accent, #dfbe86) 72%, transparent 74%),
+        linear-gradient(-45deg, transparent 48%, var(--chim-accent, #dfbe86) 50%, var(--chim-accent, #dfbe86) 72%, transparent 74%),
+        linear-gradient(var(--chim-frame, #acb0b6), var(--chim-frame, #acb0b6));
+    background-position: right 1.125rem center, right .75rem center, right 2.25rem center;
+    background-size: .375rem .375rem, .375rem .375rem, 1px 55%;
+    background-repeat: no-repeat;
+}
+#hud-layout select:hover:enabled { border-color: var(--chim-accent, #dfbe86); }
+#hud-layout select:focus-visible { outline: 2px solid var(--chim-focus, #ffffff); outline-offset: 1px; }
+.prisma-panels-layout {
+    display: grid;
+    grid-template-columns: repeat(clamp(2, var(--chim-menu-columns, 3), 4), minmax(0, 1fr));
+    gap: clamp(6px, var(--chim-menu-gap, 10px), 18px);
+    width: 100%;
+}
+#master-modal .prisma-panels-layout .setting-btn {
+    display: flex;
+    align-items: center;
+    flex-direction: var(--chim-menu-stack, row);
+    justify-content: var(--chim-menu-align, flex-start);
+    gap: clamp(4px, var(--chim-icon-gap, 10px), 14px);
+    min-height: clamp(44px, var(--chim-menu-height, 54px), 96px);
+    padding: 8px 14px;
+    text-align: left;
+}
+.prisma-panels-layout .menu-glyph {
+    width: clamp(16px, var(--chim-icon-size, 21px), 32px);
+    height: clamp(16px, var(--chim-icon-size, 21px), 32px);
+    flex: none;
+}
+.prisma-panels-layout svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+@media (max-width: 840px) {
+    .prisma-panels-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 500px) {
+    .prisma-panels-layout { grid-template-columns: 1fr; }
+}
+
+.panel-state {
+    margin-left: var(--chim-state-margin, auto);
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #999;
+}
+
+.setting-btn[aria-pressed="true"] {
+    border-color: rgb(242, 124, 17);
+}
+
+.setting-btn[aria-pressed="true"] .panel-state {
+    color: rgb(242, 124, 17);
+}
+
+/*
+ * CHIM addition: the plugin version under the help line, small and quiet so the help stays the
+ * footer's main text. The line takes no room until the plugin has sent a version.
+ */
+#master-modal .menu-footer {
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-version {
+    font-size: 0.75em;
+    color: #777;
+    letter-spacing: 0.3px;
+}
+
+.menu-version:empty {
+    display: none;
+}
+
+/*
+ * NPC wheel: a full-screen ring of one NPC's actions, opened by a tap of the menu key while looking at
+ * them. The ring scales with the window height; master_menu.js places the slots and the lit sector.
+ * Colours come from the theme tokens, so a theme pack restyles it with the rest of CHIM.
+ */
+#npc-wheel[hidden] { display: none !important; }
+#npc-wheel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0.18) 20%, rgba(0, 0, 0, 0.72) 75%);
+    color: var(--chim-text, #e9e5dc);
+    font-family: var(--chim-font-body, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+    user-select: none;
+    animation: npc-wheel-in 0.14s ease-out;
+}
+@keyframes npc-wheel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.npc-wheel-ring {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(64vh, 86vw);
+    height: min(64vh, 86vw);
+    transform: translate(-50%, -50%);
+    animation: npc-wheel-grow 0.16s ease-out;
+}
+@keyframes npc-wheel-grow {
+    from { transform: translate(-50%, -50%) scale(0.92); }
+    to { transform: translate(-50%, -50%) scale(1); }
+}
+.npc-wheel-art {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.npc-wheel-band { fill: none; stroke: var(--chim-surface-strong, rgba(6, 7, 9, 0.95)); stroke-opacity: 0.85; stroke-width: 66; }
+.npc-wheel-edge { fill: none; stroke: var(--chim-frame, #acb0b6); stroke-opacity: 0.7; stroke-width: 1; }
+#npc-wheel-ticks line { stroke: var(--chim-frame, #acb0b6); stroke-opacity: 0.45; stroke-width: 1; }
+/* The game's UI renderer ignores fill-opacity, so the soft fill and the bright edge are two paths, each with
+   plain opacity: a full-strength fill would hide the selected slot's label, which has the same accent colour. */
+.npc-wheel-sector { fill: var(--chim-accent, #dfbe86); stroke: none; opacity: 0.18; }
+.npc-wheel-sector-edge { fill: none; stroke: var(--chim-accent, #dfbe86); stroke-width: 1.2; opacity: 0.9; }
+.npc-wheel-sector.is-disabled { fill: var(--chim-text-dim, #75746f); }
+.npc-wheel-sector-edge.is-disabled { stroke: var(--chim-text-dim, #75746f); }
+
+/* Each slot is centred on its point of the ring by master_menu.js. */
+#npc-wheel .npc-slot {
+    position: absolute;
+    width: 24%;
+    margin: 0;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    background: none;
+    border: 0;
+    color: var(--chim-text-muted, #a9a7a0);
+    font-family: var(--chim-font-display, 'Bahnschrift SemiCondensed', 'Segoe UI', sans-serif);
+    font-size: clamp(11px, 1.75vh, 22px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.1s, transform 0.1s;
+}
+/* Keep both lower captions inside their sectors, including the selected scale. */
+#npc-wheel .npc-slot[data-slot="npcBackgroundLife"] span,
+#npc-wheel .npc-slot[data-slot="npcDiary"] span {
+    display: block;
+    font-size: 0.92em;
+    letter-spacing: 0.08em;
+    line-height: 1.08;
+}
+#npc-wheel .npc-slot[data-slot="npcBackgroundLife"] span {
+    width: min-content;
+    margin: 0 auto;
+    white-space: normal;
+    transform: translateX(10%);
+}
+#npc-wheel .npc-slot[data-slot="npcDiary"] span { transform: translateX(-9%); }
+#npc-wheel .npc-slot[data-slot="npcDeactivate"] { margin-left: -1.2%; }
+#npc-wheel .npc-slot[data-other] { font-size: clamp(10px, 1.58vh, 20px); letter-spacing: 0.1em; }
+#npc-wheel .npc-slot svg {
+    display: block;
+    width: clamp(20px, 3.6vh, 42px);
+    height: clamp(20px, 3.6vh, 42px);
+    margin: 0 auto 0.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+#npc-wheel .npc-slot.is-selected {
+    color: var(--chim-accent, #dfbe86);
+    transform: translate(-50%, -50%) scale(1.08);
+    text-shadow: 0 0 10px currentColor;
+}
+#npc-wheel .npc-slot.is-selected svg { filter: drop-shadow(0 0 5px currentColor); }
+#npc-wheel .npc-slot[aria-disabled="true"] { color: var(--chim-text-dim, #75746f); cursor: default; }
+#npc-wheel .npc-slot[aria-disabled="true"].is-selected { color: var(--chim-text-muted, #a9a7a0); text-shadow: none; }
+#npc-wheel .npc-slot[aria-disabled="true"].is-selected svg { filter: none; }
+
+/* The card in the middle: portrait, name, what the game shows of them and CHIM's state. */
+.npc-wheel-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 58.5%;
+    height: 58.5%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--chim-surface-strong, rgba(6, 7, 9, 0.95));
+    border: 1px solid var(--chim-frame-bright, #d4d7db);
+    box-shadow: 0 0 0 0.5vh rgba(0, 0, 0, 0.45), inset 0 0 4vh rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 6%;
+    box-sizing: border-box;
+}
+.npc-wheel-portrait {
+    position: relative;
+    width: min(10.5vh, 14vw);
+    height: min(10.5vh, 14vw);
+    border-radius: min(24px, 14.286%);
+    overflow: hidden;
+    border: 1px solid var(--chim-frame, #acb0b6);
+    background: var(--chim-surface-raised, rgba(30, 32, 35, 0.88));
+    margin-bottom: 0.6vh;
+    flex: none;
+}
+.npc-wheel-portrait svg, .npc-wheel-portrait img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+.npc-wheel-portrait svg { fill: var(--chim-text-muted, #a9a7a0); opacity: 0.6; }
+.npc-wheel-portrait img { object-fit: cover; object-position: center 20%; }
+/* The wheel also displays saved portraits from before the renderer added the star field. */
+.npc-wheel-portrait:has(img[src*="/gallery/file/"]) { background: #111 url('navbarback.png') 88.57% center / auto 100% no-repeat; }
+.npc-wheel-portrait:has(img[src*="/gallery/file/"]) svg { visibility: hidden; }
+.npc-wheel-portrait img.saved-headshot { filter: url(#portrait-matte); }
+.npc-wheel-portrait img:not([src]) { visibility: hidden; }
+#npc-wheel-name {
+    margin: 0;
+    font-family: var(--chim-font-display, 'Bahnschrift SemiCondensed', 'Segoe UI', sans-serif);
+    font-size: clamp(15px, 2.6vh, 32px);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--chim-text-strong, #f6f2e9);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#npc-wheel-detail {
+    margin: 0.2vh 0 0;
+    font-size: clamp(10px, 1.4vh, 17px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--chim-text-muted, #a9a7a0);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#npc-wheel-chips { margin: 0.7vh 0 0; }
+#npc-wheel-chips span {
+    display: inline-block;
+    margin: 0 0.25em;
+    padding: 0.05em 0.5em;
+    font-size: clamp(9px, 1.2vh, 14px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    color: var(--chim-text-muted, #a9a7a0);
+}
+#npc-wheel-chips .is-good { color: var(--chim-enabled, #a6caa4); }
+#npc-wheel-chips .is-gold { color: var(--chim-accent, #dfbe86); }
+#npc-wheel .npc-wheel-refresh {
+    margin-top: 1.2vh;
+    padding: 0.25em 1em;
+    font: inherit;
+    font-size: clamp(10px, 1.3vh, 15px);
+    letter-spacing: 0.04em;
+    color: var(--chim-text-strong, #f6f2e9);
+    background: var(--chim-button-fill, rgba(30, 32, 36, 0.9));
+    border: 1px solid var(--chim-frame, rgba(150, 154, 160, 0.6));
+    cursor: pointer;
+}
+#npc-wheel .npc-wheel-refresh:hover, #npc-wheel .npc-wheel-refresh:focus { color: var(--chim-accent, #dfbe86); border-color: var(--chim-accent, #dfbe86); background: var(--chim-button-fill-hover, rgba(60, 64, 70, 0.94)); }
+
+/* The lit sector and the button colours show the choice, so the host's navigation box and the browser's focus
+   ring are not drawn inside the wheel. The ID outranks theme/default.css's [data-ml-focused] rule. */
+#npc-wheel [data-ml-focused], #npc-wheel button:focus, #npc-wheel button:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Separate backings keep the controls anchored when the caption wraps. */
+.npc-wheel-caption, .npc-wheel-hints {
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: max-content;
+    max-width: 94vw;
+    box-sizing: border-box;
+    margin: 0 auto;
+    text-align: center;
+    background: var(--chim-surface, rgba(7, 8, 10, 0.86));
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    border-radius: 3px;
+    backdrop-filter: blur(4px);
+}
+.npc-wheel-caption {
+    top: calc(44% + min(32vh, 43vw) + 1.5vh);
+    min-height: min(7.5vh, 90px);
+    line-height: 1.1;
+    padding: 0.8vh 16px;
+    overflow-wrap: anywhere;
+}
+#npc-wheel-title {
+    display: block;
+    font-family: var(--chim-font-display, 'Bahnschrift SemiCondensed', 'Segoe UI', sans-serif);
+    font-size: clamp(14px, 2.2vh, 26px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--chim-accent, #dfbe86);
+}
+#npc-wheel-help { max-width: 60em; margin: 0.4vh 0 0; font-size: clamp(13px, 1.8vh, 21px); color: var(--chim-text, #e9e5dc); }
+/* Leave the caption and the two rows of switches separate, even at the smallest menu scale. */
+#npc-wheel.has-switches .npc-wheel-ring { top: 37%; width: min(58vh, 86vw); height: min(58vh, 86vw); }
+#npc-wheel.has-switches .npc-wheel-caption { top: calc(37% + min(29vh, 43vw) + 1vh); }
+#npc-wheel.has-switches .npc-wheel-rule { display: none; }
+/* At 1280x720 with a 200% Menu Scale the page is 360px tall: a higher ring and a one-line caption keep the rows clear. */
+@media (max-height: 420px) {
+    #npc-wheel.has-switches .npc-wheel-ring { top: 34%; }
+    #npc-wheel.has-switches .npc-wheel-caption { top: calc(34% + min(29vh, 43vw) + 1vh); min-height: 0; }
+    #npc-wheel.has-switches #npc-wheel-title, #npc-wheel.has-switches #npc-wheel-help { display: inline; }
+    #npc-wheel.has-switches #npc-wheel-help { margin-left: .6em; }
+}
+#npc-switches:not([hidden]) {
+    position: absolute;
+    bottom: 9.6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(94vw, 1120px);
+    gap: 0.55vh;
+    text-align: center;
+}
+#npc-switches button {
+    min-width: 0;
+    padding: 0.45vh 0.3em;
+    overflow: hidden;
+    font: inherit;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: clamp(12px, 1.8vh, 22px);
+    color: var(--chim-text, #e9e5dc);
+    background: var(--chim-surface, rgba(7, 8, 10, .86));
+    border: 1px solid var(--chim-frame-dim, #626262);
+    border-radius: 3px;
+    cursor: pointer;
+}
+#npc-switches span, #npc-switches small {
+    display: block;
+    color: var(--chim-text-muted, #bdb9af);
+    font-size: clamp(11px, 1.55vh, 19px);
+}
+#npc-switches [aria-checked="true"] span { color: var(--chim-enabled, #a6caa4); }
+#npc-switches i {
+    margin-right: .3em;
+    font-family: 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+    font-style: normal;
+}
+#npc-switches span::before {
+    content: "";
+    display: inline-block;
+    width: 1.65em;
+    height: .85em;
+    margin-right: .45em;
+    vertical-align: -.06em;
+    border: 1px solid currentColor;
+    border-radius: 1em;
+    background: radial-gradient(circle at 26% 50%, currentColor .28em, transparent .32em);
+}
+#npc-switches [aria-checked="true"] span::before {
+    background: radial-gradient(circle at 74% 50%, currentColor .28em, transparent .32em);
+}
+#npc-switches button:disabled { opacity: .75; cursor: default; }
+#npc-switches button:enabled:hover, #npc-wheel #npc-switches button:focus,
+#npc-wheel #npc-switches button[data-ml-focused] {
+    border-color: var(--chim-accent, #dfbe86);
+    color: var(--chim-accent, #dfbe86);
+}
+#npc-switches small {
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    color: var(--chim-accent, #dfbe86);
+    text-shadow: 0 1px 3px #000;
+}
+.npc-wheel-rule {
+    position: absolute;
+    left: 50%;
+    bottom: 7.5vh;
+    width: min(60vw, 560px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: var(--chim-frame, #acb0b6);
+    opacity: 0.5;
+}
+.npc-wheel-hints {
+    bottom: calc(2vh - 1px);
+    padding: 0.6vh 0;
+    font-size: clamp(11px, 1.5vh, 18px);
+    letter-spacing: 0.06em;
+    color: var(--chim-text-muted, #a9a7a0);
+}
+.npc-wheel-hints > span, .npc-wheel-hints > button { margin: 0 1.1em; }
+.npc-wheel-hints kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    margin-right: 0.4em;
+    padding: 0 0.35em;
+    border: 1px solid var(--chim-text-dim, #75746f);
+    border-radius: 3px;
+    color: var(--chim-text, #e9e5dc);
+    font-family: inherit;
+    text-align: center;
+}
+#npc-wheel-menu {
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--chim-text, #e9e5dc);
+    background: var(--chim-surface-raised, rgba(30, 32, 35, 0.88));
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    padding: 0.2em 0.8em;
+    cursor: pointer;
+}
+#npc-wheel-menu:hover, #npc-wheel-menu:focus { border-color: var(--chim-accent, #dfbe86); color: var(--chim-accent, #dfbe86); outline: none; }
+
+/* Player and Settings sit as text buttons beside the close button, in the header's right column. */
+#master-modal .menu-header-actions { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 8px; }
+#master-modal .menu-gear {
+    --gear-size: clamp(26px, var(--chim-close-size, 28px), 36px);
+    width: var(--gear-size);
+    height: var(--gear-size);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--chim-text-strong, #f0ede6);
+    background: var(--chim-surface-raised, rgba(30, 32, 35, 0.88));
+    border: 1px solid var(--chim-frame, #777);
+    border-radius: 3px;
+    cursor: pointer;
+}
+#master-modal #player-button, #master-modal #settings-button { width: auto; padding: 0 10px; font: inherit; }
+#master-modal .menu-gear:hover, #master-modal .menu-gear:focus-visible { color: var(--chim-accent, #dfbe86); border-color: var(--chim-accent, #dfbe86); outline: none; }

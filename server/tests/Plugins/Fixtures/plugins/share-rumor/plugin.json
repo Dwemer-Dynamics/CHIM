@@ -1,0 +1,19 @@
+{
+  "id": "share-rumor",
+  "name": "Share Rumor",
+  "version": "1.0.0",
+  "description": "Example of a versioned server action. NPCs pass on a rumor to one named person.",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\ShareRumor\\ShareRumorPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\ShareRumor\\": "src/"
+    }
+  },
+  "hooks": [
+    "dialogue.context.sections"
+  ],
+  "actions": {
+    "PassRumor": {}
+  }
+}

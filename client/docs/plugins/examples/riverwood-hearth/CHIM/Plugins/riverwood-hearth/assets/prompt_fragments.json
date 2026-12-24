@@ -1,0 +1,4 @@
+{"fragments": [
+  {"id": "riverwood_life", "anchor": "world", "file": "assets/prompt/riverwood_life.md",
+   "when": {"allow_locations": ["Riverwood"]}}
+]}

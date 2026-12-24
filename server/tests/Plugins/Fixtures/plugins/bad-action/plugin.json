@@ -1,0 +1,19 @@
+{
+  "id": "bad-action",
+  "name": "Bad action",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\BadAction\\BadActionPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\BadAction\\": "src/"
+    }
+  },
+  "hooks": [
+    "dialogue.context.sections"
+  ],
+  "actions": {
+    "KeepMe": {},
+    "BreakMe": {}
+  }
+}

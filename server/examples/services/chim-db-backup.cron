@@ -1,0 +1,6 @@
+# Opt-in example: one scheduled database backup a day (install as /etc/cron.d/chim-db-backup).
+# Backups go to "database_backup_directory" in config/config.inc.php; only the newest "database_backup_keep_scheduled"
+# scheduled backups are kept. Manual backups made from Control Panel > Database are never deleted by this job.
+SHELL=/bin/sh
+PATH=/usr/bin:/bin
+47 3 * * * www-data cd /opt/chim && /usr/bin/timeout -k 5s 1800s /opt/chim-runtime/php-8.4.27/bin/php bin/db-backup.php --scheduled > /dev/null

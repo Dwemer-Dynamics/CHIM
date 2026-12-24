@@ -1,0 +1,1 @@
+{{npc}} has never talked with {{player}} before: this is their first conversation. Unless the sections above say they already know each other, {{npc}} treats {{player}} as a stranger: {{npc}} does not use {{player}}'s name until {{player}} gives it, and does not mention earlier talks with {{player}}. {{npc}} may still know of {{player}} from what {{npc}} has seen or heard.

@@ -1,0 +1,194 @@
+{#
+  Oghma Infinium: HerikaServer 47eaae92 ui/oghma_upload.php (and ui/oghma_reset.php for catalog sync), rendered in the
+  pilot shell. Donor order: compact page head (as on Descriptions), collapsible Batch Upload and Database Management cards, then the entries
+  section with the shared library toolbar (filters above Add New Entry and search), the article table and the Edit / Add New Oghma Entry modals.
+  CHIM keeps stock (supplied) articles immutable, and editing one writes a Manual entry beside it. Every row has a
+  Source, named as on every library page (library-source.js): Stock, Custom (uploaded) or Manual (typed here).
+  knowledge.js fills one list of stock articles and your entries from /api/v1/edit/oghma-library; the catalog-admin and
+  authored-admin views keep their own scripts (oghma-catalog.js, oghma-authored.js).
+#}
+{% extends 'library-page.twig' %}
+{% set oghma_title = knowledge_gameplay_page ? 'Dynamic Oghma' : (knowledge_dynamic_page ? 'World Oghma' : (knowledge_catalog_page ? 'Oghma Stock Catalog' : (knowledge_authored_page ? 'Custom & Manual Oghma Entries' : 'Oghma Infinium'))) %}
+{% set library_page_class = 'knowledge-page' ~ (knowledge_authored_page ? ' oghma-authored-page' : '') ~ (knowledge_dynamic_page ? ' oghma-dynamic-rules-page' : '') ~ (knowledge_gameplay_page ? ' oghma-gameplay-page' : '') %}
+{# The authored view's cards are the #import / #remove deep-link targets of the Oghma cards; oghma-authored.js binds #import > .batch-upload. #}
+{% set library_batch_id = knowledge_authored_page ? 'import' : null %}
+{% set library_manage_id = knowledge_authored_page ? 'remove' : null %}
+{% set library_manage_hook = knowledge_authored_page ? null : 'data-oghma-manage' %}
+{% set library_database_id = 'knowledge-content' %}
+{% block title %}{{ oghma_title }} · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/knowledge.css">{% endblock %}
+{% block content %}
+{% if knowledge_catalog_page %}
+<div class="herika-embed-main knowledge-page oghma-catalog-page" tabindex="-1" data-api-base="{{ api_base_path|e }}" data-ui-base="{{ ui_base_path|e }}">
+    {# Donor ui/oghma_reset.php: a narrow column of panels, reached from "Sync Stock Catalog". #}
+    <div class="wrap">
+        {% import 'components/ui.twig' as ui %}
+        {% set back %}<div class="chim-page-head-actions"><a class="action-button edit" href="{{ ui_base_path|e }}/configuration?tab=oghma">&larr; Back To Oghma Infinium</a></div>{% endset %}
+        {{ ui.page_head('Oghma Stock Catalog', 'Review and sync the stock catalog packaged with this install', {actions_html: back}) }}
+        <p data-catalog-uncertain class="panel error" role="alert" hidden></p>
+        <div class="panel">
+            <p data-catalog-notice role="status" aria-live="polite">Loading catalog status…</p>
+            <section data-catalog-status aria-label="Installed catalog status"></section>
+            <div class="actions"><button type="button" class="btn-secondary" data-catalog-refresh>Refresh Status</button></div>
+        </div>
+        <div class="panel danger">
+            <p>Sync installs the catalog that ships with CHIM in one step. <strong>Your Custom and Manual entries are always kept.</strong> If one of your own topics has the same name as a stock topic, the sync stops.</p>
+            <div class="actions">
+                <button type="button" class="btn-secondary" data-catalog-review disabled>Review Packaged Catalog</button>
+            </div>
+            <section data-catalog-preview aria-label="Stock catalog review"></section>
+        </div>
+    </div>
+</div>
+{% else %}{{ parent() }}{% endif %}
+{% endblock %}
+{# chim's reviewed transfer page has no toast; the donor did these transfers from the Batch Upload and Database Management cards in one POST. #}
+{% block library_toast %}{% if not knowledge_authored_page %}{{ parent() }}{% endif %}{% endblock %}
+{% block library_title %}{{ oghma_title }}{% endblock %}
+{% block library_intro %}{% if knowledge_gameplay_page %}What NPCs learn from play: who they've met, what they witnessed and the rumors that spread through the holds{% elseif knowledge_dynamic_page %}What has happened in this save's world, and the lore it adds: quest stages, deaths and Civil War holds append to existing articles{% elseif knowledge_authored_page %}Import, export, recover and remove your Custom and Manual entries. Every write is reviewed first; stock articles never change{% else %}Lore NPCs can draw on, from the stock catalog and your own entries{% endif %}{% endblock %}
+{% block library_head_actions %}{% if knowledge_authored_page %}
+        <div class="chim-page-head-actions"><a class="action-button edit" href="{{ ui_base_path|e }}/configuration?tab=oghma">&larr; Back To Oghma Infinium</a></div>{% endif %}{% endblock %}
+{% block library_notices %}{% if not knowledge_authored_page %}{% include 'oghma-tabs.twig' with {oghma_tab: knowledge_gameplay_page ? 'gameplay' : (knowledge_dynamic_page ? 'dynamic' : 'articles')} %}{% endif %}{% if knowledge_gameplay_page %}
+    <p data-gp-alert class="oghma-alert" role="alert" hidden></p>
+    {% endif %}{% if knowledge_dynamic_page %}
+    <p data-dyn-alert class="oghma-alert" role="alert" hidden></p>
+    {# World State panel (oghma-world-state.js): where the playthrough stands, from the same milestones these rules match. #}
+    <section class="oghma-ws" aria-labelledby="ws-title">
+        <div class="oghma-ws-head">
+            <h2 id="ws-title" class="oghma-ws-title">World State</h2>
+            <div class="oghma-ws-status" data-ws-status><span class="oghma-muted" role="status">Loading…</span></div>
+        </div>
+        <ul class="oghma-ws-holds" data-ws-holds aria-label="Civil War holds"></ul>
+        <details class="oghma-ws-events" data-ws-events hidden>
+            <summary data-ws-events-summary>World Events</summary>
+            <div data-ws-sections></div>
+        </details>
+    </section>
+    {% endif %}{% if knowledge_authored_page %}
+    <p data-authored-warning class="oghma-alert" role="alert" hidden></p>
+    <p data-authored-notice class="oghma-notice" role="status" aria-live="polite"></p>
+    {% endif %}{% endblock %}
+{% block library_batch %}{% if knowledge_dynamic_page %}
+            <label for="oghma-dynamic-file">Select a rules .json file to upload:</label>
+            <input type="file" id="oghma-dynamic-file" accept=".json,application/json" data-dyn-file>
+            <div class="button-group">
+                <button type="button" class="action-button upload-csv" data-dyn-preview disabled>Review Upload</button>
+                <button type="button" class="action-button upload-csv" data-dyn-import disabled>Store Upload</button>
+                <button type="button" class="action-button download-csv" data-dyn-export>Export Custom &amp; Manual Rules</button>
+            </div>
+            <p>Accepts an exported rules file, a <code>rules.json</code>, or a JSON list of rules, up to 500 rules and 1 MiB. It is reviewed first and stored all or none, and its rules show as <strong>Custom</strong>. Stock rules are never changed.</p>
+            <section data-dyn-import-report aria-live="polite"></section>
+            <details class="header-note">
+                <summary>Rule writing tips</summary>
+                <p>A rule names a quest stage (<code>plugin</code>, six-digit <code>form_id</code>, <code>editor_id</code>, <code>stage</code>) and appends to existing articles. Reusing a stock rule's <code>id</code> replaces it with yours. The Add Rule form writes rules for you (shown as <strong>Manual</strong>).</p>
+                <p>Appends only add: no <code>!</code> tags, and no <code>common</code> on the advanced level. Text says what the world knows once that stage is done.</p>
+                <p><code>requires</code> lists other stages that must also be reached, such as the side a player joined.</p>
+            </details>
+            {% elseif knowledge_authored_page %}
+            <label for="oghma-native-file">Select native .json file to upload:</label>
+            <input type="file" id="oghma-native-file" accept=".json,application/json" data-authored-file>
+            <div class="button-group">
+                <button type="button" class="action-button upload-csv" data-authored-import disabled>Review Import / Recovery</button>
+                <button type="button" class="action-button download-csv" data-authored-export>Export Complete Native JSON</button>
+            </div>
+            <p>Native import accepts chim-oghma-custom version 1 JSON, up to 5,000 rows and 16 MiB. Imported entries are listed as <strong>Custom</strong>. Differing saved rows are never overwritten.</p>
+            <details class="header-note" id="legacy">
+                <summary>Convert an older CHIM (Legacy) Oghma CSV or JSON file</summary>
+                <p>Review older CHIM (Legacy) JSON or named-column CSV without changing saved data. Compatible appended text and added knowledge tags can become native additions. Rewrites, unknown topics and metadata changes stay in a separate review file.</p>
+                <label for="oghma-legacy-format">File format:</label>
+                <select id="oghma-legacy-format" data-legacy-format><option value="json">Older CHIM (Legacy) JSON</option><option value="csv">Named-column CSV</option></select>
+                <label for="oghma-legacy-file">File to convert (up to 64 MiB):</label>
+                <input type="file" id="oghma-legacy-file" accept=".json,.csv,application/json,text/csv" data-legacy-file>
+                <div class="button-group"><button type="button" class="action-button upload-csv" data-legacy-convert disabled>Review Conversion</button></div>
+                <p>UTF-8 only, up to 20,000 rows. CSV needs all five topic/text/knowledge columns. Conversion does not import anything; keep your original file.</p>
+            </details>
+            {% else %}
+            <p class="oghma-upload-label">Upload your entries:</p>
+            <div class="button-group">
+                <a class="action-button upload-csv" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=authored-admin#import">Upload JSON</a>
+                <a class="action-button download-csv" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=authored-admin&amp;legacy=1#legacy">Convert Older CSV</a>
+            </div>
+            <p>Uploaded entries are listed as <strong>Custom</strong>, and entries you type here as <strong>Manual</strong>, beside the <strong>Stock</strong> catalog. Editing a stock topic adds your text after the stock article, which never changes.</p>
+            <details class="header-note">
+                <summary>Article editing tips</summary>
+                <p>Use lowercase topic titles with underscores instead of spaces &mdash; "Fishy Stick" becomes <code>fishy_stick</code>.</p>
+                <p><code>common</code> marks an article as public basic knowledge. Use it only on articles, not NPC tags. An empty basic class is also unrestricted.</p>
+            </details>
+            {% endif %}{% endblock %}
+{% block library_manage %}{% if knowledge_dynamic_page %}
+            <p>Rule set: <b data-dyn-version>checking…</b></p>
+            <p data-dyn-counts>Counting rules…</p>
+            <div class="button-group">
+                <button type="button" class="action-button" data-dyn-fact>Add A Fact To This Save</button>
+                <a class="action-button" href="{{ ui_base_path|e }}/?section=control&amp;tab=oghmadynamic">Playthrough Oghma</a>
+            </div>
+            <p>A fact you add here belongs to the active save only, at its current game time. Loading an earlier save removes what NPCs learned in play after that point but keeps facts you added by hand. Hide one on Playthrough Oghma.</p>
+            {% elseif knowledge_authored_page %}
+            <form data-authored-one>
+                <label for="oghma-remove-topic">Exact topic of your entry:</label>
+                <input type="text" id="oghma-remove-topic" name="topic" maxlength="256" placeholder="topic_with_underscores" required>
+                <div class="button-group"><button type="submit" class="btn-danger">Review Single Removal</button></div>
+            </form>
+            <div class="button-group">
+                <button type="button" class="btn-danger" data-authored-all>Delete All Custom &amp; Manual Entries</button>
+                <button type="button" class="btn-cancel" data-authored-cancel>Clear / Cancel Review</button>
+            </div>
+            <p>Removal is permanent: you review the rows and confirm. Downloading a backup first is optional. Stock articles stay available.</p>
+            {% else %}
+            <p data-oghma-catalog-line>Stock catalog: <b data-oghma-catalog-version>checking…</b></p>
+            <p>Your Custom and Manual entries are stored separately and are never changed by a catalog sync.</p>
+            <div class="button-group">
+                {# Red marks the permanent removal; the catalog sync never changes your entries, so it stays neutral. #}
+                <a class="action-button" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=catalog-admin">Sync Stock Catalog</a>
+                <a class="btn-danger" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=authored-admin&amp;review=all#remove">Delete All Custom &amp; Manual Entries</a>
+            </div>
+            <p class="oghma-custom-link">Show only: <a href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;source=custom#entries">Custom entries</a> · <a href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;source=manual#entries">Manual entries</a></p>
+            {% endif %}{% endblock %}
+{# Dynamic Oghma, laid out like its sibling tabs: a summary strip (oghma-gameplay.js), the How It Works and
+   Settings disclosure cards, then the entries table with the library toolbar. #}
+{% block library_cards %}{% if knowledge_gameplay_page %}
+    <section class="oghma-gp-summary" data-gp-summary aria-label="Dynamic Oghma summary"><p role="status">Loading…</p></section>
+    <div class="content-grid chim-library-cards oghma-gp-cards">
+        <section class="content-section chim-library-card" aria-labelledby="gp-how-title">
+            <details class="batch-upload">
+            <summary><h2 id="gp-how-title">How It Works</h2></summary>
+            <ul class="oghma-gp-how">
+                <li><strong>Who knows whom.</strong> Named NPCs who talk to each other or travel in your party learn each other's names: first the basic level of each other's article, then the advanced level after a few game days.</li>
+                <li><strong>Facts.</strong> Deaths and witnessed crimes are written into the articles of the people and places involved. Only the NPCs who saw it know at first.</li>
+                <li><strong>Lore, books and places.</strong> Hearing a place or lore named, or a book read aloud while they travel with you, teaches NPCs about it. Followers joining or leaving you, and (when turned on) places you find, are written into articles too.</li>
+                <li><strong>Background Life.</strong> Off-screen fights and letters between named NPCs count as meeting, and fights are written into the fighters' articles.</li>
+                <li><strong>Rumors.</strong> Deaths, crimes, fights and party changes get a severity from who was involved, deaths, witnesses and place. Minor news stays with the witnesses for 2 days; notable news reaches the hold and the person's factions for a week; major news the neighbouring holds for a month; legendary news all of Skyrim for three months. A repeat renews a live rumor. NPCs bring up recent rumors on their own.</li>
+                <li><strong>Rumor judge.</strong> The Decisions model checks each new rumor: whether people would pass it on, and how big it is. Witnesses know at once; the rumor spreads after the verdict. Without a Decisions model, rumors spread by their severity.</li>
+                <li><strong>Rumors by hand.</strong> Add Rumor writes a rumor heard at once in one hold, or everywhere, for the game days you choose.</li>
+            </ul>
+            <p class="oghma-muted">Loading an earlier save removes everything learned in play after it. Facts and rumors you added by hand stay. Suppressing an entry takes it out of NPC prompts; it is never edited.</p>
+            </details>
+        </section>
+        <section class="content-section chim-library-card" aria-labelledby="gp-rumor-title">
+            <details class="batch-upload">
+            <summary><h2 id="gp-rumor-title">Add Rumor</h2></summary>
+            <div data-gp-rumor><p role="status">Loading…</p></div>
+            </details>
+        </section>
+        <section class="content-section chim-library-card" aria-labelledby="gp-settings-title">
+            <details class="batch-upload">
+            <summary><h2 id="gp-settings-title">Settings</h2></summary>
+            <div data-gp-settings><p role="status">Loading settings…</p></div>
+            </details>
+        </section>
+    </div>
+    {% else %}{{ parent() }}{% endif %}{% endblock %}
+{# knowledge.js renders the entries heading (the shared .chim-library-database-title, #entries), toolbar and table here. #}
+{% block library_database %}{% if knowledge_authored_page %}
+    <section data-authored-review aria-label="Custom and Manual entry transfer review"></section>
+    {% else %}{{ parent() }}{% endif %}{% endblock %}
+{# Dynamic Oghma's two lists share this section: Learned (who knows whom and facts) and Rumors (one line per happening). #}
+{% block library_database_heading %}{% if knowledge_gameplay_page %}<div class="oghma-gp-list-head">
+        <h2 id="entries" class="chim-library-database-title" tabindex="-1">{% if knowledge_rumors_list %}Rumors{% else %}Learned This Save{% endif %}</h2>
+        <nav class="oghma-gp-list-switch" aria-label="Dynamic Oghma lists">
+            <a class="alphabet-button" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=gameplay#entries"{% if not knowledge_rumors_list %} aria-current="page"{% endif %}>Learned</a>
+            <a class="alphabet-button" href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=gameplay&amp;list=rumors#entries"{% if knowledge_rumors_list %} aria-current="page"{% endif %}>Rumors</a>
+        </nav>
+    </div>{% endif %}{% endblock %}
+{% block library_database_body %}{% if knowledge_gameplay_page %}<div data-gp-rows{% if knowledge_rumors_list %} data-gp-list="rumors"{% endif %}><p role="status">{{ knowledge_rumors_list ? 'Loading rumors…' : 'Loading gameplay knowledge…' }}</p></div>{% else %}<p role="status">{{ knowledge_dynamic_page ? 'Loading rules…' : 'Loading knowledge…' }}</p>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/library-source.js"></script><script src="{{ ui_base_path|e }}/assets/library-list.js"></script>{% if knowledge_dynamic_page %}<script src="{{ ui_base_path|e }}/assets/oghma-world-state.js"></script>{% endif %}<script src="{{ ui_base_path|e }}/assets/{{ knowledge_gameplay_page ? 'oghma-gameplay.js' : (knowledge_dynamic_page ? 'oghma-dynamic-rules.js' : (knowledge_catalog_page ? 'oghma-catalog.js' : (knowledge_authored_page ? 'oghma-authored.js' : 'knowledge.js'))) }}"></script>{% endblock %}

@@ -1,0 +1,68 @@
+{# Player (tab=player) renders in the HerikaServer pilot shell; every other route keeps shell.twig. #}
+{% extends player_page ? 'herika-shell.twig' : 'shell.twig' %}
+{% block title %}{% if player_page %}Player · CHIM{% elseif config_tab == 'npc' %}CHIM NPCs · CHIM{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block styles %}
+{% if player_page %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings-controls.css">{% endif %}
+
+{% if player_page %}{# shell.twig primitives app.js renders on Player and on any #entity/ hash; chim-shell.css is left out: its body, navbar and .content rules belong to the other shell. #}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/app.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/voice-preview.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/npc-cards.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/player.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/player-diary.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/active-quests.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/player-books.css">{% endif %}
+{% endblock %}
+{% block content %}
+{% include 'components/portrait-matte.twig' %}
+{% if player_page %}
+{# Stands in for the donor player_management.php <main>: herika-shell.twig already owns <main> and #main-content.
+   The wrapper stays neutral because a #entity/ hash (Browse all playthroughs, All records) shows the generic browser here;
+   app.js marks #page-content.player-page only while the Player view is shown. #}
+<div class="shell herika-embed-main" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}" data-player-name="{{ player_name|default('')|e }}">
+    <div id="notifications" aria-live="polite"></div>
+    <section id="page-content" aria-live="polite"><p class="muted" data-loading-placeholder>{{ loading_label|default('Loading…') }}</p></section>
+    <dialog id="npc-editor-dialog" class="npc-editor-dialog" aria-label="NPC editor">
+        <div class="npc-editor-dialog-bar"><div data-npc-dialog-notifications aria-live="polite"></div><button type="button" class="secondary" data-npc-dialog-close>Close</button></div>
+        <section data-npc-dialog-host aria-live="polite"></section>
+    </dialog>
+</div>
+{% else %}
+<div class="shell" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}">
+    <main id="main-content" class="content" tabindex="-1">
+        {# Generic and NPC routes: app.js fills #page-content. #}
+        {# Player renders in the branch above. #}
+        <div id="notifications" aria-live="polite"></div>
+        <section id="page-content" aria-live="polite"><p class="muted" data-loading-placeholder>{{ loading_label|default('Loading…') }}</p></section>
+    </main>
+    {# Desktop NPC editor opened from a card over the same list; app.js fills it. Direct links keep the full page. #}
+    <dialog id="npc-editor-dialog" class="npc-editor-dialog" aria-label="NPC editor">
+        <div class="npc-editor-dialog-bar"><div data-npc-dialog-notifications aria-live="polite"></div><button type="button" class="secondary" data-npc-dialog-close>Close</button></div>
+        <section data-npc-dialog-host aria-live="polite"></section>
+    </dialog>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if player_page %}<script src="{{ ui_base_path|e }}/assets/settings-controls.js"></script>
+<script src="{{ ui_base_path|e }}/assets/settings-transfer.js"></script>{% endif %}
+
+<script src="{{ ui_base_path|e }}/assets/voice-preview.js"></script>
+<script src="{{ ui_base_path|e }}/assets/npc-favorites.js"></script>
+<script src="{{ ui_base_path|e }}/assets/npc-bulk.js"></script>
+{% set nd = npc_diary|default({}) %}
+<script src="{{ ui_base_path|e }}/assets/location-picker.js"></script>
+<script src="{{ ui_base_path|e }}/assets/npc-editor.js" data-diary-state="{{ nd.state|default('remote')|e }}"{% if nd.state|default('') == 'local-active' %} data-diary-playthrough-id="{{ nd.playthrough_id|e }}" data-diary-session-id="{{ nd.session_id|e }}"{% endif %} data-plugin-npc-tabs="{{ plugin_npc_tabs|default([])|json_encode|e('html_attr') }}"></script>
+<script src="{{ ui_base_path|e }}/assets/npc-goals.js"></script>
+{# Schedules names saves with window.SaveLabel; herika-shell.twig already loads it on player pages. #}
+{% if not player_page %}<script src="{{ ui_base_path|e }}/assets/save-label.js"></script>{% endif %}
+<script src="{{ ui_base_path|e }}/assets/npc-plans.js"></script>
+<script src="{{ ui_base_path|e }}/assets/npc-oghma-map.js"></script>
+{% if player_page %}{# Player diary: the playthrough and load session are present only for an active game (ui/public/index.php). #}
+{% set pd = player_diary|default({}) %}
+<script src="{{ ui_base_path|e }}/assets/active-quests.js"></script>
+<script src="{{ ui_base_path|e }}/assets/player-books.js"></script>
+<script src="{{ ui_base_path|e }}/assets/player-diary.js" data-state="{{ pd.state|default('remote')|e }}"{% if pd.state|default('') == 'local-active' %} data-playthrough-id="{{ pd.playthrough_id|e }}" data-session-id="{{ pd.session_id|e }}"{% endif %}></script>
+{% endif %}
+<script src="{{ ui_base_path|e }}/assets/app.js"></script>
+{% endblock %}

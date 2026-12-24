@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- Background Life: the roster of the loaded game with Run now, a map of where each NPC is, and each
+     NPC's History. The native view supplies every value; this page never calls the server. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Background Life</title>
+    <link rel="stylesheet" href="background_life.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+</head>
+<body>
+    <main id="bgl-panel" role="dialog" aria-modal="true" aria-labelledby="bgl-title">
+        <header class="panel-header">
+            <h2 id="bgl-title" class="panel-title">Background Life</h2>
+            <div class="bgl-tabs" role="tablist" aria-label="Background Life Sections">
+                <button type="button" class="bgl-tab" role="tab" id="bgl-tab-roster" aria-controls="bgl-roster" aria-selected="true" data-tab="roster">Roster</button>
+                <button type="button" class="bgl-tab" role="tab" id="bgl-tab-map" aria-controls="bgl-map" aria-selected="false" tabindex="-1" data-tab="map">Map</button>
+                <button type="button" class="bgl-tab" role="tab" id="bgl-tab-history" aria-controls="bgl-history" aria-selected="false" tabindex="-1" data-tab="history">History</button>
+            </div>
+            <div class="panel-controls">
+                <button id="bgl-refresh" class="btn-text" type="button" title="Read the roster and positions again"><span aria-hidden="true">&#8635;</span> Refresh</button>
+                <button id="bgl-server" class="btn-text" type="button" title="Close this page and open the server's Background Life page">Open On Server</button>
+                <button id="bgl-close" class="btn-close" type="button" title="Close (Esc)" aria-label="Close Background Life">&times;</button>
+            </div>
+        </header>
+        <div class="bgl-bar">
+            <p id="bgl-target" class="bgl-target"></p>
+            <button id="bgl-enrol" class="btn-action" type="button" hidden>Enrol</button>
+            <p id="bgl-status" class="bgl-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="panel-body">
+            <section id="bgl-roster" class="bgl-section" role="tabpanel" aria-labelledby="bgl-tab-roster">
+                <div class="bgl-table-wrap" tabindex="0" aria-label="Background Life Roster">
+                    <table class="bgl-roster">
+                        <thead>
+                            <tr>
+                                <th scope="col">NPC</th>
+                                <th scope="col">Routine</th>
+                                <th scope="col">State</th>
+                                <th scope="col">Last Seen</th>
+                                <th scope="col">Last Run</th>
+                                <th scope="col"><span class="bgl-sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="bgl-rows"></tbody>
+                    </table>
+                </div>
+                <p id="bgl-truncated" class="bgl-note" hidden>Showing the first 200 NPCs. Press Open On Server for all.</p>
+                <p id="bgl-empty" class="bgl-note" hidden>No NPCs yet. Look at an NPC, then press Enrol.</p>
+            </section>
+            <section id="bgl-map" class="bgl-section" role="tabpanel" aria-labelledby="bgl-tab-map" hidden>
+                <p class="bgl-placeholder">The map could not load. Check the Roster tab.</p>
+            </section>
+            <section id="bgl-history" class="bgl-section" role="tabpanel" aria-labelledby="bgl-tab-history" hidden>
+                <div class="bgl-history-bar">
+                    <label for="bgl-history-npc">NPC</label>
+                    <select id="bgl-history-npc"></select>
+                    <p id="bgl-history-count" class="bgl-history-count" aria-hidden="true"></p>
+                </div>
+                <div id="bgl-history-scroll" class="bgl-history-scroll" tabindex="0" aria-label="History Entries">
+                    <ol id="bgl-history-list" class="bgl-history-list"></ol>
+                    <p id="bgl-history-state" class="bgl-history-state" hidden></p>
+                    <div class="bgl-history-more">
+                        <button id="bgl-history-more" class="btn-action" type="button" hidden>Load More</button>
+                    </div>
+                </div>
+            </section>
+            <div id="bgl-loading" class="bgl-state" role="status" hidden><span class="loading-spinner"></span><span>Loading...</span></div>
+            <div id="bgl-message" class="bgl-state" role="status" hidden>
+                <p id="bgl-message-text"></p>
+                <button id="bgl-retry" class="btn-action" type="button">Retry</button>
+            </div>
+        </div>
+    </main>
+    <script src="place_icons.js"></script>
+    <script src="bgl_map.js"></script>
+    <script src="portraits.js"></script>
+    <script src="background_life.js"></script>
+    <script src="dropdown.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>

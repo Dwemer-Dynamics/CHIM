@@ -1,0 +1,2 @@
+Use ONLY this JSON object to give your answer. Do not send any characters outside of this JSON structure:
+{"character":"{{npc}}","listener":"exact name of who {{npc}} is talking to","emotion":"one emotion word, for example neutral","emotion_intensity":"weak, medium or strong","lang":"language code of the message, for example en","message":"what {{npc}} says aloud"}

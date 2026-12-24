@@ -1,0 +1,55 @@
+{#
+  Factions: every faction the game reported, by NPC registration or by the MCM's Send All Factions, with how many NPCs belong to it, who may hear of it
+  and the name and description prompts use. factions.js reads and writes /api/v1/edit/factions. The page has no donor:
+  HerikaServer kept faction names in its description tables and profile import rules.
+#}
+{% extends 'herika-shell.twig' %}
+{% import 'components/ui.twig' as ui %}
+{% block title %}Factions · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/factions.css">{% endblock %}
+{% block content %}
+<div class="herika-embed-main factions-page" tabindex="-1" data-page="factions" data-api-base="{{ api_base_path|e }}/factions" data-ui-base="{{ ui_base_path|e }}">
+    {{ ui.page_head('Factions', 'Which memberships NPCs know about, and who else may hear of them') }}
+    <p class="factions-lead"><strong>Public</strong> factions are told to the member and NPCs nearby, <strong>Secret</strong> ones only to the member, <strong>Hidden</strong> ones to nobody.</p>
+    <form class="factions-filters" role="search" data-faction-filters>
+        <label class="factions-search"><span>Search</span><input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Name, plugin or Form ID"></label>
+        <label><span>Plugin</span><select name="plugin"><option value="">Any plugin</option></select></label>
+        <label title="Until you choose, CHIM hides factions without a name and keeps covert groups secret. Profile rules can match any faction, whatever its visibility. NPCs nearby hear of public factions only while the nearby actor factions context setting is on."><span>Visibility</span><select name="visibility"><option value="">Any</option><option value="public">Public</option><option value="secret">Secret</option><option value="hidden">Hidden</option></select></label>
+        <label><span>Chosen By</span><select name="source"><option value="">Anyone</option><option value="user">You</option><option value="shipped">CHIM list</option><option value="automatic">Automatic rules</option></select></label>
+        <label><span>NPCs</span><select name="used"><option value="">Any</option><option value="yes">With NPCs</option><option value="no">Without NPCs</option></select></label>
+        <label><span>Order</span><select name="order"><option value="name">Name</option><option value="members">Most members</option></select></label>
+        <div class="factions-filter-buttons"><button type="submit" class="btn-secondary">Search</button><button type="button" class="btn-secondary" data-faction-clear>Clear</button></div>
+    </form>
+    <div class="factions-bulk">
+        <label><span>Set Every Faction Found To</span><select data-faction-bulk-value><option value="hidden">Hidden</option><option value="secret">Secret</option><option value="public">Public</option><option value="">Default</option></select></label>
+        <button type="button" class="btn-save" data-faction-bulk disabled>Apply To All Found</button>
+    </div>
+    <p class="factions-status" data-faction-status role="status" tabindex="-1">Loading factions…</p>
+    <div class="factions-table" tabindex="0" role="region" aria-label="Factions">
+        <table>
+            <thead><tr><th scope="col">Faction</th><th scope="col">Record</th><th scope="col">NPCs</th><th scope="col">Visibility</th><th scope="col"><span class="factions-sr">Edit</span></th></tr></thead>
+            <tbody data-faction-list></tbody>
+        </table>
+    </div>
+    <nav class="factions-pages" aria-label="Faction pages">
+        <button type="button" data-faction-prev disabled>Previous</button>
+        <span data-faction-range></span>
+        <button type="button" data-faction-next disabled>Next</button>
+    </nav>
+    <dialog class="factions-dialog" data-faction-dialog aria-labelledby="faction-dialog-title">
+        <form data-faction-form>
+            <div class="chim-dialog-head"><h2 id="faction-dialog-title" data-faction-title></h2><button type="button" class="chim-dialog-close" aria-label="Close" data-faction-x>&times;</button></div>
+            <p class="factions-muted" data-faction-record></p>
+            <label for="faction-name">Name in prompts</label>
+            <input id="faction-name" name="name" type="text" maxlength="128" autocomplete="off">
+            <small>Leave empty to use the default name. A faction without any name stays hidden.</small>
+            <label for="faction-description">Description</label>
+            <textarea id="faction-description" name="description" rows="4" maxlength="480"></textarea>
+            <small>One line told with the name. Leave empty to use the default, if CHIM ships one.</small>
+            <p data-faction-form-status role="status"></p>
+            <div class="factions-dialog-buttons chim-dialog-foot"><button type="button" data-faction-close>Cancel</button><button type="submit" class="btn-save">Save</button></div>
+        </form>
+    </dialog>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/factions.js"></script>{% endblock %}

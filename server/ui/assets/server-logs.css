@@ -1,0 +1,225 @@
+/* Server Logs (chim-only): one log viewer. A sticky toolbar (source, time, search, live; level chips and view toggles),
+   then one scrolling list of monospace rows with a level-coloured edge. Flat, compact and in the Control Panel colours.
+   The shared theme styles every <button> with !important, so the viewer's buttons restate their look the same way. */
+.control-page[data-control-tab="srvlogs"] .control-card { overflow:visible; }
+.slv { --slv-bg:#171717; --slv-line:#2b2b2b; --slv-muted:#9ca3af; --slv-accent:#f27c11;
+    --slv-error:#d04545; --slv-warn:#d69726; --slv-info:#4677a4; --slv-debug:#6f7a6f;
+    display:flex; flex-direction:column; gap:8px; min-width:0; }
+
+/* Toolbar */
+.slv-bar { position:sticky; top:0; z-index:5; display:grid; gap:6px; margin:0 -4px; padding:8px 4px; background:#262626; border-bottom:1px solid #3a3a3a; }
+.slv-bar-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 10px; min-width:0; }
+.slv-bar-row-2 { align-items:center; }
+.slv-field { display:flex; flex-direction:column; gap:2px; min-width:0; margin:0; color:#d69726; font-size:11px; font-weight:700; }
+.slv-field > span { line-height:1.2; }
+.slv-field select, .slv-field input { min-height:var(--chim-control-sm, 32px); margin:0; padding:5px 8px; border:1px solid #4a4a4a; border-radius:6px; background:#141414; color:#f0f0f0; font-size:12px; font-weight:400; }
+.slv-field input[aria-invalid="true"] { border-color:#ab3a3a; box-shadow:0 0 0 1px #ab3a3a; }
+.slv-field input.mono, .slv-field input[name="component"] { font-family:Consolas,"Courier New",monospace; }
+.slv-source select { max-width:min(100%, 22rem); }
+.slv-search { display:flex; flex:1 1 16rem; min-width:0; margin:0; }
+.slv-grow { flex:1 1 auto; }
+.slv-actions, .slv-toggles, .slv-jump, .slv-out { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.slv-actions { margin-left:auto; }
+.control-page .slv .slv-btn { display:inline-flex !important; align-items:center; gap:6px; min-width:0 !important; min-height:var(--chim-control-sm, 32px) !important; margin:0 !important;
+    padding:4px 10px !important; border:1px solid var(--chim-btn-border) !important; border-radius:var(--chim-btn-radius) !important; background:var(--chim-btn-bg) !important; color:var(--chim-btn-text) !important;
+    font-family:inherit !important; font-size:var(--chim-btn-font-size-sm) !important; font-weight:var(--chim-btn-font-weight) !important; line-height:1.15 !important; text-decoration:none !important;
+    text-transform:none !important; letter-spacing:normal !important; box-shadow:none !important; cursor:pointer; white-space:nowrap; }
+/* The theme's !important display would otherwise show hidden buttons (Load older, Try again, Stop). */
+.control-page .slv [hidden] { display:none !important; }
+.control-page .slv .slv-btn:hover { background:var(--chim-btn-bg-hover) !important; }
+.control-page .slv .slv-btn:focus-visible { outline:2px solid var(--chim-btn-focus) !important; outline-offset:2px; }
+.control-page .slv .slv-btn:disabled { opacity:.5; cursor:not-allowed; }
+.control-page .slv .slv-toggle[aria-pressed="true"] { border-color:var(--chim-btn-selected-border) !important; background:var(--chim-btn-selected-bg) !important; color:var(--chim-btn-selected-text) !important; }
+.slv-live-dot { width:8px; height:8px; border-radius:50%; background:#777; }
+.control-page .slv .slv-live.is-live { border-color:#3f8f4f !important; background:rgba(63,143,79,.22) !important; color:#c9f2d0 !important; }
+.slv-live.is-live .slv-live-dot { background:#5fd37a; animation:slv-pulse 1.4s ease-in-out infinite; }
+@keyframes slv-pulse { 50% { opacity:.35; } }
+@media (prefers-reduced-motion: reduce) { .slv-live.is-live .slv-live-dot { animation:none; } }
+
+/* Level chips: on = filled, off = outlined and dim. The count is of the rows loaded. */
+.slv-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.control-page .slv .slv-chip { display:inline-flex !important; align-items:center; gap:6px; min-width:0 !important; min-height:28px !important; margin:0 !important; padding:3px 10px !important;
+    border:1px solid #555 !important; border-radius:999px !important; background:transparent !important; color:#9a9a9a !important; font-family:inherit !important;
+    font-size:12px !important; font-weight:600 !important; line-height:1.2 !important; box-shadow:none !important; text-transform:none !important; cursor:pointer; }
+.slv-chip-dot { width:8px; height:8px; border-radius:50%; background:currentColor; opacity:.6; }
+.slv-chip-count { min-width:1.2em; color:inherit; font-weight:400; opacity:.85; font-variant-numeric:tabular-nums; }
+.slv-chip-count:empty { display:none; }
+.control-page .slv .slv-chip.lvl-error[aria-pressed="true"] { border-color:rgba(208,69,69,.65) !important; background:rgba(171,58,58,.22) !important; color:#ffb0b0 !important; }
+.control-page .slv .slv-chip.lvl-warn[aria-pressed="true"] { border-color:rgba(214,151,38,.65) !important; background:rgba(214,151,38,.18) !important; color:#ffd58a !important; }
+.control-page .slv .slv-chip.lvl-info[aria-pressed="true"] { border-color:rgba(70,119,164,.75) !important; background:rgba(70,119,164,.2) !important; color:#b5d6f5 !important; }
+.control-page .slv .slv-chip.lvl-debug[aria-pressed="true"] { border-color:rgba(140,140,140,.6) !important; background:rgba(140,140,140,.15) !important; color:#d0d0d0 !important; }
+.control-page .slv .slv-chip:focus-visible { outline:2px solid var(--slv-accent) !important; outline-offset:1px; }
+
+/* More filters */
+.slv-more > summary { width:max-content; color:var(--slv-muted); font-size:12px; cursor:pointer; }
+.slv-more-body { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 10px; padding-top:6px; }
+.slv-help { margin:0; color:var(--slv-muted); font-size:11px; flex-basis:100%; }
+.slv-help:not(.error) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.slv-help.error { color:#ffb0b0; }
+
+/* Heading lines */
+.slv-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; min-width:0; }
+.slv-note, .slv-status { margin:0; color:var(--slv-muted); font-size:12px; overflow-wrap:anywhere; }
+.slv-status:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.slv-file { color:#e5c48f; }
+.slv-trace { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:6px 10px; border:1px solid rgba(242,124,17,.4); border-radius:6px; background:rgba(242,124,17,.08); color:#f5b27a; font-size:12px; }
+.slv-trace code { color:#ffd2a8; font-family:Consolas,"Courier New",monospace; }
+.slv-trace[hidden], .slv-failure[hidden], .slv-empty[hidden], .slv-new[hidden] { display:none !important; }
+.slv-failure { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.slv-failure p { margin:0; }
+
+/* The list */
+.slv-view { position:relative; }
+.slv-scroll { height:min(68dvh, 720px); min-height:260px; overflow:auto; overscroll-behavior:contain; background:var(--slv-bg); border:1px solid #444; border-radius:6px; }
+.slv-scroll:focus-visible { outline:2px solid var(--slv-accent); outline-offset:-2px; }
+.slv-lines { margin:0; padding:0; list-style:none; font:12px/1.45 Consolas,"Courier New",monospace; color:#dcdcdc; }
+.slv-row { position:relative; display:grid; grid-template-columns:max-content 3.2em minmax(5em, max-content) minmax(0, 1fr) auto; align-items:baseline; gap:0 10px;
+    padding:2px 8px 2px 10px; border-bottom:1px solid var(--slv-line); border-left:3px solid transparent; }
+.slv-row:hover { background:rgba(255,255,255,.035); }
+.slv-row.lvl-error { border-left-color:var(--slv-error); background:rgba(171,58,58,.08); }
+.slv-row.lvl-warn { border-left-color:var(--slv-warn); }
+.slv-row.lvl-info { border-left-color:var(--slv-info); }
+.slv-row.lvl-debug { border-left-color:var(--slv-debug); color:#b8b8b8; }
+.slv-row.is-fresh { animation:slv-fresh 2.5s ease-out; }
+@keyframes slv-fresh { from { background:rgba(242,124,17,.22); } }
+@media (prefers-reduced-motion: reduce) { .slv-row.is-fresh { animation:none; box-shadow:inset 3px 0 0 var(--slv-accent); } }
+.slv-row.is-target { outline:2px solid var(--slv-accent); outline-offset:-2px; }
+.slv-row:focus { outline:2px solid var(--slv-accent); outline-offset:-2px; }
+.slv-time { color:var(--slv-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.slv-lvl { font-weight:700; }
+.lvl-error .slv-lvl { color:#ff8a8a; }
+.lvl-warn .slv-lvl { color:#ffcf73; }
+.lvl-info .slv-lvl { color:#8fc1ee; }
+.lvl-debug .slv-lvl { color:#9aa59a; }
+.slv-comp { color:#e5c48f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:14em; }
+.slv-body { min-width:0; }
+.slv-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.slv-lines.is-nowrap .slv-text { white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+.slv-event { color:#c9a8ff; }
+.slv-reason { color:#ffb0b0; }
+.slv-msg { color:inherit; }
+.slv-rep { display:inline-block; margin-left:8px; padding:0 6px; border-radius:999px; background:#3a3a3a; color:#ffd2a8; font-size:11px; font-weight:700; }
+.slv-lines mark { padding:0 1px; border-radius:2px; background:#8a5a00; color:#fff; }
+.slv-ids { display:inline-flex; flex-wrap:wrap; gap:0 12px; margin-left:12px; font-size:11px; color:var(--slv-muted); vertical-align:baseline; }
+.slv-id-key { color:#777; }
+.slv-ids a { color:#f5b27a; }
+.control-page .slv .slv-trace-btn { display:inline-flex !important; min-width:0 !important; min-height:20px !important; margin:0 0 0 4px !important; padding:0 7px !important;
+    border:1px solid transparent !important; border-radius:var(--chim-btn-radius) !important; background:transparent !important; color:var(--chim-btn-ghost-text) !important;
+    font-family:inherit !important; font-size:11px !important; font-weight:var(--chim-btn-font-weight) !important; line-height:1.4 !important; box-shadow:none !important; text-transform:none !important; cursor:pointer; }
+/* Inline log-line tools (Trace, Copy, Ask) are the one micro size: ghost buttons that fit a log row. */
+.control-page .slv :is(.slv-trace-btn, .slv-copy):hover { background:var(--chim-btn-ghost-bg-hover) !important; color:var(--chim-text) !important; }
+.slv-detail { margin-top:2px; }
+.slv-detail summary { width:max-content; color:var(--slv-muted); font-size:11px; cursor:pointer; }
+.slv-detail pre { margin:2px 0 4px; padding:6px 8px; max-height:24em; overflow:auto; border-left:2px solid #444; background:#111; color:#cfcfcf; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+.control-page .slv .slv-copy { align-self:start; min-width:0 !important; min-height:20px !important; margin:0 !important; padding:0 7px !important; border:1px solid transparent !important; border-radius:var(--chim-btn-radius) !important;
+    background:transparent !important; color:var(--chim-btn-ghost-text) !important; font-family:inherit !important; font-size:11px !important; font-weight:var(--chim-btn-font-weight) !important; line-height:1.4 !important; box-shadow:none !important; text-transform:none !important;
+    opacity:0; cursor:pointer; }
+.slv-row:hover .slv-copy, .slv-row:focus-within .slv-copy { opacity:1; }
+@media (hover: none) { .control-page .slv .slv-copy { opacity:.8; } }
+.slv-gap { display:block; padding:6px 10px; color:#ffd58a; font-family:inherit; font-style:italic; background:rgba(214,151,38,.08); }
+.slv-empty { padding:24px 16px; color:var(--slv-muted); font-size:13px; text-align:center; }
+.control-page .slv .slv-new { position:absolute; top:8px; left:50%; z-index:2; transform:translateX(-50%); min-height:28px !important; margin:0 !important; padding:4px 14px !important;
+    border:1px solid var(--slv-accent) !important; border-radius:999px !important; background:#3a2410 !important; color:#ffd2a8 !important; font-size:12px !important; font-weight:700 !important;
+    box-shadow:0 2px 10px rgba(0,0,0,.45) !important; cursor:pointer; text-transform:none !important; }
+.slv-foot { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:var(--slv-muted); font-size:12px; }
+.slv[aria-busy="true"] .slv-scroll { opacity:.75; }
+
+/* Narrow frames: one meta line (time, level, component, copy) and the text full width below. */
+@container (max-width: 760px) {
+    .slv-actions, .slv-out { margin-left:0; }
+    .slv-search { flex-basis:100%; }
+    .slv-source { flex:1 1 12rem; }
+    .slv-source select { max-width:100%; }
+    .slv-row { grid-template-columns:max-content max-content minmax(0, 1fr) auto; padding:4px 6px 4px 8px; }
+    .slv-body { grid-column:1 / -1; grid-row:2; }
+    .slv-scroll { height:70dvh; }
+}
+@media (max-width: 600px) {
+    .control-page .slv :is(.slv-btn, .slv-chip) { min-height:36px !important; }
+    .slv-field select, .slv-field input { min-height:38px; font-size:16px; }
+    .slv-bar { position:static; }
+    .slv-bar-row:first-child { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:end; }
+    .slv-source { grid-column:1 / -1; grid-row:1; }
+    /* Time gets its own full row so "All retained" is not cut off beside Live, Refresh and Diagnose. */
+    .slv-bar-row:first-child > .slv-field:not(.slv-source) { grid-column:1 / -1; grid-row:2; }
+    .slv-actions { grid-column:1 / -1; grid-row:3; }
+    .slv-search { grid-column:1 / -1; grid-row:4; }
+    .slv-out { grid-column:1 / -1; grid-row:5; }
+    .slv-source select, .slv-field select { width:100%; max-width:none; }
+    /* Levels, view toggles and error jumps wrap so every control stays visible. */
+    .slv-chips, .slv-toggles, .slv-jump { margin-left:0; }
+    .slv-scroll { height:72dvh; min-height:320px; }
+}
+
+/* Diagnose: a drawer on the right (full screen on phones) with the conversation, quick prompts, attached lines and the
+   question box. It overlays the page; the log stays usable beside it on wide screens. */
+.control-page .slv .slv-diagnose { border-color:rgba(242,124,17,.75) !important; background:rgba(242,124,17,.2) !important; color:#ffd2a8 !important; }
+.control-page .slv .slv-diagnose[aria-expanded="true"] { background:rgba(242,124,17,.35) !important; }
+.slv-assist { position:fixed; top:12px; right:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; width:min(420px, calc(100vw - 24px));
+    border:1px solid #4a4a4a; border-radius:8px; background:#1f1f1f; box-shadow:0 8px 30px rgba(0,0,0,.55); color:#e6e6e6; font-size:13px; }
+.slv-assist[hidden] { display:none !important; }
+@media (min-width: 1280px) { .slv.has-assist { margin-right:436px; } }
+/* The head uses the shared .chim-dialog-head; only its inset differs because the panel has no body padding. */
+.slv-assist .slv-assist-head.chim-dialog-head { margin:0; padding:10px 12px; }
+.slv-assist-model { margin:0; padding:6px 12px 0; color:var(--slv-muted); font-size:11px; overflow-wrap:anywhere; }
+.slv-assist-model:empty { display:none; }
+.slv-assist-model a, .slv-msg-error a { color:#f5b27a; }
+.slv-assist-log { flex:1 1 auto; overflow:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:10px; padding:12px; }
+.slv-assist-intro p { margin:0 0 10px; color:#cfcfcf; line-height:1.45; }
+.slv-assist-prompts { display:flex; flex-wrap:wrap; gap:6px; }
+.control-page .slv .slv-prompt { min-height:28px !important; margin:0 !important; padding:3px 10px !important; border:1px solid #555 !important; border-radius:999px !important;
+    background:#2a2a2a !important; color:#e0e0e0 !important; font-family:inherit !important; font-size:12px !important; font-weight:600 !important; text-transform:none !important; box-shadow:none !important; cursor:pointer; }
+.control-page .slv .slv-prompt:hover { border-color:var(--slv-accent) !important; }
+.slv-msg-user, .slv-msg-assistant, .slv-msg-error { position:relative; max-width:100%; padding:8px 10px; border-radius:8px; line-height:1.45; overflow-wrap:anywhere; }
+.slv-msg-user { align-self:flex-end; max-width:88%; background:#3a2a1c; border:1px solid rgba(242,124,17,.35); white-space:pre-wrap; }
+.slv-msg-assistant { background:#262626; border:1px solid #3a3a3a; }
+.slv-msg-error { background:rgba(171,58,58,.15); border:1px solid rgba(171,58,58,.5); color:#ffb0b0; }
+.slv-msg-meta { display:block; margin-top:4px; color:var(--slv-muted); font-size:11px; }
+.slv-answer code, .slv-assist code { padding:0 3px; border-radius:3px; background:#111; color:#ffd58a; font-family:Consolas,"Courier New",monospace; font-size:12px; }
+.slv-answer a { color:#f5b27a; }
+.slv-li { display:block; padding-left:14px; text-indent:-10px; }
+.slv-li::before { content:"• "; color:var(--slv-accent); }
+.slv-thinking { color:var(--slv-muted); font-style:italic; }
+.slv-thinking::after { content:"…"; animation:slv-pulse 1.2s ease-in-out infinite; }
+.slv-steps { margin-top:6px; color:var(--slv-muted); font-size:11px; }
+.slv-steps summary { cursor:pointer; width:max-content; }
+.slv-steps ul { margin:4px 0 0; padding-left:16px; }
+.slv-steps a { color:#f5b27a; }
+.control-page .slv .slv-step-link { min-height:0 !important; margin:0 0 0 4px !important; padding:0 6px !important; border:1px solid #555 !important; border-radius:4px !important; background:transparent !important;
+    color:#f5b27a !important; font-family:inherit !important; font-size:11px !important; line-height:1.4 !important; text-transform:none !important; box-shadow:none !important; cursor:pointer; }
+.control-page .slv .slv-answer-copy { position:absolute; top:6px; right:6px; opacity:0; }
+.slv-msg-assistant:hover .slv-answer-copy, .slv-msg-assistant:focus-within .slv-answer-copy { opacity:1; }
+.slv-assist-pins { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:6px 12px; border-top:1px solid #333; }
+.slv-assist-pins[hidden] { display:none; }
+.slv-pins-label { color:var(--slv-muted); font-size:11px; }
+.slv-pin { display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:1px 4px 1px 8px; border:1px solid #4a4a4a; border-radius:999px; background:#262626; font:11px Consolas,"Courier New",monospace; }
+.slv-pin span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:300px; }
+.control-page .slv .slv-pin button { min-width:0 !important; min-height:18px !important; margin:0 !important; padding:0 5px !important; border:0 !important; background:transparent !important; color:#bbb !important; font-size:11px !important; box-shadow:none !important; cursor:pointer; }
+.slv-assist-form { display:flex; flex-direction:column; gap:6px; padding:10px 12px 6px; border-top:1px solid #3a3a3a; }
+.slv-assist-form textarea { width:100%; min-height:56px; max-height:30vh; resize:vertical; box-sizing:border-box; margin:0; padding:7px 9px; border:1px solid #4a4a4a; border-radius:6px;
+    background:#141414; color:#f0f0f0; font:13px/1.4 inherit; }
+.slv-assist-form textarea:focus-visible { outline:2px solid var(--slv-accent); outline-offset:0; }
+.slv-assist-actions { display:flex; gap:6px; justify-content:flex-end; }
+.slv-assist-note { margin:0; padding:0 12px 10px; color:#8a8a8a; font-size:11px; }
+.slv-row-tools { display:inline-flex; gap:4px; align-self:start; }
+@container (max-width: 760px) { .slv-row-tools { grid-column:4; grid-row:1; } }
+@media (max-width: 600px) {
+    .slv-assist { top:0; right:0; bottom:0; width:100vw; border-radius:0; }
+    .slv-assist-form textarea { font-size:16px; }
+}
+
+/* All logs: a chip per log in the toolbar and a short coloured tag on every merged line. */
+.slv-mix { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.slv-mix-label { color:#d69726; font-size:11px; font-weight:700; margin-right:2px; }
+.slv { --src-server:#f27c11; --src-application:#5fb3d9; --src-php:#c98ff2; --src-php-fpm:#9aa7ff; --src-apache-error:#e86a6a; --src-apache-access:#7fcf8a; --src-notify-server:#e0c25a; --src-worker-supervisor:#b0b0b0; }
+.src-server { --src:var(--src-server); }
+.src-application { --src:var(--src-application); }
+.src-php { --src:var(--src-php); }
+.src-php-fpm { --src:var(--src-php-fpm); }
+.src-apache-error { --src:var(--src-apache-error); }
+.src-apache-access { --src:var(--src-apache-access); }
+.src-notify-server { --src:var(--src-notify-server); }
+.src-worker-supervisor { --src:var(--src-worker-supervisor); }
+.slv-mix-chip .slv-chip-dot { background:var(--src); opacity:1; }
+.control-page .slv .slv-mix-chip[aria-pressed="true"] { border-color:var(--src) !important; background:color-mix(in srgb, var(--src) 16%, transparent) !important; color:#f0f0f0 !important; }
+.slv-src { display:inline-block; min-width:3.6em; margin-right:8px; padding:0 5px; border:1px solid var(--src); border-radius:4px; color:var(--src); font-size:10.5px; font-weight:700; line-height:1.5; text-align:center; vertical-align:1px; }

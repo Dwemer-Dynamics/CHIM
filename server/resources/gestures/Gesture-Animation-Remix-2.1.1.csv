@@ -1,0 +1,15 @@
+id,name,category,mod,animation,gender,enabled
+GAR_ScratchF,Scratch head,nervous,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-233scrhF\female\dialogueneutralexpressivea.hkx,female,true
+GAR_AgreeF,Dramatic agreement,positive_response,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-221dragree\female\dialogueneutralexpressiveb.hkx,female,true
+GAR_WipeM,Wipe brow,clean_sweat,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-234wipe\male\dialogueneutralexpressivea.hkx,male,true
+GAR_AgreeM,Dramatic agreement,positive_response,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-221dragree\male\dialogueneutralexpressiveb.hkx,male,true
+GAR_PauseM,Dramatic pause,dramatic_pause,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-224drpaus\male\dialogueneutralexpressiveb.hkx,male,true
+GAR_PatienceF,Ask for patience,patience,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-228patien\female\dialogueneutralexpressivem.hkx,female,true
+GAR_ThinkM,Consider a thought,thinking,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-229thinker\male\dialogueneutralexpressivef.hkx,male,true
+GAR_PointM,Point while speaking,point_hand,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-235point\male\dialogueneutralexpressivel.hkx,male,true
+GAR_FriendlyF,Friendly explanation,happy_talk,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-231talkfr\female\dialogueneutralexpressiveg.hkx,female,false
+GAR_CockyF,Confident gesture,confident,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-95cocky\female\dialogueneutralexpressivea.hkx,female,true
+GAR_CockyM,Confident gesture,confident,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-95cocky\male\dialogueneutralexpressivea.hkx,male,true
+GAR_ShyF,Shy fingers,shy,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-96shyfin\female\dialogueneutralexpressivee.hkx,female,false
+GAR_AngryF,Angry response,angry_talk,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-239rLAr\female\dialogueangrya.hkx,female,true
+GAR_AngryM,Angry response,angry_talk,Gesture Animation Remix,Animations\OpenAnimationReplacer\GAR\-239rLAr\male\dialogueangrya.hkx,male,false

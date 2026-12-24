@@ -1,0 +1,76 @@
+{#
+  Control Panel: HerikaServer 47eaae92 ui/control_panel.php groups, with each embedded donor page rendered natively.
+  Request Logs follows ui/request_logs.php (.tab-content card, page title, button row, meta line, table, payload modal);
+  Response Queue, Server Logs, Cost Breakdown and Audio & Image Cache have dedicated read-only views; Playthrough
+  Management makes and restores playthrough copies (control-playthrough-copies.twig, playthrough-copies.js) and answers
+  rollbacks kept as other timelines (control-timelines.twig, timelines.js), and deletes an inactive save after a
+  backup (control-save-delete.twig, save-delete.js). Database lists the database backups kept on
+  this server and makes a new one on request (control-database.twig, database-backups.js). Automations moved to
+  Configuration (automations.twig); ui/public/index.php redirects its old tab link.
+  Rendered in the pilot shell (herika-shell.twig): its .herika-embed#main-content is the scrolling frame, so this page adds
+  no <main> of its own. .control-page keeps tabindex="-1" as the focus fallback when a dialog's opener is gone.
+#}
+{% extends 'herika-shell.twig' %}
+{% block title %}{{ control_tabs[control_tab].label|default('Control Panel') }} · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/control.css">{% if control_tab == 'oghmaaudit' %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/oghma-audit.css">{% endif %}{% if control_tab == 'oghmadynamic' %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/oghma-dynamic.css">{% endif %}{% if control_tab == 'audit' %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/cost-breakdown.css">{% endif %}{% if control_tab == 'srvlogs' %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/server-logs.css">{% endif %}{% endblock %}
+{# Navigation is the shell's: the Control Panel menu of the top bar and its row (nav.control in ui/nav.php). #}
+{% block content %}
+{% import 'components/ui.twig' as ui %}
+{# The page header bar (page-shell.css): the tab's nav label and a one-line purpose, above the tab's card. #}
+{% set control_notes = {
+    srvlogs: 'Every server log in one timeline, with filters, search and diagnosis',
+    requests: 'Each request sent to an LLM, speech, transcription or vision service, with what was sent and what came back',
+    oghmaaudit: 'Which Oghma topics each request looked up, and why',
+    oghmadynamic: 'What this save has learned from quest milestones and from play',
+    audit: 'LLM spending per day or week, by request purpose',
+    responses: 'AI responses waiting to reach the game, and what happened to each',
+    storage: 'Copy and restore saves, manage kept timelines and delete old saves',
+    cache: 'Generated speech stored on this server',
+    database: 'Back up, restore and maintain the CHIM database',
+} %}
+<div class="control-page" tabindex="-1" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}" data-control-tab="{{ control_tab|e }}">
+{{ ui.page_head(control_tabs[control_tab].label|default('Control Panel'), control_notes[control_tab]|default(control_tabs[control_tab].gap is defined ? 'Not available in CHIM yet' : null)) }}
+<div class="control-card">
+{% if control_tab == 'requests' %}
+<div id="control-content"><p role="status">Loading requests…</p></div>
+{% elseif control_tab == 'responses' %}
+<div id="control-content"><p role="status">Loading responses…</p></div>
+{% elseif control_tab == 'srvlogs' %}
+<div id="control-content"><p role="status">Loading server logs…</p></div>
+{% elseif control_tab == 'audit' %}
+{% include 'control-cost-breakdown.twig' %}
+{% elseif control_tab == 'oghmaaudit' %}
+<div id="control-content"><p role="status">Loading decisions…</p></div>
+{% elseif control_tab == 'oghmadynamic' %}
+<p class="control-meta">Loading an earlier save removes everything learned in play after it, quest milestones included. Facts you added by hand stay. <a href="{{ ui_base_path|e }}/configuration?tab=oghma&amp;view=dynamic" class="chim-keep-case">Browse and edit the rules</a></p>
+<div id="control-content"><p role="status">Loading Playthrough Oghma…</p></div>
+{% elseif control_tab == 'cache' %}
+{% include 'control-cache.twig' %}
+{% elseif control_tab == 'database' %}
+{% include 'control-database.twig' %}
+{% elseif control_tab == 'storage' %}
+{% include 'control-playthrough-copies.twig' %}
+{% include 'control-timelines.twig' %}
+{% include 'control-save-delete.twig' %}
+{% else %}
+{# One-line limitation per unported tab; links go only to pages that exist. #}
+{% set detail = [control_tabs[control_tab].gap, []] %}
+<section class="control-unavailable" aria-labelledby="control-unavailable">
+<h2 id="control-unavailable" class="visually-hidden">Unavailable in CHIM</h2>
+<p>{{ detail[0] }}</p>
+{% if detail[1] %}<p class="control-related">{% for link in detail[1] %}<a href="{{ ui_base_path|e }}{{ link[1]|e }}">{{ link[0] }}</a>{% endfor %}</p>{% endif %}
+</section>
+{% endif %}
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if control_tab == 'requests' %}<script src="{{ ui_base_path|e }}/assets/request-logs.js"></script>{% endif %}
+{% if control_tab == 'responses' %}<script src="{{ ui_base_path|e }}/assets/response-queue.js"></script>{% endif %}
+{% if control_tab == 'srvlogs' %}<script src="{{ ui_base_path|e }}/assets/server-logs.js"></script>{% endif %}
+{% if control_tab == 'audit' %}<script src="{{ ui_base_path|e }}/assets/cost-breakdown.js"></script>{% endif %}
+{% if control_tab == 'oghmaaudit' %}<script src="{{ ui_base_path|e }}/assets/oghma-audit.js"></script>{% endif %}
+{% if control_tab == 'oghmadynamic' %}<script src="{{ ui_base_path|e }}/assets/oghma-dynamic.js"></script>{% endif %}
+{% if control_tab == 'database' %}<script src="{{ ui_base_path|e }}/assets/database-backups.js"></script>{% endif %}
+{% if control_tab == 'storage' %}<script src="{{ ui_base_path|e }}/assets/playthrough-copies.js"></script><script src="{{ ui_base_path|e }}/assets/timelines.js"></script><script src="{{ ui_base_path|e }}/assets/save-delete.js"></script>{% endif %}
+{% endblock %}

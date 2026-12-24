@@ -1,0 +1,89 @@
+/* Journal book (journal-book.js): handwritten Skyrim journal pages on parchment, shared by CHIM Diaries and the Memories
+   book, plus the A5 print copy the export adds to the document body. Nothing here is scoped to one page. chim-theme.css
+   sets fonts and colours with !important, so the book's type does too. */
+
+/* Handwritten page font (Gloria Hallelujah, SIL OFL 1.1, see OFL-GloriaHallelujah.txt) and the book title font
+   (Magic Cards, already bundled). */
+@font-face { font-family: DiaryHand; src: url('GloriaHallelujah.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: DiaryTitle; src: url('MagicCardsNormal.ttf') format('truetype'); font-display: block; }
+
+/* ---- The book: a handwritten journal on parchment in a leather binding; two pages side by side when wide ---- */
+.rd-bookview { display: grid; justify-items: center; gap: 10px; outline: none; }
+.rd-bookview:focus-visible .rd-spread { box-shadow: 0 0 0 1px rgba(242, 124, 17, 0.7), 0 16px 40px rgba(0, 0, 0, 0.6); }
+.rd-spread { position: relative; display: flex; padding: 12px; border-radius: 6px; perspective: 2200px;
+    background: radial-gradient(ellipse at 30% 20%, #4a301d, #2a1a0f 70%); box-shadow: inset 0 0 0 2px #1c1009, inset 0 0 0 4px rgba(176, 134, 82, 0.22), 0 16px 40px rgba(0, 0, 0, 0.6); }
+.rd-spread.rd-measure { position: absolute; visibility: hidden; pointer-events: none; left: -10000px; top: 0; }
+.rd-page { position: relative; flex: none; box-sizing: border-box; width: var(--rd-page-w); height: var(--rd-page-h);
+    padding: calc(var(--rd-page-w) * 0.09) calc(var(--rd-page-w) * 0.1) calc(var(--rd-page-w) * 0.11); overflow: hidden;
+    /* The parchment is CHIM 3's diary paper (HerikaServer ui/addons/diary/images/paper.jpg); the gradients age its edges. */
+    background: radial-gradient(ellipse at center, rgba(255, 245, 220, 0) 55%, rgba(110, 70, 30, 0.22) 100%),
+        linear-gradient(to right, rgba(120, 90, 50, 0.16), rgba(120, 90, 50, 0) 9%, rgba(120, 90, 50, 0) 91%, rgba(120, 90, 50, 0.1)),
+        #efe2c4 url(diary-paper.jpg) center / cover no-repeat;
+    color: #2b1d10; font: calc(var(--rd-page-w) * 0.048)/1.38 DiaryHand, 'Segoe Print', cursive; }
+.rd-spread.is-wide .rd-left { border-radius: 3px 0 0 3px; box-shadow: inset -16px 0 20px -14px rgba(60, 35, 10, 0.6); }
+.rd-spread.is-wide .rd-right { border-radius: 0 3px 3px 0; box-shadow: inset 16px 0 20px -14px rgba(60, 35, 10, 0.6); }
+.rd-spread:not(.is-wide) .rd-page { border-radius: 3px; }
+.rd-page-body { height: 100%; overflow: hidden; }
+.rd-page-body p { margin: 0 0 0.55em; overflow-wrap: anywhere; }
+.rd-page-date { margin: 0.25em 0 0; padding-bottom: 0.1em; border-bottom: 1px solid rgba(58, 33, 13, 0.35); color: #3a210d; font: 1.3em/1.2 DiaryHand, 'Segoe Print', cursive; }
+.rd-page-body p.rd-page-time { margin: 0.1em 0 0.35em; color: #6d5434; font-size: 0.78em; }
+.rd-page-rule { width: 38%; height: 1px; margin: 0.4em auto 0.9em; background: linear-gradient(to right, rgba(58, 33, 13, 0), rgba(58, 33, 13, 0.55), rgba(58, 33, 13, 0)); }
+.rd-page-no { position: absolute; bottom: calc(var(--rd-page-w) * 0.045); left: 0; right: 0; color: #6d5434; font-size: 0.75em; text-align: center; }
+.rd-title-page .rd-page-body { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.rd-title-page .rd-page-body p { margin: 0.15em 0; }
+.rd-title-kicker { color: #5a4026; }
+.rd-title-name { margin: 0.15em 0 0.3em; color: #3a210d; font: 1.9em/1.15 DiaryTitle, Georgia, serif; word-spacing: 0.3em; }
+.rd-title-page .rd-page-rule { width: 55%; margin: 0.2em auto 0.8em; }
+.rd-title-span, .rd-title-count { color: #5a4026; font-size: 0.85em; }
+
+/* Turning zones along the outer edges; the edge darkens under the pointer like a lifted leaf. */
+.rd-edge { position: absolute; top: 12px; bottom: 12px; z-index: 2; width: 46px; cursor: pointer; }
+.rd-edge.is-prev { left: 12px; }
+.rd-edge.is-next { right: 12px; }
+.rd-edge.is-next:hover { background: linear-gradient(to left, rgba(60, 35, 10, 0.25), rgba(60, 35, 10, 0)); }
+.rd-edge.is-prev:hover { background: linear-gradient(to right, rgba(60, 35, 10, 0.25), rgba(60, 35, 10, 0)); }
+
+/* The turning leaf: the old page on its front, the new one on its back, folding over the spine. */
+.rd-leaf { position: absolute; top: 12px; z-index: 3; width: var(--rd-page-w); height: var(--rd-page-h); transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.45, 0.05, 0.3, 1); pointer-events: none; }
+.rd-leaf.is-forward { left: calc(12px + var(--rd-page-w)); transform-origin: left center; }
+.rd-leaf.is-back { left: 12px; transform-origin: right center; }
+.rd-leaf.is-forward.is-turning { transform: rotateY(-180deg); }
+.rd-leaf.is-back.is-turning { transform: rotateY(180deg); }
+.rd-leaf.is-single { left: 12px; transform-origin: left center; transition-duration: 0.5s; }
+.rd-leaf.is-single.is-turning { transform: rotateY(-100deg); opacity: 0; transition-property: transform, opacity; }
+.rd-leaf.is-single.is-back { transform-origin: right center; }
+.rd-leaf.is-single.is-back.is-turning { transform: rotateY(100deg); }
+.rd-leaf > .rd-page { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 24px rgba(40, 20, 5, 0.4); }
+.rd-leaf > .rd-leaf-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .rd-leaf { transition: none; } }
+
+.rd-book-nav { display: flex; align-items: center; gap: 14px; }
+.rd-book-nav[hidden] { display: none; }
+.rd-book-nav button { min-width: 44px; font-size: 1.2rem; line-height: 1; }
+.rd-counter { min-width: 11em; color: #bbb; font-size: 0.88rem; text-align: center; }
+
+/* chim-theme.css sets paragraph and heading fonts, sizes and colours with !important; the pages keep their own. */
+body.herika-pilot .rd-page :is(p, h2, h3, div) { font-family: DiaryHand, 'Segoe Print', cursive !important; letter-spacing: 0 !important; word-spacing: normal !important; text-transform: none !important; }
+body.herika-pilot .rd-page p { color: #2b1d10 !important; font-size: 1em !important; line-height: 1.38 !important; }
+body.herika-pilot .rd-page p.rd-page-time { font-size: 0.78em !important; }
+body.herika-pilot .rd-page :is(.rd-title-span, .rd-title-count) { font-size: 0.85em !important; }
+body.herika-pilot .rd-page .rd-page-date { font-size: 1.3em !important; font-weight: normal !important; line-height: 1.2 !important; color: #3a210d !important; }
+body.herika-pilot .rd-page p.rd-page-time, body.herika-pilot .rd-page .rd-page-no { color: #6d5434 !important; }
+body.herika-pilot .rd-page :is(.rd-title-kicker, .rd-title-span, .rd-title-count) { color: #5a4026 !important; }
+body.herika-pilot .rd-page .rd-title-name { font: 1.9em/1.15 DiaryTitle, Georgia, serif !important; color: #3a210d !important; word-spacing: 0.3em !important; } /* Magic Cards has no space width of its own. */
+
+@media (max-width: 760px) {
+    .rd-edge { width: 34px; }
+}
+
+/* ---- Print copy (Export PDF): the book's own pages at A5, one per sheet ---- */
+.rd-print { position: absolute; left: -10000px; top: 0; }
+@media print {
+    @page { size: A5; margin: 0; }
+    html.rd-printing { color-scheme: light !important; }
+    html.rd-printing, html.rd-printing body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+    html.rd-printing body > *:not(.rd-print) { display: none !important; }
+    html.rd-printing .rd-print { position: static; }
+    .rd-print .rd-page { width: 148mm; height: 210mm; border-radius: 0; box-shadow: none; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .rd-print .rd-page:last-child { break-after: auto; }
+}

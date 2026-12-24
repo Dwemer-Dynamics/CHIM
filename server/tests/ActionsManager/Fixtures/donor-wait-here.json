@@ -1,0 +1,32 @@
+{
+    "code_name": "WaitHere",
+    "action_name": "Wait_Here",
+    "description": "#HERIKA_NAME# waits and loiters at the current location.",
+    "return_message": "#HERIKA_NAME# waits and stands at the place.",
+    "available_to_npc": true,
+    "available_to_followers": true,
+    "available_to_narrator": false,
+    "is_activated": true,
+    "parameters_json": {
+        "type": "object",
+        "required": [
+            ""
+        ],
+        "properties": {
+            "target": {
+                "type": "string",
+                "description": ""
+            }
+        }
+    },
+    "metadata": {
+        "source": "functions.php",
+        "status": "active",
+        "builtin": true,
+        "dispatch": "plugin_command",
+        "cooldown_seconds": 300
+    },
+    "game_function": true,
+    "import_version": 0,
+    "script_proxy_program": null
+}

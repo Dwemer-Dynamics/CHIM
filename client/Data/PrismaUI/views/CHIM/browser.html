@@ -1,0 +1,30 @@
+<!-- Local service-browser shell; remote pages never receive the native close listener. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Server Browser</title>
+    <link rel="stylesheet" href="browser.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+    <script defer src="browser.js"></script>
+</head>
+<body>
+    <main id="browser-container" hidden aria-label="CHIM Server Browser">
+        <header>
+            <p id="status" role="status">Opening page...</p>
+            <button id="close" type="button" title="Close (Esc)" aria-label="Close Server Page">&times;</button>
+        </header>
+        <div id="frame-slot"></div>
+        <div id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+            <section>
+                <h2 id="confirm-title">Close Server Page?</h2>
+                <p id="confirm-text">Any unsaved changes will be lost.</p>
+                <div><button id="cancel" type="button">Keep Open</button><button id="discard" type="button">Close Page</button></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

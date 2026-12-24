@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Runs the project's automated tests without touching real AI providers. -->
+<!-- PostgreSQL tests need CHIM_TEST_DATABASE_URL and never use config/config.inc.php; see tests/README.md. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="llm">
+            <directory>tests/Llm</directory>
+        </testsuite>
+        <testsuite name="tts">
+            <directory>tests/Tts</directory>
+        </testsuite>
+        <testsuite name="stt">
+            <directory>tests/Stt</directory>
+        </testsuite>
+        <testsuite name="messages">
+            <directory>tests/MessageHandler</directory>
+        </testsuite>
+        <testsuite name="gamerpc">
+            <directory>tests/GameRpc</directory>
+        </testsuite>
+        <testsuite name="references">
+            <directory>tests/ReferenceResolver</directory>
+        </testsuite>
+        <testsuite name="npc">
+            <directory>tests/NpcRegistration</directory>
+        </testsuite>
+        <testsuite name="savestate">
+            <directory>tests/SaveState</directory>
+        </testsuite>
+        <testsuite name="listeners">
+            <directory>tests/ListenerManager</directory>
+        </testsuite>
+        <testsuite name="context">
+            <directory>tests/ContextManager</directory>
+        </testsuite>
+        <testsuite name="config">
+            <directory>tests/ConfigManager</directory>
+        </testsuite>
+        <testsuite name="prompt">
+            <directory>tests/PromptManager</directory>
+            <directory>tests/WorldManager</directory>
+        </testsuite>
+        <testsuite name="edit">
+            <directory>tests/Edit</directory>
+        </testsuite>
+        <testsuite name="dialogue">
+            <directory>tests/Dialogue</directory>
+        </testsuite>
+        <testsuite name="actions">
+            <directory>tests/ActionsManager</directory>
+            <directory>tests/AssistantManager</directory>
+        </testsuite>
+        <testsuite name="decisions">
+            <directory>tests/DecisionManager</directory>
+        </testsuite>
+        <testsuite name="lib">
+            <directory>tests/Lib</directory>
+        </testsuite>
+        <testsuite name="bgl">
+            <directory>tests/BglManager</directory>
+        </testsuite>
+        <testsuite name="workers">
+            <directory>tests/Workers</directory>
+        </testsuite>
+        <testsuite name="locations">
+            <directory>tests/LocationManager</directory>
+        </testsuite>
+        <testsuite name="books">
+            <directory>tests/BookManager</directory>
+        </testsuite>
+        <testsuite name="memory">
+            <directory>tests/MemoryManager</directory>
+        </testsuite>
+        <testsuite name="oghma">
+            <directory>tests/OghmaManager</directory>
+        </testsuite>
+        <testsuite name="vision">
+            <directory>tests/Vision</directory>
+        </testsuite>
+        <testsuite name="schedules">
+            <directory>tests/ScheduleManager</directory>
+        </testsuite>
+        <testsuite name="plugins">
+            <directory>tests/Plugins</directory>
+            <exclude>tests/Plugins/Fixtures</exclude>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- Keep driver configuration log messages out of the test output. -->
+        <ini name="error_log" value="/dev/null"/>
+    </php>
+</phpunit>

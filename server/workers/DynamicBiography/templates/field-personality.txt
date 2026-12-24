@@ -1,0 +1,4 @@
+Write the "Personality" of {{npc}} as it is today, taking the original as the base and what {{npc}} has lived as the reason to adjust it.
+- Three paragraphs of prose in the third person: the temperament and character of {{npc}}; how {{npc}} treats other people, with the closest ones by name; what {{npc}} values, wants and fears, with the main flaw.
+- Keep the plain, direct wording of the original, such as "She is ...", "She treats ...", "Her greatest flaw is ...". No poetic images. Do not invent a different person.
+- Answer with the whole personality text only, about 300 words, no headings and no lists.

@@ -1,0 +1,219 @@
+{#
+  Shared UI macros. Import with {% import 'components/ui.twig' as ui %} inside the block that uses them.
+  Each macro emits the class names chim already uses for that component (see the UI cleanup plan, canonical component
+  set), so the donor and page styles paint it the same way. Text arguments are escaped; arguments named *_html are
+  markup the caller has already built (captured with {% set x %}...{% endset %}); they are printed as they are,
+  so never pass request or database text in them.
+  A card has a body, so it is an embeddable template instead: components/card.twig.
+
+  page_head(title, note, opts)
+    The canonical page header: .page-header.chim-page-head with the h1.api-title.chim-page-head-title and the
+    p.page-subtitle.chim-page-head-note. opts: class (extra header classes), actions_html (placed after the note,
+    for example a .chim-page-head-actions box or a section row).
+
+  empty(text, opts), loading(text, opts), error(text, opts)
+    Waiting and outcome states. empty is a .empty-state box; loading is a role="status" line; error is a
+    p.error role="alert", kept for real failures only. opts: class (extra classes), tag (empty only: p or div).
+
+  toolbar(content_html, opts)
+    The .control-toolbar row that holds page buttons and a filter form. opts: class.
+
+  search(opts)
+    A small GET search form: hidden fields, a visually hidden label, the text input and a Search button.
+    opts: class (default list-filters), label, id, name (default q), placeholder, hidden (a hash name => value),
+    button_class (default btn-primary), button (default Search).
+
+  pagination(opts)
+    Previous · range · Next, below the list, as on /entity/*. opts: label (aria-label), range (text),
+    range_attrs_html, previous_href/next_href (links instead of buttons; omit to disable), button_class
+    (default secondary).
+
+  modal(id, title, opts)
+    The native <dialog class="action-modal-panel"> shell: a header with the title, an optional subtitle and the
+    close button, then content_html. opts: class (extra classes), title_id, subtitle, subtitle_id, close_label,
+    close_attrs_html (attributes the page script uses to find the close button), title_focus (tabindex="-1" on the
+    title), content_html.
+
+  section_tabs(items, current, opts)
+    Draws one tab row from a list in ui/nav.php (the Twig global `nav`) and keeps the markup each row has always had,
+    so the donor and page styles and the page scripts that read it keep working.
+
+    items    For style 'hub': a list of groups ({key, label, aria?, items}). Otherwise a flat list of items.
+             An item is {key, label, href, icon?, entity?, gap?, ...}; href is relative to opts.base. A hub item with
+             settings_section also carries data-settings-section (the Global categories settings.js switches).
+    current  The key of the tab this page shows; it gets the active class and aria-current.
+    opts     style        'hub'    grouped .config-navigation .tab-button rows (Configuration hub, Roleplay, Control);
+                          'pills'  .settings-tab rows (Settings sections, TTS sections);
+                          'studio' the .tab-nav .tab-btn row of TTS Studio.
+             base         the UI base path every href starts with (ui_base_path).
+             label        the row's aria-label.
+             element      'div' (role="navigation", so the donor's global nav font size does not apply) or 'nav'.
+             class        extra classes on the row.
+             suffix       appended to every href (Roleplay carries the selected playthrough); with suffix_scoped,
+                          only to items marked `scoped` (the menu row, where only Roleplay tabs carry it).
+             hub only:    details (wrap the groups in the old shell's open <details>), group_attrs (any of 'category'
+                          and 'label', in that order), button_group (role="group" on each button box), link_attrs
+                          (the order of 'current', 'tab', 'entity' and 'href' on each link), label_class, joined
+                          (no whitespace between links).
+             pills only:  data (the data-* name that carries the key), icons, current_value (aria-current value),
+                          guard ('all' or 'pages': which links carry data-settings-destination).
+#}
+{% macro section_tabs(items, current, opts) %}
+{% import _self as self %}
+{% set o = {style: 'hub', base: '', label: '', element: 'div', class: '', suffix: '', suffix_scoped: false, details: false, group_attrs: [],
+    button_group: false, link_attrs: ['href'], label_class: '', joined: false, data: 'tab', icons: true,
+    current_value: 'page', guard: ''}|merge(opts|default({})) %}
+{% if o.style == 'hub' %}
+<{{ o.element }} class="config-navigation{{ o.class ? ' ' ~ o.class : '' }}"{% if o.element == 'div' %} role="navigation"{% endif %} aria-label="{{ o.label|e }}">
+{% if o.details %}
+    <details class="configuration-menu" open>
+        <summary>{{ o.label }}</summary>
+{% endif %}
+    <div class="tab-groups">
+{% for group in items %}
+        <section class="tab-group{{ current is not null and current in group.items|map(t => t.key) ? ' active' : '' }}"
+            {%- if 'category' in o.group_attrs %} data-category="{{ group.key|e }}"{% endif %}
+            {%- if 'label' in o.group_attrs %} aria-label="{{ group.label|e }}"{% endif %}>
+            <div class="tab-group-label">{{ group.label }}</div>
+            <div class="tab-buttons"{% if o.button_group %} role="group" aria-label="{{ group.aria|default(group.label)|e }}"{% endif %}>
+{% if o.joined %}
+                {% for item in group.items %}{{ self.hub_link(item, current, o) }}{% endfor %}
+
+{% else %}
+{% for item in group.items %}
+                {{ self.hub_link(item, current, o) }}
+{% endfor %}
+{% endif %}
+            </div>
+        </section>
+{% endfor %}
+    </div>
+{% if o.details %}
+    </details>
+{% endif %}
+</{{ o.element }}>
+{% elseif o.style == 'pills' %}
+{% if o.element == 'div' %}<div role="navigation" class="{{ o.class|e }}" aria-label="{{ o.label|e }}">{% else %}<nav class="{{ o.class|e }}" aria-label="{{ o.label|e }}">{% endif %}
+
+{% for item in items %}
+{% set on = item.key == current %}
+{% set page = item.page|default(false) %}
+{% set guarded = o.guard == 'all' or (o.guard == 'pages' and page) %}
+    <a class="settings-tab{{ page ? ' is-page' : '' }}{{ item.page_first|default(false) ? ' is-page-first' : '' }}{{ on ? ' is-active' : '' }}" data-{{ o.data|e }}="{{ item.key|e }}"{{ guarded ? ' data-settings-destination' : '' }}
+       href="{{ o.base|e }}{{ item.href|e }}"{% if on %} aria-current="{{ o.current_value|e }}"{% endif %}>{% if o.icons %}<span aria-hidden="true">{{ item.icon }}</span> {% endif %}{{ item.label }}</a>
+{% endfor %}
+{% if o.element == 'div' %}</div>{% else %}</nav>{% endif %}
+{% elseif o.style == 'studio' %}
+<nav class="tab-nav" aria-label="{{ o.label|e }}" data-studio-tabs>
+{% for label, tabs in {
+    'Connectors': items|filter(item => item.provider|default(false)),
+    'Configuration': items|filter(item => not item.provider|default(false))
+} %}
+    <div class="studio-tab-group" role="group" aria-label="{{ label }}">
+        <span class="studio-group-label" aria-hidden="true">{{ label }}</span>
+        <div class="studio-tab-list">
+            {% for item in tabs %}
+            {% set on = item.key == current %}
+                <a class="tab-btn button{{ on ? ' active' : '' }}" href="{{ o.base|e }}{{ item.href|e }}" data-studio-tab="{{ item.key|e }}"{% if on %} aria-current="page"{% endif %} title="{{ item.title|e }}"><span class="tab-label">{{ item.label }}</span><span class="tab-status {{ item.status_class|e }}"{% if item.provider|default(false) %} data-provider-status="{{ item.key|e }}"{% endif %}>{{ item.status }}</span></a>
+            {% endfor %}
+        </div>
+    </div>
+{% endfor %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# One .tab-button link of a 'hub' row; section_tabs describes the options. #}
+{% macro hub_link(item, current, o) %}
+{%- set on = item.key == current -%}
+<a class="tab-button{{ on ? ' active' : '' }}{{ item.gap is defined ? ' is-soon' : '' }}"
+    {%- for attr in o.link_attrs -%}
+        {%- if attr == 'current' -%}{% if on %} aria-current="page"{% endif %}
+        {%- elseif attr == 'tab' %} data-tab="{{ item.key|e }}"
+        {%- elseif attr == 'entity' %} data-entity="{{ item.entity|e }}"
+        {%- elseif attr == 'href' and item.gap is defined %} aria-disabled="true"
+        {%- elseif attr == 'href' %} href="{{ o.base|e }}{{ (item.href ~ (o.suffix_scoped and not item.scoped|default(false) ? '' : o.suffix))|e }}"
+        {%- endif -%}
+    {%- endfor -%}
+    {%- if item.settings_section|default(false) %} data-settings-section="{{ item.key|e }}"{% endif -%}
+><span class="tab-icon" aria-hidden="true">{{ item.icon }}</span><span{% if o.label_class %} class="{{ o.label_class|e }}"{% endif %}>{{ item.label }}{% if item.gap is defined %}{% if item.soon|default(false) %}<span class="tab-soon"><span class="visually-hidden"> (</span>Soon<span class="visually-hidden">)</span></span>{% else %}<span class="visually-hidden"> (unavailable)</span>{% endif %}{% endif %}</span></a>
+{%- endmacro %}
+
+{#
+  The one page header bar (page-shell.css): the page name in the title font, a one-line purpose beside it and optional
+  actions at the right end. opts: class (extra header classes), actions_html (raw markup after the note),
+  focusable (true gives the h1 tabindex="-1" for pages whose script moves focus to it).
+#}
+{% macro page_head(title, note, opts) %}
+{% set o = {class: '', actions_html: '', focusable: false}|merge(opts|default({})) %}
+<div class="page-header chim-page-head{{ o.class ? ' ' ~ o.class : '' }}">
+            <h1 class="api-title chim-page-head-title"{% if o.focusable %} tabindex="-1"{% endif %}>{{ title }}</h1>
+{% if note is not null %}
+            <p class="page-subtitle chim-page-head-note">{{ note }}</p>
+{% endif %}
+{% if o.actions_html %}
+            {{ o.actions_html|raw }}
+{% endif %}
+        </div>
+{% endmacro %}
+
+{% macro empty(text, opts) %}
+{% set o = {class: '', tag: 'p'}|merge(opts|default({})) %}
+<{{ o.tag == 'div' ? 'div' : 'p' }} class="empty-state{{ o.class ? ' ' ~ o.class : '' }}">{{ text }}</{{ o.tag == 'div' ? 'div' : 'p' }}>
+{%- endmacro %}
+
+{% macro loading(text, opts) %}
+{% set o = {class: ''}|merge(opts|default({})) %}
+<p{% if o.class %} class="{{ o.class }}"{% endif %} role="status">{{ text|default('Loading…') }}</p>
+{%- endmacro %}
+
+{% macro error(text, opts) %}
+{% set o = {class: ''}|merge(opts|default({})) %}
+<p class="error{{ o.class ? ' ' ~ o.class : '' }}" role="alert">{{ text }}</p>
+{%- endmacro %}
+
+{% macro toolbar(content_html, opts) %}
+{% set o = {class: ''}|merge(opts|default({})) %}
+<div class="control-toolbar{{ o.class ? ' ' ~ o.class : '' }}">{{ content_html|raw }}</div>
+{%- endmacro %}
+
+{% macro search(opts) %}
+{% set o = {class: 'list-filters', label: 'Search', id: 'search', name: 'q', placeholder: '', hidden: {},
+    button_class: 'btn-secondary', button: 'Search'}|merge(opts|default({})) %}
+<form class="{{ o.class }}" method="get" role="search" aria-label="{{ o.label }}">
+{% for name, value in o.hidden %}
+                    <input type="hidden" name="{{ name }}" value="{{ value }}">
+{% endfor %}
+                    <label class="visually-hidden" for="{{ o.id }}">{{ o.label }}</label>
+                    <input type="text" id="{{ o.id }}" name="{{ o.name }}" placeholder="{{ o.placeholder|default(o.label) }}" autocomplete="off">
+                    <button type="submit" class="{{ o.button_class }}">{{ o.button }}</button>
+                </form>
+{%- endmacro %}
+
+{% macro pagination(opts) %}
+{% set o = {label: '', range: '', range_attrs_html: '', previous_href: null, next_href: null, button_class: 'secondary'}|merge(opts|default({})) %}
+<div class="pagination"{% if o.label %} aria-label="{{ o.label }}"{% endif %}>
+    {% if o.previous_href is not null %}<a class="{{ o.button_class }}" href="{{ o.previous_href }}">Previous</a>{% else %}<button type="button" class="{{ o.button_class }}" disabled>Previous</button>{% endif %}
+
+    <span{{ o.range_attrs_html|raw }}>{{ o.range }}</span>
+    {% if o.next_href is not null %}<a class="{{ o.button_class }}" href="{{ o.next_href }}">Next</a>{% else %}<button type="button" class="{{ o.button_class }}" disabled>Next</button>{% endif %}
+
+</div>
+{%- endmacro %}
+
+{% macro modal(id, title, opts) %}
+{% set o = {class: '', title_id: id ~ '-title', subtitle: null, subtitle_id: id ~ '-subtitle', close_label: 'Close',
+    close_attrs_html: '', title_focus: false, content_html: ''}|merge(opts|default({})) %}
+<dialog class="action-modal-panel{{ o.class ? ' ' ~ o.class : '' }}" id="{{ id }}" aria-labelledby="{{ o.title_id }}"{% if o.subtitle is not null %} aria-describedby="{{ o.subtitle_id }}"{% endif %}>
+        <div class="action-modal-header">
+            <div>
+                <h3 class="action-modal-title" id="{{ o.title_id }}"{% if o.title_focus %} tabindex="-1"{% endif %}>{{ title }}</h3>
+{% if o.subtitle is not null %}
+                <p class="action-modal-subtitle" id="{{ o.subtitle_id }}">{{ o.subtitle }}</p>
+{% endif %}
+            </div>
+            <button type="button" class="action-modal-close"{% if o.close_attrs_html %} {{ o.close_attrs_html|raw }}{% endif %} aria-label="{{ o.close_label }}">&times;</button>
+        </div>
+        {{ o.content_html|raw }}
+    </dialog>
+{%- endmacro %}

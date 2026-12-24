@@ -1,0 +1,112 @@
+/* Settings uses the shared Playthrough tab styles. Keep search available while the groups wrap or scroll. */
+.chim-settings-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.chim-settings-nav-groups {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+.chim-settings-nav-group:has(.chim-settings-nav-link.active) {
+    border-color: rgba(242, 124, 17, 0.62);
+    box-shadow: inset 0 0 0 1px rgba(242, 124, 17, 0.08);
+}
+.chim-settings-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.chim-settings-nav li { display: flex; }
+.chim-settings-nav-link:focus-visible,
+.chim-settings-nav-search:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: -2px; }
+.chim-settings-nav kbd,
+.chim-search kbd {
+    padding: 0 4px;
+    border: 1px solid var(--chim-border);
+    border-radius: var(--chim-radius-xs);
+    background: transparent;
+    color: var(--chim-text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 0.7rem;
+    box-shadow: none;
+}
+@media (max-width: 900px) {
+    .chim-settings-nav-groups { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    .chim-settings-nav .tab-group { flex: none; }
+    .chim-settings-nav ul { flex-wrap: nowrap; }
+    .chim-settings-nav-head, .chim-settings-nav-search kbd, .chim-settings-nav-search-text { display: none; }
+}
+
+/* The search dialog. */
+.chim-search {
+    box-sizing: border-box;
+    width: min(680px, calc(100vw - 24px));
+    max-height: min(620px, calc(100vh - 80px));
+    margin: 64px auto auto;
+    padding: 0;
+    border: 1px solid var(--chim-border);
+    border-radius: var(--chim-radius-lg);
+    background: var(--chim-surface-1);
+    color: var(--chim-text);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+.chim-search[open] { display: flex; flex-direction: column; }
+.chim-search::backdrop { background: rgba(0, 0, 0, 0.55); }
+.chim-search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--chim-border);
+}
+.chim-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--chim-text);
+    font-size: 1rem;
+    outline: none;
+}
+.chim-search-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 0; }
+.chim-search-results:empty { display: none; }
+.chim-search-group {
+    padding: 8px 14px 3px;
+    color: var(--chim-gold);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.chim-search a.chim-search-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding: 6px 14px;
+    color: var(--chim-text) !important;
+    text-decoration: none;
+}
+.chim-search a.chim-search-result[aria-selected="true"] { background: var(--chim-accent-soft); box-shadow: inset 2px 0 var(--chim-accent); }
+.chim-search-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chim-search-value { max-width: 220px; overflow: hidden; color: var(--chim-text-muted); font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
+.chim-search-where { grid-column: 1 / -1; overflow: hidden; color: var(--chim-text-muted); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+.chim-search-changed {
+    padding: 0 4px;
+    border: 1px solid var(--chim-accent);
+    border-radius: var(--chim-radius-xs);
+    color: var(--chim-accent-bright);
+    font-size: 0.68rem;
+}
+.chim-search-status { margin: 0; padding: 6px 14px; border-top: 1px solid var(--chim-border); color: var(--chim-text-muted); font-size: 0.78rem; }
+.chim-search-status:empty { display: none; }

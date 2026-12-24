@@ -1,0 +1,4056 @@
+{
+ "package": "skyrim-vanilla-v1",
+ "hold_probes": [
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "0954E1",
+   "editor_id": "CWSiege"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "096E71",
+   "editor_id": "CWSiegeObj"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "087C21",
+   "editor_id": "CWFortSiegeCapital"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "083042",
+   "editor_id": "CWFortSiegeFort"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "0D1444",
+   "editor_id": "CWFinale"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "029940",
+   "editor_id": "CWObj"
+  },
+  {
+   "plugin": "Skyrim.esm",
+   "form_id": "045923",
+   "editor_id": "MQ302"
+  }
+ ],
+ "rules": [
+  {
+   "id": "mq101.helgen-destroyed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03372B",
+    "editor_id": "MQ101",
+    "stage": 900
+   },
+   "appends": [
+    {
+     "topic": "helgen",
+     "basic_text": "Helgen was destroyed by a dragon on the day Imperial soldiers meant to execute Ulfric Stormcloak there; he escaped in the chaos."
+    },
+    {
+     "topic": "dragon",
+     "basic_text": "Dragons have returned to Skyrim. The first in living memory burned Helgen."
+    }
+   ]
+  },
+  {
+   "id": "mq102.riverwood-guarded",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "04E50D",
+    "editor_id": "MQ102",
+    "stage": 160
+   },
+   "appends": [
+    {
+     "topic": "riverwood",
+     "basic_text": "After the attack on Helgen, Jarl Balgruuf of Whiterun sent guards to protect Riverwood."
+    }
+   ]
+  },
+  {
+   "id": "mq103.dragonstone",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0D0800",
+    "editor_id": "MQ103",
+    "stage": 190
+   },
+   "appends": [
+    {
+     "topic": "bleak_falls_barrow",
+     "basic_text": "{{player}} recovered the Dragonstone from Bleak Falls Barrow and took it to Farengar Secret-Fire, the court wizard of Whiterun."
+    }
+   ]
+  },
+  {
+   "id": "mq104.western-watchtower",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02610C",
+    "editor_id": "MQ104",
+    "stage": 160
+   },
+   "appends": [
+    {
+     "topic": "western_watchtower",
+     "basic_text": "A dragon attacked the Western Watchtower near Whiterun and was killed there by {{player}} and Jarl Balgruuf's guards."
+    },
+    {
+     "topic": "whiterun",
+     "basic_text": "{{player}} and Whiterun's guards killed a dragon at the Western Watchtower."
+    },
+    {
+     "topic": "dragonborn",
+     "basic_text": "A Dragonborn has appeared: {{player}} absorbed the soul of the dragon slain at the Western Watchtower, and the Greybeards called out from the Throat of the World."
+    }
+   ]
+  },
+  {
+   "id": "mq105.greybeards-recognize",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0242BA",
+    "editor_id": "MQ105",
+    "stage": 160
+   },
+   "appends": [
+    {
+     "topic": "greybeards",
+     "basic_text": "The Greybeards have recognized {{player}} as Dragonborn and are teaching them the Way of the Voice at High Hrothgar."
+    },
+    {
+     "topic": "high_hrothgar",
+     "basic_text": "The Greybeards have received {{player}}, a new Dragonborn, at High Hrothgar."
+    }
+   ]
+  },
+  {
+   "id": "mq105u.horn-of-jurgen",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0713DC",
+    "editor_id": "MQ105Ustengrav",
+    "stage": 60
+   },
+   "appends": [
+    {
+     "topic": "ustengrav",
+     "basic_text": "The Horn of Jurgen Windcaller was taken from its resting place in Ustengrav, and {{player}} brought it to the Greybeards."
+    }
+   ]
+  },
+  {
+   "id": "mq106.dragons-rising",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "032926",
+    "editor_id": "MQ106",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dragon",
+     "basic_text": "The dragons are not only returning: they are being raised from their ancient burial mounds by another dragon."
+    },
+    {
+     "topic": "kynesgrove",
+     "basic_text": "A dragon was seen raising another dragon from the ancient burial mound above Kynesgrove."
+    },
+    {
+     "topic": "blades",
+     "advanced_text": "Not every Blade was lost: a surviving Blade is hunting the cause of the dragons' return alongside the Dragonborn, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "mq201.thalmor-embassy",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "035D5F",
+    "editor_id": "MQ201",
+    "stage": 250
+   },
+   "appends": [
+    {
+     "topic": "thalmor",
+     "advanced_text": "The Thalmor embassy near Solitude was infiltrated during a reception. The Thalmor are not behind the dragons and are hunting the last Blades for answers."
+    },
+    {
+     "topic": "thalmor_embassy",
+     "basic_text": "A reception at the Thalmor embassy ended in an intruder breaking into the embassy and escaping."
+    }
+   ]
+  },
+  {
+   "id": "mq202.esbern-found",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "036191",
+    "editor_id": "MQ202",
+    "stage": 180
+   },
+   "appends": [
+    {
+     "topic": "the_ratway",
+     "basic_text": "Thalmor agents came hunting through the Ratway beneath Riften for an old man hiding in the Warrens; he got away."
+    },
+    {
+     "topic": "blades",
+     "advanced_text": "Esbern, a Blades loremaster the Thalmor hunted for years, was found alive in the Ratway and has rejoined the Blades."
+    },
+    {
+     "topic": "esbern",
+     "advanced_text": "Esbern was found alive, hiding in the Ratway Warrens beneath Riften, and has gone back to the Blades with Delphine."
+    }
+   ]
+  },
+  {
+   "id": "mq203.sky-haven-temple",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "036192",
+    "editor_id": "MQ203",
+    "stage": 280
+   },
+   "appends": [
+    {
+     "topic": "sky_haven_temple",
+     "basic_text": "The Blades have reclaimed Sky Haven Temple in the Reach.",
+     "advanced_text": "Alduin's Wall in Sky Haven Temple has been read again: Alduin was once defeated by a Shout made to bring dragons down."
+    },
+    {
+     "topic": "blades",
+     "advanced_text": "The Blades have returned to Sky Haven Temple, their old refuge in the Reach."
+    }
+   ]
+  },
+  {
+   "id": "mq204.summit",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02D515",
+    "editor_id": "MQ204",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "throat_of_the_world",
+     "advanced_text": "The Greybeards cleared the way to the summit of the Throat of the World so the Dragonborn, {{player}}, could climb to the dragon who lives there."
+    }
+   ]
+  },
+  {
+   "id": "mq205.paarthurnax",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02D516",
+    "editor_id": "MQ205",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "greybeards",
+     "advanced_text": "The master of the Greybeards is the ancient dragon Paarthurnax, who long ago helped the Nords cast Alduin out of time with an Elder Scroll."
+    },
+    {
+     "topic": "throat_of_the_world",
+     "advanced_text": "The dragon Paarthurnax lives at the summit of the Throat of the World."
+    },
+    {
+     "topic": "tower_of_mzark",
+     "advanced_text": "The Elder Scroll the ancient Nords used to cast Alduin forward in time was recovered from the Tower of Mzark, deep in Blackreach."
+    },
+    {
+     "topic": "paarthurnax",
+     "advanced_text": "{{player}} climbed to the summit of the Throat of the World and spoke with Paarthurnax."
+    }
+   ]
+  },
+  {
+   "id": "mq206.dragonrend",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "036193",
+    "editor_id": "MQ206",
+    "stage": 220
+   },
+   "appends": [
+    {
+     "topic": "alduin",
+     "advanced_text": "{{player}}, the Dragonborn, has learned Dragonrend, the Shout the ancient Tongues used to bring Alduin down."
+    }
+   ]
+  },
+  {
+   "id": "mq301.alduin-fled",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "044C56",
+    "editor_id": "MQ301",
+    "stage": 220
+   },
+   "appends": [
+    {
+     "topic": "alduin",
+     "basic_text": "Alduin was struck down by {{player}}, the Dragonborn, on the Throat of the World, but he fled."
+    },
+    {
+     "topic": "dragonsreach",
+     "basic_text": "A dragon was trapped inside Dragonsreach in Whiterun to learn where Alduin had fled."
+    }
+   ]
+  },
+  {
+   "id": "mq302.peace-council",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "045923",
+    "editor_id": "MQ302",
+    "stage": 300
+   },
+   "appends": [
+    {
+     "topic": "ulfric_stormcloak",
+     "basic_text": "Ulfric Stormcloak met General Tullius at a peace council at High Hrothgar and agreed a truce while the dragon crisis lasts."
+    },
+    {
+     "topic": "general_tullius",
+     "basic_text": "General Tullius met Ulfric Stormcloak at a peace council at High Hrothgar and agreed a truce while the dragon crisis lasts."
+    },
+    {
+     "topic": "high_hrothgar",
+     "basic_text": "A peace council between the Empire and the Stormcloaks was held at High Hrothgar."
+    }
+   ]
+  },
+  {
+   "id": "mq303.skuldafn",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "046EF0",
+    "editor_id": "MQ303",
+    "stage": 300
+   },
+   "appends": [
+    {
+     "topic": "skuldafn",
+     "advanced_text": "{{player}}, the Dragonborn, opened Alduin's portal to Sovngarde at Skuldafn."
+    }
+   ]
+  },
+  {
+   "id": "mq304.sovngarde",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "046EF1",
+    "editor_id": "MQ304",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "alduin",
+     "advanced_text": "Alduin fled to Sovngarde, the Nords' hall of the honored dead, to feed on the souls there; the Dragonborn, {{player}}, followed him."
+    }
+   ]
+  },
+  {
+   "id": "mq305.alduin-defeated",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "046EF2",
+    "editor_id": "MQ305",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "alduin",
+     "basic_text": "Alduin the World-Eater was destroyed in Sovngarde by {{player}}, the Dragonborn, with the ancient heroes Gormlaith Golden-Hilt, Hakon One-Eye and Felldir the Old."
+    },
+    {
+     "topic": "dragonborn",
+     "basic_text": "{{player}}, the Dragonborn, has defeated Alduin, ending the World-Eater's threat."
+    },
+    {
+     "topic": "dragon",
+     "basic_text": "With Alduin destroyed, the dragons have lost the one who raised them."
+    }
+   ]
+  },
+  {
+   "id": "mqpaarthurnax.slain",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03FA16",
+    "editor_id": "MQPaarthurnax",
+    "stage": 50
+   },
+   "appends": [
+    {
+     "topic": "greybeards",
+     "advanced_text": "Paarthurnax, master of the Greybeards, was slain by {{player}} at the summit at the demand of the Blades, who held him guilty of his crimes in the Dragon War."
+    },
+    {
+     "topic": "blades",
+     "advanced_text": "The Blades had the dragon Paarthurnax killed for his part in the ancient Dragon War."
+    },
+    {
+     "topic": "paarthurnax",
+     "basic_text": "Paarthurnax is dead, slain at the summit of the Throat of the World by {{player}} at the demand of the Blades."
+    }
+   ]
+  },
+  {
+   "id": "mq106.delphine-revealed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "032926",
+    "editor_id": "MQ106",
+    "stage": 30
+   },
+   "appends": [
+    {
+     "topic": "riverwood",
+     "advanced_text": "Delphine, who keeps the Sleeping Giant Inn in Riverwood, is secretly one of the last of the Blades."
+    },
+    {
+     "topic": "delphine",
+     "advanced_text": "Delphine of the Sleeping Giant Inn has shown herself to be one of the last of the Blades, and is hunting the cause of the dragons' return."
+    }
+   ]
+  },
+  {
+   "id": "mqpaarthurnax.blades-demand",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03FA16",
+    "editor_id": "MQPaarthurnax",
+    "stage": 20
+   },
+   "appends": [
+    {
+     "topic": "blades",
+     "advanced_text": "Delphine and Esbern learned that Paarthurnax was one of Alduin's chief lieutenants in the Dragon War and demanded that the Dragonborn, {{player}}, kill him."
+    },
+    {
+     "topic": "delphine",
+     "advanced_text": "Delphine will not help the Dragonborn further until the dragon Paarthurnax is dead."
+    },
+    {
+     "topic": "esbern",
+     "advanced_text": "Esbern has called for Paarthurnax's death for his part in Alduin's Dragon War."
+    },
+    {
+     "topic": "paarthurnax",
+     "advanced_text": "The Blades, Delphine and Esbern, have demanded Paarthurnax's death for his part in the Dragon War."
+    }
+   ]
+  },
+  {
+   "id": "cw03.whiterun-sides-with-empire",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0D661C",
+    "editor_id": "CW03",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "Jarl Balgruuf sided with the Empire, and Ulfric Stormcloak marched on Whiterun."
+    },
+    {
+     "topic": "balgruuf",
+     "basic_text": "Jarl Balgruuf declared for the Empire, and Ulfric Stormcloak answered with war."
+    }
+   ]
+  },
+  {
+   "id": "cwpostwhiterun.whiterun-held",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "1052F3",
+    "editor_id": "CWPostWhiterunObj",
+    "stage": 1
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "A Stormcloak assault on Whiterun was beaten back by the Legion and Jarl Balgruuf's guards."
+    },
+    {
+     "topic": "stormcloaks",
+     "basic_text": "The Stormcloaks' assault on Whiterun failed against the Imperial Legion's defense."
+    },
+    {
+     "topic": "imperial_legion",
+     "basic_text": "The Imperial Legion held Whiterun against a Stormcloak assault."
+    }
+   ]
+  },
+  {
+   "id": "cw02a.jagged-crown-legion",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02D75C",
+    "editor_id": "CW02A",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "korvanjund",
+     "basic_text": "{{player}} recovered the Jagged Crown from Korvanjund for the Imperial Legion before the Stormcloaks could claim it."
+    },
+    {
+     "topic": "imperial_legion",
+     "basic_text": "The Legion recovered the Jagged Crown from Korvanjund, denying Ulfric Stormcloak his claim to the ancient crown."
+    }
+   ]
+  },
+  {
+   "id": "cw02b.jagged-crown-stormcloaks",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02610B",
+    "editor_id": "CW02B",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "korvanjund",
+     "basic_text": "{{player}} recovered the Jagged Crown from Korvanjund for Ulfric Stormcloak."
+    },
+    {
+     "topic": "stormcloaks",
+     "basic_text": "The Stormcloaks recovered the Jagged Crown of the ancient High Kings from Korvanjund for Ulfric."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.haafingar-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016770",
+    "editor_id": "HaafingarHoldLocation",
+    "owner": "sons",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "haafingar",
+     "basic_text": "The Stormcloaks took Haafingar from the Empire during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.haafingar-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016770",
+    "editor_id": "HaafingarHoldLocation",
+    "owner": "imperial",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "haafingar",
+     "basic_text": "The Imperial Legion retook Haafingar from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.reach-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016769",
+    "editor_id": "ReachHoldLocation",
+    "owner": "sons",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "reach",
+     "basic_text": "The Stormcloaks took the Reach from the Empire during the civil war, and Markarth passed to Ulfric's side."
+    },
+    {
+     "topic": "markarth",
+     "basic_text": "Markarth passed to the Stormcloaks during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.reach-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016769",
+    "editor_id": "ReachHoldLocation",
+    "owner": "imperial",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "reach",
+     "basic_text": "The Imperial Legion retook the Reach and Markarth from the Stormcloaks."
+    },
+    {
+     "topic": "markarth",
+     "basic_text": "The Imperial Legion retook Markarth from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.hjaalmarch-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676E",
+    "editor_id": "HjaalmarchHoldLocation",
+    "owner": "sons",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "hjaalmarch",
+     "basic_text": "The Stormcloaks took Hjaalmarch from the Empire during the civil war."
+    },
+    {
+     "topic": "morthal",
+     "basic_text": "Morthal passed to the Stormcloaks during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.hjaalmarch-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676E",
+    "editor_id": "HjaalmarchHoldLocation",
+    "owner": "imperial",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "hjaalmarch",
+     "basic_text": "The Imperial Legion retook Hjaalmarch and Morthal from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.whiterun-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016772",
+    "editor_id": "WhiterunHoldLocation",
+    "owner": "sons",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "The Stormcloaks captured Whiterun from the Empire, and Jarl Balgruuf lost his seat at Dragonsreach."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.whiterun-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "016772",
+    "editor_id": "WhiterunHoldLocation",
+    "owner": "imperial",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "The Imperial Legion retook Whiterun from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.falkreath-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676F",
+    "editor_id": "FalkreathHoldLocation",
+    "owner": "sons",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "falkreath_hold",
+     "basic_text": "The Stormcloaks took Falkreath Hold from the Empire during the civil war."
+    },
+    {
+     "topic": "falkreath",
+     "basic_text": "Falkreath passed to the Stormcloaks during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.falkreath-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676F",
+    "editor_id": "FalkreathHoldLocation",
+    "owner": "imperial",
+    "initial": "imperial"
+   },
+   "appends": [
+    {
+     "topic": "falkreath_hold",
+     "basic_text": "The Imperial Legion retook Falkreath Hold from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.pale-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676D",
+    "editor_id": "PaleHoldLocation",
+    "owner": "imperial",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "the_pale",
+     "basic_text": "The Imperial Legion took the Pale from the Stormcloaks during the civil war."
+    },
+    {
+     "topic": "dawnstar",
+     "basic_text": "Dawnstar passed to the Empire during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.pale-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676D",
+    "editor_id": "PaleHoldLocation",
+    "owner": "sons",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "the_pale",
+     "basic_text": "The Stormcloaks retook the Pale and Dawnstar from the Empire."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.winterhold-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676B",
+    "editor_id": "WinterholdHoldLocation",
+    "owner": "imperial",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "winterhold",
+     "basic_text": "The Imperial Legion took Winterhold from the Stormcloaks during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.winterhold-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676B",
+    "editor_id": "WinterholdHoldLocation",
+    "owner": "sons",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "winterhold",
+     "basic_text": "The Stormcloaks retook Winterhold from the Empire."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.eastmarch-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676A",
+    "editor_id": "EastmarchHoldLocation",
+    "owner": "imperial",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "eastmarch",
+     "basic_text": "The Imperial Legion took Eastmarch, Ulfric Stormcloak's own hold, from the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.eastmarch-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676A",
+    "editor_id": "EastmarchHoldLocation",
+    "owner": "sons",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "eastmarch",
+     "basic_text": "The Stormcloaks retook Eastmarch from the Empire."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.rift-legion",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676C",
+    "editor_id": "RiftHoldLocation",
+    "owner": "imperial",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "rift",
+     "basic_text": "The Imperial Legion took the Rift from the Stormcloaks during the civil war."
+    },
+    {
+     "topic": "riften",
+     "basic_text": "Riften passed to the Empire during the civil war."
+    }
+   ]
+  },
+  {
+   "id": "cwhold.rift-stormcloaks",
+   "trigger": {
+    "kind": "hold_owner",
+    "plugin": "Skyrim.esm",
+    "form_id": "01676C",
+    "editor_id": "RiftHoldLocation",
+    "owner": "sons",
+    "initial": "sons"
+   },
+   "appends": [
+    {
+     "topic": "rift",
+     "basic_text": "The Stormcloaks retook the Rift and Riften from the Empire."
+    }
+   ]
+  },
+  {
+   "id": "cwobj.imperial-victory",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "029940",
+    "editor_id": "CWObj",
+    "stage": 255,
+    "requires": [
+     {
+      "plugin": "Skyrim.esm",
+      "form_id": "02D75C",
+      "editor_id": "CW02A",
+      "stage": 200
+     }
+    ]
+   },
+   "appends": [
+    {
+     "topic": "windhelm",
+     "basic_text": "Windhelm fell to General Tullius's legion. Ulfric Stormcloak was killed and the rebellion was crushed."
+    },
+    {
+     "topic": "ulfric_stormcloak",
+     "basic_text": "Ulfric Stormcloak was killed when Windhelm fell to the Imperial Legion."
+    },
+    {
+     "topic": "general_tullius",
+     "basic_text": "General Tullius's legion captured Windhelm and crushed the Stormcloak rebellion."
+    },
+    {
+     "topic": "stormcloaks",
+     "basic_text": "The Stormcloak rebellion was crushed when Windhelm fell and Ulfric was killed."
+    },
+    {
+     "topic": "imperial_legion",
+     "basic_text": "The Imperial Legion won the civil war and restored Imperial rule across Skyrim."
+    }
+   ]
+  },
+  {
+   "id": "cwobj.stormcloak-victory",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "029940",
+    "editor_id": "CWObj",
+    "stage": 255,
+    "requires": [
+     {
+      "plugin": "Skyrim.esm",
+      "form_id": "02610B",
+      "editor_id": "CW02B",
+      "stage": 200
+     }
+    ]
+   },
+   "appends": [
+    {
+     "topic": "solitude",
+     "basic_text": "Solitude fell to Ulfric Stormcloak's army. General Tullius was killed, and Imperial rule in Skyrim has ended."
+    },
+    {
+     "topic": "ulfric_stormcloak",
+     "basic_text": "Ulfric Stormcloak's army captured Solitude and won the civil war."
+    },
+    {
+     "topic": "general_tullius",
+     "basic_text": "General Tullius was killed when Solitude fell to the Stormcloaks."
+    },
+    {
+     "topic": "stormcloaks",
+     "basic_text": "The Stormcloaks won the civil war and drove the Empire out of Skyrim."
+    },
+    {
+     "topic": "imperial_legion",
+     "basic_text": "The Imperial Legion lost Skyrim when Solitude fell to the Stormcloaks."
+    }
+   ]
+  },
+  {
+   "id": "c03.skjor-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CEF4",
+    "editor_id": "C03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "silver_hand",
+     "basic_text": "Skjor of the Companions was killed by the Silver Hand."
+    },
+    {
+     "topic": "companions",
+     "advanced_text": "The Circle of the Companions shares the blood of the beast, and has taken {{player}} into its number."
+    },
+    {
+     "topic": "skjor",
+     "basic_text": "Skjor of the Companions was killed by the Silver Hand."
+    }
+   ]
+  },
+  {
+   "id": "c04.kodlak-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CEF5",
+    "editor_id": "C04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "companions",
+     "basic_text": "Kodlak Whitemane, Harbinger of the Companions, was killed when the Silver Hand attacked Jorrvaskr."
+    },
+    {
+     "topic": "jorrvaskr",
+     "basic_text": "The Silver Hand attacked Jorrvaskr and killed the Harbinger, Kodlak Whitemane."
+    },
+    {
+     "topic": "glenmoril_witches",
+     "advanced_text": "The Glenmoril Witches were slain and their heads taken, for a cure Kodlak Whitemane sought for the beast blood."
+    },
+    {
+     "topic": "kodlak_whitemane",
+     "basic_text": "Kodlak Whitemane was killed when the Silver Hand attacked Jorrvaskr."
+    }
+   ]
+  },
+  {
+   "id": "c05.silver-hand-destroyed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "06E805",
+    "editor_id": "C05",
+    "stage": 20
+   },
+   "appends": [
+    {
+     "topic": "silver_hand",
+     "basic_text": "The Companions avenged Kodlak Whitemane by destroying the Silver Hand's strongholds."
+    },
+    {
+     "topic": "kodlak_whitemane",
+     "basic_text": "The Companions avenged Kodlak by destroying the Silver Hand's strongholds."
+    }
+   ]
+  },
+  {
+   "id": "c06.new-harbinger",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CEF6",
+    "editor_id": "C06",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "companions",
+     "basic_text": "The Companions have a new Harbinger, {{player}}, chosen after Kodlak Whitemane was laid to rest in the Tomb of Ysgramor."
+    },
+    {
+     "topic": "ysgramor's_tomb",
+     "advanced_text": "Kodlak Whitemane's spirit was freed at the Tomb of Ysgramor."
+    },
+    {
+     "topic": "wuuthrad",
+     "basic_text": "The shards of Wuuthrad, the axe of Ysgramor, have been reforged."
+    },
+    {
+     "topic": "kodlak_whitemane",
+     "basic_text": "Kodlak Whitemane has been laid to rest, and {{player}} has succeeded him as Harbinger.",
+     "advanced_text": "Kodlak's spirit was freed of the beast blood at the Tomb of Ysgramor, so he could go to Sovngarde."
+    }
+   ]
+  },
+  {
+   "id": "mg02.saarthal",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F252",
+    "editor_id": "MG02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "saarthal",
+     "basic_text": "The College of Winterhold excavated Saarthal and broke into a sealed chamber deep in the ruins.",
+     "advanced_text": "Beneath Saarthal the College found a great sealed orb of power, now brought back to the College."
+    }
+   ]
+  },
+  {
+   "id": "mg03.fellglow-keep",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F253",
+    "editor_id": "MG03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "fellglow_keep",
+     "basic_text": "Books stolen from the College were recovered from the conjurers holed up in Fellglow Keep."
+    }
+   ]
+  },
+  {
+   "id": "mg04.psijic-warning",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F254",
+    "editor_id": "MG04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "psijic_order",
+     "advanced_text": "A monk of the Psijic Order appeared at the College of Winterhold to warn that the orb found at Saarthal is dangerous."
+    }
+   ]
+  },
+  {
+   "id": "mg05.savos-aren-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F255",
+    "editor_id": "MG05",
+    "stage": 30
+   },
+   "appends": [
+    {
+     "topic": "college_of_winterhold",
+     "basic_text": "Arch-Mage Savos Aren was killed when the Thalmor adviser Ancano loosed the power of the orb from Saarthal, sealing the College's Hall of the Elements."
+    },
+    {
+     "topic": "hall_of_the_elements",
+     "advanced_text": "Ancano sealed himself inside the Hall of the Elements with the orb from Saarthal after the Arch-Mage was killed."
+    },
+    {
+     "topic": "savos_aren",
+     "basic_text": "Arch-Mage Savos Aren was killed at the College when Ancano loosed the power of the orb from Saarthal."
+    },
+    {
+     "topic": "ancano",
+     "basic_text": "Ancano, the Thalmor adviser, turned on the College of Winterhold and sealed himself in the Hall of the Elements.",
+     "advanced_text": "Ancano killed the Arch-Mage, Savos Aren, while seizing the orb from Saarthal."
+    }
+   ]
+  },
+  {
+   "id": "mg05.winterhold-anomalies",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F255",
+    "editor_id": "MG05",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "college_of_winterhold",
+     "basic_text": "Magical anomalies have struck the town of Winterhold, loosed by an artifact found at Saarthal and kept at the College."
+    }
+   ]
+  },
+  {
+   "id": "mg06.mzulft",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F256",
+    "editor_id": "mg06",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "labyrinthian",
+     "advanced_text": "The Staff of Magnus was learned to lie somewhere in Labyrinthian."
+    },
+    {
+     "topic": "mzulft",
+     "advanced_text": "Agents of the Synod were found dead in Mzulft, where they had been studying a Dwemer focusing device."
+    }
+   ]
+  },
+  {
+   "id": "mg07.staff-of-magnus",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F257",
+    "editor_id": "MG07",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "staff_of_magnus",
+     "advanced_text": "The Staff of Magnus has been recovered from Labyrinthian by {{player}}, a member of the College of Winterhold."
+    }
+   ]
+  },
+  {
+   "id": "mg08.eye-of-magnus",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F258",
+    "editor_id": "MG08",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "college_of_winterhold",
+     "basic_text": "A crisis at the College of Winterhold is over: the Thalmor adviser Ancano was killed by {{player}}, and the Psijic Order took away the artifact he tried to seize.",
+     "advanced_text": "The College has a new Arch-Mage: {{player}}, who stopped Ancano."
+    },
+    {
+     "topic": "magnus",
+     "advanced_text": "The Eye of Magnus, unearthed at Saarthal, was taken from the College of Winterhold by the Psijic Order, who said the world is not ready for it."
+    },
+    {
+     "topic": "psijic_order",
+     "advanced_text": "The Psijic Order intervened in Skyrim and removed the Eye of Magnus from the College of Winterhold."
+    },
+    {
+     "topic": "thalmor",
+     "advanced_text": "The Thalmor adviser Ancano was killed by {{player}} at the College of Winterhold after trying to seize the Eye of Magnus."
+    },
+    {
+     "topic": "ancano",
+     "basic_text": "Ancano was killed by {{player}} at the College of Winterhold when he tried to seize the Eye of Magnus."
+    }
+   ]
+  },
+  {
+   "id": "mgr30.aftershock",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0C1E72",
+    "editor_id": "MGR30",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "college_of_winterhold",
+     "basic_text": "Lingering magical anomalies left by the Eye of Magnus have been put down across Skyrim."
+    }
+   ]
+  },
+  {
+   "id": "tg02.goldenglow-burned",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02154E",
+    "editor_id": "TG02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "goldenglow_estate",
+     "basic_text": "Goldenglow Estate's beehives were burned and its owner Aringoth's hold on the honey trade broken."
+    }
+   ]
+  },
+  {
+   "id": "tg03.honningbrew",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02154F",
+    "editor_id": "TG03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "honningbrew_meadery",
+     "basic_text": "Honningbrew Meadery's owner Sabjorn was arrested after a poisoned tasting before Whiterun's guard captain; the Black-Briars now hold the trade."
+    }
+   ]
+  },
+  {
+   "id": "tg04.karliah",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021550",
+    "editor_id": "TG04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "thieves_guild",
+     "advanced_text": "The Thieves Guild has learned that its hidden enemy is Karliah, a former member, and that she killed Gallus."
+    },
+    {
+     "topic": "karliah",
+     "advanced_text": "The Thieves Guild has named Karliah as its hidden enemy and the murderer of Gallus."
+    }
+   ]
+  },
+  {
+   "id": "tg05.mercer-revealed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021551",
+    "editor_id": "TG05",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "snow_veil_sanctum",
+     "advanced_text": "Mercer Frey ambushed Karliah in Snow Veil Sanctum, revealing himself as Gallus's true murderer."
+    },
+    {
+     "topic": "karliah",
+     "advanced_text": "Karliah survived Mercer Frey's ambush at Snow Veil Sanctum and has shown that Mercer, not she, murdered Gallus."
+    },
+    {
+     "topic": "mercer_frey",
+     "advanced_text": "Mercer Frey ambushed Karliah at Snow Veil Sanctum; it was he, not she, who murdered the Nightingale Gallus."
+    }
+   ]
+  },
+  {
+   "id": "tg06.mercer-exposed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021552",
+    "editor_id": "TG06",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "thieves_guild",
+     "advanced_text": "Mercer Frey, the Guild Master, has been exposed as a traitor: he murdered the Nightingale Gallus and emptied the guild's vault."
+    },
+    {
+     "topic": "mercer_frey",
+     "advanced_text": "Mercer Frey has been exposed as a traitor to the Guild: he murdered Gallus and emptied the vault."
+    },
+    {
+     "topic": "karliah",
+     "advanced_text": "Karliah's name has been cleared within the Guild: Mercer Frey was the one who killed Gallus."
+    }
+   ]
+  },
+  {
+   "id": "tg07.mercer-hunted",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021553",
+    "editor_id": "TG07",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "thieves_guild",
+     "advanced_text": "Mercer Frey has fled Riften, heading for Irkngthand to steal a great treasure before leaving Skyrim for good."
+    },
+    {
+     "topic": "mercer_frey",
+     "advanced_text": "Mercer Frey has fled Riften for Irkngthand, meaning to steal a great treasure and leave Skyrim for good."
+    }
+   ]
+  },
+  {
+   "id": "tg08a.nightingales",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "057F99",
+    "editor_id": "TG08A",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "nocturnal",
+     "advanced_text": "The Nightingales serve Nocturnal as guardians of her Skeleton Key, and {{player}} has taken the oath as a new Nightingale."
+    }
+   ]
+  },
+  {
+   "id": "tg08b.mercer-dead",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021554",
+    "editor_id": "TG08B",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "thieves_guild",
+     "advanced_text": "Mercer Frey is dead, slain by {{player}} at Irkngthand, and the Skeleton Key he stole has been recovered."
+    },
+    {
+     "topic": "skeleton_key",
+     "advanced_text": "The Skeleton Key of Nocturnal was recovered from the traitor Mercer Frey at Irkngthand."
+    },
+    {
+     "topic": "mercer_frey",
+     "advanced_text": "Mercer Frey was killed by {{player}} at Irkngthand, and the Skeleton Key he stole was recovered."
+    },
+    {
+     "topic": "karliah",
+     "advanced_text": "Karliah and {{player}} hunted Mercer Frey down at Irkngthand and recovered the Skeleton Key."
+    }
+   ]
+  },
+  {
+   "id": "tg09.key-returned",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021555",
+    "editor_id": "TG09",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "nocturnal",
+     "advanced_text": "The Skeleton Key has been returned to the Twilight Sepulcher, and Nocturnal has accepted {{player}} as a new Nightingale."
+    },
+    {
+     "topic": "twilight_sepulcher",
+     "advanced_text": "The Skeleton Key has been returned to its place in the Twilight Sepulcher."
+    }
+   ]
+  },
+  {
+   "id": "tgleadership.new-guild-master",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0D7D69",
+    "editor_id": "TGLeadership",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "thieves_guild",
+     "basic_text": "The Thieves Guild in Riften has a new Guild Master, and its fortunes are reviving.",
+     "advanced_text": "{{player}} is now Guild Master of the Thieves Guild."
+    }
+   ]
+  },
+  {
+   "id": "tgcrown.barenziah",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "09DD77",
+    "editor_id": "TGCrown",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "crown_of_barenziah",
+     "advanced_text": "All the stones of Barenziah have been gathered and the Crown of Barenziah restored; it now rests with the Thieves Guild."
+    }
+   ]
+  },
+  {
+   "id": "tgtq01.markarth-ally",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0799DF",
+    "editor_id": "TGTQ01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "markarth",
+     "advanced_text": "The silversmith Endon of Markarth owes the Thieves Guild a favor."
+    }
+   ]
+  },
+  {
+   "id": "tgtq02.solitude-ally",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0799E0",
+    "editor_id": "TGTQ02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solitude",
+     "advanced_text": "The merchant Erikur of Solitude now works with the Thieves Guild."
+    },
+    {
+     "topic": "dainty_sload",
+     "basic_text": "Volf, captain of the Dainty Sload, was framed with a hidden cargo of Balmora Blue."
+    }
+   ]
+  },
+  {
+   "id": "tgtq03.whiterun-ally",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0799E1",
+    "editor_id": "TGTQ03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "advanced_text": "Olfrid Battle-Born of Whiterun now works with the Thieves Guild, which freed his friend Arn from execution."
+    }
+   ]
+  },
+  {
+   "id": "tgtq04.windhelm-ally",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0799E2",
+    "editor_id": "TGTQ04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "windhelm",
+     "advanced_text": "Torsten Cruel-Sea of Windhelm now works with the Thieves Guild, which returned his murdered daughter's locket."
+    }
+   ]
+  },
+  {
+   "id": "tgtq04.summerset-shadows",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0799E2",
+    "editor_id": "TGTQ04",
+    "stage": 60
+   },
+   "appends": [
+    {
+     "topic": "windhelm",
+     "advanced_text": "The Summerset Shadows, Altmer thieves who robbed the dead around Windhelm, were broken and their leader Linwe killed."
+    }
+   ]
+  },
+  {
+   "id": "db01.grelod-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA50",
+    "editor_id": "DB01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "honorhall_orphanage",
+     "basic_text": "Grelod the Kind, the cruel matron of Honorhall Orphanage in Riften, was murdered, and the orphans rejoice."
+    }
+   ]
+  },
+  {
+   "id": "db03.alain-dufont",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA52",
+    "editor_id": "DB03",
+    "stage": 40
+   },
+   "appends": [
+    {
+     "topic": "raldbthar",
+     "basic_text": "The bandit leader Alain Dufont was killed in Raldbthar."
+    }
+   ]
+  },
+  {
+   "id": "db04a.motierre-contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02AD16",
+    "editor_id": "DB04a",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "advanced_text": "Amaund Motierre of the Elder Council hired the Brotherhood to kill Emperor Titus Mede II."
+    },
+    {
+     "topic": "volunruud",
+     "advanced_text": "Amaund Motierre met the Dark Brotherhood's Listener, {{player}}, in Volunruud to arrange a contract."
+    }
+   ]
+  },
+  {
+   "id": "db04.listener",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA53",
+    "editor_id": "DB04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "advanced_text": "The Night Mother has spoken again, naming {{player}} the Dark Brotherhood's Listener."
+    }
+   ]
+  },
+  {
+   "id": "db05.vittoria-vici",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA54",
+    "editor_id": "DB05",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "vittoria_vici",
+     "basic_text": "Vittoria Vici, the Emperor's cousin, was assassinated at her own wedding in Solitude."
+    },
+    {
+     "topic": "solitude",
+     "basic_text": "The Emperor's cousin Vittoria Vici was murdered at her wedding in Solitude."
+    }
+   ]
+  },
+  {
+   "id": "db06.gaius-maro",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA55",
+    "editor_id": "DB06",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "penitus_oculatus",
+     "basic_text": "Gaius Maro, son of the Penitus Oculatus commander, was killed; letters found on him seemed to tie him to a plot against the Emperor."
+    },
+    {
+     "topic": "gaius_maro",
+     "basic_text": "Gaius Maro was killed; letters found on him seemed to tie him to a plot against the Emperor."
+    }
+   ]
+  },
+  {
+   "id": "db07.cicero",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA56",
+    "editor_id": "DB07",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "advanced_text": "Cicero, Keeper of the Night Mother, went mad, attacked Astrid and fled to Dawnstar."
+    },
+    {
+     "topic": "cicero",
+     "advanced_text": "Cicero went mad, attacked Astrid and fled the Falkreath sanctuary for Dawnstar."
+    },
+    {
+     "topic": "astrid",
+     "advanced_text": "Astrid was attacked by Cicero, the Keeper of the Night Mother, who then fled to Dawnstar."
+    }
+   ]
+  },
+  {
+   "id": "db08.gourmet",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA57",
+    "editor_id": "DB08",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "advanced_text": "The famous chef known as the Gourmet was murdered."
+    }
+   ]
+  },
+  {
+   "id": "db09.emperor-double",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA58",
+    "editor_id": "DB09",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "penitus_oculatus",
+     "advanced_text": "Commander Maro used a double of the Emperor to trap the Dark Brotherhood, with the help of a traitor inside the Family."
+    }
+   ]
+  },
+  {
+   "id": "db10.sanctuary-burned",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03CEDA",
+    "editor_id": "DB10",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "basic_text": "The Penitus Oculatus raided and burned the Dark Brotherhood's sanctuary near Falkreath, killing most of its members."
+    },
+    {
+     "topic": "penitus_oculatus",
+     "basic_text": "The Penitus Oculatus raided and burned the Dark Brotherhood's sanctuary near Falkreath."
+    },
+    {
+     "topic": "dark_brotherhood_sanctuary",
+     "advanced_text": "Astrid, who led the Falkreath sanctuary, had betrayed her own Listener, {{player}}, to Commander Maro, and died in its ruins."
+    },
+    {
+     "topic": "astrid",
+     "basic_text": "Astrid died when the Penitus Oculatus burned the Dark Brotherhood's sanctuary near Falkreath.",
+     "basic_tags_add": "falkreath",
+     "advanced_text": "Astrid had betrayed her own Listener, {{player}}, to Commander Maro before the sanctuary fell."
+    }
+   ]
+  },
+  {
+   "id": "db11.emperor-assassinated",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA59",
+    "editor_id": "DB11",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "basic_text": "The Dark Brotherhood assassinated Emperor Titus Mede II, and is feared again across Tamriel."
+    },
+    {
+     "topic": "cyrodiil",
+     "basic_text": "Emperor Titus Mede II has been assassinated by the Dark Brotherhood."
+    },
+    {
+     "topic": "imperial_legion",
+     "basic_text": "Emperor Titus Mede II has been assassinated by the Dark Brotherhood."
+    }
+   ]
+  },
+  {
+   "id": "dbdestroy.sanctuary-destroyed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0934FB",
+    "editor_id": "DBDestroy",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dark_brotherhood",
+     "basic_text": "The Dark Brotherhood's Falkreath sanctuary was wiped out and Astrid killed, at the Penitus Oculatus's request."
+    },
+    {
+     "topic": "penitus_oculatus",
+     "basic_text": "At the Penitus Oculatus's request the Dark Brotherhood sanctuary near Falkreath was destroyed."
+    },
+    {
+     "topic": "astrid",
+     "basic_text": "Astrid was killed when the Dark Brotherhood's sanctuary near Falkreath was wiped out at the Penitus Oculatus's request.",
+     "basic_tags_add": "falkreath"
+    }
+   ]
+  },
+  {
+   "id": "dbrepair.dawnstar-sanctuary",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "087BA2",
+    "editor_id": "DarkBrotherhoodSanctuaryRepair",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dawnstar_sanctuary",
+     "advanced_text": "The Dark Brotherhood has refitted and restored its sanctuary near Dawnstar."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract01.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA5B",
+    "editor_id": "DBSideContract01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "ivarstead",
+     "basic_text": "Narfi, a beggar of Ivarstead, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract02.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA5E",
+    "editor_id": "DBSideContract02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "anga's_mill",
+     "basic_text": "Ennodius Papius, an old ex-miller living at Anga's Mill, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract03.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA5F",
+    "editor_id": "DBSideContract03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dawnstar",
+     "basic_text": "Beitild, the mine boss of Dawnstar, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract04.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA60",
+    "editor_id": "DBSideContract04",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "half-moon_mill",
+     "basic_text": "Hern of Half-Moon Mill, secretly a vampire, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract05.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA61",
+    "editor_id": "DBSideContract05",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "morthal",
+     "basic_text": "Lurbuk, an Orc bard of Morthal, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract07.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA63",
+    "editor_id": "DBSideContract07",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "khajiit",
+     "basic_text": "Ma'randru-jo, a merchant of the Khajiit caravans, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract08.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA64",
+    "editor_id": "DBSideContract08",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "Anoriath, a hunter who keeps a meat stall in Whiterun, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract09.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA65",
+    "editor_id": "DBSideContract09",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "fort_greymoor",
+     "basic_text": "Agnis, an old servant at Fort Greymoor, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract10.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA66",
+    "editor_id": "DBSideContract10",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "mzinchaleft",
+     "basic_text": "Maluril, a wizard exploring Mzinchaleft, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract11.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA67",
+    "editor_id": "DBSideContract11",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "falkreath",
+     "basic_text": "Helvard, housecarl of Falkreath, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "dbsidecontract12.contract",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01EA68",
+    "editor_id": "DBSideContract12",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solitude",
+     "basic_text": "Safia, captain of the pirate ship Red Wave at Solitude, was found murdered."
+    }
+   ]
+  },
+  {
+   "id": "da01.azuras-star",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "028AD6",
+    "editor_id": "DA01",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "azura",
+     "advanced_text": "Azura's Star, the infinite soul gem, was recovered from Ilinalta's Deep and cleansed for Azura."
+    }
+   ]
+  },
+  {
+   "id": "da01.black-star",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "028AD6",
+    "editor_id": "DA01",
+    "stage": 110
+   },
+   "appends": [
+    {
+     "topic": "azura",
+     "advanced_text": "Azura's Star was recovered from Ilinalta's Deep and turned into the Black Star, an infinite black soul gem, against Azura's wish."
+    }
+   ]
+  },
+  {
+   "id": "da02.boethiah-champion",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "04D8D6",
+    "editor_id": "DA02",
+    "stage": 40
+   },
+   "appends": [
+    {
+     "topic": "boethiah",
+     "advanced_text": "Boethiah has chosen a new champion, {{player}}, who claimed the Ebony Mail."
+    },
+    {
+     "topic": "ebony_mail",
+     "advanced_text": "The Ebony Mail has passed to Boethiah's newest champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da03.clavicus-vile",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01BFC4",
+    "editor_id": "DA03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "masque_of_clavicus_vile",
+     "advanced_text": "Clavicus Vile made a new bargain over the Rueful Axe and his estranged hound Barbas."
+    }
+   ]
+  },
+  {
+   "id": "da04.oghma-infinium",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02D512",
+    "editor_id": "DA04",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "oghma_infinium",
+     "advanced_text": "The hermit Septimus Signus opened a Dwemer lockbox in Blackreach for Hermaeus Mora, and the Oghma Infinium was released into mortal hands."
+    },
+    {
+     "topic": "blackreach",
+     "advanced_text": "A sealed Dwemer lockbox deep in Blackreach was opened, releasing the Oghma Infinium."
+    }
+   ]
+  },
+  {
+   "id": "da05.sinding-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02A49A",
+    "editor_id": "DA05",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "hircine",
+     "advanced_text": "Sinding, the werewolf Hircine had cursed, was hunted down and killed for Hircine in Bloated Man's Grotto."
+    }
+   ]
+  },
+  {
+   "id": "da05.sinding-spared",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02A49A",
+    "editor_id": "DA05",
+    "stage": 105
+   },
+   "appends": [
+    {
+     "topic": "hircine",
+     "advanced_text": "Sinding, the werewolf Hircine had cursed, was defended against Hircine's hunters in Bloated Man's Grotto."
+    }
+   ]
+  },
+  {
+   "id": "da06.largashbur",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03B681",
+    "editor_id": "DA06",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "largashbur",
+     "basic_text": "The curse on Largashbur was lifted once Malacath's demands were met; the stronghold's chief Yamarz is dead."
+    },
+    {
+     "topic": "volendrung",
+     "advanced_text": "Malacath's hammer Volendrung has passed to a mortal champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da07.mehrunes-razor",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0240B8",
+    "editor_id": "DA07",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "mehrunes_razor",
+     "advanced_text": "Mehrunes' Razor was reforged at the Shrine of Mehrunes Dagon and given to {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "death.silus-vesuius",
+   "trigger": {
+    "kind": "actor_death",
+    "plugin": "Skyrim.esm",
+    "form_id": "0240CC",
+    "editor_id": "SilusVesuius"
+   },
+   "appends": [
+    {
+     "topic": "dawnstar",
+     "basic_text": "Silus Vesuius, who kept a museum of the Mythic Dawn in Dawnstar, was killed."
+    }
+   ]
+  },
+  {
+   "id": "da08.ebony-blade",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "04A37B",
+    "editor_id": "DA08",
+    "stage": 60
+   },
+   "appends": [
+    {
+     "topic": "ebony_blade",
+     "advanced_text": "Mephala's Ebony Blade was taken from Dragonsreach in Whiterun."
+    },
+    {
+     "topic": "dragonsreach",
+     "advanced_text": "A Daedric artifact long sealed in Dragonsreach, the Ebony Blade, has been taken from the palace."
+    }
+   ]
+  },
+  {
+   "id": "da09.dawnbreaker",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "04E4E1",
+    "editor_id": "DA09",
+    "stage": 500
+   },
+   "appends": [
+    {
+     "topic": "kilkreath_ruins",
+     "basic_text": "The necromancer Malkoran was destroyed in Kilkreath Ruins."
+    },
+    {
+     "topic": "dawnbreaker",
+     "advanced_text": "Meridia's Dawnbreaker was recovered from Kilkreath Ruins and given to a mortal champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da10.mace-claimed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "022F08",
+    "editor_id": "DA10",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "mace_of_molag_bal",
+     "advanced_text": "The Mace of Molag Bal has been claimed by a new mortal champion, {{player}}, in Markarth."
+    },
+    {
+     "topic": "markarth",
+     "advanced_text": "Logrolf the Willful, a follower of Molag Bal, was killed in an abandoned house in Markarth."
+    }
+   ]
+  },
+  {
+   "id": "da11.namira",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02C358",
+    "editor_id": "DA11",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "reachcliff_cave",
+     "advanced_text": "The shrine of Namira in Reachcliff Cave was cleared and reclaimed by her followers from Markarth, and the Ring of Namira given to a new champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "death.brother-verulus",
+   "trigger": {
+    "kind": "actor_death",
+    "plugin": "Skyrim.esm",
+    "form_id": "01338C",
+    "editor_id": "BrotherVerulus"
+   },
+   "appends": [
+    {
+     "topic": "markarth",
+     "basic_text": "Brother Verulus, the priest of Arkay at Markarth's Hall of the Dead, was killed."
+    }
+   ]
+  },
+  {
+   "id": "da13.peryite",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "08998D",
+    "editor_id": "DA13",
+    "stage": 75
+   },
+   "appends": [
+    {
+     "topic": "peryite",
+     "advanced_text": "Orchendor, an elf who misled Peryite's afflicted followers, was killed in Bthardamz, and Spellbreaker given to Peryite's champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da14.sanguine",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01BB9B",
+    "editor_id": "DA14",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "sanguine",
+     "advanced_text": "Sanguine, disguised as a mortal named Sam Guevenne, led a drinking contest across Skyrim and gave the Sanguine Rose to {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da15.pelagius",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02AC68",
+    "editor_id": "DA15",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "sheogorath",
+     "advanced_text": "Sheogorath was found lingering in the mind of the long-dead emperor Pelagius the Mad, and gave the Wabbajack to {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "da16.nightmares-ended",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0242AF",
+    "editor_id": "DA16",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "nightcaller_temple",
+     "basic_text": "The Nightcaller Temple near Dawnstar was opened and its priests of Vaermina killed, and Dawnstar's nightmares have ended."
+    }
+   ]
+  },
+  {
+   "id": "da16.skull-taken",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "1093CF",
+    "editor_id": "DA16SkullHandler",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "skull_of_corruption",
+     "advanced_text": "The Skull of Corruption was taken from the Nightcaller Temple and is in mortal hands."
+    }
+   ]
+  },
+  {
+   "id": "death.erandur",
+   "trigger": {
+    "kind": "actor_death",
+    "plugin": "Skyrim.esm",
+    "form_id": "02427D",
+    "editor_id": "Erandur"
+   },
+   "appends": [
+    {
+     "topic": "dawnstar",
+     "basic_text": "Erandur, a priest of Mara who had come to Dawnstar to end its nightmares, was killed."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq01.serana-awakened",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "00352A",
+    "editor_id": "DLC1VQ01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "dimhollow_crypt",
+     "advanced_text": "A vampire who had slept for ages, carrying an Elder Scroll, was awakened in Dimhollow Crypt."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq02.serana-home",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "002F65",
+    "editor_id": "DLC1VQ02",
+    "stage": 180
+   },
+   "appends": [
+    {
+     "topic": "castle_volkihar",
+     "advanced_text": "Harkon's daughter Serana has returned to Castle Volkihar after centuries."
+    },
+    {
+     "topic": "serana",
+     "basic_text": "Serana has woken from a sleep of centuries and returned to Castle Volkihar.",
+     "basic_tags_add": "volkihar"
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Harkon's daughter Serana has returned to him after centuries, with the Elder Scroll she carried."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq02.serana-home-refused",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "002F65",
+    "editor_id": "DLC1VQ02",
+    "stage": 190
+   },
+   "appends": [
+    {
+     "topic": "castle_volkihar",
+     "advanced_text": "Harkon's daughter Serana has returned to Castle Volkihar after centuries."
+    },
+    {
+     "topic": "serana",
+     "basic_text": "Serana has woken from a sleep of centuries and returned to Castle Volkihar.",
+     "basic_tags_add": "volkihar"
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Harkon's daughter Serana has returned to him after centuries, with the Elder Scroll she carried."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03h.moth-priest",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "0098CB",
+    "editor_id": "DLC1VQ03Hunter",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "fort_dawnguard",
+     "advanced_text": "The Dawnguard rescued a Moth Priest of the Imperial Library from vampires to read the Elder Scrolls."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03v.moth-priest",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "004C3D",
+    "editor_id": "DLC1VQ03Vampire",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "castle_volkihar",
+     "advanced_text": "The Volkihar vampires seized a Moth Priest of the Imperial Library to read the Elder Scrolls for Lord Harkon."
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Lord Harkon had a Moth Priest of the Imperial Library seized to read the Elder Scrolls for him."
+    },
+    {
+     "topic": "dexion_evicus",
+     "basic_text": "Dexion Evicus, a Moth Priest of the Imperial Library, was seized by the Volkihar vampires.",
+     "basic_tags_add": "volkihar"
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq05.soul-cairn",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "002850",
+    "editor_id": "DLC1VQ05",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "vampire",
+     "advanced_text": "Serana's mother Valerica was found hiding in the Soul Cairn with an Elder Scroll."
+    },
+    {
+     "topic": "valerica",
+     "basic_text": "Valerica, Serana's mother, was found hiding in the Soul Cairn with an Elder Scroll.",
+     "basic_tags_add": "volkihar"
+    },
+    {
+     "topic": "serana",
+     "advanced_text": "Serana found her mother, Valerica, hiding in the Soul Cairn."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq07.vyrthur",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "002853",
+    "editor_id": "DLC1VQ07",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "forgotten_vale",
+     "advanced_text": "Arch-Curate Vyrthur of the Snow Elves, secretly a vampire, was overthrown in the Forgotten Vale, and Auriel's Bow was taken."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq08.harkon-destroyed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "007C25",
+    "editor_id": "DLC1VQ08",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "volkihar",
+     "basic_text": "Lord Harkon of the Volkihar vampires has been destroyed by {{player}}, and his plan to blot out the sun has failed."
+    },
+    {
+     "topic": "castle_volkihar",
+     "basic_text": "Lord Harkon, master of Castle Volkihar, has been destroyed."
+    },
+    {
+     "topic": "vampire",
+     "basic_text": "The vampire lord Harkon has been destroyed, and the prophecy of the Tyranny of the Sun with him."
+    },
+    {
+     "topic": "lord_harkon",
+     "basic_text": "Lord Harkon has been destroyed by {{player}}, and his plan to blot out the sun has failed.",
+     "basic_tags_add": "dawnguard"
+    }
+   ]
+  },
+  {
+   "id": "dlc1hunter.fort-dawnguard",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "013F1F",
+    "editor_id": "DLC1HunterBaseStage2",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "fort_dawnguard",
+     "basic_text": "Fort Dawnguard is manned again: Isran has rebuilt the Dawnguard to hunt vampires."
+    },
+    {
+     "topic": "isran",
+     "basic_text": "Isran has rebuilt the Dawnguard at Fort Dawnguard to hunt vampires."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq01.vigilants-attacked",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "00352A",
+    "editor_id": "DLC1VQ01",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "hall_of_the_vigilant",
+     "basic_text": "Vampires attacked the Hall of the Vigilant and killed the Vigilants of Stendarr there."
+    },
+    {
+     "topic": "vigil_of_stendarr",
+     "basic_text": "Vampires attacked the Hall of the Vigilant and killed the Vigilants of Stendarr there."
+    }
+   ]
+  },
+  {
+   "id": "dlc1hunter.recruits",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "004E24",
+    "editor_id": "DLC1HunterBaseIntro",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "fort_dawnguard",
+     "basic_text": "Isran has brought the crossbow-maker Sorine Jurard and the troll-tamer Gunmar into the Dawnguard."
+    },
+    {
+     "topic": "isran",
+     "basic_text": "Isran has brought the crossbow-maker Sorine Jurard and the troll-tamer Gunmar into the Dawnguard."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vampire.chalice-plot",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "00594C",
+    "editor_id": "DLC1VampireBaseIntro",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "volkihar",
+     "advanced_text": "Two Volkihar vampires, Stalf and Salonia, plotted against Lord Harkon and were killed in Redwater Den."
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Two of Harkon's vampires, Stalf and Salonia, plotted against him and were killed in Redwater Den."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03h.prophecy",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "0098CB",
+    "editor_id": "DLC1VQ03Hunter",
+    "stage": 15
+   },
+   "appends": [
+    {
+     "topic": "volkihar",
+     "advanced_text": "Lord Harkon of the Volkihar set out to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun for vampires."
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Harkon seeks to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03v.prophecy",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "004C3D",
+    "editor_id": "DLC1VQ03Vampire",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "volkihar",
+     "advanced_text": "Lord Harkon of the Volkihar set out to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun for vampires."
+    },
+    {
+     "topic": "lord_harkon",
+     "advanced_text": "Harkon seeks to fulfil the Tyranny of the Sun, a prophecy in the Elder Scrolls that would blot out the sun."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03h.moth-priest-taken",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "0098CB",
+    "editor_id": "DLC1VQ03Hunter",
+    "stage": 70
+   },
+   "appends": [
+    {
+     "topic": "dragon_bridge",
+     "basic_text": "Vampires ambushed a Moth Priest's Imperial escort on the road south of Dragon Bridge, leaving soldiers dead by an overturned wagon."
+    },
+    {
+     "topic": "forebears'_holdout",
+     "advanced_text": "Vampires held a captured Moth Priest in Forebears' Holdout until he was freed."
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq03v.moth-priest-taken",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "004C3D",
+    "editor_id": "DLC1VQ03Vampire",
+    "stage": 70
+   },
+   "appends": [
+    {
+     "topic": "dragon_bridge",
+     "basic_text": "Vampires ambushed a Moth Priest's Imperial escort on the road south of Dragon Bridge, leaving soldiers dead by an overturned wagon."
+    },
+    {
+     "topic": "forebears'_holdout",
+     "advanced_text": "A rival band of vampires held a captured Moth Priest in Forebears' Holdout until the Volkihar took him from them."
+    }
+   ]
+  },
+  {
+   "id": "dlc1elder.dexion-blind-volkihar",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "005DA9",
+    "editor_id": "DLC1VQElder",
+    "stage": 200,
+    "requires": [
+     {
+      "plugin": "Dawnguard.esm",
+      "form_id": "002F65",
+      "editor_id": "DLC1VQ02",
+      "stage": 180
+     }
+    ]
+   },
+   "appends": [
+    {
+     "topic": "castle_volkihar",
+     "advanced_text": "The Moth Priest Dexion Evicus was struck blind reading the Elder Scrolls before Lord Harkon's court."
+    },
+    {
+     "topic": "dexion_evicus",
+     "basic_text": "Dexion Evicus was struck blind reading the Elder Scrolls before Lord Harkon's court.",
+     "basic_tags_add": "volkihar"
+    }
+   ]
+  },
+  {
+   "id": "dlc1elder.dexion-blind-dawnguard",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "005DA9",
+    "editor_id": "DLC1VQElder",
+    "stage": 200,
+    "requires": [
+     {
+      "plugin": "Dawnguard.esm",
+      "form_id": "002F65",
+      "editor_id": "DLC1VQ02",
+      "stage": 190
+     }
+    ]
+   },
+   "appends": [
+    {
+     "topic": "fort_dawnguard",
+     "advanced_text": "The Moth Priest Dexion Evicus was struck blind reading the Elder Scrolls at Fort Dawnguard."
+    },
+    {
+     "topic": "dexion_evicus",
+     "basic_text": "Dexion Evicus was struck blind reading the Elder Scrolls at Fort Dawnguard.",
+     "basic_tags_add": "dawnguard"
+    }
+   ]
+  },
+  {
+   "id": "dlc1vq07.gelebor",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "002853",
+    "editor_id": "DLC1VQ07",
+    "stage": 50
+   },
+   "appends": [
+    {
+     "topic": "forgotten_vale",
+     "advanced_text": "Snow Elves were found still living in the Forgotten Vale, among them Knight-Paladin Gelebor of the Chantry of Auri-El."
+    },
+    {
+     "topic": "snow_elf",
+     "advanced_text": "Not all the Snow Elves were lost: Knight-Paladin Gelebor of the Chantry of Auri-El was found alive in the Forgotten Vale."
+    }
+   ]
+  },
+  {
+   "id": "dlc1ld.aetherium-forge",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dawnguard.esm",
+    "form_id": "005817",
+    "editor_id": "DLC1LD",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "aetherium_forge",
+     "advanced_text": "The lost Dwemer Aetherium Forge beneath Bthalft has been found and worked again."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq01.solstheim-compelled",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "017F8E",
+    "editor_id": "DLC2MQ01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solstheim",
+     "basic_text": "Solstheim's people are being compelled in their sleep to rebuild a temple to someone named Miraak."
+    },
+    {
+     "topic": "raven_rock",
+     "basic_text": "People of Raven Rock have been sleepwalking to work on a temple to someone named Miraak."
+    },
+    {
+     "topic": "miraak",
+     "advanced_text": "Cultists in Miraak's name crossed from Solstheim to Skyrim to kill the Dragonborn, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq02.temple-of-miraak",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "017F8F",
+    "editor_id": "DLC2MQ02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "temple_of_miraak",
+     "advanced_text": "A Black Book found in the Temple of Miraak leads to the realm of Hermaeus Mora."
+    },
+    {
+     "topic": "miraak",
+     "advanced_text": "Miraak is alive in Apocrypha, the realm of Hermaeus Mora, and has vowed to return to Solstheim."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq03.skaal-freed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "017F90",
+    "editor_id": "DLC2MQ03",
+    "stage": 70
+   },
+   "appends": [
+    {
+     "topic": "skaal_village",
+     "basic_text": "The Skaal were freed from the spell that drove them to work on the Earth Stone."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq03b.stones-cleansed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "035440",
+    "editor_id": "DLC2MQ03B",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solstheim",
+     "basic_text": "The All-Maker Stones of Solstheim have been cleansed of Miraak's influence."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq05.bend-will",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "0179DE",
+    "editor_id": "DLC2MQ05",
+    "stage": 1000
+   },
+   "appends": [
+    {
+     "topic": "hermaeus_mora",
+     "advanced_text": "Hermaeus Mora traded the secrets of the Skaal to teach the Dragonborn, {{player}}, more of Miraak's Shout."
+    },
+    {
+     "topic": "skaal_village",
+     "advanced_text": "The Skaal gave up their secret knowledge to Hermaeus Mora."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq04.nchardak-book",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "016E1F",
+    "editor_id": "DLC2MQ04",
+    "stage": 550
+   },
+   "appends": [
+    {
+     "topic": "nchardak",
+     "advanced_text": "The Telvanni wizard Neloth recovered one of Hermaeus Mora's Black Books from the Dwarven ruin of Nchardak."
+    },
+    {
+     "topic": "neloth",
+     "advanced_text": "Neloth recovered one of Hermaeus Mora's Black Books from the Dwarven ruin of Nchardak."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq06.storn-dies",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "0179D7",
+    "editor_id": "DLC2MQ06",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "skaal_village",
+     "basic_text": "Storn Crag-Strider, the shaman of the Skaal, died in the village when Hermaeus Mora took the Skaal's secrets from him."
+    },
+    {
+     "topic": "skaal",
+     "basic_text": "The Skaal lost their shaman, Storn Crag-Strider, killed by Hermaeus Mora."
+    },
+    {
+     "topic": "storn_crag-strider",
+     "basic_text": "Storn Crag-Strider died in the Skaal village when Hermaeus Mora took the Skaal's secrets from him."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mq06.miraak-defeated",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "0179D7",
+    "editor_id": "DLC2MQ06",
+    "stage": 550
+   },
+   "appends": [
+    {
+     "topic": "miraak",
+     "advanced_text": "Miraak, the first Dragonborn, was defeated in Apocrypha by {{player}}, betrayed in the end by Hermaeus Mora."
+    },
+    {
+     "topic": "solstheim",
+     "basic_text": "The compulsion that drove Solstheim's people to build Miraak's temple has ended."
+    },
+    {
+     "topic": "hermaeus_mora",
+     "advanced_text": "Hermaeus Mora turned on his servant Miraak and claimed {{player}}, a new Dragonborn, as his champion."
+    }
+   ]
+  },
+  {
+   "id": "dlc2rr03.raven-rock-mine",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "018B15",
+    "editor_id": "DLC2RR03",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "raven_rock_mine",
+     "basic_text": "An old Nordic barrow was found beneath the Raven Rock Mine, and the ebony vein reopened."
+    },
+    {
+     "topic": "bloodskal_barrow",
+     "advanced_text": "The dragon priest Zahkriisos was laid to rest for good beneath Raven Rock's ebony mine."
+    }
+   ]
+  },
+  {
+   "id": "dlc2sv02.stalhrim",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "01CAF1",
+    "editor_id": "DLC2SV02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "stalhrim",
+     "basic_text": "A new source of stalhrim has been found on Solstheim, and smiths of the Skaal can work it again."
+    },
+    {
+     "topic": "skaal_village",
+     "advanced_text": "Thalmor agents abducted the Skaal smith Baldor Iron-Shaper to learn how stalhrim is worked; he was rescued."
+    }
+   ]
+  },
+  {
+   "id": "dlc2rr01.falx-carius",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "018B13",
+    "editor_id": "DLC2RR01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "raven_rock",
+     "basic_text": "The ash spawn attacks on Raven Rock ended when General Falx Carius, risen in the ruins of Fort Frostmoth, was destroyed."
+    },
+    {
+     "topic": "fort_frostmoth",
+     "basic_text": "General Falx Carius, the old commander of Fort Frostmoth, rose from death to send ash spawn against Raven Rock, and was destroyed in the ruins."
+    }
+   ]
+  },
+  {
+   "id": "dlc2rr02.vendil-ulen",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "018B14",
+    "editor_id": "DLC2RR02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "raven_rock",
+     "basic_text": "A plot against Councilor Morvayn of Raven Rock was ended: Vendil Ulen was killed at Ashfallow Citadel, and the Severin family were exposed as his allies."
+    },
+    {
+     "topic": "morag_tong",
+     "advanced_text": "Morag Tong assassins hired by Vendil Ulen to kill Councilor Morvayn of Raven Rock were wiped out at Ashfallow Citadel."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mh01.thirsk-retaken",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "01A50B",
+    "editor_id": "DLC2MH01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solstheim",
+     "basic_text": "The Nords of Thirsk Mead Hall took their hall back from the Rieklings who had overrun it."
+    }
+   ]
+  },
+  {
+   "id": "dlc2mh02.thirsk-rieklings",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "01A50C",
+    "editor_id": "DLC2MH02",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "solstheim",
+     "basic_text": "Rieklings hold Thirsk Mead Hall on Solstheim under their own chief, after driving out its Nords."
+    }
+   ]
+  },
+  {
+   "id": "dlc2tt2.ildari",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Dragonborn.esm",
+    "form_id": "0195A1",
+    "editor_id": "DLC2TT2",
+    "stage": 500
+   },
+   "appends": [
+    {
+     "topic": "highpoint_tower",
+     "advanced_text": "Neloth's former apprentice Ildari Sarothril, who had been attacking him through a heart stone, was destroyed beneath Highpoint Tower."
+    },
+    {
+     "topic": "neloth",
+     "advanced_text": "Neloth's former apprentice Ildari Sarothril, who had been attacking him through a heart stone, was destroyed beneath Highpoint Tower."
+    }
+   ]
+  },
+  {
+   "id": "ms01.eltrys-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "018B4B",
+    "editor_id": "MS01",
+    "stage": 95
+   },
+   "appends": [
+    {
+     "topic": "markarth",
+     "basic_text": "Eltrys, who was investigating the Forsworn murders in Markarth, was killed."
+    }
+   ]
+  },
+  {
+   "id": "ms01.forsworn-conspiracy",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "018B4B",
+    "editor_id": "MS01",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "markarth",
+     "advanced_text": "The Forsworn murders in Markarth were traced to Madanach, King in Rags, imprisoned in Cidhna Mine; the Silver-Blood family hid the truth."
+    },
+    {
+     "topic": "forsworn",
+     "advanced_text": "The Forsworn attacks inside Markarth were ordered from Cidhna Mine by Madanach, the King in Rags."
+    },
+    {
+     "topic": "madanach",
+     "advanced_text": "The Forsworn murders in Markarth were ordered by Madanach from his cell in Cidhna Mine."
+    }
+   ]
+  },
+  {
+   "id": "ms02.madanach-escaped",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "040A5E",
+    "editor_id": "MS02",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "cidhna_mine",
+     "basic_text": "Madanach, the King in Rags, broke out of Cidhna Mine with his Forsworn and fled Markarth."
+    },
+    {
+     "topic": "forsworn",
+     "basic_text": "Madanach, King in Rags, has escaped Cidhna Mine and leads the Forsworn from the wilds again."
+    },
+    {
+     "topic": "madanach",
+     "basic_text": "Madanach broke out of Cidhna Mine with his Forsworn and leads them from the wilds again."
+    }
+   ]
+  },
+  {
+   "id": "ms02.madanach-killed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "040A5E",
+    "editor_id": "MS02",
+    "stage": 250
+   },
+   "appends": [
+    {
+     "topic": "cidhna_mine",
+     "basic_text": "Madanach, the King in Rags, was killed in Cidhna Mine during an escape attempt."
+    },
+    {
+     "topic": "forsworn",
+     "basic_text": "Madanach, King in Rags, was killed in Cidhna Mine; the Silver-Bloods rewarded his killer."
+    },
+    {
+     "topic": "madanach",
+     "basic_text": "Madanach was killed in Cidhna Mine during an escape attempt."
+    }
+   ]
+  },
+  {
+   "id": "ms04.avanchnzel",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0209CA",
+    "editor_id": "MS04",
+    "stage": 900
+   },
+   "appends": [
+    {
+     "topic": "avanchnzel",
+     "advanced_text": "A Dwemer lexicon was carried back into the ruins of Avanchnzel."
+    }
+   ]
+  },
+  {
+   "id": "ms05.bards-college",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "053511",
+    "editor_id": "MS05",
+    "stage": 300
+   },
+   "appends": [
+    {
+     "topic": "bards_college",
+     "basic_text": "The Bards College in Solitude has a new member, {{player}}, and the Burning of King Olaf festival has been allowed again."
+    }
+   ]
+  },
+  {
+   "id": "ms06.potema",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "026C4D",
+    "editor_id": "MS06",
+    "stage": 250
+   },
+   "appends": [
+    {
+     "topic": "potema",
+     "basic_text": "Potema, the Wolf Queen, rose again in Wolfskull Cave and was destroyed beneath Solitude's catacombs."
+    },
+    {
+     "topic": "solitude",
+     "basic_text": "The spirit of Potema the Wolf Queen was laid to rest again beneath Solitude."
+    }
+   ]
+  },
+  {
+   "id": "ms07.icerunner",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "023A64",
+    "editor_id": "MS07",
+    "stage": 250
+   },
+   "appends": [
+    {
+     "topic": "solitude_lighthouse",
+     "basic_text": "The ship Icerunner ran aground after the fire of the Solitude Lighthouse was put out by smugglers who meant to loot the wreck."
+    }
+   ]
+  },
+  {
+   "id": "ms09.thorald-200",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CF26",
+    "editor_id": "MS09",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "northwatch_keep",
+     "basic_text": "Thorald Gray-Mane, held prisoner by the Thalmor in Northwatch Keep, was freed and returned to Whiterun."
+    },
+    {
+     "topic": "thorald_gray-mane",
+     "basic_text": "Thorald Gray-Mane was freed from the Thalmor's Northwatch Keep and has returned to Whiterun."
+    }
+   ]
+  },
+  {
+   "id": "ms09.thorald",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CF26",
+    "editor_id": "MS09",
+    "stage": 201
+   },
+   "appends": [
+    {
+     "topic": "northwatch_keep",
+     "basic_text": "Thorald Gray-Mane, held prisoner by the Thalmor in Northwatch Keep, was freed and returned to Whiterun."
+    },
+    {
+     "topic": "thorald_gray-mane",
+     "basic_text": "Thorald Gray-Mane was freed from the Thalmor's Northwatch Keep and has returned to Whiterun."
+    }
+   ]
+  },
+  {
+   "id": "ms10.blood-horkers",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01DBFC",
+    "editor_id": "MS10",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "blood_horkers",
+     "basic_text": "The East Empire Company broke the Blood Horker pirates who had been raiding its ships from their hideout at Japhet's Folly."
+    }
+   ]
+  },
+  {
+   "id": "ms11.wuunferth-blamed",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F7A3",
+    "editor_id": "MS11",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "windhelm",
+     "basic_text": "The court wizard Wuunferth the Unliving was jailed as the Butcher of Windhelm, the killer of women in the city."
+    }
+   ]
+  },
+  {
+   "id": "ms11.calixto-unmasked",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01F7A3",
+    "editor_id": "MS11",
+    "stage": 250
+   },
+   "appends": [
+    {
+     "topic": "windhelm",
+     "basic_text": "The Butcher of Windhelm was unmasked as Calixto Corrium, keeper of the House of Curiosities, and killed."
+    }
+   ]
+  },
+  {
+   "id": "ms12.white-phial",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02C258",
+    "editor_id": "MS12",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "white_phial",
+     "advanced_text": "The White Phial was found in Forelhorst and returned to Quintus Navale of Windhelm."
+    }
+   ]
+  },
+  {
+   "id": "ms13.golden-claw",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "039645",
+    "editor_id": "MS13",
+    "stage": 110
+   },
+   "appends": [
+    {
+     "topic": "riverwood",
+     "basic_text": "The Golden Claw stolen from the Riverwood Trader was returned to the shop by {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "ms13.golden-claw-lucan",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "039645",
+    "editor_id": "MS13",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "riverwood",
+     "basic_text": "The Golden Claw stolen from the Riverwood Trader was returned to the shop by {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "ms08.saadia-protected",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CF25",
+    "editor_id": "MS08",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "the_bannered_mare",
+     "basic_text": "Alik'r warriors from Hammerfell came to Whiterun hunting Saadia, a barmaid at the Bannered Mare; their leader was defeated and she stayed."
+    }
+   ]
+  },
+  {
+   "id": "ms08.saadia-taken",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01CF25",
+    "editor_id": "MS08",
+    "stage": 201
+   },
+   "appends": [
+    {
+     "topic": "the_bannered_mare",
+     "basic_text": "Saadia, a barmaid at the Bannered Mare, was handed over to Alik'r warriors and taken back to Hammerfell."
+    },
+    {
+     "topic": "hammerfell",
+     "advanced_text": "Alik'r warriors took the fugitive noblewoman Saadia, accused of betraying Hammerfell to the Thalmor, back from Skyrim."
+    }
+   ]
+  },
+  {
+   "id": "ms12b.nurelion",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "02499C",
+    "editor_id": "MS12b",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "white_phial_shop",
+     "basic_text": "Nurelion, the old alchemist of the White Phial shop in Windhelm, died soon after seeing the White Phial repaired."
+    }
+   ]
+  },
+  {
+   "id": "darkwater.derkeethus",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "076B4A",
+    "editor_id": "DarkwaterCrossingDerkeethusRescueQuest",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "darkwater_crossing",
+     "basic_text": "Derkeethus, an Argonian fisherman of Darkwater Crossing taken by Falmer, was rescued from Darkwater Pass and came home."
+    }
+   ]
+  },
+  {
+   "id": "ms14.morthal-vampires",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "025F3E",
+    "editor_id": "MS14",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "morthal",
+     "basic_text": "The vampire Movarth and his thrall Alva, behind the deadly house fire in Morthal, were destroyed."
+    }
+   ]
+  },
+  {
+   "id": "t01.sybil",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "023B6C",
+    "editor_id": "T01",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "temple_of_dibella",
+     "basic_text": "The Temple of Dibella in Markarth has found its new Sybil."
+    }
+   ]
+  },
+  {
+   "id": "t03.gildergreen-sap",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01C48E",
+    "editor_id": "T03",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "gildergreen",
+     "basic_text": "Whiterun's Gildergreen has been restored with sap from the Eldergleam."
+    }
+   ]
+  },
+  {
+   "id": "t03.gildergreen-sapling",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "01C48E",
+    "editor_id": "T03",
+    "stage": 105
+   },
+   "appends": [
+    {
+     "topic": "gildergreen",
+     "basic_text": "A sapling of the Eldergleam was planted in Whiterun to grow into a new Gildergreen."
+    },
+    {
+     "topic": "eldergleam_sanctuary",
+     "basic_text": "The Eldergleam was cut to take its sap, and a sapling of it brought to Whiterun."
+    }
+   ]
+  },
+  {
+   "id": "dunforelhost.rahgot",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "035354",
+    "editor_id": "dunForelhostQST",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "forelhost",
+     "basic_text": "The dragon priest Rahgot was destroyed in Forelhost, where the last of his cult once held out against a siege."
+    }
+   ]
+  },
+  {
+   "id": "dunforelhost.rahgot-110",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "035354",
+    "editor_id": "dunForelhostQST",
+    "stage": 110
+   },
+   "appends": [
+    {
+     "topic": "forelhost",
+     "basic_text": "The dragon priest Rahgot was destroyed in Forelhost, where the last of his cult once held out against a siege."
+    }
+   ]
+  },
+  {
+   "id": "dungauldurson.amulet",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0E4D31",
+    "editor_id": "dunGauldursonQST",
+    "stage": 150
+   },
+   "appends": [
+    {
+     "topic": "folgunthur",
+     "advanced_text": "The sons of Gauldur were defeated, and the Gauldur Amulet made whole again."
+    },
+    {
+     "topic": "geirmund's_hall",
+     "advanced_text": "The archmage Gauldur's son Sigdis was defeated in Geirmund's Hall."
+    }
+   ]
+  },
+  {
+   "id": "dunnchuandzel.expedition",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0C3709",
+    "editor_id": "dunNchuandZelQst",
+    "stage": 110
+   },
+   "appends": [
+    {
+     "topic": "nchuand-zel",
+     "basic_text": "The fate of a lost Markarth expedition into Nchuand-Zel was learned: the Falmer killed them.",
+     "advanced_text": "Nchuand-Zel's old Dwemer automatons were woken again to drive back the Falmer."
+    }
+   ]
+  },
+  {
+   "id": "dunvalthume.hevnoraak",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03ED82",
+    "editor_id": "dunValthumeQST",
+    "stage": 60
+   },
+   "appends": [
+    {
+     "topic": "valthume",
+     "basic_text": "The dragon priest Hevnoraak was destroyed in Valthume."
+    }
+   ]
+  },
+  {
+   "id": "dunvolunruud.kvenel",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "08ADFA",
+    "editor_id": "dunVolunruudQST",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "volunruud",
+     "basic_text": "The ancient Nord warrior Kvenel the Tongue was put down in Volunruud."
+    }
+   ]
+  },
+  {
+   "id": "dunfrostmere.pale-lady",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0CF915",
+    "editor_id": "dunFrostmereCryptQST",
+    "stage": 90
+   },
+   "appends": [
+    {
+     "topic": "frostmere_crypt",
+     "basic_text": "A spectral woman called the Pale Lady was set loose in Frostmere Crypt when bandits stole the enchanted sword that held her."
+    }
+   ]
+  },
+  {
+   "id": "dundarklight.illia",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "03FA89",
+    "editor_id": "dunDarklightQST",
+    "stage": 40
+   },
+   "appends": [
+    {
+     "topic": "darklight_tower",
+     "basic_text": "The hagravens of Darklight Tower were destroyed, and their coven broken."
+    }
+   ]
+  },
+  {
+   "id": "dunblindcliff.melka",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "039B3B",
+    "editor_id": "dunBlindCliffQST",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "blind_cliff_cave",
+     "basic_text": "The hagraven Melka of Blind Cliff Cave is dead."
+    }
+   ]
+  },
+  {
+   "id": "dunhighgate.anska",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0443F4",
+    "editor_id": "dunHighGateRuinsQST",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "high_gate_ruins",
+     "basic_text": "The scholar Anska recovered the scroll she sought from High Gate Ruins."
+    }
+   ]
+  },
+  {
+   "id": "cc.gray-cowl",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "ccbgssse020-graycowl.esl",
+    "form_id": "00080F",
+    "editor_id": "ccBGSSSE020_Quest",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "nocturnal",
+     "advanced_text": "The Gray Cowl of Nocturnal has resurfaced in Skyrim and been reclaimed."
+    }
+   ]
+  },
+  {
+   "id": "cc.goldbrand",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "ccbgssse005-goldbrand.esl",
+    "form_id": "000838",
+    "editor_id": "ccBGSSSE005_MainQuest",
+    "stage": 1000
+   },
+   "appends": [
+    {
+     "topic": "boethiah",
+     "advanced_text": "Boethiah's sword Goldbrand has been claimed by a new champion, {{player}}."
+    }
+   ]
+  },
+  {
+   "id": "cc.umbra",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "ccbgssse016-umbra.esm",
+    "form_id": "0021B6",
+    "editor_id": "ccBGSSSE016_UmbraMainQuest",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "umbra",
+     "advanced_text": "The soul-eating sword Umbra has surfaced in Skyrim."
+    }
+   ]
+  },
+  {
+   "id": "cc.shadowrend",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "ccbgssse018-shadowrend.esl",
+    "form_id": "00081C",
+    "editor_id": "BGSSSE018_ShadowrendQuest",
+    "stage": 20
+   },
+   "appends": [
+    {
+     "topic": "shadowrend",
+     "advanced_text": "The Daedric blade Shadowrend has been recovered in Skyrim."
+    }
+   ]
+  },
+  {
+   "id": "cc.crusader-relics",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "ccmtysse001-knightsofthenine.esl",
+    "form_id": "00083C",
+    "editor_id": "ccMTYSSE001_StartupQuest_Alt",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "knights_of_the_nine",
+     "advanced_text": "The Relics of the Crusader, stolen by bandits in Skyrim, have been reclaimed."
+    }
+   ]
+  },
+  {
+   "id": "thane.reach",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A2C86",
+    "editor_id": "Favor250",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "reach",
+     "basic_text": "{{player}} was named Thane of the Reach by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.haafingar",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A2C9B",
+    "editor_id": "Favor252",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "haafingar",
+     "basic_text": "{{player}} was named Thane of Haafingar by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.whiterun",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A2C9E",
+    "editor_id": "Favor253",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "whiterun",
+     "basic_text": "{{player}} was named Thane of Whiterun by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.eastmarch",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A2CA6",
+    "editor_id": "Favor254",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "eastmarch",
+     "basic_text": "{{player}} was named Thane of Eastmarch by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.hjaalmarch",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A34CE",
+    "editor_id": "Favor255",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "hjaalmarch",
+     "basic_text": "{{player}} was named Thane of Hjaalmarch by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.pale",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A34D4",
+    "editor_id": "Favor256",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "the_pale",
+     "basic_text": "{{player}} was named Thane of the Pale by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.winterhold",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A34D7",
+    "editor_id": "Favor257",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "winterhold",
+     "basic_text": "{{player}} was named Thane of Winterhold by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.falkreath",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "0A34DE",
+    "editor_id": "Favor258",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "falkreath_hold",
+     "basic_text": "{{player}} was named Thane of Falkreath by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "thane.rift",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "065BDF",
+    "editor_id": "FreeformRiftenThane",
+    "stage": 200
+   },
+   "appends": [
+    {
+     "topic": "rift",
+     "basic_text": "{{player}} was named Thane of the Rift by its Jarl."
+    }
+   ]
+  },
+  {
+   "id": "marriage.engaged",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "074793",
+    "editor_id": "RelationshipMarriage",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "temple_of_mara",
+     "basic_text": "{{player}} is engaged to be married; the wedding is to be held at the Temple of Mara in Riften."
+    }
+   ]
+  },
+  {
+   "id": "marriage.married",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "Skyrim.esm",
+    "form_id": "021382",
+    "editor_id": "RelationshipMarriageFIN",
+    "stage": 10
+   },
+   "appends": [
+    {
+     "topic": "temple_of_mara",
+     "basic_text": "{{player}} was married at the Temple of Mara in Riften."
+    }
+   ]
+  },
+  {
+   "id": "byoh.lakeview-land",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "HearthFires.esm",
+    "form_id": "00305E",
+    "editor_id": "BYOHHouseFalkreath",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "lakeview_manor",
+     "basic_text": "{{player}} bought the land by Lake Ilinalta in Falkreath Hold and is building Lakeview Manor there."
+    }
+   ]
+  },
+  {
+   "id": "byoh.windstad-land",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "HearthFires.esm",
+    "form_id": "00BE09",
+    "editor_id": "BYOHHouseHjaalmarch",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "hjaalmarch",
+     "basic_text": "{{player}} bought land on the coast of Hjaalmarch and is building Windstad Manor there."
+    }
+   ]
+  },
+  {
+   "id": "byoh.heljarchen-land",
+   "trigger": {
+    "kind": "quest_stage",
+    "plugin": "HearthFires.esm",
+    "form_id": "010BEE",
+    "editor_id": "BYOHHousePale",
+    "stage": 100
+   },
+   "appends": [
+    {
+     "topic": "the_pale",
+     "basic_text": "{{player}} bought land in the Pale and is building Heljarchen Hall there."
+    }
+   ]
+  },
+  {
+   "id": "house.breezehome",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Skyrim.esm",
+    "form_id": "0165A8",
+    "editor_id": "WhiterunBreezehome"
+   },
+   "appends": [
+    {
+     "topic": "breezehome",
+     "basic_text": "{{player}} owns Breezehome, a house in Whiterun."
+    }
+   ]
+  },
+  {
+   "id": "house.proudspire-manor",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Skyrim.esm",
+    "form_id": "016A06",
+    "editor_id": "SolitudeProudspireManor"
+   },
+   "appends": [
+    {
+     "topic": "proudspire_manor",
+     "basic_text": "{{player}} owns Proudspire Manor in Solitude."
+    }
+   ]
+  },
+  {
+   "id": "house.honeyside",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Skyrim.esm",
+    "form_id": "016BDD",
+    "editor_id": "RiftenHoneyside"
+   },
+   "appends": [
+    {
+     "topic": "honeyside",
+     "basic_text": "{{player}} owns Honeyside, a house in Riften."
+    }
+   ]
+  },
+  {
+   "id": "house.vlindrel-hall",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Skyrim.esm",
+    "form_id": "016DFA",
+    "editor_id": "MarkarthVlindrelHall"
+   },
+   "appends": [
+    {
+     "topic": "vlindrel_hall",
+     "basic_text": "{{player}} owns Vlindrel Hall in Markarth."
+    }
+   ]
+  },
+  {
+   "id": "house.hjerim",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Skyrim.esm",
+    "form_id": "016778",
+    "editor_id": "WindhelmHjerim"
+   },
+   "appends": [
+    {
+     "topic": "hjerim",
+     "basic_text": "{{player}} owns Hjerim, a house in Windhelm."
+    }
+   ]
+  },
+  {
+   "id": "house.severin-manor",
+   "trigger": {
+    "kind": "house_owned",
+    "plugin": "Dragonborn.esm",
+    "form_id": "017EBE",
+    "editor_id": "DLC2RRSeverinHouse"
+   },
+   "appends": [
+    {
+     "topic": "severin_manor",
+     "basic_text": "{{player}} was given Severin Manor in Raven Rock."
+    }
+   ]
+  }
+ ]
+}

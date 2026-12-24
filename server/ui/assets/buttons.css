@@ -1,0 +1,196 @@
+/*
+  One button family for every page (palette A). Both shells load it after the page styles, just before page-shell.css.
+
+  Roles, by what the button does (ui/README.md "Buttons"):
+  - primary (green): the one main commit of a header, card or dialog: save, create, upload, apply changes.
+  - secondary (grey, the default): everything else that acts: export, test, search, filter, refresh, paging, Cancel.
+  - danger (red): only actions that destroy or reset.
+  - ghost (no fill): repeated row actions such as View and Copy, and quiet header toggles.
+  - selected (accent outline): the chosen filter, letter or view in a group; never a fill that reads as Save.
+  Sizes: small 30px, default 36px, large 44px (the input heights). One radius, one weight and one focus ring.
+
+  The donor theme (herika/chim-theme.css, kept verbatim) paints every submit button green with a selector of
+  specificity (0,3,2). The submit rules below mirror that selector, so a submit is grey unless its class names a role.
+  Every other rule uses the donor's own selectors, so a page rule with a more specific selector still wins: keep page
+  rules to layout (margin, width, flex) and let this file own colour, height, radius and type. A role class also fixes
+  the radius and weight with !important, so a page cannot make one Save bolder or rounder than another.
+*/
+
+/* Base: the donor theme's button selector list, with this family's metrics. */
+.chim-btn,
+body button:not(:where(.chim-btn, .navbar-toggler, .navbar-brand, .btn-close, .accordion-button, .chim-dialog-close)),
+body input[type="button"],
+body input[type="submit"],
+body input[type="reset"],
+body .btn,
+body .button,
+body .action-button,
+body .refresh-button,
+body .alphabet-button,
+body .copy-btn,
+body .copy-to-all,
+body .copy-to-all-btn,
+body .btn-export,
+body .btn-import,
+body .btn-base {
+    min-height: var(--chim-btn-height) !important;
+    padding: 6px 14px !important;
+    border: 1px solid var(--chim-btn-border) !important;
+    border-radius: var(--chim-btn-radius) !important;
+    background: var(--chim-btn-bg) !important;
+    color: var(--chim-btn-text) !important;
+    font-size: var(--chim-btn-font-size) !important;
+    font-weight: var(--chim-btn-font-weight);
+    line-height: 1.15;
+}
+.chim-btn:hover:not(:disabled),
+body button:not(:where(.chim-btn, .navbar-toggler, .navbar-brand, .btn-close, .accordion-button, .chim-dialog-close)):hover:not(:disabled),
+body input[type="button"]:hover:not(:disabled),
+body input[type="submit"]:hover:not(:disabled),
+body .btn:hover:not(:disabled),
+body .button:hover,
+body .action-button:hover:not(:disabled),
+body .refresh-button:hover,
+body .alphabet-button:hover,
+body .btn-base:hover:not(:disabled) {
+    background: var(--chim-btn-bg-hover) !important;
+    filter: none;
+}
+:is(button, input[type="button"], input[type="submit"], .btn, .button, .action-button, .btn-base):focus-visible {
+    outline: 2px solid var(--chim-btn-focus) !important;
+    outline-offset: 2px;
+}
+
+/* Submits: grey unless a role class says otherwise (mirrors the donor's green submit selector). */
+body button[type="submit"]:not(.btn-danger):not(.delete-button),
+body input[type="submit"]:not(.btn-danger) {
+    border-color: var(--chim-btn-border) !important;
+    background: var(--chim-btn-bg) !important;
+    color: var(--chim-btn-text) !important;
+}
+body button[type="submit"]:not(.btn-danger):not(.delete-button):hover:not(:disabled),
+body input[type="submit"]:not(.btn-danger):hover:not(:disabled) {
+    background: var(--chim-btn-bg-hover) !important;
+}
+
+/* Secondary: named explicitly so a page class cannot tint it. */
+.chim-btn-secondary,
+body .btn-secondary,
+body .btn-cancel,
+body .btn-outline-secondary,
+body .secondary-button,
+body .btn-export,
+body .btn-import,
+body button.secondary,
+body a.button.secondary {
+    border-color: var(--chim-btn-border) !important;
+    background: var(--chim-btn-bg) !important;
+    color: var(--chim-btn-text) !important;
+    border-radius: var(--chim-btn-radius) !important;
+    font-weight: var(--chim-btn-font-weight) !important;
+}
+
+/* Primary. The submit line repeats the submit selector so a green submit outranks the grey one above. */
+.chim-btn-primary,
+.chim-btn-success,
+body .btn-primary,
+body .btn-action,
+body .primary-button,
+body .btn-save,
+body .btn-save-green,
+body .save-button,
+body button.primary,
+body a.button.primary,
+body button[type="submit"]:not(.btn-danger):not(.delete-button):is(.btn-primary, .btn-save, .save-button, .primary) {
+    border-color: var(--chim-btn-primary-border) !important;
+    background: var(--chim-btn-primary-bg) !important;
+    color: var(--chim-btn-primary-text) !important;
+    border-radius: var(--chim-btn-radius) !important;
+    font-weight: var(--chim-btn-font-weight) !important;
+}
+.chim-btn-primary:hover:not(:disabled),
+body :is(.btn-primary, .btn-action, .primary-button, .btn-save, .btn-save-green, .save-button):hover:not(:disabled),
+body :is(button, a.button).primary:hover:not(:disabled),
+body button[type="submit"]:not(.btn-danger):not(.delete-button):is(.btn-primary, .btn-save, .save-button, .primary):hover:not(:disabled) {
+    background: var(--chim-btn-primary-bg-hover) !important;
+}
+
+/* Danger. */
+.chim-btn-danger,
+body .btn-danger,
+body .btn-delete,
+body .delete-button,
+body .remove-button,
+body .btn-trash,
+body .advanced-prompts-btn-clear,
+body button.danger,
+body button[type="submit"]:not(.btn-danger):not(.delete-button).danger {
+    border-color: var(--chim-btn-danger-border) !important;
+    background: var(--chim-btn-danger-bg) !important;
+    color: var(--chim-btn-danger-text) !important;
+    border-radius: var(--chim-btn-radius) !important;
+    font-weight: var(--chim-btn-font-weight) !important;
+}
+.chim-btn-danger:hover:not(:disabled),
+body :is(.btn-danger, .btn-delete, .delete-button, .remove-button, .btn-trash, button.danger):hover:not(:disabled) {
+    background: var(--chim-btn-danger-bg-hover) !important;
+}
+
+/* Ghost: no fill until hovered. */
+.chim-btn-ghost,
+body .btn-link,
+body .btn-linklike {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: var(--chim-btn-ghost-text) !important;
+    border-radius: var(--chim-btn-radius) !important;
+    font-weight: var(--chim-btn-font-weight) !important;
+}
+.chim-btn-ghost:hover:not(:disabled),
+body :is(.btn-link, .btn-linklike):hover:not(:disabled) {
+    background: var(--chim-btn-ghost-bg-hover) !important;
+    color: var(--chim-text) !important;
+}
+
+/* Selected: the chosen letter, filter or view in a group. */
+body :is(.alphabet-button, .btn-secondary, .btn-base):is(.active, [aria-pressed="true"], [aria-current="true"], [aria-current="page"]),
+body :is(.alphabet-button, .btn-secondary, .btn-base):is(.active, [aria-pressed="true"], [aria-current="true"], [aria-current="page"]):hover {
+    border-color: var(--chim-btn-selected-border) !important;
+    background: var(--chim-btn-selected-bg) !important;
+    color: var(--chim-btn-selected-text) !important;
+}
+
+/* Sizes. Control Panel buttons (.btn-base), ghost row actions and filter letters are small. */
+.chim-btn-sm,
+body .btn-sm,
+body .filter-btn-sm,
+body .btn-base,
+body .btn-linklike,
+body .alphabet-button {
+    min-height: var(--chim-btn-height-sm) !important;
+    padding: 4px 10px !important;
+    font-size: var(--chim-btn-font-size-sm) !important;
+}
+.chim-btn-lg,
+body .btn-lg {
+    min-height: var(--chim-btn-height-lg) !important;
+    padding: 9px 18px !important;
+    font-size: 14px !important;
+}
+
+/* The More menu (npc-editor.js): a secondary summary that opens a list of actions.
+   Items are the page's own buttons, flattened into menu rows; risky items sit after a rule, in red text. */
+.chim-more { position: relative; display: inline-block; }
+.chim-more > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--chim-btn-height); margin: 2px; padding: 6px 14px; border: 1px solid var(--chim-btn-border); border-radius: var(--chim-btn-radius); background: var(--chim-btn-bg); color: var(--chim-btn-text); cursor: pointer; font-size: var(--chim-btn-font-size); font-weight: var(--chim-btn-font-weight); line-height: 1.15; user-select: none; }
+.chim-more > summary::-webkit-details-marker { display: none; }
+.chim-more > summary::after { content: "\25BE"; font-size: 11px; }
+.chim-more > summary:hover { background: var(--chim-btn-bg-hover); }
+.chim-more > summary:focus-visible { outline: 2px solid var(--chim-btn-focus); outline-offset: 2px; }
+.chim-more[open] > summary { border-color: var(--chim-btn-selected-border); }
+.chim-more-list { position: absolute; z-index: 40; top: calc(100% + 4px); right: 0; display: flex; flex-direction: column; min-width: 200px; max-width: min(320px, calc(100vw - 24px)); padding: 6px; border: 1px solid var(--chim-line-strong); border-radius: var(--chim-radius-md); background: #262626; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+body .chim-more-list > :is(button, a, label) { display: flex !important; justify-content: flex-start !important; width: 100%; min-height: 32px !important; margin: 0 !important; padding: 6px 10px !important; border: 0 !important; border-radius: var(--chim-btn-radius) !important; background: transparent !important; color: var(--chim-text) !important; font-weight: 500; text-align: left; white-space: nowrap; }
+body .chim-more-list > :is(button, a, label):hover:not(:disabled),
+body .chim-more-list > :is(button, a, label):focus-visible { background: #353535 !important; }
+body .chim-more-list > :is(.btn-danger, .delete-button, .danger),
+body .chim-more-sep ~ :is(button, a) { color: #ff9d9d !important; }
+.chim-more-sep { height: 1px; margin: 5px 2px; background: var(--chim-line); }

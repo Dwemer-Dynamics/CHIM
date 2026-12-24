@@ -1,0 +1,16 @@
+{#
+  Control Panel › Playthrough Management › Delete a save (advanced): lists the inactive saves with what a delete would
+  lose, and deletes one after a typed confirmation, through GET and POST /edit/save-delete (X-Chim-Request:
+  save-delete, save-delete.js). The server makes a database backup first. The section shell is static and starts
+  collapsed; the script fills the list after each read.
+#}
+<section class="pt-copy-section sd-section" aria-labelledby="sd-title" data-save-delete>
+<h2 id="sd-title" class="pt-copy-heading">Delete A Save</h2>
+<p class="control-meta pt-copy-intro">Deletes a save you are not playing and everything that belongs to it: its events, memories, diaries, NPC states, save points, timelines, sentiments and Background Life. Nothing else changes. A database backup is made first, which you can restore from Control Panel › Database. The game save files stay on disk: loading one of them later starts this save again, empty, without its memories.</p>
+<details class="sd-details" data-sd-details>
+<summary>Deletable Saves</summary>
+<p class="pt-copy-status" data-sd-status role="status" tabindex="-1"></p>
+<p class="pt-copy-error error" data-sd-error role="alert" tabindex="-1"></p>
+<div data-sd-content aria-busy="true"><p role="status">Loading saves…</p></div>
+</details>
+</section>

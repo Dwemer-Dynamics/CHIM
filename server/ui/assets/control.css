@@ -1,0 +1,279 @@
+/* Control Panel: HerikaServer 47eaae92 ui/request_logs.php page styles, adapted to chim's shell. The hub strip uses the same label face as the Configuration and Roleplay hubs. */
+.control-page { min-width:0; }
+
+/* Donor .tab-content card; the page title is the shared header bar above it (page-shell.css). */
+.control-page .control-card { min-width:0; padding:20px; border:1px solid #3a3a3a; border-radius:8px; background:linear-gradient(135deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); box-shadow:0 2px 8px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.03); }
+
+/* Donor .btn-row: the button row. Its .btn-base buttons take the shared small button (buttons.css); dialog links on .log-actions match it. */
+.control-page :is(.btn-row, .log-actions) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 6px; }
+.control-page .btn-base, .control-page .log-actions > :is(a, button), .control-page #control-content > .error + a { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; }
+/* Dialog links (not buttons) on .log-actions look like the shared small secondary button. */
+.control-page .log-actions > a, .control-page #control-content > .error + a { min-height:var(--chim-btn-height-sm); padding:4px 10px; border:1px solid var(--chim-btn-border); border-radius:var(--chim-btn-radius); background:var(--chim-btn-bg); color:var(--chim-btn-text); font-size:var(--chim-btn-font-size-sm); font-weight:var(--chim-btn-font-weight); line-height:1.15; }
+.control-page .log-actions > a:hover, .control-page #control-content > .error + a:hover { background:var(--chim-btn-bg-hover); color:var(--chim-btn-text); }
+.control-page .log-actions > a[aria-current="true"] { border-color:var(--chim-btn-selected-border); background:var(--chim-btn-selected-bg); color:var(--chim-btn-selected-text); }
+.control-page :is(.meta-line, .control-meta) { margin:10px 0 0; color:#aaa; font-size:.95em; }
+.control-page .empty-state { padding:12px 4px; color:#aaa; }
+
+/* chim filters sit on the button row's line, after the donor buttons, without a panel of their own. */
+.control-page .control-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 20px; margin-top:16px; }
+.control-page .control-toolbar .btn-row { margin:0; }
+.control-page .control-toolbar:first-child { margin-top:0; }
+.control-page .control-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 10px; min-width:0; margin:0; }
+.control-page .control-filters label { display:grid; gap:2px; min-width:0; max-width:100%; margin:0; color:#d5a56f; font-size:11px; font-weight:600; }
+.control-page .control-filters :is(input,select) { width:auto; min-width:0; max-width:100%; min-height:var(--chim-control-sm); margin:0; padding:.25rem .5rem; font-size:12px; }
+.control-page .control-filters input[type="search"] { width:15rem; }
+.control-page .control-filters input[name="request"] { width:13rem; font-family:Consolas,"Courier New",monospace; }
+.control-page .control-states { display:inline-block; margin-left:6px; color:#c8c8c8; font-size:.95em; vertical-align:top; }
+.control-page .control-states summary { cursor:pointer; color:#d5a56f; }
+.control-page .control-states dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:6px 0 0; }
+.control-page .control-states dd { margin:0; }
+.control-page .control-raw-data { margin-top:10px; }
+.control-page .control-raw-data > summary { cursor:pointer; color:#d5a56f; }
+.control-page .control-raw-data[open] > summary { margin-bottom:6px; }
+
+/* Donor .table-container: scrolling panel, sticky orange headers, 12px fixed-layout rows and monospace values. */
+.control-page .table-container { width:100%; margin-top:20px; padding:12px; overflow:auto; border:1px solid #3a3a3a; border-radius:10px; background:linear-gradient(180deg, rgba(42,42,42,.95), rgba(34,34,34,.98)); box-shadow:0 2px 8px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.03); }
+.control-page .table-container table { width:100%; min-width:1000px; margin:0; table-layout:fixed; border-collapse:collapse; font-size:12px; }
+.control-page .table-container th { position:sticky; top:-12px; z-index:2; padding:12px 10px; color:#f27c11; background:#1f1f1f; border-bottom:2px solid rgba(242,124,17,.3); font-size:.95em; font-weight:700; text-align:left; vertical-align:top; }
+.control-page .table-container td { padding:10px; color:#d0d0d0; border-bottom:1px solid rgba(74,74,74,.3); line-height:1.5; text-align:left; vertical-align:top; overflow-wrap:break-word; }
+.control-page .table-container tbody tr:hover > td { background:rgba(242,124,17,.05); }
+.control-page .mono { font-family:Consolas,"Courier New",monospace; word-break:break-word; }
+.control-page .cell-url { word-break:break-all; }
+.control-page .log-error { white-space:pre-wrap; }
+.control-page .table-container:focus-visible { outline-offset:-2px; }
+/* Donor list heights: the table scrolls inside its panel on desktop so the header stays in view; narrow screens use the page scroll. */
+@media (min-width: 901px) {
+    /* 1440x900: 100dvh - 456px keeps the card's bottom edge and footer inside the shared frame, as in the donor; the panel alone scrolls. */
+    .control-page:is([data-control-tab="requests"], [data-control-tab="responses"]) .table-container { max-height:max(320px, calc(100dvh - 456px)); }
+}
+/* Apply (a button) and Refresh or Clear filters (links) end the filter row on one baseline: the theme gives buttons a margin
+   with !important, so every control in the row drops it. On desktop they match the 30px .btn-base controls beside them. */
+.control-page .control-filters > :is(button, a.btn-base) { margin:0 !important; }
+@media (min-width: 601px) {
+    .control-page .control-filters > :is(button[type="submit"], a.btn-base) { min-height:var(--chim-control-sm) !important; padding:7px 12px !important; font-size:12px !important; line-height:1.2; }
+}
+.request-log-table .col-id { width:5%; } .request-log-table .col-time { width:11%; } .request-log-table .col-connector { width:14%; }
+.request-log-table .col-status { width:9%; } .request-log-table .col-tokens { width:10%; } .request-log-table .col-url { width:15%; }
+.request-log-table .col-view { width:6.5%; } .request-log-table .col-error { width:23%; }
+.queue-table .col-id { width:6%; } .queue-table .col-time { width:12%; } .queue-table .col-type { width:10%; } .queue-table .col-state { width:9%; }
+.queue-table .col-request { width:18%; } .queue-table .col-scope { width:11%; } .queue-table .col-attempts { width:11%; } .queue-table .col-error { width:16%; } .queue-table .col-view { width:7%; }
+
+/* Donor status pills: ok, error and unknown. The text is the recorded value. */
+.control-page .status-pill { display:inline-block; padding:2px 8px; border:1px solid transparent; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; line-height:1.4; }
+.control-page .status-ok { border-color:rgba(60,133,67,.5); background:rgba(60,133,67,.2); color:#9be49f; }
+.control-page .status-error { border-color:rgba(171,58,58,.5); background:rgba(171,58,58,.2); color:#ffb0b0; }
+.control-page .status-unknown { border-color:rgba(160,143,81,.4); background:rgba(125,112,66,.2); color:#f0dca4; }
+
+/* Response Queue: the donor index.php generic table (white headers on #1a1a1a, zebra rows). */
+.control-page[data-control-tab="responses"] .table-container table { font-size:13px; }
+/* !important: the shared theme sets table th colour and background with !important. Request Logs keeps the theme gold, which matches its donor. */
+.control-page[data-control-tab="responses"] .table-container th { color:#fff !important; background:#1a1a1a !important; border-bottom:2px solid #444; }
+.control-page[data-control-tab="responses"] .table-container td { padding:8px 10px; color:#f8f9fa; border-bottom:1px solid #444; }
+.control-page[data-control-tab="responses"] .table-container tbody tr:nth-child(even) > td { background:rgba(255,255,255,.045); }
+
+/* The record last opened stays marked after its dialog closes, so the way back is visible. */
+.control-page .table-container tbody tr.is-selected > td,
+.control-page[data-control-tab="responses"] .table-container tbody tr.is-selected > td { background:rgba(242,124,17,.12); box-shadow:inset 0 1px rgba(242,124,17,.35), inset 0 -1px rgba(242,124,17,.35); }
+.control-page .table-container tbody tr.is-selected > td:first-child { box-shadow:inset 3px 0 #f27c11, inset 0 1px rgba(242,124,17,.35), inset 0 -1px rgba(242,124,17,.35); }
+
+/* Donor .modal-backdrop-lite and .modal-panel: centred 1100px panel, orange MagicCards title and Close in the head, scrolling body. */
+.control-page .control-payload-dialog { width:min(1100px, calc(100vw - 48px)); max-width:none; max-height:calc(100vh - 48px); padding:0; overflow:hidden; color:#f8f9fa; background:#212121; border-radius:12px; box-shadow:0 14px 48px rgba(0,0,0,.45); }
+.control-page .control-payload-dialog::backdrop { background:rgba(0,0,0,.7); }
+.control-page .control-payload-dialog .modal-head { flex-wrap:wrap; gap:12px 16px; margin:0; padding:16px 18px; background:rgba(0,0,0,.18); }
+.control-page .control-payload-dialog .modal-body { max-height:calc(100vh - 220px); padding:18px; overflow:auto; }
+.control-page .control-payload-dialog .chim-dialog-foot { margin:0; padding:12px 18px; }
+.control-page .control-payload-dialog .modal-body > .control-toggle { margin:0 0 10px; }
+.control-page .control-payload-dialog [role="status"] { margin:0 0 10px; color:#aaa; font-size:.9em; }
+.control-page .control-payload-dialog .modal-pre { margin:0; color:#f8f9fa; font:12px/1.4 Consolas,"Courier New",monospace; white-space:pre-wrap; word-break:break-word; }
+.control-page .control-dialog-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.control-page .control-toggle { display:inline-flex; }
+.control-page .control-toggle button { min-height:var(--chim-control-sm); padding:4px 12px; border-radius:0; font-size:12px; }
+.control-page .control-toggle button:first-child { border-radius:6px 0 0 6px; }
+.control-page .control-toggle button:last-child { margin-left:-1px; border-radius:0 6px 6px 0; }
+/* The shared button family sets colours with !important, so the selected state restates them the same way. */
+.control-page .control-toggle button[aria-pressed="true"] { border-color:var(--chim-btn-selected-border) !important; background:var(--chim-btn-selected-bg) !important; color:var(--chim-btn-selected-text) !important; position:relative; z-index:1; }
+.control-page .control-record-summary { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px 18px; margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid rgba(74,74,74,.5); font-size:.9em; }
+.control-page .control-record-summary dt { color:#aaa; font-size:.85em; font-weight:400; }
+.control-page .control-record-summary dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+
+.control-page .control-scroll-hint { display:none; }
+#control-content { container-type:inline-size; }
+@container (max-width: 1025.98px) { .control-page .control-scroll-hint { display:block; margin:8px 0 4px; } }
+
+/* Server Logs styles live in server-logs.css. Severity pills below are shared. */
+.control-page .control-filters input[aria-invalid="true"] { border-color:#ab3a3a; box-shadow:0 0 0 1px #ab3a3a; }
+.control-page .severity-error { border-color:rgba(171,58,58,.5); background:rgba(171,58,58,.2); color:#ffb0b0; }
+.control-page .severity-warn { border-color:rgba(214,151,38,.5); background:rgba(214,151,38,.18); color:#ffd58a; }
+.control-page .severity-info { border-color:rgba(70,119,164,.55); background:rgba(70,119,164,.2); color:#b5d6f5; }
+.control-page :is(.severity-debug, .severity-other) { border-color:rgba(140,140,140,.45); background:rgba(140,140,140,.15); color:#d0d0d0; }
+
+/* Unported tabs: one-line limitation and links to related pages. */
+.control-page .control-unavailable p { margin:0 0 10px; max-width:70ch; }
+.control-page .control-related { display:flex; flex-wrap:wrap; gap:8px 18px; }
+
+@media (max-width: 900px) {
+    .control-page .control-card { padding:14px; }
+    .control-page .table-container :is(th, td) { padding:8px; }
+}
+@media (max-width: 600px) {
+    .control-page :is(.btn-base, .log-actions > :is(a, button)), .control-page .control-filters :is(input, select), .control-page .control-toggle button { min-height:44px; padding-inline:14px; }
+    .control-page .btn-linklike { min-height:32px; }
+    .control-page .control-filters label { flex:1 1 100%; }
+    .control-page .control-filters input:is([type="search"], [name="request"]) { width:100%; }
+}
+
+/* Audio & Image Cache: server-rendered listing. A compact three-column table whose cache keys wrap on narrow frames. */
+.control-page .cache-section + .cache-section { margin-top:24px; padding-top:16px; border-top:1px solid #3a3a3a; }
+.control-page .cache-heading { margin:0 0 8px; color:#f27c11; font-size:1.15em; font-weight:700; }
+.control-page :is(.cache-intro, .cache-state) { margin:0 0 10px; max-width:70ch; }
+.control-page .cache-partial { padding:8px 12px; border:1px solid rgba(242,124,17,.45); border-radius:6px; background:rgba(242,124,17,.08); color:#f5d0a8; }
+.control-page .cache-table-container { margin-top:10px; }
+.control-page .table-container table.cache-table { min-width:0; }
+.control-page .cache-table .col-name { width:58%; } .control-page .cache-table .col-size { width:17%; } .control-page .cache-table .col-time { width:25%; }
+.control-page .cache-table .cache-name { overflow-wrap:anywhere; word-break:break-all; }
+.control-page .cache-table .cache-bytes { display:block; color:#999; font-size:11px; }
+.control-page .cache-table :is(.cache-size, .cache-time) { white-space:normal; }
+@media (min-width: 901px) {
+    .control-page[data-control-tab="cache"] .cache-table-container { max-height:max(320px, calc(100dvh - 520px)); }
+}
+@media (max-width: 600px) {
+    .control-page .cache-table .col-name { width:50%; } .control-page .cache-table .col-size { width:20%; } .control-page .cache-table .col-time { width:30%; }
+    .control-page .cache-table-container { padding:6px; }
+    .control-page .cache-table :is(th, td) { padding:6px; }
+}
+
+/* Playthrough Management: copy form, playthrough list and copy list in the Request Logs card look. The shared theme styles
+   every <button> with !important, so this tab's buttons restate the .btn-base look as Server Logs does. */
+.control-page[data-control-tab="storage"] .pt-copy-intro { max-width:80ch; margin:0 0 8px; }
+.control-page[data-control-tab="storage"] .pt-copy-related { margin:0 0 12px; }
+.control-page[data-control-tab="storage"] :is(.pt-copy-status, .pt-copy-error) { margin:8px 0 0; max-width:80ch; }
+.control-page[data-control-tab="storage"] :is(.pt-copy-status, .pt-copy-error):empty { display:none; }
+.control-page[data-control-tab="storage"] .pt-copy-status { color:#9be49f; }
+.control-page[data-control-tab="storage"] .pt-copy-error { padding:8px 12px; border:1px solid rgba(171,58,58,.5); border-radius:6px; background:rgba(171,58,58,.15); color:#ffb0b0; }
+.control-page[data-control-tab="storage"] :is(.pt-copy-status, .pt-copy-error):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.control-page[data-control-tab="storage"] .pt-copy-section { margin-top:18px; }
+.control-page[data-control-tab="storage"] .pt-copy-section + .pt-copy-section { padding-top:16px; border-top:1px solid #3a3a3a; }
+.control-page[data-control-tab="storage"] .pt-copy-heading { margin:0 0 8px; color:#f27c11; font-size:1.15em; font-weight:700; }
+.control-page[data-control-tab="storage"] .pt-copy-form { align-items:flex-end; }
+.control-page[data-control-tab="storage"] .pt-copy-form input[name="label"] { width:18rem; }
+.control-page[data-control-tab="storage"] .pt-copy-form select { max-width:34rem; }
+.control-page[data-control-tab="storage"] .pt-copy-form input[aria-invalid="true"] { border-color:#ab3a3a; box-shadow:0 0 0 1px #ab3a3a; }
+.control-page[data-control-tab="storage"] .pt-copy-help { flex:1 1 100%; margin:0; color:#aaa; font-size:.95em; }
+.control-page[data-control-tab="storage"] .pt-copy-table-container { margin-top:10px; }
+.control-page[data-control-tab="storage"] .table-container table.pt-copy-table { min-width:560px; font-size:13px; }
+.control-page[data-control-tab="storage"] .pt-copy-table tbody th { padding:10px; color:#f8f9fa; background:none; border-bottom:1px solid rgba(74,74,74,.3); font-weight:600; text-align:left; position:static; overflow-wrap:anywhere; }
+.control-page[data-control-tab="storage"] .pt-copy-muted { color:#999; }
+.control-page[data-control-tab="storage"] .pt-copy-active { border-color:rgba(214,151,38,.5); background:rgba(214,151,38,.18); color:#ffd58a; }
+.control-page[data-control-tab="storage"] .pt-copy-inactive { border-color:rgba(140,140,140,.45); background:rgba(140,140,140,.15); color:#d0d0d0; }
+.control-page[data-control-tab="storage"] .pt-copy-restore { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.control-page[data-control-tab="storage"] .pt-copy-reason { color:#e5c48f; font-size:12px; }
+.control-page[data-control-tab="storage"] .btn-base { display:inline-flex !important; align-items:center; justify-content:center; min-width:0 !important; margin:0 !important; box-shadow:none !important;
+    font-family:inherit !important; text-transform:none !important; letter-spacing:normal !important; cursor:pointer; }
+.control-page[data-control-tab="storage"] .btn-base[aria-disabled="true"] { opacity:.55; cursor:not-allowed; filter:none; }
+.control-page[data-control-tab="storage"][data-pt-busy] .pt-copy-form input { opacity:.75; }
+.control-page[data-control-tab="storage"] .pt-copy-danger { border-color:#b54848 !important; background:#7d2a2a !important; color:#fff !important; }
+.control-page[data-control-tab="storage"] .pt-copy-danger-quiet { border-color:rgba(181,72,72,.7) !important; color:#ffc4c4 !important; }
+.control-page[data-control-tab="storage"] .pt-copy-bulk-help { margin:0 0 6px; max-width:80ch; }
+.control-page[data-control-tab="storage"] .pt-copy-bulk { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.control-page[data-control-tab="storage"] .pt-copy-bulk-count { color:#ccc; font-size:12px; }
+.control-page[data-control-tab="storage"] .pt-copy-table .pt-copy-select-col { width:2.75rem; text-align:center; }
+.control-page[data-control-tab="storage"] .pt-copy-table input[type="checkbox"] { width:18px; height:18px; margin:0; accent-color:#f27c11; cursor:pointer; vertical-align:middle; }
+.control-page[data-control-tab="storage"] .pt-copy-table input[type="checkbox"]:focus-visible { outline:2px solid #f27c11; outline-offset:2px; }
+.control-page[data-control-tab="storage"] .pt-copy-table input[type="checkbox"][aria-disabled="true"] { opacity:.55; cursor:not-allowed; }
+.control-page[data-control-tab="storage"] .pt-copy-table tr.pt-copy-row-selected > * { background:rgba(242,124,17,.09); }
+.control-page .pt-copy-dialog .pt-copy-preview-list { max-height:min(40vh, 320px); overflow:auto; margin:0 0 10px; padding:8px 12px 8px 28px; border:1px solid #3a3a3a; border-radius:6px; }
+.control-page .pt-copy-dialog .pt-copy-preview-list:focus-visible { outline:2px solid #f27c11; outline-offset:2px; }
+.control-page .pt-copy-dialog .pt-copy-preview-list li { margin:0 0 6px; overflow-wrap:anywhere; }
+.control-page .pt-copy-dialog .pt-copy-preview-meta { color:#aaa; font-size:12px; }
+.control-page .pt-copy-dialog .pt-copy-warning { color:#e5c48f; }
+.control-page .pt-copy-dialog { width:min(560px, calc(100vw - 32px)); }
+.control-page[data-control-tab="storage"] .sd-advanced { margin-left:6px; border-color:rgba(181,72,72,.6); background:rgba(171,58,58,.15); color:#ffc4c4; font-size:11px; vertical-align:middle; }
+.control-page[data-control-tab="storage"] .sd-details > summary { cursor:pointer; color:#ddd; font-weight:600; }
+.control-page[data-control-tab="storage"] .sd-details > summary:focus-visible { outline:2px solid #f27c11; outline-offset:2px; }
+.control-page[data-control-tab="storage"] .sd-details[open] > summary { margin-bottom:8px; }
+.control-page[data-control-tab="storage"] .pt-copy-table .sd-detail { font-size:11px; font-weight:400; }
+.control-page[data-control-tab="storage"] .pt-copy-table .sd-empty { margin-left:6px; vertical-align:1px; }
+.control-page .pt-copy-dialog .sd-confirm-input { width:100%; max-width:22rem; margin:0 0 10px; }
+.control-page .pt-copy-dialog .modal-body p { margin:0 0 10px; line-height:1.5; }
+.control-page .pt-copy-dialog .pt-copy-dialog-actions { justify-content:flex-end; margin:16px 0 0; }
+@media (max-width: 600px) {
+    .control-page[data-control-tab="storage"] .btn-base { min-height:44px !important; padding-inline:14px !important; }
+    .control-page[data-control-tab="storage"] .pt-copy-form :is(input[name="label"], select) { width:100%; max-width:100%; }
+    /* The name hint sits under its field, above Make Copy. */
+    .control-page[data-control-tab="storage"] .pt-copy-form [data-pt-submit] { order:1; }
+    .control-page[data-control-tab="storage"] .pt-copy-table input[type="checkbox"] { width:24px; height:24px; }
+}
+
+/* Control Panel › Database (control-database.twig, database-backups.js). */
+.control-page[data-control-tab="database"] .db-backup-intro { max-width:80ch; margin:0 0 10px; }
+/* The make and upload rows use the filter-row look of the other Control Panel pages: small orange labels above their
+   fields, buttons on the fields' baseline. The theme gives buttons an !important margin, so these rows drop it. */
+.control-page[data-control-tab="database"] :is(.db-backup-form, .db-backup-upload) { align-items:flex-end; gap:6px 10px; }
+.control-page[data-control-tab="database"] :is(.db-backup-form, .db-backup-upload) > label:first-child { display:grid; gap:2px; min-width:0; max-width:100%; margin:0; color:#d5a56f; font-size:11px; font-weight:600; }
+.control-page[data-control-tab="database"] :is(.db-backup-form, .db-backup-upload) > .btn-base { margin:0 !important; }
+.control-page[data-control-tab="database"] .db-backup-form input[name="label"] { width:18rem; min-height:var(--chim-control-sm); margin:0; padding:.25rem .5rem; font-size:12px; }
+.control-page[data-control-tab="database"] .db-backup-upload input[type="file"] { min-height:var(--chim-control-sm); margin:0; padding:0 !important; border:0 !important; background:transparent !important; color:#ccc; font-size:12px; }
+.control-page[data-control-tab="database"] .db-backup-upload input[type="file"]::file-selector-button { margin-right:8px; padding:5px 10px; border:1px solid var(--chim-btn-border); border-radius:var(--chim-btn-radius); background:var(--chim-btn-bg); color:var(--chim-btn-text); font:inherit; font-weight:600; cursor:pointer; }
+.control-page[data-control-tab="database"] .db-backup-check { display:inline-flex; align-items:center; gap:6px; min-height:var(--chim-control-sm); }
+.control-page[data-control-tab="database"] :is(.db-backup-status, .db-backup-error) { margin:8px 0 0; max-width:80ch; }
+.control-page[data-control-tab="database"] :is(.db-backup-status, .db-backup-error):empty { display:none; }
+.control-page[data-control-tab="database"] .db-backup-status { color:#9be49f; }
+.control-page[data-control-tab="database"] .db-backup-error { padding:8px 12px; border:1px solid rgba(171,58,58,.5); border-radius:6px; background:rgba(171,58,58,.15); color:#ffb0b0; }
+.control-page[data-control-tab="database"] .db-backup-setup { margin-top:12px; padding:10px 12px; border:1px solid rgba(214,151,38,.45); border-radius:6px; background:rgba(214,151,38,.1); }
+.control-page[data-control-tab="database"] .db-backup-setup p { margin:0 0 6px; }
+.control-page[data-control-tab="database"] .db-backup-setup pre { margin:0 0 6px; padding:6px 8px; background:#1b1b1b; border-radius:4px; overflow-x:auto; white-space:pre; }
+.control-page[data-control-tab="database"] .db-backup-section { margin-top:16px; }
+.control-page[data-control-tab="database"] .db-backup-heading { margin:0 0 8px; color:#f27c11; font-size:1.15em; font-weight:700; }
+.control-page[data-control-tab="database"] .table-container table.db-backup-table { min-width:640px; font-size:13px; }
+.control-page[data-control-tab="database"] .db-backup-table .db-backup-id { display:inline-block; max-width:16ch; overflow-wrap:anywhere; }
+.control-page[data-control-tab="database"] .db-backup-table tbody th { padding:10px; color:#f8f9fa; background:none; border-bottom:1px solid rgba(74,74,74,.3); font-weight:600; text-align:left; position:static; }
+.control-page[data-control-tab="database"] .db-backup-label { color:#ccc; font-weight:400; overflow-wrap:anywhere; }
+.control-page[data-control-tab="database"] .db-backup-size { white-space:nowrap; }
+.control-page[data-control-tab="database"] .db-backup-id { font-size:11px; color:#999; }
+.control-page[data-control-tab="database"] .db-backup-muted { color:#999; }
+.control-page[data-control-tab="database"] .db-backup-next { margin-top:14px; max-width:80ch; }
+.control-page[data-control-tab="database"] .db-schema-current { border-color:rgba(109,209,156,.45); background:rgba(25,77,50,.3); color:#9be49f; }
+.control-page[data-control-tab="database"] .db-schema-older { border-color:rgba(138,155,182,.4); background:rgba(55,66,84,.3); color:#c9d3e5; }
+.control-page[data-control-tab="database"] .db-schema-newer { border-color:rgba(171,58,58,.5); background:rgba(171,58,58,.15); color:#ffb0b0; }
+.control-page[data-control-tab="database"] .db-kind-scheduled { border-color:rgba(140,140,140,.45); background:rgba(140,140,140,.15); color:#d0d0d0; }
+.control-page[data-control-tab="database"] .db-kind-uploaded { border-color:rgba(138,155,182,.4); background:rgba(55,66,84,.3); color:#c9d3e5; }
+.control-page[data-control-tab="database"] .db-protected { margin-left:4px; border-color:rgba(109,209,156,.45); background:rgba(25,77,50,.3); color:#9be49f; }
+.control-page[data-control-tab="database"] .db-backup-upload { align-items:center; margin-top:6px; }
+.control-page[data-control-tab="database"] .db-backup-actions { width:96px; }
+.control-page[data-control-tab="database"] .db-backup-actions .btn-base { display:block; width:100%; margin:0 0 4px; padding:3px 8px; font-size:12px; }
+.control-page[data-control-tab="database"] .db-kind-manual { border-color:rgba(214,151,38,.5); background:rgba(214,151,38,.18); color:#ffd58a; }
+.control-page[data-control-tab="database"] .db-kind-pre-update { border-color:rgba(109,209,156,.35); background:rgba(25,77,50,.25); color:#b7e8c0; }
+.control-page[data-control-tab="database"] .db-kind-pre-restore { border-color:rgba(214,151,38,.35); background:rgba(98,73,27,.3); color:#f3d8a0; }
+.control-page[data-control-tab="database"] .db-job { margin-top:12px; padding:8px 12px; border:1px solid #4a4a4a; border-radius:6px; background:rgba(255,255,255,.03); }
+.control-page[data-control-tab="database"] .db-job > div { margin-top:4px; }
+.control-page[data-control-tab="database"] .db-job-running, .control-page[data-control-tab="database"] .db-job-pending { border-color:rgba(214,151,38,.5); }
+.control-page[data-control-tab="database"] .db-job-succeeded { border-color:rgba(109,209,156,.45); }
+.control-page[data-control-tab="database"] .db-job-failed { border-color:rgba(171,58,58,.5); }
+.control-page[data-control-tab="database"] .db-job .btn-base { margin-top:6px; }
+.control-page[data-control-tab="database"] .db-kept-list { margin:0; padding-left:18px; }
+.control-page[data-control-tab="database"] .db-kept-list li { margin-bottom:6px; }
+.control-page[data-control-tab="database"] .db-restore-dialog { max-width:min(560px, 92vw); padding:16px 18px; border-radius:12px; background:#232323; color:#e8e8e8; }
+.control-page[data-control-tab="database"] .db-restore-dialog::backdrop { background:rgba(0,0,0,.7); }
+.control-page[data-control-tab="database"] .db-restore-dialog ul { margin:0 0 10px; padding-left:18px; }
+.control-page[data-control-tab="database"] .db-restore-dialog input[name="confirm"] { display:block; width:100%; max-width:22rem; margin:0 0 10px; }
+.control-page[data-control-tab="database"] .db-maintenance { margin-top:22px; padding-top:14px; border-top:1px solid #3a3a3a; }
+.control-page[data-control-tab="database"] .db-maintenance .btn-row { margin-top:8px; }
+.control-page[data-control-tab="database"] .table-container.db-maintenance-table table { min-width:520px; font-size:13px; }
+.control-page[data-control-tab="database"] .db-maintenance-table tbody th { padding:8px 10px; background:none; text-align:left; position:static; font-weight:400; min-width:16rem; word-break:normal; }
+.control-page[data-control-tab="database"] .db-backup-warning { max-width:80ch; padding:8px 12px; border:1px solid rgba(214,151,38,.45); border-radius:6px; background:rgba(214,151,38,.1); color:#ffd58a; }
+.control-page[data-control-tab="database"] .db-danger { margin-top:22px; padding:12px 14px; border:1px solid rgba(171,58,58,.5); border-radius:6px; background:rgba(171,58,58,.07); }
+.control-page[data-control-tab="database"] .db-danger .db-backup-heading { color:#ff8a8a; }
+.control-page[data-control-tab="database"] .db-reset-rows { max-height:14rem; overflow-y:auto; }
+.control-page[data-control-tab="database"] .db-backup-advanced { margin-top:4px; color:#999; font-size:12px; }
+.control-page[data-control-tab="database"] .db-backup-advanced > summary { cursor:pointer; color:#bbb; }
+.control-page[data-control-tab="database"] .db-backup-advanced > :not(summary) { margin:4px 0 0; }
+.control-page[data-control-tab="database"] .db-backup-table td .status-pill + .status-pill { margin-left:4px; }
+.control-page[data-control-tab="database"] .db-dialog-footer { justify-content:flex-end; }
+.control-page[data-control-tab="database"] .db-restore-dialog .db-backup-advanced { margin:0 0 10px; }
+.control-page :is(.db-confirm-label, .sd-confirm-label), .control-page th.mono { text-transform:none; }
+@media (max-width: 600px) {
+    .control-page[data-control-tab="database"] .btn-base { min-height:44px !important; padding-inline:14px !important; }
+    .control-page[data-control-tab="database"] :is(.db-backup-form, .db-backup-upload) label:first-child { flex:1 1 100%; }
+    .control-page[data-control-tab="database"] .db-backup-upload input[type="file"] { display:block; max-width:100%; }
+    .control-page[data-control-tab="database"] .db-backup-form input[name="label"] { display:block; width:100%; max-width:100%; }
+}

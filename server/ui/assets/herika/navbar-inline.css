@@ -1,0 +1,135 @@
+/* HerikaServer 47eaae92 ui/tmpl/navbar.php inline <style>, verbatim. MIT, see LICENSE-HerikaServer. */
+.chim-navbar .container-fluid {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* Fixed navbar height */
+.chim-navbar {
+    height: 64px;
+}
+.chim-navbar .container-fluid > * {
+    align-items: center;
+}
+.chim-navbar .navbar-brand,
+.chim-navbar .navbar-center button.navbar-brand {
+    padding: 0;
+    line-height: 1;
+}
+
+/* Hide inline nav links to keep single-line navbar */
+.navbar-left,
+.navbar-right,
+.chim-navbar .nav-item.mx-2,
+.chim-navbar .nav-item.dropdown.mx-2 {
+    display: none !important;
+}
+
+.server-version-info {
+    display: flex;
+    align-items: center;
+    color: #6c757d;
+    font-size: 0.75em;
+    font-family: Arial, sans-serif;
+    width: 120px;
+    flex-shrink: 0;
+}
+
+.navbar-content-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 120px;
+    flex-shrink: 0;
+    justify-content: flex-end;
+}
+
+.social-link img {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.3s ease;
+}
+
+.social-link:hover img {
+    transform: scale(1.1);
+}
+
+.navbar-left {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin: 0 15px 0 0 !important;
+}
+
+.navbar-center {
+    display: flex;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin: 0 20px;
+}
+
+.navbar-right {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    margin: 0 0 0 15px !important;
+}
+
+.navbar-center .navbar-brand {
+    margin: 0;
+    padding: 0;
+}
+
+/* Dropdown positioning */
+.nav-item.dropdown .dropdown-menu {
+    min-width: 280px;
+}
+
+@media (max-width: 992px) {
+    .container-fluid {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .server-version-info,
+    .social-links {
+        order: 2;
+        width: auto;
+    }
+    
+    .navbar-content-wrapper {
+        flex-direction: column;
+        gap: 10px;
+        order: 1;
+    }
+    
+    .navbar-left,
+    .navbar-right {
+        justify-content: center;
+        flex: none;
+        margin: 0 !important;
+    }
+    
+    .navbar-center {
+        order: -1;
+        margin: 0;
+    }
+    
+    /* Center dropdowns on mobile */
+    .dropdown-menu {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}

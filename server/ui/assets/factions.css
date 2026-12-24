@@ -1,0 +1,41 @@
+/* Factions: a filter row, one bulk change and a compact table. Scoped to .factions-page; colours follow the shell. */
+.factions-page .factions-lead { color: #bbb; margin: 8px 0 12px; max-width: 90ch; }
+.factions-page .factions-filters, .factions-page .factions-bulk { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+.factions-page .factions-filters label, .factions-page .factions-bulk label { display: grid; gap: 3px; margin: 0; font-size: 0.85em; color: #bbb; }
+.factions-page .factions-filters input, .factions-page .factions-filters select, .factions-page .factions-bulk select { margin: 0; min-width: 130px; max-width: 100%; }
+.factions-page .factions-filters .factions-search { flex: 1 1 220px; }
+.factions-page .factions-filter-buttons { display: flex; gap: 6px; }
+.factions-page .factions-filters button, .factions-page .factions-bulk button { margin: 0; }
+.factions-page .factions-status { color: #ccc; margin: 6px 0; }
+.factions-page .factions-table { overflow-x: auto; border: 1px solid #3a3a3a; border-radius: 6px; background: #242424; }
+.factions-page table { width: 100%; border-collapse: collapse; margin: 0; }
+.factions-page th, .factions-page td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #3a3a3a; color: #d4d4d4; }
+.factions-page th { background: #1a1a1a; color: #f8f9fa; }
+.factions-page td small { display: block; color: #999; overflow-wrap: anywhere; }
+.factions-page td code { font-size: 0.85em; overflow-wrap: anywhere; }
+.factions-page td select { margin: 0; min-width: 150px; }
+.factions-page td button { margin: 0; }
+.factions-page .factions-row-hidden td:first-child strong { color: #999; }
+.factions-page .factions-badge { display: inline-block; border: 1px solid #555; border-radius: 999px; padding: 0 7px; font-size: 11px; color: #ccc; }
+.factions-page .factions-muted { color: #999; font-weight: 400; }
+.factions-page .factions-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.factions-page .factions-pages { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: #b8b8b8; }
+.factions-page .factions-dialog { box-sizing: border-box; width: min(560px, calc(100vw - 20px)); padding: 18px; border: 1px solid #1a1a1a; border-radius: 12px; background: #2d2d2d; color: #e4e4e4; }
+.factions-page .factions-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+/* The dialog title row is the shared .chim-dialog-head (page-shell.css). */
+.factions-page .factions-dialog label { display: block; margin: 12px 0 4px; }
+.factions-page .factions-dialog input, .factions-page .factions-dialog textarea { box-sizing: border-box; width: 100%; margin: 0; }
+.factions-page .factions-dialog small { color: #999; }
+.factions-page .factions-dialog-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+/* On a phone each faction becomes a stacked block, so the page never scrolls sideways. */
+@media (max-width: 760px) {
+    .factions-page .factions-filters label { flex: 1 1 140px; }
+    .factions-page thead { display: none; }
+    .factions-page table, .factions-page tbody, .factions-page tr, .factions-page td { display: block; }
+    .factions-page tr { border-bottom: 1px solid #3a3a3a; padding: 6px 0; }
+    .factions-page td { border: 0; padding: 3px 10px; }
+    /* The header row is gone, so the count says what it counts. */
+    .factions-page td:nth-child(3)::before { content: "NPCs: "; color: #999; }
+}
+.factions-page :is(.factions-table, .factions-pages)[hidden] { display: none; }

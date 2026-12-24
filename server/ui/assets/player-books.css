@@ -1,0 +1,19 @@
+/* Books read (player-books.js) on the Player page: a .panel card like the Diary. Every rule is scoped to .player-books. */
+.player-books .player-books-status { margin: 0 0 8px; font-size: .85rem; }
+.player-books .player-books-status.error { color: #ffb7a7; }
+.player-books .player-books-list { display: grid; gap: 6px; }
+.player-books .player-books-item { min-width: 0; border: 1px solid var(--chim-border, #333); border-left: 3px solid var(--chim-gold, #c9a227); border-radius: 6px; background: rgba(255, 255, 255, .02); }
+.player-books .player-books-item > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 7px 10px; cursor: pointer; overflow-wrap: anywhere; }
+.player-books .player-books-item > summary strong { color: var(--chim-text, #f0f0f0); }
+.player-books .player-books-meta { font-size: .78rem; }
+.player-books .player-books-body { padding: 0 10px 10px; }
+.player-books .player-books-note { margin: 0 0 6px; font-size: .78rem; }
+.player-books .player-books-text { max-height: 22rem; overflow: auto; padding: 8px 10px; border: 1px solid var(--chim-border, #333); border-radius: 4px; background: #181818; color: #d4d4d4; font-size: .88rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.player-books .player-books-pager { display: flex; gap: 8px; margin-top: 8px; }
+.player-books .player-books-pager:not(:has(button:not([hidden]))) { display: none; }
+.player-books .player-books-limits { margin: 10px 0 0; font-size: .82rem; }
+.player-books .player-books-limits > summary { cursor: pointer; color: #9fb1c9; }
+.player-books .player-books-limits ul { margin: 6px 0 0; padding-left: 1.2rem; color: #ccc; }
+@media (max-width: 600px) {
+    .player-books .player-books-item > summary, .player-books .player-books-pager button { min-height: 44px; }
+}

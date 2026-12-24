@@ -1,0 +1,41 @@
+/* Narration page. Builds on settings.css (.chim-settings cards, list and dialog); adds only narrator-specific parts. */
+/* The page head is the shared bar (.chim-page-head, page-shell.css). */
+
+/* Flat neutral sections with a divided heading, matching the donor settings cards. */
+.narration-page .connector-card { margin-bottom: 10px; padding: 14px; border: 1px solid #404040; border-radius: 6px; background: #232323; box-shadow: none; }
+.narration-page .connector-title { margin: 0; color: #e8e8e8; font-size: 1.05rem; font-weight: normal; line-height: 1.25; letter-spacing: .5px; }
+/* MagicCards has a near-zero space glyph; keep multi-word headings readable. */
+.narration-page .connector-title, .narration-page h3 { word-spacing: 6px; }
+.narration-page h3 { color: #e8e8e8; font-family: MagicCards, serif; font-size: 1.05rem; font-weight: normal; line-height: 1.25; letter-spacing: .5px; }
+.narration-page .connector-card > .connector-title, .narration-page .connector-card > h3 { margin: 0 0 10px; padding: 0 0 7px; border-bottom: 1px solid #3b352e; }
+.narration-page .hint { margin: 4px 0 0; color: #aaa; font-size: .8rem; line-height: 1.4; }
+
+.narration-tag { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border: 1px solid #404040; border-radius: 999px; background: #2b2b2b; color: #e9efff; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.narration-tag.is-muted { color: #b8b8b8; }
+.narration-tag.is-active { border-color: #42a36db3; background: #42a36d24; color: #8fd6ae; }
+.narration-tag.is-draft { border-color: #d5a849b3; background: #d5a8491f; color: #ecc877; }
+.narration-tag.is-warn { border-color: #c65353b3; background: #c653531f; color: #f0a3a3; }
+.narration-tag.is-pending { border-color: #5b8fd6b3; background: #5b8fd61f; color: #a9c8f2; }
+.narration-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* Applied definition */
+.narration-dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); margin: 6px 0 0; }
+.narration-dl dt, .narration-dl dd { margin: 0; padding: 6px 0; border-top: 1px solid #343434; }
+.narration-dl dt:first-of-type, .narration-dl dt:first-of-type + dd { border-top: 0; }
+.narration-dl dt { padding-right: 12px; color: #f27c11; font-size: .82rem; font-weight: 600; line-height: 1.6; }
+.narration-dl dd { line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.narration-dl dd small { display: block; color: #aaa; font-size: 12px; white-space: normal; }
+.narration-dl dd.is-muted { color: #b8b8b8; }
+.narration-page code { padding: 1px 5px; border-radius: 4px; background: #1a1a1a; color: #d8d2c4; font: 13px Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
+
+.narration-count { display: block; margin-top: 3px; color: #b8b8b8; font-size: 12px; }
+.narration-count.is-over { color: #ef8a8a; }
+
+.narration-page .connector-title[tabindex="-1"]:focus { outline: none; }
+.narration-page .connector-title[tabindex="-1"]:focus-visible { outline: 2px solid var(--chim-accent-bright, #ff9738); outline-offset: 2px; }
+@media (max-width: 560px) {
+    .narration-page .connector-card { padding: 11px; }
+    .narration-dl { grid-template-columns: minmax(0, 1fr); }
+    .narration-dl dt { padding-bottom: 2px; }
+    .narration-dl dd { padding-top: 0; border-top: 0; }
+}

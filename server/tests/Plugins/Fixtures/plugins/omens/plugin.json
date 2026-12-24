@@ -1,0 +1,56 @@
+{
+  "id": "omens",
+  "name": "Test omens",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\Omens\\OmensPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Omens\\": "src/"
+    }
+  },
+  "settings": {
+    "include_omen_seen": {
+      "type": "boolean",
+      "default": true,
+      "label": "Put seen omens in prompts"
+    },
+    "include_omen_noted": {
+      "type": "boolean",
+      "default": true,
+      "label": "Put noted omens in prompts"
+    }
+  },
+  "event_types": {
+    "omen_seen": {
+      "description": "The player and the NPCs around saw an omen in the sky.",
+      "fields": {
+        "omen": {
+          "type": "enum",
+          "options": [
+            "comet",
+            "eclipse",
+            "aurora"
+          ],
+          "required": true,
+          "description": "What was seen."
+        },
+        "brightness": {
+          "type": "number",
+          "description": "How bright it was, from 0 to 1."
+        },
+        "repeated": {
+          "type": "boolean"
+        }
+      },
+      "roles": [
+        "witness"
+      ],
+      "lifetime_hours": 6
+    },
+    "omen_noted": {
+      "description": "The plugin noted an omen for its own use.",
+      "visible_to_npcs": false
+    }
+  }
+}

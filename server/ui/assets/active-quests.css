@@ -1,0 +1,25 @@
+/* Active quests (active-quests.js): the compact Home card and the full Player panel. Every rule is scoped to
+   .active-quests; the card and panel frames come from home.css (.hd-card) and player.css (.panel). */
+.active-quests .active-quests-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 8px; font-size: .85rem; }
+.active-quests .active-quests-toolbar .error,
+.active-quests [role=alert] { color: #ffb7a7; }
+.active-quests .active-quests-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.active-quests .active-quests-item { min-width: 0; padding: 8px 10px; border: 1px solid var(--chim-border, #333); border-left: 3px solid var(--chim-gold, #c9a227); border-radius: 6px; background: rgba(255, 255, 255, .02); overflow-wrap: anywhere; }
+.active-quests .active-quests-name { margin: 0 0 4px; color: var(--chim-text, #f0f0f0); line-height: 1.3; }
+.active-quests .active-quests-id { color: #9fb1c9; font-size: .78rem; white-space: nowrap; }
+.active-quests .active-quests-id code { font-size: inherit; }
+.active-quests .active-quests-objectives { margin: 0; padding-left: 1.1rem; color: #d4d4d4; font-size: .88rem; line-height: 1.4; }
+.active-quests .active-quests-more-objectives { margin: 2px 0 0; font-size: .78rem; }
+.active-quests .active-quests-asof { margin: 8px 0 0; font-size: .78rem; }
+.active-quests .active-quests-more { display: inline-block; margin-top: 6px; font-size: .85rem; }
+.active-quests .active-quests-limits { margin: 10px 0 0; font-size: .82rem; }
+.active-quests .active-quests-limits > summary { cursor: pointer; color: #9fb1c9; }
+.active-quests .active-quests-limits ul { margin: 6px 0 0; padding-left: 1.2rem; color: #ccc; }
+/* Player: two columns of quests where the page is wide enough. */
+@media (min-width: 900px) {
+    .active-quests-full .active-quests-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .active-quests .active-quests-toolbar button { min-height: 44px; }
+    .active-quests .active-quests-id { white-space: normal; }
+}

@@ -1,0 +1,3268 @@
+/*
+ * CHIM chat window. The rules are taken from the original CHIM chatbox (CHIM fc56996, chatbox.css)
+ * with its class names, sizes and colours, keeping only the parts this page uses. Two states share
+ * one Recent Context panel: idle, it sits in the chosen corner; focused, chat.js moves it under
+ * the chat shell. The page background stays transparent so the game shows around it. CHIM additions
+ * are marked: the narrator cue, the status row, the disabled look of unavailable controls, keyboard
+ * focus rules and the private narrator form inside the profile popover. Two marked corrections apply
+ * only to short screens: the docked context stops at the viewport edge and the capped panel scrolls.
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+    background: transparent;
+    color: #e8e8e8;
+    overflow: hidden;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Idle viewer: the passive Recent Context, which never takes the mouse from the game. */
+#chim-chatbox-viewer {
+    position: fixed;
+    bottom: 19vh;
+    left: 20px;
+    width: min(720px, 36vw);
+    height: min(300px, 32vh);
+    z-index: 2001;
+    animation: slideIn 0.3s ease;
+    pointer-events: none;
+}
+
+/* Leave the top compass and bottom subtitle band clear. Only the idle viewer moves. */
+#chim-chatbox-viewer[data-corner^="t"] {
+    top: 10vh;
+    bottom: auto;
+}
+
+#chim-chatbox-viewer[data-corner$="r"] {
+    left: auto;
+    right: 20px;
+}
+
+#chim-chatbox-viewer .focus-chatbox-story-log {
+    overflow: hidden;
+}
+
+#chim-chatbox-viewer .focus-chatbox-story-log.has-older {
+    -webkit-mask-image: linear-gradient(transparent, black 2.5em);
+    mask-image: linear-gradient(transparent, black 2.5em);
+}
+
+/* context-hidden is a CHIM addition: the Context Window switch of the CHIM menu turned the viewer off. */
+#chim-chatbox-viewer.context-attached,
+#chim-chatbox-viewer.context-hidden {
+    display: none;
+}
+
+#chim-chatbox-viewer > #chim-chatbox {
+    height: 100%;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .focus-chatbox-context-toggle,
+#chim-chatbox-viewer > #chim-chatbox .focus-chatbox-story-new {
+    display: none;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* CHIM addition: the private narrator cue, shown just above the idle viewer while chat is closed. */
+.narrator-cue {
+    position: fixed;
+    left: 20px;
+    bottom: calc(19vh + min(300px, 32vh) + 12px);
+    z-index: 2002;
+    max-width: min(720px, 44vw);
+    padding: 8px 14px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 8px;
+    background: rgba(8, 8, 13, 0.94);
+    color: #e8e8e8;
+    font-size: 0.95em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+/* Control strip */
+.chatbox-controls {
+    position: relative;
+    z-index: 4;
+    overflow: visible;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(242, 124, 17, 0.2);
+    background: rgba(16, 16, 24, 0.75);
+}
+
+.chatbox-control-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.chatbox-control-block {
+    min-width: 0;
+}
+
+.chatbox-control-label {
+    font-size: 0.8em;
+    color: #888;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.chatbox-control-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    font-size: 0.85em;
+    color: #ddd;
+}
+
+.chatbox-control-block.selector-stack .chatbox-control-value {
+    display: block;
+}
+
+.chatbox-profile-menu-toggle {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.3);
+    border-radius: 4px;
+    background: rgba(30, 30, 40, 0.9);
+    color: #ddd;
+    font-size: 0.82em;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-profile-inline {
+    margin-top: 10px;
+}
+
+.chatbox-current-target-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.chatbox-current-target-row .chatbox-control-value {
+    flex: 0 1 auto;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.chatbox-profile-menu-toggle[aria-expanded="true"] {
+    border-color: rgba(242, 124, 17, 0.68);
+    background: rgba(242, 124, 17, 0.16);
+}
+
+.chatbox-profile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-mode-dot {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #aaa;
+    background: rgba(100, 100, 110, 0.22);
+    border: 1px solid rgba(100, 100, 110, 0.38);
+    font-size: 0.76em;
+}
+
+.profile-mode-dot.random {
+    color: #fdba74;
+    background: rgba(249, 115, 22, 0.18);
+    border-color: rgba(249, 115, 22, 0.42);
+}
+
+.target-name {
+    min-width: 0;
+    color: rgb(242, 124, 17);
+    font-weight: 600;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.target-name.no-target {
+    color: #666;
+    font-style: italic;
+}
+
+/* Profile popover, here holding the CHIM private narrator. */
+.chatbox-profile-menu {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: min(430px, calc(100vw - 40px));
+    max-height: calc(58vh - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 300;
+    padding: 16px;
+    border: 1px solid rgba(242, 124, 17, 0.55);
+    border-radius: 8px;
+    background: linear-gradient(150deg, rgba(24, 24, 33, 0.99), rgba(10, 10, 16, 0.99));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(242, 124, 17, 0.08);
+    pointer-events: auto;
+    scrollbar-color: rgba(242, 124, 17, 0.4) rgba(20, 20, 25, 0.5);
+    scrollbar-width: thin;
+}
+
+.profile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+.profile-menu-eyebrow {
+    color: rgb(242, 124, 17);
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-menu-target {
+    margin-top: 4px;
+    color: #f1f1f4;
+    font-size: 1.02em;
+    font-weight: 600;
+}
+
+.profile-menu-slot {
+    margin-top: 4px;
+    color: #b9a18c;
+    font-size: 0.8em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.profile-menu-close {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(130, 130, 145, 0.35);
+    border-radius: 5px;
+    background: rgba(50, 50, 62, 0.65);
+    color: #aaa;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.profile-menu-close:hover {
+    color: #fff;
+    border-color: var(--chim-accent, #dfbe86);
+}
+
+.profile-menu-section {
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(110, 110, 125, 0.16);
+}
+
+.profile-menu-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.profile-menu-label {
+    display: block;
+    color: #ddd;
+    font-size: 0.82em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-menu-select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 5px;
+    background-color: #18151c;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--chim-frame-bright, #d4d7db) 50%),
+        linear-gradient(135deg, var(--chim-frame-bright, #d4d7db) 50%, transparent 50%);
+    background-position:
+        calc(100% - 14px) 14px,
+        calc(100% - 9px) 14px;
+    background-repeat: no-repeat;
+    background-size: 5px 5px;
+    color: #fff3e6;
+    font-size: 0.92em;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.profile-menu-select:hover:not(:disabled) {
+    background-color: #21171a;
+    border-color: var(--chim-accent, #dfbe86);
+}
+
+.profile-menu-select option {
+    background: #18151c;
+    color: #fff3e6;
+}
+
+.profile-connector-list {
+    display: grid;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+/* CHIM addition: the narrator form, laid out with the popover's own label and field styles. */
+.narrator-actions,
+.narrator-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.narrator-form .narrator-actions {
+    flex: 1 1 100%;
+    margin-top: 2px;
+}
+
+.narrator-form .profile-menu-label {
+    display: flex;
+    flex: 1 1 145px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.narrator-definition-controls {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.narrator-definition-controls .profile-menu-label {
+    flex: 1 1 0;
+}
+
+.narrator-definition-controls .profile-menu-select {
+    margin-top: 0;
+}
+
+.narrator-definition-controls button {
+    flex-shrink: 0;
+}
+
+.narrator-form input,
+.narrator-form textarea {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 4px;
+    background: #18151c;
+    color: #fff3e6;
+    font: inherit;
+    font-size: 1.1em;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.narrator-form textarea {
+    resize: vertical;
+}
+
+.narrator-history {
+    color: #ddd;
+    font-size: 0.86em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+/* CHIM addition: the private narrator popover's notes and its in-panel confirmation. */
+.narrator-web-note {
+    margin: 8px 0 0;
+    color: #b9a18c;
+    font-size: 0.86em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+.narrator-web-review {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(242, 124, 17, 0.55);
+    border-radius: 6px;
+    background: rgba(242, 124, 17, 0.06);
+}
+
+/* Focused modal */
+.focus-chatbox-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.focus-chatbox-modal.focus-position-center {
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.focus-chatbox-modal.focus-position-top {
+    align-items: flex-start;
+    padding-top: 20px;
+    padding-bottom: 0;
+}
+
+.focus-chatbox-modal.focus-position-bottom {
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: 20px;
+}
+
+.focus-chatbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.focus-chatbox-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: min(1384px, 96vw);
+    max-height: calc(100vh - 40px);
+}
+
+.focus-chatbox-primary {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    width: 100%;
+    min-height: 0;
+    max-height: 58vh;
+}
+
+.chatbox-targets-window {
+    width: 290px;
+    flex: 0 0 290px;
+    display: flex;
+    min-height: 0;
+    background: rgba(12, 12, 18, 0.95);
+    border: 1px solid rgba(242, 124, 17, 0.45);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+.focus-chatbox-panel {
+    width: auto;
+    max-height: 58vh;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    background: rgba(12, 12, 18, 0.95);
+    border: 1px solid rgba(242, 124, 17, 0.45);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.75);
+    overflow: visible;
+}
+
+.focus-chatbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(242, 124, 17, 0.25);
+    color: rgb(242, 124, 17);
+    font-weight: 600;
+}
+
+/* CHIM addition: the title is a button that opens the CHIM menu. It keeps the title's text and size. */
+.focus-chatbox-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.focus-chatbox-title:focus {
+    outline: 2px solid rgb(242, 124, 17);
+    outline-offset: 3px;
+}
+
+.focus-chatbox-title:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* The centre panel title matches the Scene and Advanced drawer titles (.chat-drawer-title); the button keeps its size. */
+#focus-chatbox-shell #chat-title {
+    font-family: var(--chim-font-display, sans-serif);
+    letter-spacing: 0.12em;
+    text-transform: none;
+}
+
+.chatbox-targets-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: rgba(14, 14, 22, 0.95);
+}
+
+.chatbox-side-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(242, 124, 17, 0.2);
+    color: #f2f2f2;
+    font-size: 0.9em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.chatbox-targets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    min-height: 0;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scrollbar-width: auto;
+}
+
+.chatbox-targets-list::-webkit-scrollbar {
+    width: 12px;
+}
+
+.chatbox-targets-list::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.chatbox-targets-list::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.35);
+    border-radius: 6px;
+}
+
+/* The current target row is read-only in CHIM: no hover or pointer, since it cannot be chosen. */
+.chatbox-target-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(242, 124, 17, 0.14);
+    background: rgba(26, 26, 34, 0.94);
+    color: #e8e8e8;
+    text-align: left;
+}
+
+.chatbox-target-item.active {
+    border-color: rgba(242, 124, 17, 0.75);
+    box-shadow: inset 0 0 0 1px rgba(242, 124, 17, 0.28);
+}
+
+.chatbox-target-meta {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.chatbox-target-name {
+    min-width: 0;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: #f2f2f2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chatbox-target-distance {
+    flex-shrink: 0;
+    font-size: 0.76em;
+    color: #d6d6de;
+    background: rgba(242, 124, 17, 0.14);
+    border: 1px solid rgba(242, 124, 17, 0.28);
+    border-radius: 999px;
+    padding: 4px 8px;
+}
+
+/*
+ * CHIM addition: the group conversation list. Each NPC is a toggle button styled as a target row. The
+ * heading, its member count and the note stay in view while only the roster scrolls, so a full list of
+ * eight never hides the count or pushes Send down. The roster's 4px padding keeps the focus ring inside
+ * its scroll area.
+ */
+.chatbox-group {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+}
+
+.chatbox-group-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.chatbox-group-header > .chatbox-control-label {
+    margin-bottom: 0;
+}
+
+.chatbox-group-header > .chatbox-control-label:focus {
+    outline: 1px dotted currentColor;
+    outline-offset: 2px;
+}
+
+/* CHIM addition: Start, Add people and End sit in one row under the heading. */
+.chatbox-target-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 8px 0 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.chatbox-target-tab {
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    background: transparent;
+    color: #b8b8c0;
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.chatbox-target-tab[aria-selected="true"] {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f0f0f4;
+}
+
+.chatbox-target-tab:focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: 2px;
+}
+
+.chatbox-target-tabpanel[hidden] {
+    display: none;
+}
+
+.chatbox-group-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+.chatbox-group-actions .focus-btn[hidden] {
+    display: none;
+}
+
+.chatbox-group-list:empty {
+    display: none;
+}
+
+.chatbox-group-count {
+    flex-shrink: 0;
+    font-size: 0.72em;
+    font-weight: 600;
+    color: #d6d6de;
+    white-space: nowrap;
+}
+
+.chatbox-group-list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    margin: -4px;
+    padding: 4px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.chatbox-group-list:empty {
+    display: none;
+}
+
+.chatbox-group-member {
+    font: inherit;
+    cursor: pointer;
+}
+
+.chatbox-group-member:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* While a choice waits for the plugin's next list the roster stays focusable but takes no presses. */
+.chatbox-group[aria-busy="true"] .chatbox-group-member {
+    cursor: progress;
+}
+
+.chatbox-group > .chatbox-target-empty {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/*
+ * Pressed, hover and keyboard focus are scoped by the shell ID so they outrank the theme's own target
+ * row rule and never depend on its colours: a member has a solid bar in the text colour and a filled
+ * badge with a check, unlike the outlined "Current" row, and focus is the theme's white ring and dark
+ * halo. A theme can still restyle these with rules of its own.
+ */
+#focus-chatbox-shell .chatbox-group-member:hover:not(:disabled) {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07));
+}
+
+#focus-chatbox-shell .chatbox-group-member[aria-pressed="true"] {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+    box-shadow: inset 4px 0 0 0 currentColor;
+}
+
+#focus-chatbox-shell .chatbox-group-member[aria-pressed="true"] .chatbox-target-distance {
+    border-color: currentColor;
+    background: #f2f2f2;
+    color: #121216;
+    font-weight: 700;
+}
+
+#focus-chatbox-shell .chatbox-group-member:focus {
+    outline: 2px solid var(--chim-focus, #ffffff);
+    outline-offset: 2px;
+    border-color: var(--chim-focus, #ffffff);
+    box-shadow: 0 0 0 4px var(--chim-focus-halo, rgba(0, 0, 0, 0.9));
+}
+
+#focus-chatbox-shell .chatbox-group-member[aria-pressed="true"]:focus {
+    box-shadow: inset 4px 0 0 0 currentColor, 0 0 0 4px var(--chim-focus-halo, rgba(0, 0, 0, 0.9));
+}
+
+/*
+ * On wide screens the rail's panel is laid over the rail instead of sizing it, so a long roster never
+ * makes the row taller than the chat panel beside it; the roster scrolls within the rail instead.
+ */
+@media (min-width: 921px) {
+    .chatbox-targets-window {
+        position: relative;
+    }
+
+    .chatbox-targets-window > .chatbox-targets-panel {
+        position: absolute;
+        inset: 0;
+    }
+}
+
+.chatbox-target-empty {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px dashed rgba(242, 124, 17, 0.24);
+    background: rgba(18, 18, 26, 0.88);
+    color: #9b9ba7;
+    font-size: 0.86em;
+    line-height: 1.4;
+}
+
+.focus-chatbox-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* Recent Context, in the viewer or docked under the shell */
+.focus-chatbox-context {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 190px;
+    max-height: min(290px, 30vh);
+    background: rgba(8, 8, 13, 0.94);
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.58);
+    overflow: hidden;
+}
+
+/*
+ * CHIM correction, a deliberate change from the original: on short screens the docked context ran
+ * past the bottom edge (at 720px high it ended at 795px), and the original's position picker that
+ * worked around this is not offered here. Its height and min-height therefore also stop at the space
+ * under the centred shell (half the viewport minus half the shell, less the 10px gap and a 20px
+ * margin), so the panel shrinks and its log scrolls. Where that space is 290px or more, as at 1080px
+ * and taller, the original size is unchanged.
+ */
+.focus-chatbox-shell > #chim-chatbox {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 100%;
+    height: min(290px, 30vh, calc(50vh - 50% - 30px));
+    min-height: min(190px, calc(50vh - 50% - 30px));
+    z-index: 2;
+}
+
+/* Minimised to its header; min-height 0 also lifts the short-screen minimum above. */
+/* At the bottom of the screen the Recent Context sits above the window instead, as in the original. */
+.focus-chatbox-modal.focus-position-bottom .focus-chatbox-shell > #chim-chatbox {
+    top: auto;
+    bottom: calc(100% + 10px);
+}
+
+#chim-chatbox.focus-chatbox-context.collapsed {
+    height: auto;
+    min-height: 0;
+}
+
+.focus-chatbox-context.collapsed {
+    height: auto;
+    min-height: 0;
+}
+
+.focus-chatbox-context-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    color: #d5d5dc;
+    background: rgba(18, 18, 24, 0.92);
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.focus-chatbox-context-toggle {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    color: #cfcfd6;
+    background: rgba(38, 38, 46, 0.96);
+    border: 1px solid rgba(242, 124, 17, 0.24);
+    border-radius: 5px;
+    font-size: 1.1em;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.focus-chatbox-context-toggle:hover {
+    color: #fff;
+    border-color: rgba(242, 124, 17, 0.56);
+    background: rgba(49, 39, 31, 0.96);
+}
+
+.focus-chatbox-context-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.focus-chatbox-context.collapsed .focus-chatbox-context-body {
+    display: none;
+}
+
+.focus-chatbox-story-log {
+    flex: 1;
+    min-height: 0;
+    padding: 9px 14px 11px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: auto;
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar {
+    width: 10px;
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.34);
+    border-radius: 5px;
+}
+
+.story-entry {
+    display: block;
+    position: relative;
+    padding: clamp(1px, var(--chim-line-gap, 3px), 7px) 0;
+    color: #d8d8de;
+    font-size: 1.05em;
+    line-height: 1.42;
+}
+
+.story-entry-line {
+    display: inline;
+    overflow-wrap: anywhere;
+}
+
+.story-entry-speaker {
+    margin-right: 7px;
+    color: #b8b8c0;
+    font-weight: 700;
+}
+
+.story-entry.player .story-entry-speaker {
+    color: #f27c11;
+}
+
+.story-entry.npc .story-entry-speaker {
+    color: #b8b8c0;
+}
+
+.story-entry.vanilla {
+    font-style: italic;
+}
+
+.story-entry.system {
+    color: #a9a9b2;
+    font-style: italic;
+}
+
+.focus-chatbox-story-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777783;
+    font-size: 0.9em;
+    pointer-events: none;
+}
+
+.focus-chatbox-story-new {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    padding: 6px 11px;
+    color: #f1f1f4;
+    background: rgba(44, 31, 20, 0.96);
+    border: 1px solid rgba(242, 124, 17, 0.5);
+    border-radius: 999px;
+    font-size: 0.78em;
+    cursor: pointer;
+}
+
+/* Message box: two rows, fixed at 72px. */
+.focus-chatbox-input {
+    width: 100%;
+    min-height: 72px;
+    max-height: 72px;
+    resize: none;
+    border: none;
+    outline: none;
+    padding: 10px 14px;
+    background: rgba(18, 18, 26, 0.95);
+    color: #e8e8e8;
+    font-size: 1.12em;
+    line-height: 1.35;
+}
+
+/* CHIM addition: the status line, in the original mood picker's row. */
+.focus-chatbox-mood-picker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 14px;
+    border: 0;
+    background: rgba(18, 18, 26, 0.95);
+}
+
+/* 42px is the original mood row: its 30px mood buttons plus the 6px padding above and below. */
+.focus-chatbox-status-row {
+    min-height: 42px;
+}
+
+.chat-status {
+    min-width: 0;
+    color: #a9a9b2;
+    font-size: 0.85em;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+/* Action rows */
+.focus-chatbox-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px 14px 14px;
+    border-top: 1px solid rgba(242, 124, 17, 0.22);
+}
+
+.focus-chatbox-actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+/* Talking on the first row, Send first; routine stops on the second, with Halt alone at its right end. */
+.focus-chatbox-actions-row-primary,
+.focus-chatbox-actions-row-secondary {
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.focus-chatbox-actions-divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 2px;
+    background: var(--chim-frame-dim, rgba(242, 124, 17, 0.25));
+}
+
+/* Armed, Halt is drawn as the stronger stop and says so. */
+.chat-halt {
+    margin-left: auto;
+}
+
+#focus-chatbox-shell .chat-halt.is-confirming,
+#focus-chatbox-shell .chat-halt.is-confirming:hover:enabled {
+    border-color: var(--chim-stop-border-hover, rgba(235, 106, 106, 0.76));
+    background: var(--chim-stop-fill-hover, rgba(184, 34, 34, 0.6));
+}
+
+/* Its tiles open upwards, since the row is at the bottom of the window, and the armed Delete is drawn like the armed Halt. */
+.chat-delete-events {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.chat-delete-label {
+    color: #a7a7b0;
+    font-size: 0.72em;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.chat-delete-selector {
+    width: 116px;
+}
+
+.chat-delete-selector .chatbox-tile-trigger {
+    min-height: 30px;
+}
+
+.chatbox-tile-options.chat-delete-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+    width: 220px;
+}
+
+#focus-chatbox-shell .chat-delete-confirm.is-confirming,
+#focus-chatbox-shell .chat-delete-confirm.is-confirming:hover:enabled {
+    border-color: var(--chim-stop-border-hover, rgba(235, 106, 106, 0.76));
+    background: var(--chim-stop-fill-hover, rgba(184, 34, 34, 0.6));
+}
+
+.chat-delete-events[aria-busy="true"] .chat-delete-confirm,
+.chat-delete-events[aria-busy="true"] .chatbox-tile-trigger {
+    cursor: wait;
+}
+
+/* Each player and NPC line of the focused window's Recent Context has a small delete button, pressed twice.
+   The idle viewer never shows it. */
+.story-entry.has-delete {
+    padding-right: 25px;
+}
+
+.story-entry-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: #777780;
+    font: inherit;
+    font-size: 0.9em;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.story-entry-delete:hover,
+.story-entry-delete:focus-visible,
+.story-entry-delete.confirm-delete {
+    outline: none;
+    border-color: rgba(184, 62, 67, 0.7);
+    background: rgba(128, 35, 40, 0.45);
+    color: #ff9a9e;
+}
+
+.story-entry-delete:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .story-entry-delete {
+    display: none;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .story-entry.has-delete {
+    padding-right: 0;
+}
+
+/* The original chatbox's dropdowns (tile selectors) and mode badges, as in AIAgent chatbox.css. */
+
+.chatbox-tile-selector {
+    position: relative;
+    width: 100%;
+    pointer-events: auto;
+}
+
+.chatbox-tile-trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 4px;
+    background: #18151c;
+    color: #fff3e6;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-tile-trigger:hover:not(:disabled),
+.chatbox-tile-trigger[aria-expanded="true"] {
+    border-color: rgba(242, 124, 17, 0.88);
+    background: #21171a;
+}
+
+.chatbox-tile-trigger:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.24);
+}
+
+.chatbox-tile-trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.chatbox-tile-trigger-arrow {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid rgb(242, 124, 17);
+    transition: transform 0.15s ease;
+}
+
+.chatbox-tile-trigger[aria-expanded="true"] .chatbox-tile-trigger-arrow {
+    transform: rotate(180deg);
+}
+
+.chatbox-tile-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 120;
+    width: max(220px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(242, 124, 17, 0.62);
+    border-radius: 6px;
+    background: rgba(16, 14, 20, 0.99);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+}
+
+.chatbox-tile-options.hidden {
+    display: none;
+}
+
+.chatbox-option-tile {
+    min-width: 0;
+    min-height: 30px;
+    padding: 6px 8px;
+    border: 1px solid rgba(120, 120, 132, 0.34);
+    border-radius: 4px;
+    background: #25242a;
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-option-tile:hover:not(:disabled) {
+    border-color: rgba(242, 124, 17, 0.68);
+    background: #30251f;
+    color: #fff3e6;
+}
+
+.chatbox-option-tile.is-active,
+.chatbox-option-tile[aria-selected="true"] {
+    border-color: rgb(242, 124, 17);
+    background: rgba(242, 124, 17, 0.2);
+    color: #ffd7b0;
+}
+
+.chatbox-option-tile:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.2);
+}
+
+.chatbox-option-tile:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.mode-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+}
+
+.mode-badge.standard {
+    background: rgba(52, 152, 219, 0.2);
+    color: #5dade2;
+    border: 1px solid rgba(52, 152, 219, 0.4);
+}
+
+.mode-badge.shout {
+    background: rgba(231, 76, 60, 0.2);
+    color: #f1948a;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.mode-badge.fast {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.mode-badge.powerful {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.mode-badge.experimental {
+    background: rgba(168, 85, 247, 0.2);
+    color: #c4b5fd;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.mode-badge.tight {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.mode-badge.conversational {
+    background: rgba(14, 165, 233, 0.18);
+    color: #7dd3fc;
+    border: 1px solid rgba(14, 165, 233, 0.4);
+}
+
+.mode-badge.cheat {
+    background: rgba(234, 179, 8, 0.18);
+    color: #fde047;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.mode-badge.group {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.mode-badge.random {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.mode-badge.whisper {
+    background: rgba(155, 89, 182, 0.2);
+    color: #bb8fce;
+    border: 1px solid rgba(155, 89, 182, 0.4);
+}
+
+.mode-badge.close {
+    background: rgba(236, 72, 153, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.42);
+}
+
+.mode-badge.narrator {
+    background: rgba(241, 196, 15, 0.18);
+    color: #f7dc6f;
+    border: 1px solid rgba(241, 196, 15, 0.38);
+}
+
+.mode-badge.director {
+    background: rgba(230, 126, 34, 0.2);
+    color: #f39c12;
+    border: 1px solid rgba(230, 126, 34, 0.4);
+}
+
+.mode-badge.cheatmode {
+    background: rgba(231, 76, 60, 0.2);
+    color: #ec7063;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.mode-badge.hypnosis {
+    background: rgba(155, 89, 182, 0.2);
+    color: #c39bd3;
+    border: 1px solid rgba(155, 89, 182, 0.4);
+}
+
+.mode-badge.autochat {
+    background: rgba(46, 204, 113, 0.2);
+    color: #58d68d;
+    border: 1px solid rgba(46, 204, 113, 0.4);
+}
+
+.mode-badge.off,
+.mode-badge.paused {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+/* The original's window position picker, at the start of the first action row. */
+.focus-chatbox-position-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-right: auto;
+    min-width: 116px;
+}
+
+.focus-chatbox-position-buttons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.focus-chatbox-position-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(242, 124, 17, 0.32);
+    background: rgba(30, 30, 40, 0.9);
+    color: #ddd;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.focus-chatbox-position-btn:hover {
+    background: rgba(242, 124, 17, 0.22);
+    border-color: rgba(242, 124, 17, 0.55);
+}
+
+.focus-chatbox-position-label {
+    font-size: 0.72em;
+    color: #a7a7b0;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+}
+.focus-chatbox-position-btn.active {
+    background: rgba(242, 124, 17, 0.34);
+    color: #fff;
+    border-color: rgba(242, 124, 17, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.focus-chatbox-position-btn:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.24);
+}
+
+/* Mood has sixteen choices, so its tiles use three columns. Mood and Rechat open to the left, as the original's
+   right-hand dropdowns do, so they stay inside the window. */
+.chatbox-tile-options.chat-mood-options {
+    width: max(300px, 100%);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.chatbox-tile-options.chat-mood-options,
+.chatbox-tile-options.chat-model-options {
+    right: 0;
+    left: auto;
+}
+
+/* A chat mode the user named: neutral, with its own colour on its icon. */
+.mode-badge.custom {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+/* Rotate, which the original lacked, takes the original Random badge colour. */
+.mode-badge.rotate {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+/* The Custom mood's text box opens under Mood, in the dropdown's place, styled like its list. */
+.chat-mood-custom {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 120;
+    width: max(300px, 100%);
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 6px;
+    background: rgba(16, 14, 20, 0.99);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+    pointer-events: auto;
+}
+
+.chat-mood-custom.hidden {
+    display: none;
+}
+
+.chat-mood-custom-label {
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+.chat-mood-custom-input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid rgba(120, 120, 132, 0.5);
+    border-radius: 4px;
+    background: #25242a;
+    color: #fff3e6;
+    font: inherit;
+    font-size: 0.85em;
+}
+
+.chat-mood-custom-input:focus {
+    outline: none;
+    border-color: var(--chim-accent, #dfbe86);
+    box-shadow: 0 0 0 2px rgba(223, 190, 134, 0.2);
+}
+
+.chat-mood-custom-input[aria-invalid="true"] {
+    border-color: #ef4444;
+}
+
+.chat-mood-custom-error {
+    color: #fca5a5;
+    font-size: 0.75em;
+}
+
+.chat-mood-custom-error[hidden] {
+    display: none;
+}
+
+.chat-mood-custom-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.chat-mood-custom-button {
+    min-height: 26px;
+    padding: 3px 10px;
+    border: 1px solid rgba(120, 120, 132, 0.5);
+    border-radius: 4px;
+    background: #25242a;
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chat-mood-custom-button.is-primary {
+    border-color: var(--chim-accent, #dfbe86);
+    background: var(--chim-primary-fill, rgba(173, 131, 61, 0.33));
+    color: var(--chim-heading, #f1ede4);
+}
+
+.chat-mood-custom-button:hover,
+.chat-mood-custom-button:focus-visible {
+    outline: none;
+    border-color: var(--chim-accent, #dfbe86);
+    color: #fff3e6;
+}
+
+/* A typed mood can be long, so its badge is cut with an ellipsis; the full text is the badge's title. */
+#chat-mood-current.custom {
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: none;
+    vertical-align: middle;
+}
+
+/* A mood other than Neutral, in the original badge style. */
+.mode-badge.mood {
+    background: rgba(236, 72, 153, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.42);
+}
+
+/* The message box, with the Director chip in its corner while Direct is armed. */
+.chat-input-wrap {
+    position: relative;
+}
+
+.chat-director-chip {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    padding: 2px 8px;
+    border: 1px solid var(--chim-frame-bright, rgba(242, 124, 17, 0.72));
+    border-radius: 3px;
+    background: var(--chim-primary-fill, rgba(242, 124, 17, 0.3));
+    color: var(--chim-text-strong, #fff);
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.focus-chatbox-input.is-director {
+    padding-right: 96px;
+}
+
+/* Shown under the group list while members are hidden below its end. */
+.chatbox-group-more {
+    flex-shrink: 0;
+    margin: -4px 0 0;
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.78em;
+    text-align: center;
+}
+
+.focus-btn {
+    padding: 8px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(242, 124, 17, 0.35);
+    background: rgba(242, 124, 17, 0.16);
+    color: #f2f2f2;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.focus-btn:hover:enabled {
+    background: rgba(242, 124, 17, 0.3);
+}
+
+.focus-btn-primary {
+    border-color: rgba(46, 204, 113, 0.5);
+    background: rgba(46, 204, 113, 0.3);
+    color: #fff;
+}
+
+.focus-btn-primary:hover:enabled {
+    background: rgba(46, 204, 113, 0.46);
+    border-color: rgba(46, 204, 113, 0.72);
+}
+
+.focus-btn-danger {
+    border-color: rgba(230, 91, 91, 0.45);
+    background: rgba(230, 91, 91, 0.2);
+}
+
+.focus-btn-stop {
+    border-color: rgba(214, 58, 58, 0.62);
+    background: rgba(150, 26, 26, 0.42);
+    color: #fff3f3;
+}
+
+.focus-btn-stop:hover:enabled {
+    background: rgba(184, 34, 34, 0.6);
+    border-color: rgba(235, 106, 106, 0.76);
+}
+
+.focus-btn-compact {
+    padding: 6px 10px;
+    font-size: 0.86em;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.focus-btn-close {
+    padding: 2px 10px;
+    font-size: 1.3em;
+    line-height: 1;
+}
+
+/* The original Soulgaze menu, as in AIAgent chatbox.css: an orange trigger with the stored-description dot and
+   the dropdown arrow, positioning the menu that opens upward from the bottom action rows. */
+.focus-chatbox-soulgaze {
+    position: relative;
+    display: flex;
+    pointer-events: auto;
+}
+
+.focus-btn-soulgaze {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-color: rgba(242, 124, 17, 0.55);
+    background: rgba(242, 124, 17, 0.24);
+}
+
+.focus-btn-soulgaze:hover:enabled,
+.focus-btn-soulgaze[aria-expanded="true"] {
+    background: rgba(242, 124, 17, 0.38);
+    border-color: rgba(242, 124, 17, 0.75);
+}
+
+.focus-btn-soulgaze[aria-expanded="true"] .chatbox-tile-trigger-arrow {
+    transform: rotate(180deg);
+}
+
+/* Saved/missing is carried by shape as well as hue: a filled dot means the current location has a stored
+   description, a hollow ring means it does not. CHIM adds a dim ring while the server has not said. The
+   trigger title and a live text spell the same state out in words. */
+.soulgaze-status-dot {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: transparent;
+}
+
+.soulgaze-status-dot.is-missing {
+    border-color: rgba(242, 124, 17, 0.95);
+}
+
+.soulgaze-status-dot.is-stored {
+    border-color: rgba(46, 204, 113, 0.95);
+    background: #37d67a;
+    box-shadow: 0 0 5px rgba(46, 204, 113, 0.6);
+}
+
+.soulgaze-status-dot.is-unknown {
+    border-color: rgba(167, 167, 176, 0.55);
+}
+
+/* The action rows sit at the bottom of the panel, so this menu opens upward and is anchored to the trigger's
+   right edge to stay inside the shell. */
+.chatbox-tile-options.soulgaze-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: auto;
+    right: 0;
+    width: max(232px, 100%);
+    max-width: calc(100vw - 32px);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* The original compact per-save Vanilla Dialogue switch. It leads the second action row and positions a help
+   bubble that opens upward. */
+.focus-chatbox-capture-controls {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+}
+
+.focus-btn-capture {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* On/Off is spelled out rather than carried by hue alone, so the state still reads for colour-blind players. */
+.capture-background-chat-state {
+    min-width: 26px;
+    padding: 1px 5px;
+    border: 1px solid rgba(242, 124, 17, 0.32);
+    border-radius: 3px;
+    background: rgba(16, 14, 20, 0.55);
+    color: #d8d5dd;
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.focus-btn-capture.is-on {
+    border-color: rgba(46, 204, 113, 0.75);
+    background: rgba(46, 204, 113, 0.28);
+    color: #e7f9ef;
+}
+
+.focus-btn-capture.is-on:hover:enabled {
+    border-color: rgba(46, 204, 113, 0.95);
+    background: rgba(46, 204, 113, 0.42);
+}
+
+.focus-btn-capture.is-on .capture-background-chat-state {
+    border-color: rgba(46, 204, 113, 0.75);
+    color: #9be8bd;
+}
+
+.focus-btn-capture.is-off {
+    border-color: rgba(231, 76, 60, 0.75);
+    background: rgba(231, 76, 60, 0.26);
+    color: #fceceb;
+}
+
+.focus-btn-capture.is-off:hover:enabled {
+    border-color: rgba(231, 76, 60, 0.95);
+    background: rgba(231, 76, 60, 0.4);
+}
+
+.focus-btn-capture.is-off .capture-background-chat-state {
+    border-color: rgba(231, 76, 60, 0.75);
+    color: #f6b3ac;
+}
+
+/* Waiting on the plugin: no guessed On/Off, and the button is not clickable. */
+.focus-btn-capture.is-pending,
+.focus-btn-capture[disabled] {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.chatbox-mode-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 3px;
+    color: var(--chim-help-active, #e8e8e8);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+}
+
+.chatbox-mode-help:hover,
+.chatbox-mode-help:focus {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    color: #fff;
+    outline: none;
+}
+
+.chatbox-mode-shortcuts {
+    position: absolute;
+    z-index: 160;
+    padding: 10px 12px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 6px;
+    background: rgba(16, 14, 20, 0.99);
+    color: #dedbe2;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-transform: none;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease, visibility 0.14s ease;
+}
+
+.chatbox-mode-help:hover + .chatbox-mode-shortcuts,
+.chatbox-mode-help:focus + .chatbox-mode-shortcuts {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* The help follows the Soulgaze menu and opens upward, clamped so a narrow window cannot push it off screen. */
+.chatbox-mode-shortcuts.capture-background-chat-help {
+    bottom: calc(100% + 6px);
+    left: 0;
+    width: 270px;
+    max-width: calc(100vw - 32px);
+}
+
+/* CHIM addition: controls that cannot act now, such as narrator actions without a narrator. */
+.focus-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/*
+ * CHIM addition: keyboard focus on every control, drawn as the original's accent border and 2px
+ * glow. Plain :focus is used on purpose: an engine without :focus-visible would drop the whole rule
+ * and leave focus invisible.
+ */
+.focus-btn:focus,
+.focus-chatbox-context-toggle:focus,
+.focus-chatbox-story-new:focus,
+.chatbox-profile-menu-toggle:focus,
+.profile-menu-close:focus,
+.profile-menu-select:focus,
+.narrator-form input:focus,
+.narrator-form textarea:focus {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.24);
+}
+
+/* The profile dialog sits outside #narrator-panel, so it takes the theme focus colour here. */
+#profile-panel .profile-menu-close:focus,
+#profile-panel .profile-menu-select:focus {
+    outline: 2px solid var(--chim-focus, #ffffff);
+    outline-offset: 2px;
+    border-color: var(--chim-focus, #ffffff);
+    box-shadow: 0 0 0 4px var(--chim-focus-halo, rgba(0, 0, 0, 0.9));
+}
+
+/* The message box has no border, so its focus is a thin inset accent line. */
+.focus-chatbox-input:focus {
+    box-shadow: inset 0 0 0 1px rgba(242, 124, 17, 0.35);
+}
+
+/*
+ * CHIM addition: the public Director scene note, a compact panel between the status line and the
+ * action rows. Its gold edge distinguishes it from the message box.
+ */
+.scene-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 14px 10px 14px;
+    border-top: 1px solid rgba(232, 190, 92, 0.45);
+    border-left: 3px solid rgba(232, 190, 92, 0.8);
+    background: rgba(28, 24, 16, 0.95);
+}
+
+.scene-note-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.scene-note-title {
+    color: #f3dfae;
+    font-size: 0.82em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.scene-note-audience {
+    margin: 0;
+    color: #d9cfb8;
+    font-size: 0.84em;
+    line-height: 1.35;
+}
+
+.scene-note-input {
+    width: 100%;
+    min-height: 48px;
+    max-height: 72px;
+    resize: none;
+    padding: 6px 10px;
+    border: 1px solid rgba(232, 190, 92, 0.45);
+    border-radius: 4px;
+    background: rgba(18, 18, 26, 0.95);
+    color: #e8e8e8;
+    font: inherit;
+    font-size: 1em;
+    line-height: 1.35;
+}
+
+.scene-note-input:focus {
+    outline: none;
+    border-color: rgb(232, 190, 92);
+    box-shadow: 0 0 0 2px rgba(232, 190, 92, 0.24);
+}
+
+.scene-note-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.scene-note-hint {
+    color: #8f8f99;
+    font-size: 0.78em;
+}
+
+.scene-note-status {
+    margin: 0;
+    min-height: 1.2em;
+    color: #a9a9b2;
+    font-size: 0.84em;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+.scene-note-status:empty {
+    min-height: 0;
+}
+
+.scene-note-status.is-posted {
+    color: #8fd9a8;
+}
+
+.scene-note-status.is-problem {
+    color: #f0a0a0;
+}
+
+.scene-note[aria-busy="true"] .scene-note-input {
+    opacity: 0.7;
+}
+
+/*
+ * CHIM correction, a deliberate change from the original: the panel is capped at 58vh, and below
+ * about 740px of height its contents (about 428px) no longer fit, so the original let the action rows
+ * spill out of the panel. Here the panel body scrolls instead, keeping every action reachable. It is
+ * limited to short, wide screens: taller screens never reach the cap, and the narrow layout below has
+ * no cap, so there the private narrator popover keeps overflowing the panel as in the original.
+ */
+@media (min-width: 921px) and (max-height: 760px) {
+    .focus-chatbox-main {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-color: rgba(242, 124, 17, 0.4) rgba(20, 20, 25, 0.5);
+        scrollbar-width: thin;
+    }
+}
+
+@media (max-width: 920px) {
+    .chatbox-control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .focus-chatbox-shell {
+        width: min(94vw, 840px);
+        max-height: 94vh;
+    }
+
+    .focus-chatbox-primary {
+        flex-direction: column;
+        max-height: none;
+    }
+
+    .chatbox-targets-window {
+        width: 100%;
+        flex-basis: auto;
+        max-height: 200px;
+    }
+
+    /*
+     * CHIM addition: the narrow rail puts the current target beside the group, whose roster is laid out
+     * in columns and scrolls on its own. The rail above is 200px at most, 20px less than the original, so
+     * at 900x700 Send still ends inside the window with eight NPCs listed.
+     */
+    .chatbox-targets-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        grid-template-rows: minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+    }
+
+    .chatbox-group {
+        height: 100%;
+    }
+
+    .chatbox-group-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        align-content: start;
+    }
+
+    .chatbox-group-member {
+        padding: 7px 10px;
+    }
+
+    .chatbox-group > .chatbox-target-empty {
+        padding: 6px 10px;
+        font-size: 0.8em;
+        line-height: 1.3;
+    }
+
+    .focus-chatbox-panel {
+        width: 100%;
+        max-height: none;
+    }
+
+    .focus-chatbox-context {
+        min-height: 150px;
+        max-height: 240px;
+    }
+
+    #chim-chatbox-viewer {
+        width: min(520px, calc(100vw - 40px));
+        height: min(240px, 28vh);
+    }
+
+    .narrator-cue {
+        bottom: calc(19vh + min(240px, 28vh) + 12px);
+        max-width: min(520px, calc(100vw - 40px));
+    }
+
+    .focus-chatbox-shell > #chim-chatbox {
+        height: min(240px, 28vh);
+    }
+
+    .focus-chatbox-actions-row-primary,
+    .focus-chatbox-actions-row-secondary {
+        width: 100%;
+    }
+}
+
+/*
+ * ===== Page version 31: the streamlined layout =====
+ * The composer is the centre: title bar, the conversation (the Recent Context, moved into #chat-log-slot by
+ * chat.js), the chips for the next line, the message box with Send, optional replies and the status line.
+ * The Scene drawer (left) and the Advanced drawer (right) sit beside it and open from the title
+ * bar buttons, Ctrl+[ and Ctrl+]. Colours come from the theme tokens: one silver accent, red only for the risky
+ * actions. Rules here come last on purpose, so they replace the original chatbox's layout rules above.
+ */
+.focus-chatbox-shell.chat-a2 {
+    flex-direction: row;
+    align-items: stretch;
+    --panel-width: clamp(600px, var(--chim-chat-width, 700px), 960px);
+    --drawer-width: clamp(280px, var(--chim-drawer-width, 300px), min(360px, 25vw));
+    gap: clamp(8px, var(--chim-chat-gap, 10px), 20px);
+    width: auto;
+    max-width: 96vw;
+    height: min(clamp(480px, var(--chim-chat-height, 560px), 850px), calc(100vh - 40px));
+    max-height: calc(100vh - 40px);
+}
+
+.chat-a2 .focus-chatbox-panel {
+    width: min(var(--panel-width), 92vw);
+    flex: 0 1 var(--panel-width);
+    max-height: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-a2 .focus-chatbox-header {
+    gap: 10px;
+    padding: 9px 12px;
+}
+
+.chat-header-spacer {
+    flex: 1 1 auto;
+}
+
+/* Who answers, in the title bar. The dot is the target's presence: lit while someone would answer. */
+.chat-target-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    max-width: 260px;
+    padding: 3px 11px 3px 8px;
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    border-radius: 14px;
+    background: var(--chim-wash-faint, rgba(212, 215, 219, 0.05));
+    font-size: 0.86em;
+    font-weight: 600;
+}
+
+.chat-target-pill .target-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-target-dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chim-good-text, #a6e3b6);
+}
+
+.chat-target-pill.is-empty .chat-target-dot {
+    background: var(--chim-text-dim, #75746f);
+}
+
+.chat-drawer-toggle {
+    padding: 4px 9px;
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    border-radius: 3px;
+    background: transparent;
+    color: var(--chim-text-muted, #a9a7a0);
+    font: inherit;
+    font-size: 0.78em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chat-drawer-toggle:hover,
+.chat-drawer-toggle[aria-expanded="true"] {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-primary-fill, rgba(206, 210, 216, 0.2));
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+/* The conversation fills the window between the title bar and the composer. */
+.chat-log-slot {
+    flex: 1 1 auto;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+#focus-chatbox-shell .chat-log-slot > #chim-chatbox {
+    position: static;
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    border: 0;
+    border-image: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+
+#focus-chatbox-shell .chat-log-slot > #chim-chatbox .focus-chatbox-context-header {
+    display: none;
+}
+
+/* In the window the conversation is never minimised to its header; the idle viewer keeps that choice. */
+#focus-chatbox-shell .chat-log-slot > #chim-chatbox.collapsed .focus-chatbox-context-body {
+    display: flex;
+}
+
+/* The mode picker opens above the composer, including on short screens. */
+.chat-a2 .chat-composer {
+    overflow: visible;
+    flex: 0 0 auto;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    background: var(--chim-surface-sunken, rgba(0, 0, 0, 0.42));
+}
+
+.chat-a2 .chatbox-controls.chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 0 8px;
+    border: 0;
+    background: none;
+}
+
+.chat-a2 .chat-chips .chatbox-control-block,
+.chat-a2 .chat-chips .chatbox-control-value,
+.chat-a2 .chat-chips .chatbox-tile-selector {
+    width: auto;
+    min-height: 0;
+}
+
+.chat-a2 .chat-chips .chatbox-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+/* A chip: the dropdown's trigger, rounded (icon only, see the icon chips below). */
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    width: auto;
+    min-height: 26px;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 13px;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger::before {
+    color: var(--chim-text-dim, #75746f);
+    font-size: 0.78em;
+}
+
+/* Badges are plain text in the theme's colours; a chip set away from its default is lit instead. */
+#focus-chatbox-shell .mode-badge,
+#focus-chatbox-shell .mode-badge.off {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--chim-text-strong, #f6f2e9);
+    font-size: 0.82em;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-primary-fill, rgba(206, 210, 216, 0.2));
+}
+
+/* Dropdown lists and their tiles in the theme's silver, not the original orange. */
+#focus-chatbox-shell .chatbox-tile-options {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background: var(--chim-surface-popover, rgba(9, 10, 12, 0.99));
+}
+
+.chat-a2 .chat-chips .chatbox-tile-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+#focus-chatbox-shell .chatbox-option-tile {
+    border-color: var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    background: var(--chim-option-fill, #15161a);
+    color: var(--chim-text, #e9e5dc);
+}
+
+#focus-chatbox-shell .chatbox-option-tile:hover:not(:disabled) {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background: var(--chim-wash, rgba(212, 215, 219, 0.1));
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+#focus-chatbox-shell .chatbox-option-tile.is-active,
+#focus-chatbox-shell .chatbox-option-tile[aria-selected="true"] {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-primary-fill, rgba(206, 210, 216, 0.2));
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+.chat-a2 .chat-mood-custom {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+#chat-suggestions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+#chat-replies {
+    max-height: 8em;
+    overflow-y: auto;
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    color: var(--chim-text-muted, #bbb);
+}
+
+#focus-chatbox-shell #chat-replies button {
+    display: block;
+    min-width: 0;
+    font: inherit;
+    font-style: italic;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 6px 10px;
+}
+
+#chat-replies button::before { content: '"'; }
+#chat-replies button::after { content: '"'; }
+
+#focus-chatbox-shell #chat-refresh {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    min-width: 30px;
+}
+
+.chat-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.chat-input-row .chat-input-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.chat-a2 .focus-chatbox-input {
+    min-height: 48px;
+    max-height: 96px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 3px;
+    font-size: 1em;
+}
+
+.chat-input-row #chat-send {
+    flex: 0 0 auto;
+    min-width: 88px;
+}
+
+/* Always room for one status line or the Undo Hypnosis button, so the composer never moves when a status appears. */
+.chat-a2 .focus-chatbox-status-row {
+    min-height: calc(1.15em + 10px);
+    padding: 4px 2px 0;
+}
+
+.chat-a2 .chat-status:empty {
+    display: none;
+}
+
+/* Undo Hypnosis sits right after the status line it belongs to, as small as the line's text. */
+.chat-hypnosis-undo {
+    flex: 0 0 auto;
+    margin-left: 8px;
+    padding: 2px 10px;
+    font-size: 0.8em;
+}
+
+.chat-hypnosis-undo[hidden] {
+    display: none;
+}
+
+/* The quiet row: borderless until hovered, so it never competes with Send. */
+.chat-a2 .focus-chatbox-actions.chat-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0 0;
+    border: 0;
+    background: none;
+}
+
+.chat-toolbar .chatbox-tile-options.soulgaze-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.chat-more {
+    position: relative;
+}
+
+.chat-more-menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 190px;
+    padding: 8px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 4px;
+    background: var(--chim-surface-popover, rgba(9, 10, 12, 0.99));
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+}
+
+.chat-more-menu[hidden] {
+    display: none;
+}
+
+#focus-chatbox-shell .chat-more-menu .focus-btn {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+/* The drawers: framed like the window, beside it, each with its own scrolling body. */
+.chat-a2 .chat-drawer {
+    width: var(--drawer-width);
+    flex: 0 0 var(--drawer-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-a2 .chat-drawer[hidden] {
+    display: none;
+}
+
+.chat-drawer-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+.chat-drawer-title {
+    flex: 1 1 auto;
+    color: var(--chim-heading, #f1ede4);
+    font-family: var(--chim-font-display, sans-serif);
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.chat-drawer-close {
+    padding: 2px 6px;
+    border: 0;
+    background: none;
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+.chat-drawer-close:hover {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+.chat-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 12px 12px;
+    scrollbar-width: thin;
+}
+
+/* A visible scrollbar, like the target list's, so a long drawer reads as scrollable. */
+.chat-drawer-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-drawer-body::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.chat-drawer-body::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.35);
+    border-radius: 4px;
+}
+
+.chat-drawer-section,
+.chat-fold {
+    padding: 8px 0 10px;
+    border-bottom: 1px solid rgba(150, 154, 160, 0.14);
+}
+
+.chat-drawer-section:last-child,
+.chat-fold:last-child {
+    border-bottom: 0;
+}
+
+.chat-drawer-section > .chatbox-control-label {
+    margin-bottom: 6px;
+}
+
+.chat-drawer .chatbox-target-item {
+    margin-bottom: 8px;
+}
+
+.chat-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.chat-drawer .chatbox-bgl-add,
+#focus-chatbox-shell .chat-drawer-actions .focus-btn {
+    padding: 5px 10px;
+    font-size: 0.82em;
+}
+
+/* Folding sections: a folded one shows a one-line summary of what is set. */
+.chat-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.chat-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.chat-fold > summary::before {
+    content: '\25B8';
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.75em;
+}
+
+.chat-fold[open] > summary::before {
+    content: '\25BE';
+}
+
+.chat-fold > summary .chatbox-control-label {
+    margin: 0;
+}
+
+.chat-fold-summary {
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--chim-text-dim, #75746f);
+    font-size: 0.78em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-fold[open] .chat-fold-summary {
+    display: none;
+}
+
+.chat-fold-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.chat-fold-body .chatbox-control-block {
+    min-width: 0;
+}
+
+.chat-fold-body .chatbox-tile-options {
+    right: 0;
+    left: auto;
+}
+
+.chat-fold-body .focus-chatbox-position-picker {
+    margin-right: 0;
+}
+
+/* Halt spans the fold like the other actions and sits above Delete Events, so it does not read as a delete choice. */
+.chat-fold-body .chat-halt {
+    align-self: stretch;
+    width: 100%;
+    margin-left: 0;
+}
+
+/* The profile menu and the private narrator open inside their drawer instead of floating over the chat. */
+#focus-chatbox-shell .chat-drawer .chatbox-profile-menu,
+#focus-chatbox-shell .chat-drawer #narrator-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    border-image: none;
+    border-radius: 4px;
+    background: var(--chim-surface-sunken, rgba(0, 0, 0, 0.42));
+    box-shadow: none;
+    overflow: visible;
+}
+
+#focus-chatbox-shell .chat-drawer .chatbox-profile-inline {
+    margin-top: 0;
+}
+
+.chat-drawer-toggle:focus-visible,
+.chat-drawer-close:focus-visible,
+.chat-fold > summary:focus-visible {
+    outline: 2px solid var(--chim-focus, #fff);
+    outline-offset: 2px;
+}
+
+/* Narrow screens: the drawers slide over the conversation instead of widening the window. */
+@media (max-width: 1240px) {
+    .focus-chatbox-shell.chat-a2 {
+        width: min(var(--panel-width), 92vw);
+    }
+
+    .chat-a2 .focus-chatbox-panel {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    .chat-a2 .chat-drawer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 30;
+        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Over the conversation a drawer is opaque, like the narrator popover, so the lines behind it never show
+       through. The ID and both classes outrank theme/default.css's see-through panel fill. */
+    #focus-chatbox-shell.chat-a2 .chat-drawer {
+        background: var(--chim-surface-popover, rgba(9, 10, 12, 0.99));
+    }
+
+    .chat-a2 .chat-drawer-scene {
+        left: 0;
+    }
+
+    .chat-a2 .chat-drawer-advanced {
+        right: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .chat-a2 .chat-drawer {
+        width: min(var(--drawer-width), 88vw);
+    }
+}
+
+/* Small alignments of controls moved into the drawers and the action row. */
+.chat-fold-body .chat-delete-events {
+    justify-content: flex-start;
+    margin: 0;
+}
+
+.chat-more-toggle .chatbox-tile-trigger-arrow {
+    display: inline-block;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+/* The original menus' orange accents, in the theme's silver inside the drawers. */
+#focus-chatbox-shell .chat-drawer .profile-menu-eyebrow {
+    color: var(--chim-text-muted, #a9a7a0);
+}
+
+#focus-chatbox-shell .chat-drawer .profile-menu-header {
+    border-bottom-color: var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+#focus-chatbox-shell .chat-drawer .profile-menu-select {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background-color: var(--chim-option-fill, #15161a);
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--chim-frame-bright, #d4d7db) 50%),
+        linear-gradient(135deg, var(--chim-frame-bright, #d4d7db) 50%, transparent 50%);
+}
+
+/* Icon chips and the icon toolbar. Every icon is an inline SVG drawn with currentColor, so it takes the theme's text
+   colours. A chip shows only the icon of the choice in use; its tooltip and screen-reader text carry the name, and
+   its list shows each choice's icon and name. A chip set away from its default is lit (.is-set above). */
+.chat-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+.chat-chip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    min-height: 18px;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    justify-content: center;
+    width: 30px;
+    min-height: 26px;
+    padding: 0;
+    border-radius: 13px;
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger:hover:not(:disabled),
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger[aria-expanded="true"],
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+/* Bright white icons, a little bolder than the tile icons, so they read at a glance over the game. */
+#focus-chatbox-shell .chat-chips .chat-chip-icon .chat-icon,
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn .chat-icon {
+    color: #ffffff;
+    stroke-width: 1.9;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set .chat-icon {
+    stroke-width: 2.1;
+}
+
+/* Keyboard focus stays visible on the icon-only controls. Plain :focus, as for the other controls, so an engine
+   without :focus-visible still draws it. */
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger:focus,
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn:focus {
+    outline: 2px solid var(--chim-focus, #fff);
+    outline-offset: 1px;
+}
+
+/* The chips' lists are wide enough for an icon and a name on one line. */
+.chat-a2 .chat-chips .chatbox-tile-options {
+    width: 270px;
+}
+
+.chat-a2 .chat-chips .chatbox-tile-options.chat-mood-options {
+    right: auto;
+    left: 0;
+    width: 400px;
+}
+
+/* The Custom mood box opens from the narrow Mood chip's left edge too. */
+.chat-a2 .chat-chips .chat-mood-custom {
+    right: auto;
+    left: 0;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-option-tile {
+    white-space: nowrap;
+}
+
+/* Tiles show their icon before the name. */
+#focus-chatbox-shell .chatbox-option-tile > .chat-icon {
+    color: #ffffff;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: -2px 7px 0 0;
+    vertical-align: middle;
+}
+
+/* Rechat in the Advanced drawer keeps its name, with the icon of the mode in use before it. */
+#chat-rechat-toggle .chat-chip-icon {
+    margin-right: 6px;
+}
+
+#chat-rechat-toggle .chat-chip-icon .chat-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Toolbar: Continue Speaking, Soulgaze and More as icon buttons, no taller than the text buttons were. */
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn {
+    color: #ffffff;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    padding: 3px 6px;
+}
+
+/* The icon triggers are narrow, so the Soulgaze menu opens from the trigger's left edge to stay inside the window. */
+.chat-toolbar .chatbox-tile-options.soulgaze-options {
+    right: auto;
+    left: 0;
+    width: 250px;
+}
+
+/* Soulgaze's stored/missing dot sits on the eye's corner. */
+#focus-chatbox-shell .chat-toolbar .focus-btn-soulgaze .soulgaze-status-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-width: 1.5px;
+}
+
+/*
+ * Button scale. Every chat button takes one of two heights, the same border, radius, padding and type size:
+ *   control (28px): text buttons, dropdowns, toggles, the position arrows and the toolbar's icon buttons;
+ *   small (24px): the title bar buttons, the drawers' close arrows and Undo Hypnosis.
+ * Primary (Send), secondary, danger (Delete, Halt) and toggle (Vanilla Dialogue) differ only in colour, which
+ * stays with theme/default.css; the badges inside rows (Current, Add, In group) share one 20px pill. These rules
+ * come last in this file so they replace the sizes set above, and set no face, which the theme chooses.
+ */
+#focus-chatbox-shell {
+    --chat-btn-h: 28px;
+    --chat-btn-h-small: 24px;
+    --chat-btn-radius: 3px;
+    --chat-btn-pad: 10px;
+    --chat-btn-text: 13px;
+    --chat-btn-text-small: 12px;
+}
+
+#focus-chatbox-shell .focus-btn,
+#focus-chatbox-shell .chatbox-bgl-add,
+#focus-chatbox-shell .chat-drawer-actions .focus-btn,
+#focus-chatbox-shell .chat-drawer .chatbox-bgl-add {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    min-height: var(--chat-btn-h);
+    padding: 0 var(--chat-btn-pad);
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Dropdowns and the profile and narrator selectors keep their layout; only their height and type follow the scale. */
+#focus-chatbox-shell .chatbox-tile-trigger,
+#focus-chatbox-shell .chat-delete-selector .chatbox-tile-trigger,
+#focus-chatbox-shell .chatbox-profile-menu-toggle {
+    box-sizing: border-box;
+    min-height: var(--chat-btn-h);
+    padding-top: 0;
+    padding-bottom: 0;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text);
+}
+
+/* Send: the primary button, in the window's dark frame rather than a light block, and as tall as the message box. */
+#focus-chatbox-shell #chat-send {
+    min-width: 88px;
+    padding: 0 16px;
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-primary-fill, rgba(206, 210, 216, 0.2));
+    color: var(--chim-text-strong, #f6f2e9);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+#focus-chatbox-shell #chat-send:hover:enabled {
+    border-color: var(--chim-text-strong, #f6f2e9);
+    background: var(--chim-primary-fill-hover, rgba(220, 224, 230, 0.32));
+}
+
+/* Add BGL is a secondary button like Wait Here beside it; Remove BGL keeps its green text. */
+#focus-chatbox-shell .chatbox-bgl-add {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background: var(--chim-chat-button-fill, linear-gradient(180deg, rgba(48, 51, 55, 0.9), rgba(20, 21, 24, 0.9)));
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+#focus-chatbox-shell .chatbox-bgl-add:hover:not(:disabled) {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-chat-button-fill-hover, linear-gradient(180deg, rgba(74, 78, 84, 0.92), rgba(34, 36, 40, 0.92)));
+}
+
+#focus-chatbox-shell .chatbox-bgl-add.enrolled {
+    color: var(--chim-good-text, #a6e3b6);
+}
+
+/* Vanilla Dialogue: a toggle of the control height; its On/Off chip fits inside it. */
+#focus-chatbox-shell .focus-btn-capture .capture-background-chat-state {
+    min-width: 24px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+}
+
+/* The position arrows: square controls. */
+#focus-chatbox-shell .focus-chatbox-position-btn {
+    box-sizing: border-box;
+    width: var(--chat-btn-h);
+    height: var(--chat-btn-h);
+    border-radius: var(--chat-btn-radius);
+    font-size: 14px;
+    line-height: 1;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    width: var(--chat-btn-h);
+    min-height: var(--chat-btn-h);
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* Small: the title bar's Scene, Advanced and close buttons, the drawers' close arrows and Undo Hypnosis. */
+#focus-chatbox-shell .chat-drawer-toggle,
+#focus-chatbox-shell .chat-hypnosis-undo {
+    box-sizing: border-box;
+    min-height: var(--chat-btn-h-small);
+    padding: 0 9px;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text-small);
+    line-height: 1.2;
+}
+
+#focus-chatbox-shell .focus-btn-close {
+    width: var(--chat-btn-h-small);
+    min-width: var(--chat-btn-h-small);
+    height: var(--chat-btn-h-small);
+    min-height: var(--chat-btn-h-small);
+    padding: 0;
+    font-size: 16px;
+}
+
+#focus-chatbox-shell .chat-drawer-close {
+    box-sizing: border-box;
+    width: var(--chat-btn-h-small);
+    height: var(--chat-btn-h-small);
+    padding: 0;
+    font-size: var(--chat-btn-text-small);
+}
+
+/* Row badges: Current, Add and In group share one pill. */
+#focus-chatbox-shell .chatbox-target-distance {
+    box-sizing: border-box;
+    min-height: 20px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 18px;
+}
+
+/* The window position, at the bottom right of the Advanced drawer. */
+.chat-drawer-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    /* A soft shade above the footer shows that the drawer scrolls on beneath it. */
+    box-shadow: 0 -10px 12px -8px rgba(0, 0, 0, 0.75);
+}
+
+.chat-drawer-footer .focus-chatbox-position-picker {
+    width: auto;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: 0;
+    align-items: flex-end;
+}
+
+.chat-drawer-footer .focus-chatbox-position-buttons {
+    justify-content: flex-end;
+}
+
+/* The Description tab: the scene description box with Save and Clear. A dot on the tab says one is set. */
+.chatbox-target-tabpanel.scene-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chatbox-target-tabpanel.scene-note[hidden] {
+    display: none;
+}
+
+.chatbox-target-tabpanel.scene-note .scene-note-input {
+    width: 100%;
+    min-height: 90px;
+    box-sizing: border-box;
+}
+
+.chatbox-target-tab.has-note::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--chim-good-text, #a6e3b6);
+    vertical-align: middle;
+}
+
+/* The special-commands ? after the mood chip; hovering or focusing it lists every line shortcut. */
+.chat-shortcut-help {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+}
+
+.chat-shortcut-wrap {
+    position: relative;
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+}
+
+.chatbox-mode-shortcuts.chat-shortcut-list {
+    top: calc(100% + 4px);
+    left: 0;
+    width: 290px;
+    max-width: calc(100vw - 32px);
+}
+
+.chat-shortcut-list ul {
+    margin: 6px 0 0;
+    padding: 0 0 0 14px;
+}
+
+.chat-shortcut-list li + li {
+    margin-top: 3px;
+}
+
+.chat-shortcut-list kbd {
+    font-family: inherit;
+    font-weight: 700;
+    color: #ffd7b0;
+}
+
+/* One scrolling surface for the Scene drawer, including the expanded profile. */
+.scene-mode, .scene-footer, .scene-row, .scene-person, .scene-avatar {
+    display: flex;
+    align-items: center;
+}
+.scene-mode, .scene-footer { margin: 8px 0; min-height: 28px; }
+.scene-mode > span, .scene-footer > span { margin-right: auto; }
+.scene-mode button, .scene-row button.scene-person, .scene-profile {
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+.scene-mode button {
+    padding: 3px 10px;
+    font-size: 0.82em;
+    border: 1px solid var(--chim-frame-dim);
+}
+.scene-mode button[aria-pressed="true"], .scene-tag, .scene-avatar {
+    color: var(--chim-accent);
+    background: rgba(242, 124, 17, 0.12);
+}
+.chatbox-target-list { padding: 0; margin: 0; list-style: none; }
+.scene-row {
+    flex-wrap: wrap;
+    font-size: .92em;
+    padding: 2px 6px;
+    margin-bottom: 2px;
+    border-radius: 4px;
+    min-height: 46px;
+}
+.scene-row:hover, .scene-row:focus-within { background: rgba(255, 255, 255, 0.06); }
+.scene-row.will-answer, .scene-row.picked {
+    outline: 2px dotted var(--chim-accent);
+    outline-offset: -2px;
+    background: rgba(242, 124, 17, 0.08);
+}
+.scene-row.picked { outline-style: solid; }
+.scene-person {
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+    padding: 2px 0;
+    text-align: left;
+}
+.scene-avatar {
+    position: relative;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.scene-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.scene-name { font-weight: 600; }
+.scene-tag:not(:empty) { font-size: .94em; padding: 0 4px; }
+.scene-role:not(:empty) + .scene-tag:not(:empty) { margin-left: 5px; }
+.scene-detail, .scene-help, .scene-distance { font-size: .85em; color: var(--chim-text-muted, #bdbdc7); }
+/* The status line shows only with text, so the name centres beside the avatar; the row's min-height keeps rows steady. */
+.scene-detail { display: block; line-height: 1.2; }
+.scene-detail[hidden] { display: none; }
+.scene-status { display: block; }
+.scene-distance { min-width: 4ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scene-profile { opacity: 0; padding: 4px; min-width: 24px; }
+.scene-row:hover .scene-profile, .scene-row:focus-within .scene-profile, .scene-profile[aria-expanded="true"] { opacity: 1; }
+.scene-member { color-scheme: dark; width: 16px; height: 16px; margin: 4px; accent-color: var(--chim-accent); cursor: pointer; }
+.scene-member:disabled { opacity: .45; cursor: default; }
+.scene-row > #profile-panel { flex-basis: 100%; min-width: 0; }
+.scene-footer { border-top: 1px solid var(--chim-frame-dim); padding-top: 6px; }
+.scene-help { margin: 0; line-height: 1.35; }
+#chat-group :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#profile-home { display: none; }
+
+/* Let the drawer scroll with open choices, including long custom model names. */
+.chat-fold-body .chatbox-tile-selector,
+.chat-fold-body .chatbox-tile-trigger,
+.chat-fold-body .focus-btn-soulgaze { width: 100%; }
+.chat-fold-body .chatbox-tile-selector { min-width: 0; }
+.chat-fold-body .chatbox-tile-options:not(.hidden) {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chat-fold-body .chatbox-tile-options.soulgaze-options { grid-template-columns: 1fr; }
+.chat-fold-body .chat-delete-events { display: grid; grid-template-columns: 1fr auto; }
+.chat-fold-body .chat-delete-label { grid-column: 1 / -1; }
+.chat-fold-body .chat-delete-confirm { align-self: start; }
+.chat-toolbar { justify-content: flex-end; }
+#chat-group [hidden] { display: none; }
+.chat-fold-body .focus-chatbox-soulgaze { flex-direction: column; }
+.chat-fold-body .chat-delete-options:not(.hidden) { grid-template-columns: 1fr; }
+.chat-fold-body .chat-delete-selector { width: auto; }
+/* Tighter folds, so Halt AI Actions clears the Position footer at the default height. */
+.chat-fold { padding: 6px 0 8px; }
+.chat-fold-body { gap: 8px; padding-top: 6px; }
+/* No guessed On/Off chip while the plugin has not reported the setting. */
+.capture-background-chat-state:empty { display: none; }
+
+/* The message box and its placeholder use the page font, not the browser's monospace textarea default that the
+   theme's control-face rule reverts to. A theme pack's control or body font still applies. */
+#focus-chatbox-shell .chat-input-wrap .focus-chatbox-input,
+#focus-chatbox-shell .chat-input-wrap .focus-chatbox-input::placeholder {
+    font-family: var(--chim-font-control, var(--chim-font-body, inherit));
+}
+
+/* The Advanced drawer's section labels share one style: fold headers, Delete events and Position. */
+#focus-chatbox-shell .chat-drawer .chat-delete-label,
+#focus-chatbox-shell .chat-drawer .focus-chatbox-position-label {
+    font-size: 0.8em;
+    text-transform: none;
+}
+
+/* Join or Leave Background Life, Wait here and Follow me: one button style; Background Life takes the first row
+   when its longer label leaves no room for all three. The fold's own gap spaces the row, so it adds no margin. */
+#focus-chatbox-shell .chat-drawer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
+}
+
+/* Position fits on one line, label on the left and buttons on the right, so Delete events stays in view. */
+#focus-chatbox-shell .chat-drawer-footer {
+    padding: 6px 12px 8px;
+}
+
+#focus-chatbox-shell .chat-drawer-footer .focus-chatbox-position-picker {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-left: 0;
+    text-align: left;
+}
+
+/* The Model value reads from the left, like the Delete events count. */
+#focus-chatbox-shell #chat-model-toggle #chat-model-current {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+}
+
+/* Undo hypnosis keeps to the right end of the status row, apart from whatever the status line says. */
+#focus-chatbox-shell .focus-chatbox-status-row .chat-status {
+    flex: 1 1 auto;
+}
+
+#focus-chatbox-shell .chat-hypnosis-undo {
+    margin-left: auto;
+}
+
+#focus-chatbox-shell .chat-drawer-actions .chatbox-bgl-add {
+    grid-column: 1 / -1;
+}
+
+#focus-chatbox-shell .chat-drawer-actions .chatbox-bgl-add.enrolled {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+/* Armed Halt and Delete read Confirm and keep their width, so the row does not jump. */
+#focus-chatbox-shell .chat-halt {
+    min-width: 124px;
+}
+
+#focus-chatbox-shell .chat-delete-confirm {
+    min-width: 76px;
+}
+
+/* Edit narrators reads as a button rather than a selector. */
+#focus-chatbox-shell .chatbox-profile-menu-toggle.narrator-edit-btn {
+    width: auto;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* The scene note box is taller, can be dragged taller, and scrolls past that. */
+.chatbox-target-tabpanel.scene-note .scene-note-input {
+    min-height: 120px;
+    max-height: 260px;
+    resize: vertical;
+    overflow-y: auto;
+}

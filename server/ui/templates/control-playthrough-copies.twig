@@ -1,0 +1,12 @@
+{#
+  Control Panel › Playthrough Management: named copies of one playthrough (NPC runtime, save points and story rows), made and restored by
+  playthrough-copies.js through GET/POST /edit/playthrough-copies and POST /edit/playthrough-copies/{copy_id}/restore, and deletes reviewed copies into server recovery through
+  POST .../cleanup-preview, POST .../cleanup and POST .../{copy_id}/recover (X-Chim-Request: playthrough-copies).
+  The page shell is static; the script fills the copy form, the playthrough list, the copy list and the recovery list after each read.
+#}
+<p class="control-meta pt-copy-intro">Make a named copy of a save and restore it later, while you are not playing that save. Deleted copies move to Recovery.</p>
+<p class="control-related pt-copy-related"><a href="{{ ui_base_path|e }}/entity/playthrough">Browse Saves</a><a href="{{ ui_base_path|e }}/entity/save-point">Browse Save Points</a></p>
+<div class="btn-row pt-copy-refresh-row"><button type="button" class="btn-base" data-pt-refresh>Refresh</button></div>
+<p class="pt-copy-status" data-pt-status role="status" tabindex="-1"></p>
+<p class="pt-copy-error error" data-pt-error role="alert" tabindex="-1"></p>
+<div id="control-content" aria-busy="true"><p role="status">Loading playthroughs…</p></div>

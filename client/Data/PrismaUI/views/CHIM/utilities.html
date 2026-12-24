@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--
+    CHIM Utilities window: maintenance tools kept apart from the chat. The window follows the
+    original CHIM master menu: the same centred panel, header (icon and title in the middle, close on
+    the right) and footer help line. The original's Tools foldout is left out: this window exists for
+    its tools, so they are shown at once under the Utilities heading. A compact tip beside the control
+    repeats its help (help_tip.js). CHIM has five tools: the location export, Build map tiles (the
+    Background Life map of the player's worldspace, sent to the server), the game voice export, Stop
+    all AI quests (asked twice, like Remove), and the Custom location card that saves the spot the
+    player stands on (name, size, types, description). The progress, counts, status line and Stop button under each tool are CHIM
+    additions: the original menu closed and showed no progress. The title is a button that opens the
+    CHIM menu, also a CHIM addition. Behaviour is in utilities.js; the element IDs are part of its
+    wiring.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Utilities</title>
+    <link rel="stylesheet" href="utilities.css">
+    <link rel="stylesheet" href="help_tip.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+</head>
+<body style="visibility: hidden">
+    <main id="utilities-modal" class="modal-container" aria-labelledby="utilities-title utilities-group-title">
+        <!-- Header: the left column stays empty, the original's On/Off switch has no CHIM action. -->
+        <header class="modal-header">
+            <h1 class="breadcrumb">
+                <button type="button" id="utilities-menu" class="breadcrumb-btn" aria-label="CHIM: open the CHIM menu"
+                        title="Open the CHIM menu" data-help-id="menu-help">
+                    <img class="master-menu-icon" src="images/chim-icon.png" alt="">
+                    <span id="utilities-title">CHIM</span>
+                </button>
+            </h1>
+            <button type="button" id="tools-close" class="close-btn" aria-label="Close Utilities"
+                    title="Close (Esc)" data-help-id="close-help">&times;</button>
+        </header>
+
+        <!-- Content area: scrolls between the header and the footer when the window is short. -->
+        <div class="modal-content">
+            <div class="settings-group">
+                <div class="group-title-row">
+                    <h2 id="utilities-group-title" class="group-title">Utilities</h2>
+                </div>
+
+                <div class="tools-grid" id="tools-list">
+                    <section class="layout-card" aria-labelledby="init-start-title" data-help-id="init-help">
+                        <strong id="init-start-title">Initialize CHIM</strong>
+                        <button type="button" class="setting-btn" aria-labelledby="init-start init-start-title" id="init-start"
+                                aria-describedby="init-help">Start</button>
+                        <div class="tool-readback" role="group" aria-labelledby="init-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="init-readback-label">Initialize Progress</span>
+                                <button type="button" id="init-stop" class="layout-reset-btn"
+                                        aria-label="Stop Initializing CHIM" aria-describedby="init-stop-help"
+                                        data-help-id="init-stop-help" disabled>Stop</button>
+                            </div>
+                            <div class="tool-progress" aria-hidden="true"><div id="init-bar" class="tool-progress-bar"></div></div>
+                            <p id="init-counts" class="tool-counts"></p>
+                            <p id="init-status" class="tool-status" role="status" aria-live="polite">Runs by itself once. Run again after adding mods.</p>
+                        </div>
+                    </section>
+
+                    <section class="layout-card" aria-labelledby="locations-export-title" data-help-id="locations-help">
+                        <strong id="locations-export-title">Send Locations</strong>
+                        <button type="button" class="setting-btn" aria-labelledby="locations-export locations-export-title" id="locations-export"
+                                aria-describedby="locations-help">Start</button>
+                        <div class="tool-readback" role="group" aria-labelledby="locations-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="locations-readback-label">Locations Progress</span>
+                                <button type="button" id="locations-stop" class="layout-reset-btn"
+                                        aria-label="Stop Sending Locations" aria-describedby="locations-stop-help"
+                                        data-help-id="locations-stop-help" disabled>Stop</button>
+                            </div>
+                            <div class="tool-progress" aria-hidden="true"><div id="locations-bar" class="tool-progress-bar"></div></div>
+                            <p id="locations-counts" class="tool-counts"></p>
+                            <p id="locations-status" class="tool-status" role="status" aria-live="polite">Run again after adding location mods.</p>
+                        </div>
+                    </section>
+
+                    <section class="layout-card" aria-labelledby="map-tiles-build-title" data-help-id="map-tiles-help">
+                        <strong id="map-tiles-build-title">Build Map Tiles</strong>
+                        <button type="button" class="setting-btn" aria-labelledby="map-tiles-build map-tiles-build-title" id="map-tiles-build"
+                                aria-describedby="map-tiles-help">Start</button>
+                        <div class="tool-readback" role="group" aria-labelledby="map-tiles-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="map-tiles-readback-label">Map Tiles Progress</span>
+                                <button type="button" id="map-tiles-stop" class="layout-reset-btn"
+                                        aria-label="Stop Building Map Tiles" aria-describedby="map-tiles-stop-help"
+                                        data-help-id="map-tiles-stop-help" disabled>Stop</button>
+                            </div>
+                            <div class="tool-progress" aria-hidden="true"><div id="map-tiles-bar" class="tool-progress-bar"></div></div>
+                            <p id="map-tiles-counts" class="tool-counts"></p>
+                            <p id="map-tiles-status" class="tool-status" role="status" aria-live="polite">Run once in each world.</p>
+                        </div>
+                    </section>
+
+                    <section class="layout-card" aria-labelledby="voices-export-title" data-help-id="voices-help">
+                        <strong id="voices-export-title">Export Game Voices</strong>
+                        <button type="button" class="setting-btn" aria-labelledby="voices-export voices-export-title" id="voices-export"
+                                aria-describedby="voices-help">Start</button>
+                        <div class="tool-readback" role="group" aria-labelledby="voices-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="voices-readback-label">Game Voices Progress</span>
+                                <button type="button" id="voices-stop" class="layout-reset-btn"
+                                        aria-label="Stop Exporting Game Voices" aria-describedby="voices-stop-help"
+                                        data-help-id="voices-stop-help" disabled>Stop</button>
+                            </div>
+                            <div class="tool-progress" aria-hidden="true"><div id="voices-bar" class="tool-progress-bar"></div></div>
+                            <p id="voices-counts" class="tool-counts"></p>
+                            <p id="voices-status" class="tool-status" role="status" aria-live="polite">Run again after adding voice mods.</p>
+                        </div>
+                    </section>
+
+                    <section class="layout-card quest-stop-row" aria-labelledby="quests-stop-title" data-help-id="quests-stop-help">
+                        <strong id="quests-stop-title">Stop AI Quests</strong>
+                        <button type="button" class="setting-btn" aria-labelledby="quests-stop quests-stop-title" id="quests-stop"
+                                aria-describedby="quests-stop-help">Stop All</button>
+                        <div class="tool-readback" role="group" aria-labelledby="quests-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="quests-readback-label">AI Quests</span>
+                            </div>
+                            <p id="quests-status" class="tool-status" role="status" aria-live="polite">Press twice to stop every AI quest.</p>
+                        </div>
+                    </section>
+
+                    <section id="place-card" class="layout-card tool-card-wide" aria-labelledby="place-create" data-help-id="place-help">
+                        <span class="layout-label tool-card-title" id="place-card-title">Custom Location</span>
+                        <label class="layout-label" for="place-name">Name</label>
+                        <input type="text" id="place-name" class="tool-input" maxlength="80" autocomplete="off"
+                               placeholder="Hunter's Camp" aria-describedby="place-help" data-help-id="place-name-help">
+                        <div class="tool-row">
+                            <label class="tool-row-label" for="place-size">Size</label>
+                            <select id="place-size" class="tool-input" data-help-id="place-size-help">
+                                <option value="512">Small (a camp)</option>
+                                <option value="1024" selected>Medium (a farm)</option>
+                                <option value="2048">Large (a village)</option>
+                                <option value="4096">Very large (a valley)</option>
+                            </select>
+                        </div>
+                        <fieldset class="tool-chips" id="place-types" data-help-id="place-types-help">
+                            <legend class="tool-row-label">Type</legend>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Home"> Home</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Camp"> Camp</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Town"> Town</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="City"> City</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Inn"> Inn</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Shop"> Shop</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Farm"> Farm</label>
+                            <label class="tool-chip"><input type="checkbox" name="place-type" value="Landmark"> Landmark</label>
+                        </fieldset>
+                        <label class="layout-label" for="place-description">Description</label>
+                        <textarea id="place-description" class="tool-input tool-textarea" maxlength="1000" rows="2"
+                                  placeholder="A smoky camp of hides by the stream." data-help-id="place-description-help"></textarea>
+                        <label class="tool-check" data-help-id="place-shared-help">
+                            <input type="checkbox" id="place-shared"> Use In All Saves
+                        </label>
+                        <button type="button" class="setting-btn" id="place-create"
+                                aria-describedby="place-help">Save Location</button>
+                        <p id="place-usage" class="tool-counts"></p>
+                        <div class="tool-readback" role="group" aria-labelledby="place-readback-label">
+                            <div class="tool-readback-head">
+                                <span class="layout-label" id="place-readback-label">Saved Here</span>
+                            </div>
+                            <p id="place-here" class="tool-counts">No custom location here.</p>
+                            <p id="place-detail" class="tool-counts"></p>
+                            <p id="place-bgl" class="tool-counts tool-note" hidden></p>
+                            <!-- Save changes and Remove sit together under the saved location they act on. -->
+                            <span class="tool-actions">
+                                <button type="button" id="place-rename" class="layout-toggle-btn tool-small-btn"
+                                        data-help-id="place-rename-help" disabled>Save Changes</button>
+                                <button type="button" id="place-remove" class="layout-reset-btn"
+                                        data-help-id="place-remove-help" disabled>Remove</button>
+                            </span>
+                            <p id="place-status" class="tool-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!--
+            Footer: help for the control under the mouse or with keyboard focus, as in the original.
+            It is collapsed until the first help text, then keeps one height; a longer help text scrolls inside it and can be reached with Tab.
+        -->
+        <footer class="menu-footer is-empty" id="help-footer" tabindex="0" aria-label="Help For The Selected Control">
+            <div class="hint-text" id="hover-description"></div>
+        </footer>
+
+        <!-- Help texts: shown in the footer by utilities.js and read out with their control. -->
+        <div class="visually-hidden">
+            <p id="init-help" data-tip="Send everything CHIM needs from your game.">Sends your locations, factions and missing voice samples to the CHIM server, one after another, then builds the map tiles of the world you stand in (outdoors only). The first three run by themselves the first time you load a game. The game keeps running meanwhile.</p>
+            <p id="init-stop-help">Stops Initialize CHIM after the step that is running.</p>
+            <p id="locations-help" data-tip="Teach NPCs every place in your game.">Sends every location in your game (cities, dungeons, houses and the places inside them) to the CHIM server, with the markers that place them on the map. NPCs then know where they are. Run it once, and again after adding mods with new places. The game keeps running while locations are sent.</p>
+            <p id="locations-stop-help">Stops the location export that is running.</p>
+            <p id="map-tiles-help" data-tip="Build the map of the world you are in.">Builds the Background Life map of the world you are in and sends it to the CHIM server. Run it once in each world, and again after changing terrain mods. It may take a few minutes; you can keep playing.</p>
+            <p id="map-tiles-stop-help">Stops building map tiles. Tiles already built are still sent.</p>
+            <p id="place-help" data-tip="Save this outdoor spot as a custom location NPCs recognise.">Saves the spot where you stand as a custom location, such as a camp, a home or a courtyard. NPCs then know when you are there, and which custom location is near when you are in the wilds. The same locations can be edited on the Locations page of the CHIM server. Works outdoors only.</p>
+            <p id="place-name-help" data-tip="Enter the name NPCs will use for this location.">The name NPCs will use, up to 80 characters. Standing in a custom location fills in its name, types and description; change them and press Save Changes.</p>
+            <p id="place-size-help">How far around this spot still counts as the location.</p>
+            <p id="place-types-help" data-tip="Pick what kind of place this is.">What kind of place this is: Home, Camp, Town, City, Inn, Shop, Farm or Landmark. Home, Town or City let Background Life send NPCs here and make it a valid home for an NPC.</p>
+            <p id="place-description-help" data-tip="Describe the place for NPCs.">A short description NPCs read when you are here, up to 1000 characters. Optional.</p>
+            <p id="place-shared-help" data-tip="Share this custom location across all saves.">Ticked: every save knows the location. Not ticked: only this save, like your character's own camp.</p>
+            <p id="place-rename-help">Saves the name, size, types and description typed above to the custom location you are in.</p>
+            <p id="place-remove-help">Forgets the custom location you are in. NPCs no longer know it.</p>
+            <p id="voices-help" data-tip="Send one sample of each game voice for voice cloning.">Sends one sample of every voice type in your game to the CHIM server, so voices cloned from a sample sound like the game's own. Run it once, and again after adding voice mods. The game keeps running while samples are sent.</p>
+            <p id="voices-stop-help">Stops the game voice export that is running.</p>
+            <p id="quests-stop-help" data-tip="Stop every AI quest running in this save.">Stops every AI quest running in this save. Its NPCs and the items and letters it placed in the world go once nobody sees them; items and letters you already carry stay yours. The quests stay saved in the AI Quest Manager, where they can be activated again. Loading an earlier save does not restart them. Press twice to confirm.</p>
+            <p id="menu-help">Open the CHIM menu. A running export goes on.</p>
+            <p id="close-help">Close the Utilities window (Esc). A running export goes on.</p>
+        </div>
+    </main>
+    <script src="help_tip.js"></script>
+    <script src="utilities.js"></script>
+    <script src="dropdown.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>

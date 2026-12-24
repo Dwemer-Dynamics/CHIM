@@ -1,0 +1,117 @@
+/* Animations: the read-only gesture catalog in the shared library shell (library-page.twig, herika/shell-pilot.css).
+   The page is vanilla-only (no upload or reset cards, no intro). This file styles the toolbar (Oghma's Filter by Category plus search) and the flat variant table.
+   chim-theme.css paints every button, table row and code element with !important, so the rules that must win say so. */
+.animations-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.animations-page .anim-mono { font-family: Consolas, 'Courier New', monospace; overflow-wrap: anywhere; }
+.animations-page .anim-sub { display: block; color: #aaa69e; font-size: 0.78rem; }
+.animations-page .anim-none { color: #9a9a9a; font-style: italic; }
+/* An empty intro takes no space. */
+.animations-page .chim-page-head-note:empty { display: none; }
+.animations-page .anim-notice { margin: 0 0 14px; padding: 10px 14px; border: 1px solid rgba(255, 196, 107, 0.55); border-radius: 8px; background: rgba(255, 196, 107, 0.08); color: #f2d6a5; }
+
+/* Enabled-switch status line (animations-enabled.js). */
+.animations-page .anim-status { min-height: 1.4em; margin: 10px 0 0; color: #cfc9bd; font-size: 0.88rem; overflow-wrap: anywhere; }
+.animations-page .anim-status:empty { min-height: 0; margin: 0; }
+.animations-page .anim-status[data-kind="error"] { color: #ffb5a5; }
+.animations-page .anim-status a { color: #ff9738; }
+
+/* Toolbar and count. Category buttons toggle in place (aria-pressed), so they borrow the shared applied-filter look. */
+/* The extra Reset button gets its own room, so the search box keeps the same width as on the other library pages. */
+body.herika-pilot .animations-page .chim-library-toolbar .search-container { flex-basis: 460px; }
+body.herika-pilot .animations-page .chim-library-toolbar .alphabet-button[aria-pressed="true"] {
+    border-color: rgba(242, 124, 17, 0.8) !important;
+    background: #3a2d23 !important;
+    color: var(--chim-accent-bright, #f4b36f) !important;
+}
+body.herika-pilot .animations-page .chim-library-toolbar .alphabet-button:focus-visible { outline: 2px solid #ff9738 !important; outline-offset: 2px; }
+/* The count line matches the shared .catalog-pagination-bar of the other library pages. */
+.animations-page .anim-count { margin: 15px 0 0; color: #b8b8b8; font-size: 0.9em; line-height: 1.5; }
+.animations-page .anim-count strong { color: rgb(242, 124, 17); font-weight: 600; }
+
+/* Variant table: cell size, spacing and the sticky header come from the shared library table rules (shell-pilot.css).
+   Striping and the thin divider follow the visible cue groups, the accent divider the visible gesture families
+   (animations.js), because rows hide while filtering. */
+.animations-page .anim-entries { width: 100%; min-width: 860px; table-layout: fixed; overflow: visible !important; border-collapse: collapse !important; }
+.animations-page .anim-entries tr[hidden] { display: none !important; }
+.animations-page .anim-entries > thead th { text-align: left; }
+.animations-page .anim-entries > thead th:nth-child(1) { width: 19%; }
+.animations-page .anim-entries > thead th:nth-child(2) { width: 19%; }
+.animations-page .anim-entries > thead th:nth-child(3) { width: 18%; }
+.animations-page .anim-entries > thead th:nth-child(4) { width: 20%; }
+.animations-page .anim-entries > thead th:nth-child(5) { width: 10%; }
+.animations-page .anim-entries > thead th:nth-child(6) { width: 14%; }
+.animations-page .anim-entries > tbody > tr > * {
+    background: var(--chim-surface-1) !important;
+    font-weight: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.animations-page .anim-entries > tbody > tr.is-alt > * { background: #202020 !important; }
+.animations-page .anim-entries > tbody > tr.is-group-start > * { border-top: 1px solid #3c3c3c !important; }
+.animations-page .anim-entries > tbody > tr.is-family-start > * { border-top: 2px solid rgba(242, 124, 17, 0.35) !important; }
+.animations-page .anim-entries > tbody > tr:hover > * { background: #302a25 !important; }
+.animations-page .anim-variant-name { color: #f5f1e8; font-weight: 600; }
+.animations-page .anim-cue-label { display: block; color: #f5f1e8; font-weight: 600; }
+body .animations-page .anim-cue-key { display: block; margin: 2px 0 4px; padding: 0 !important; background: none !important; color: #aaa69e !important; font-size: 0.78rem; font-weight: normal; }
+
+/* Enabled switch (animations-enabled.js): a small track and label per row. role="switch" carries the state; the
+   theme paints every button, so the reset says !important. aria-disabled keeps an unavailable switch focusable. */
+body .animations-page .anim-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    min-width: 0 !important;
+    min-height: 28px;
+    margin: 0 0 4px !important;
+    padding: 2px 6px 2px 2px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #d0d0d0 !important;
+    font: inherit;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    cursor: pointer;
+    transform: none !important;
+}
+.animations-page .anim-toggle-track { position: relative; flex: none; width: 32px; height: 18px; border: 1px solid #5a5a5a; border-radius: 999px; background: #1a1a1a; transition: background-color 0.15s, border-color 0.15s; }
+.animations-page .anim-toggle-thumb { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8a8a8a; transition: transform 0.15s, background-color 0.15s; }
+.animations-page .anim-toggle[aria-checked="true"] .anim-toggle-track { border-color: rgba(159, 213, 169, 0.7); background: rgba(159, 213, 169, 0.22); }
+.animations-page .anim-toggle[aria-checked="true"] .anim-toggle-thumb { transform: translateX(14px); background: #9fd5a9; }
+body .animations-page .anim-toggle[aria-checked="true"] { color: #9fd5a9 !important; }
+body .animations-page .anim-toggle:hover:not([aria-disabled="true"]) { border-color: rgba(242, 124, 17, 0.45) !important; }
+body .animations-page .anim-toggle:focus-visible { outline: 2px solid #ff9738 !important; outline-offset: 2px; }
+body .animations-page .anim-toggle[aria-disabled="true"] { color: #8a8a8a !important; cursor: not-allowed; }
+.animations-page .anim-toggle[aria-disabled="true"] .anim-toggle-track { border-style: dashed; opacity: 0.7; }
+.animations-page .anim-toggle[aria-busy="true"] { cursor: progress; }
+.animations-page .anim-toggle[aria-busy="true"] .anim-toggle-thumb { opacity: 0.5; }
+.animations-page .anim-why { color: #e0b98a; }
+.animations-page .anim-toggle-status:not(:empty) { margin: 0 0 8px; }
+@media (prefers-reduced-motion: reduce) {
+    .animations-page .anim-toggle-track, .animations-page .anim-toggle-thumb { transition: none; }
+}
+
+/* Unavailable, empty and no-results panels */
+.animations-page .anim-state { margin: 12px 0; padding: 16px; border: 1px dashed #4a4a4a; border-radius: 8px; background: rgba(0, 0, 0, 0.2); }
+.animations-page .anim-state p { margin: 0 0 8px; color: #ddd; }
+.animations-page .anim-state strong { color: #ddb574; }
+
+@media (forced-colors: active) {
+    .animations-page .anim-toggle-track { border: 1px solid ButtonText; background: Canvas; }
+    .animations-page .anim-toggle-thumb { background: ButtonText; forced-color-adjust: none; }
+    .animations-page .anim-toggle[aria-checked="true"] .anim-toggle-thumb { background: Highlight; }
+    .animations-page .anim-toggle[aria-disabled="true"] .anim-toggle-thumb { background: GrayText; }
+    body.herika-pilot .animations-page .chim-library-toolbar .alphabet-button[aria-pressed="true"] { border: 2px solid Highlight !important; }
+}
+
+.animations-page .chim-library-card :is(input, select) { max-width: 100%; }
+.animations-page [data-pack-review] ol { max-height: 16rem; overflow: auto; overflow-wrap: anywhere; }
+.animations-page [data-pack-review] li { margin-block: .5rem; }
+.animations-page [data-pack-status]:empty { display: none; }
+
+/* Library cards (Batch Upload, Database Management): a tighter gap than the shell's 30px, most of all on a phone. */
+body.herika-pilot .content-grid.chim-library-cards { row-gap: 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { body.herika-pilot .content-grid.chim-library-cards { gap: 12px; } }

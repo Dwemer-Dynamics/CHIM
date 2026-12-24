@@ -1,0 +1,2 @@
+Write the "Core identity" of {{npc}} as it is today: who {{npc}} is, with the role, allegiance or status that defines {{npc}}. Change it only if that is clearly different.
+- Answer with the whole core identity only: one or two sentences, at most 40 words, no headings and no quotation marks.

@@ -1,0 +1,19 @@
+{
+  "id": "beta",
+  "name": "Test beta",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "php": ">=8.3",
+  "entry": "ExtFixtures\\Beta\\BetaPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Beta\\": "src/"
+    }
+  },
+  "hooks": [
+    "tts.text"
+  ],
+  "requires": {
+    "alpha": "^1.0"
+  }
+}

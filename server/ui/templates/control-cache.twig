@@ -1,0 +1,47 @@
+{#
+  Control Panel › Audio & Image Cache: a read-only, server-rendered listing of the TTS audio cache folder.
+  audio_cache.state is unavailable (the folder could not be read),
+  complete, or partial (the scan or the 300-row view stopped early, so files, newer ones included, may be missing).
+  Rows show the literal cache key, size and modification time (rendered in UTC, then shown in the viewer's local time by
+  the script below): no file URLs, playback or deletion.
+#}
+{% set cache = audio_cache ?? {'state': 'unavailable', 'items': [], 'scanned': 0} %}
+{% set rows = cache.items ?? [] %}
+{% macro size(bytes) %}{% if bytes < 1024 %}{{ bytes }} B{% elseif bytes < 1048576 %}{{ (bytes / 1024)|number_format(1) }} KiB{% elseif bytes < 1073741824 %}{{ (bytes / 1048576)|number_format(1) }} MiB{% else %}{{ (bytes / 1073741824)|number_format(2) }} GiB{% endif %}{% endmacro %}
+{% import _self as cache_format %}
+<section class="cache-section" aria-labelledby="cache-audio-title">
+<h2 id="cache-audio-title" class="visually-hidden">Audio Cache</h2>
+<p class="btn-row"><a class="btn-base btn-secondary" href="{{ ui_base_path|e }}/?section=control&amp;tab=cache">Refresh</a><a class="btn-base btn-secondary" href="{{ ui_base_path|e }}/tts-studio">TTS Studio</a></p>
+{% if cache.state == 'unavailable' %}
+<p class="cache-state error" role="alert">The audio cache folder is missing or cannot be read.</p>
+{% elseif rows is empty and cache.state == 'partial' %}
+<p class="cache-state cache-partial" role="status">The scan was incomplete. It found no audio files in {{ cache.scanned|number_format }} checked entries.</p>
+{% elseif rows is empty %}
+<p class="cache-state empty-state" role="status">The audio cache is empty.</p>
+{% else %}
+{% if cache.state == 'partial' %}
+<p class="cache-state cache-partial" role="status">This listing is incomplete. It may omit newer files.</p>
+{% endif %}
+<p class="meta-line">{{ rows|length|number_format }} {{ rows|length == 1 ? 'file' : 'files' }}{{ cache.state == 'partial' ? ' shown' : '' }}. Sorted by modification time.</p>
+<div class="table-container cache-table-container" tabindex="0" role="region" aria-labelledby="cache-audio-caption">
+<table class="cache-table">
+<caption id="cache-audio-caption" class="visually-hidden">Audio cache files{{ cache.state == 'partial' ? ' (partial listing)' : '' }}</caption>
+<colgroup><col class="col-name"><col class="col-size"><col class="col-time"></colgroup>
+<thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Modified</th></tr></thead>
+<tbody>
+{% for item in rows %}
+<tr><td class="mono cache-name">{{ item.name }}</td><td class="cache-size"><span>{{ cache_format.size(item.bytes) }}</span>{% if item.bytes >= 1024 %} <span class="cache-bytes">{{ item.bytes|number_format }} bytes</span>{% endif %}</td><td class="cache-time"><time datetime="{{ item.modified|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}">{{ item.modified|date('M j, Y g:i A', 'UTC') }}</time></td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<script>
+/* Modification times in the viewer's local time, in the same "Dec 21, 2026 5:58 PM" form as the other tabs. */
+document.querySelectorAll('.cache-time time[datetime]').forEach(node => {
+    const date = new Date(node.getAttribute('datetime'));
+    if (Number.isNaN(date.getTime())) return;
+    node.textContent = `${date.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})} ${date.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}`;
+});
+</script>
+{% endif %}
+</section>

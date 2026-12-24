@@ -1,0 +1,83 @@
+/*
+  TTS connectors page additions on top of connectors.css (HerikaServer ui/core/tts_connectors.php page styles,
+  MIT, see assets/herika/LICENSE-HerikaServer). Scoped to .tts-connectors-page so the other connector families
+  are untouched. "chim:" marks additions the donor did not have.
+*/
+.tts-connectors-page [hidden] { display: none !important; }
+
+/* Donor right-col editor and its Save/Test/Export/Clone/Delete row. */
+.tts-connectors-page .right-col { min-width: 0; }
+.tts-connectors-page .tts-action-row :is([data-clone],[data-delete]) { padding-inline: 18px; }
+.tts-connectors-page .sidebar-action-grid { margin-bottom: 2px; }
+.tts-connectors-page .tts-action-row :is(.btn-save, .btn-primary, .btn-danger, .btn-cancel) { margin: 0; }
+.tts-connectors-page .tts-action-row > a.btn-cancel { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Donor .conn-usage: "N assignments", then the chim detail of where. */
+.tts-connectors-page .tts-usage-detail { display: block; margin-top: 2px; color: #9fb1c9; overflow-wrap: anywhere; }
+.tts-connectors-page .connector-readiness[data-state="configured"] { color: #6dd19c; }
+.tts-connectors-page .connector-readiness:is([data-state="incomplete"], [data-state="error"]) { color: #ffb862; }
+
+/* Donor .meta-group h3 sat inline; chim: provider voice note and per-field validation. */
+.tts-connectors-page .meta-group .tts-voice-help:empty { display: none; }
+.tts-connectors-page .meta-group > .field-help { margin: -8px 0 12px; }
+.tts-connectors-page .field-block label .value-tag { margin-left: 8px; }
+.tts-connectors-page .field-error { margin-top: 4px; color: #ffb862; font-size: 12px; }
+.tts-connectors-page .field-error:empty { display: none; }
+.tts-connectors-page .field-block [aria-invalid="true"] { border-color: rgba(255,184,98,.7); box-shadow: 0 0 0 3px rgba(255,184,98,.12); }
+.tts-connectors-page .field-block textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.tts-connectors-page .field-block select[multiple] { min-height: 90px; }
+.tts-connectors-page .tts-advanced { margin-top: 16px; }
+
+/* The donor's large connector test panel, with native dialog focus and Escape handling. */
+.tts-connectors-page .tts-test-dialog {
+    width: min(1100px, 94vw);
+    min-height: min(645px, 72dvh);
+    max-height: 86dvh;
+    box-sizing: border-box;
+    padding: 20px 10px 10px;
+    background: #181818;
+    border-color: #404040;
+    color: #eee;
+}
+.tts-connectors-page .tts-test-dialog form { position: relative; }
+.tts-connectors-page .tts-test-dialog h2 {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    color: #fff;
+    font-size: 1.9rem;
+    word-spacing: 6px;
+}
+.tts-connectors-page .tts-test-dialog [data-buttons] { position: absolute; top: -8px; right: 2px; margin: 0; }
+.tts-connectors-page .tts-test-dialog [data-dismiss] {
+    color: #fff; background: #393939; border: 1px solid #555;
+    border-radius: 5px; padding: 8px 12px; margin: 0;
+}
+.tts-connectors-page :is(.tts-test-summary, .tts-test-fields) {
+    margin: 0 0 16px; padding: 16px; background: #222;
+    border: 1px solid #404040; border-radius: 10px;
+}
+.tts-connectors-page .tts-test-summary { padding-top: 68px; line-height: 1.5; overflow-wrap: anywhere; }
+.tts-connectors-page .tts-test-fields label { margin: 0 0 7px; color: #ff8b20; }
+.tts-connectors-page .tts-test-fields textarea {
+    display: block; width: 100%; min-height: 120px; box-sizing: border-box;
+    margin: 0 0 18px; padding: 10px 12px; background: #181818; color: #fff;
+    border: 1px solid #484848; border-radius: 5px; resize: vertical; font-family: inherit; font-size: 13px;
+}
+.tts-connectors-page .tts-test-fields :is(textarea,input):focus { outline: 1px solid #e77d20; }
+.tts-connectors-page .tts-test-fields .field-help { margin: 4px 0 8px; }
+.tts-connectors-page .tts-test-fields .btn-save { width: 100%; margin: 4px 0 0; }
+.tts-connectors-page .tts-test-speak-status { margin-top: 8px; color: #cfe0ff; font-size: 13px; overflow-wrap: anywhere; }
+.tts-connectors-page .tts-test-speak-status:empty { display: none; }
+.tts-connectors-page .tts-test-audio { display: block; width: 100%; margin-top: 8px; }
+@media (min-width: 1000px) and (min-height: 800px) {
+    .tts-connectors-page .tts-test-dialog { transform: translateY(calc(var(--tts-embed-top, 0px) / 2)); }
+    .tts-connectors-page .tts-test-dialog::backdrop { clip-path: inset(var(--tts-embed-top, 0px) 0 0); }
+}
+@media (max-width: 540px) {
+    .tts-connectors-page .tts-test-dialog h2 { font-size: 1.35rem; }
+}
+
+.tts-connectors-page .connector-action-dialog [data-status]:empty { display: none; }
+.tts-connectors-page .connector-action-dialog .btn-row { justify-content: flex-end; }
+.tts-connectors-page .connector-action-dialog .btn-row :is(button) { margin: 0; }

@@ -1,0 +1,1 @@
+3. letter (optional): only if {{npc}} has a real reason to write to {{player}} today, such as news, a worry, a request or affection, a short letter to {{player}} signed by {{npc}}, with a title. Most days there is no letter. {{last_letter}}

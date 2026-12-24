@@ -1,0 +1,33 @@
+{
+  "records": [
+    {
+      "code_name": "OpenInventory",
+      "action_name": "Trade_Items",
+      "description": "Initiates trading or exchange items with #PLAYER_NAME#.",
+      "return_message": "Initiates trading or exchange items with #PLAYER_NAME#.",
+      "available_to_npc": true,
+      "available_to_followers": true,
+      "available_to_narrator": false,
+      "is_activated": true,
+      "parameters_json": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Keep it blank"
+          }
+        }
+      },
+      "metadata": {
+        "source": "functions.php",
+        "status": "active",
+        "builtin": true,
+        "dispatch": "plugin_command"
+      },
+      "game_function": true,
+      "import_version": 0,
+      "script_proxy_program": null
+    }
+  ]
+}

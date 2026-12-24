@@ -1,0 +1,2 @@
+Write the "Appearance" of {{npc}} as it is today. Change it only if the events show a lasting difference in how {{npc}} looks, such as a scar, or clothes or armour worn every day.
+- Answer with the whole appearance text only, at most 100 words, no headings and no quotation marks.

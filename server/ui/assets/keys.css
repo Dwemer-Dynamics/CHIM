@@ -1,0 +1,94 @@
+/* Compact provider rows with a local service icon, masked key tail and inline replacement. */
+
+/* One bounded, centred column inside the shell: header and both sections share it. */
+
+.keys-page .key-load-status { margin: 0 0 10px; font-size: 13px; color: var(--chim-text-muted); }
+.keys-page .key-load-status:focus { outline: none; }
+.keys-page .key-intro { margin: -6px 0 12px; color: var(--chim-text-muted); font-size: 13px; }
+.keys-page .key-global-state { color: var(--chim-warning); }
+.keys-page .key-intro[hidden] { display: none; }
+
+/* Sections: tighter than the donor card spacing. */
+.keys-page .content-grid { gap: 16px; margin-bottom: 16px; }
+.keys-page .content-grid > .content-section { padding: 14px 16px; }
+.keys-page .content-grid > .content-section > h2 { margin-bottom: 8px; }
+
+/* Rows: a divided list, not a card grid (the donor's #custom-keys grid is reset here). */
+.keys-page .key-list,
+.keys-page #custom-keys { display: block; margin: 0 0 10px; border: 1px solid var(--chim-border-soft); border-radius: var(--chim-radius-md); background: var(--chim-surface-3); }
+.keys-page #custom-keys:empty { display: none; }
+.keys-page .key-row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 7px 12px; border-left: 3px solid transparent; }
+.keys-page .key-row + .key-row { border-top: 1px solid var(--chim-border-soft); }
+.keys-page .key-row.key-attention { border-left-color: var(--chim-warning); }
+.keys-page .key-row:focus-visible,
+.keys-page .key-panel:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: -2px; }
+.keys-page .key-panel:focus { outline: none; }
+
+/* Name column: monogram, service name, key page link. */
+.keys-page .key-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--chim-control-sm); min-width: 0; }
+.keys-page h3.key-row-title { margin: 0 !important; padding: 0; font-family: system-ui, sans-serif !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1.3 !important; letter-spacing: normal !important; word-spacing: normal !important; color: var(--chim-text); }
+.keys-page .key-row-icon { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+.keys-page .key-provider-icon { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 3px; object-fit: contain; }
+.keys-page .key-preview { color: var(--chim-text); font-size: 13px; }
+.keys-page a.key-service-link { color: rgb(242, 124, 17); font-size: 12px; white-space: nowrap; text-decoration: underline; }
+.keys-page a.key-service-link:focus-visible { outline: 2px solid var(--chim-accent-bright); outline-offset: 2px; }
+.keys-page .key-name-cell { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; }
+
+.keys-page .key-row-body { display: grid; gap: 4px; min-width: 0; }
+.keys-page .key-panel { display: grid; gap: 4px; min-width: 0; }
+.keys-page .key-panel[hidden], .keys-page .key-row-body [hidden] { display: none !important; }
+.keys-page .key-record + .key-record { padding-top: 4px; border-top: 1px dashed var(--chim-border-soft); }
+.keys-page .key-record-title { flex: 0 1 auto; min-width: 0; max-width: 200px; color: var(--chim-text); font-size: 13px; overflow-wrap: anywhere; }
+
+/* The one-line summary: name, picker or key, status, actions. Wraps on narrow screens. */
+.keys-page .key-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: var(--chim-control-sm); }
+.keys-page .key-status { flex: 1 1 140px; min-width: 0; color: #cfcac0; font-size: 12px; }
+/* "No key saved" lines up with the provider name, as a saved key's line does. */
+.keys-page .key-row-body > .key-none { display: flex; align-items: center; min-height: var(--chim-control-sm); }
+.keys-page .key-status.key-dirty { color: var(--chim-warning); }
+.keys-page .key-status.key-none { color: var(--chim-text-muted); }
+.keys-page .key-status.key-none[hidden] { display: none; }
+.keys-page .key-attention .key-status { color: var(--chim-warning); }
+.keys-page .key-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+
+/* Compact buttons and link-sized controls (Check again). */
+.keys-page button.key-small { min-height: 28px !important; padding: 2px 10px !important; font-size: 12px !important; }
+.keys-page button.key-link {
+    min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+    background: none !important; box-shadow: none !important; color: rgb(242, 124, 17) !important;
+    font-size: 12px !important; font-weight: normal; text-decoration: underline !important;
+}
+.keys-page button.key-link:disabled { opacity: 0.6; }
+.keys-page button:focus-visible { outline: 2px solid var(--chim-accent-bright) !important; outline-offset: 2px; }
+
+/* Fields: the Global key picker, the masked key, names. */
+.keys-page .key-field { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.keys-page .key-field-label { flex: 0 0 auto; margin: 0 !important; color: var(--chim-text-muted); font-size: 12px; font-weight: normal; }
+.keys-page .key-line select,
+.keys-page .key-line input[type="password"],
+.keys-page .key-name-cell input[type="text"] {
+    flex: 1 1 200px; min-width: 0; max-width: 360px; padding: 3px 8px; border: 1px solid #3a3a3a; border-radius: var(--chim-radius-sm);
+    background: rgba(26, 26, 26, 0.8); color: #e9efff; font-size: 13px; min-height: 28px;
+}
+.keys-page .key-name-cell input[type="text"] { flex: 1 1 0; width: 100%; max-width: none; }
+.keys-page .key-line select:disabled,
+.keys-page .key-line input:disabled,
+.keys-page .key-name-cell input:disabled { opacity: 0.65; cursor: not-allowed; }
+.keys-page .key-line select:focus, .keys-page .key-line input:focus,
+.keys-page .key-name-cell input:focus { border-color: rgba(242, 124, 17, 0.5); outline: none; box-shadow: 0 0 0 3px rgba(242, 124, 17, 0.15); }
+.keys-page input[aria-invalid="true"] { border-color: var(--chim-danger) !important; }
+
+/* Messages from the last action, and the one-line check (only when it blocks or is checking). */
+.keys-page .key-message { margin: 0; color: #e8d9c4; font-size: 12px; }
+.keys-page .key-message:empty { display: none; }
+.keys-page .key-check { margin: 0; color: var(--chim-text-muted); font-size: 12px; }
+.keys-page .key-blocked { color: #f0a0a0 !important; }
+.keys-page .key-id { flex: 0 0 auto; color: var(--chim-text-muted); font-size: 12px; font-weight: normal; }
+
+@media (max-width: 640px) {
+    .keys-page .content-grid > .content-section { padding: 10px 12px; }
+    .keys-page .key-row { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
+    .keys-page .key-actions { margin-left: 0; }
+    .keys-page .key-record-title { max-width: none; flex-basis: 100%; }
+    .keys-page .key-line select, .keys-page .key-line input[type="password"] { max-width: none; }
+}

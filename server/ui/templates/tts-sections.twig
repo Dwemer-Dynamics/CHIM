@@ -1,0 +1,14 @@
+{#
+  TTS sections: Connectors and Studio as sibling sub-tabs below the hub's TTS tab, shared by the TTS connectors page
+  and both TTS Studio pages (Voice Samples, Pronunciations). The hub marks TTS on all three. Looks like the Settings
+  row (settings-sections.css, .tts-sections sizes it for two entries).
+
+  Inputs:
+    tts_section  'connectors' or 'studio'.
+    tts_exact    true when this page is exactly the section's own link (aria-current="page"; otherwise "true").
+#}
+{% set tts_exact = tts_exact|default(false) %}
+{% import 'components/ui.twig' as ui %}
+{{ ui.section_tabs(nav.tts, tts_section|default(null), {style: 'pills', base: ui_base_path, label: 'TTS sections',
+    class: 'settings-tabs settings-sections herika-settings-tabs tts-sections', data: 'tts-section',
+    current_value: tts_exact ? 'page' : 'true'}) }}

@@ -1,0 +1,80 @@
+{#
+  NPC Biographies: HerikaServer 47eaae92 ui/npc_upload.php (embedded in config_hub.php?tab=npcbio), rendered in the
+  pilot shell. Order and labels follow the donor: compact page head, Batch Upload and Database
+  Management cards (the latter holds the biography lists and the store reset), then "NPC Bio Templates Database" with the shared library toolbar (alphabet above Add New Entry and search) and the five-column table. biographies.js fills the table and opens the donor's
+  Edit, Add New, Extended Profiles and Oghma dialogs through /api/v1/edit; biography-transfer.js binds Batch Upload.
+  Bundled biographies stay read-only (Edit copies them), authored templates keep their revision and recovery guards,
+  and the donor's irreversible "Factory Reset" is replaced by recoverable whole-store delete and restore.
+#}
+{% extends 'library-page.twig' %}
+{% set library_page_class = 'biographies-page' %}
+{% set library_manage_hook = 'data-bio-manage' %}
+{% set library_database_id = 'table' %}
+{% set library_database_title_id = 'bio-table-title' %}
+{% block title %}NPC Biographies · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/biographies.css">{% endblock %}
+{% block library_title %}NPC Biographies{% endblock %}
+{% block library_intro %}The biographies new NPCs start with: stock, uploaded and your own{% endblock %}
+{% block library_batch %}
+            <p><strong>Names are labels. A biography applies only through its plugin and Form ID binding.</strong></p>
+            <p>Uploaded rows are reviewed first and saved as new, unbound, disabled biographies.</p>
+            <div>
+                <label for="csv_file">Select .csv or native .json file to upload:</label>
+                <br>
+                <input type="file" name="csv_file" id="csv_file" accept=".csv,.tsv,.json,text/csv,application/json" data-bio-file>
+            </div>
+            <div class="button-group">
+                <button type="button" class="action-button upload-csv" data-bio-transfer="import" disabled>Upload File</button>
+                <button type="button" class="action-button download-csv" data-bio-transfer="example" disabled>Download Example CSV</button>
+                <button type="button" class="action-button bio-export" data-bio-transfer="export-csv" disabled>Export My Biographies (CSV)</button>
+                <button type="button" class="action-button bio-export" data-bio-transfer="export-json" disabled>Export My Biographies (JSON)</button>
+            </div>
+            <p class="bio-transfer-status" role="status" data-bio-transfer-status></p>
+            <p><strong>Sentiments column:</strong> Starting feelings toward other named NPCs, as sentiment seed JSON. They are stored with the NPC, and in each save they start its feelings toward those NPCs (shown in the NPC's Sentiments tab). Learning between NPCs, and their use in dialogue, comes later. A classic <strong>relationships</strong> column is accepted and ignored.</p>
+            <p>Uploaded biographies show as <strong>Custom</strong>; biographies you type or copy here show as <strong>Manual</strong>. Uploads never change <strong>Stock</strong> biographies or existing NPCs. Each upload is validated as a whole, and a repeated name or an enabled binding conflict refuses the complete batch.</p>
+            <p>Stock biographies stay read-only. <strong>Edit copy</strong> on a Stock row creates a Manual copy, which you can bind and enable for future registrations.</p>
+            <p><strong>Export My Biographies:</strong> Download all your Custom and Manual biographies for backup or sharing. CSV matches the classic column order. Native JSON also keeps bindings, enabled state and structured goals.</p>
+            <p>You can download a backup of the full character database in the
+            <a href="https://discord.gg/NDn9qud2ug" target="_blank" rel="noopener">CSV files channel in our Discord</a>.
+            </p>
+{% endblock %}
+{# biographies.js fills the list links and opens the Database Management card while Recently deleted is in use. #}
+{% block library_manage %}
+            <p>Biographies apply only when a new NPC registers. Edit NPCs that are already active in CHIM NPCs.</p>
+            <p class="bio-manage-label" id="bio-stores-label">Manage Biographies:</p>
+            <nav class="bio-stores" aria-labelledby="bio-stores-label" data-bio-stores></nav>
+            <div class="button-group bio-store-reset">
+                <button type="button" class="btn-danger" data-bio-transfer="delete" disabled>Delete All Custom &amp; Manual Biographies</button>
+                <button type="button" class="btn-secondary" data-bio-transfer="restore" disabled>Restore All Deleted Biographies</button>
+            </div>
+            <p>Delete moves every Custom and Manual biography to Recently Deleted. Nothing is erased, and Restore brings them back.</p>
+{% endblock %}
+{% block library_database_title %}Biographies{% endblock %}
+{% block library_database_body %}
+        {# Shared library toolbar (herika/shell-pilot.css): filters, then Add New Entry and Search, in visual and Tab order. biographies.js fills the letters and the Sort Order links (as on Oghma). #}
+        <div class="chim-library-toolbar">
+            <div class="chim-library-filters">
+                <div class="chim-library-filter">
+                    <strong class="chim-library-filter-label" id="bio-letter-label">Filter By Name:</strong>
+                    <nav class="filter-buttons bio-alphabet" aria-labelledby="bio-letter-label" data-bio-letters></nav>
+                </div>
+                <div class="chim-library-filter chim-library-filter--fixed">
+                    <strong class="chim-library-filter-label" id="bio-source-label">Source:</strong>
+                    <div class="filter-buttons" role="group" aria-labelledby="bio-source-label" data-library-source></div>
+                </div>
+                <div class="chim-library-filter chim-library-filter--fixed">
+                    <strong class="chim-library-filter-label" id="bio-sort-label">Sort Order:</strong>
+                    <div class="filter-buttons" role="group" aria-labelledby="bio-sort-label" data-bio-sort></div>
+                </div>
+            </div>
+            <div class="action-container">
+                <button type="button" class="action-button add-new" data-bio-add disabled>Add Biography</button>
+                <form class="search-container" role="search" data-bio-search>
+                    <input type="text" id="searchBox" name="q" maxlength="128" placeholder="Search NPC names..." aria-label="Search NPC names">
+                    <button type="submit" class="action-button edit">Search</button>
+                </form>
+            </div>
+        </div>
+        <div id="biography-content"><p role="status">Loading biographies…</p></div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/library-source.js"></script><script src="{{ ui_base_path|e }}/assets/library-list.js"></script><script src="{{ ui_base_path|e }}/assets/connector-csv.js"></script><script src="{{ ui_base_path|e }}/assets/biography-transfer.js"></script><script src="{{ ui_base_path|e }}/assets/biographies.js"></script>{% endblock %}

@@ -1,0 +1,589 @@
+/* Settings > Player: three short cards (Character, Diary, Voice) under a playthrough bar, in the HerikaServer pilot shell.
+   Player renders inside .herika-embed-main, where the donor iframe held player_management.php's <main>. player.css is only
+   loaded on tab=player, so the gutter also frames the All saves list shown there under a #entity/ hash.
+   Field colours, radius and the accent focus ring come from the shell's chim-theme.css; button colours follow its
+   save-button / delete-button classes. Theme rules use !important, so the few overrides here do too. */
+.player-page {
+    min-width: 0;
+}
+
+/* Title: the shared header bar (page-shell.css), with the read-only character name beside the purpose line. */
+.player-page .player-name {
+    margin: 0;
+    color: var(--chim-gold);
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* The outcome of Export or Import, under the header bar; empty until one runs. */
+.player-page .player-transfer-status {
+    margin: 0 0 12px;
+    font-size: 0.84rem;
+}
+
+.player-page .player-transfer-status:empty {
+    display: none;
+}
+
+/* The heading takes focus when a Player state is painted, so screen readers start there. It is not a control (tabindex
+   -1), so that programmatic focus draws no ring, even on first load when the browser would treat it as keyboard focus. */
+#page-content.player-page h1[tabindex="-1"]:focus,
+#page-content.player-page h1[tabindex="-1"]:focus-visible {
+    outline: none;
+}
+
+/* Cards */
+.player-page .panel {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+
+#page-content.player-page .panel > h2,
+#page-content.player-page .background-heading h2 {
+    margin: 0;
+    color: var(--chim-accent) !important;
+    font: 1.15rem/1.25 MagicCards, serif;
+    letter-spacing: .3px;
+    word-spacing: 6px;
+}
+
+.player-page h3 {
+    margin: 0 0 6px;
+    font-size: .88rem;
+    line-height: 1.3;
+}
+
+.player-page .player-card-note {
+    margin: 2px 0 10px;
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.player-page .panel :where(input[type="text"], input[type="number"], select, textarea) {
+    padding: 6px 9px;
+    font-size: .88rem;
+    line-height: 1.35;
+}
+
+.player-page select {
+    max-width: 100%;
+}
+
+/* Theme rules show a hidden button or row; [hidden] always wins on this page. */
+.player-page [hidden] {
+    display: none !important;
+}
+
+/* A button that reads as a link (All playthroughs, Reset, Reload). */
+#page-content.player-page .player-link-button {
+    display: inline !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--chim-gold) !important;
+    font: inherit;
+    font-size: .84rem !important;
+    font-weight: 400;
+    text-decoration: underline !important;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+#page-content.player-page .player-link-button:hover {
+    color: var(--chim-accent-bright) !important;
+    filter: none;
+}
+
+#page-content.player-page .player-link-button[hidden] {
+    display: none !important;
+}
+
+/* Playthrough bar */
+.player-page .player-scope {
+    padding: 8px 14px;
+}
+
+.player-page .player-scope-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.player-page .player-playthrough-picker {
+    display: flex;
+    flex: 1 1 28rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+    margin: 0;
+}
+
+.player-page .player-playthrough-picker label,
+.player-page .player-scope-label {
+    margin: 0;
+    color: var(--chim-accent);
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+.player-page .player-playthrough-picker select {
+    flex: 0 1 22rem;
+    width: auto;
+    min-width: min(16rem, 100%);
+}
+
+.player-page .player-tag {
+    display: inline-block;
+    padding: 1px 9px;
+    border: 1px solid #555;
+    border-radius: 999px;
+    color: var(--chim-text-muted);
+    font-size: .74rem;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.player-page .player-tag.is-active {
+    border-color: #4c996b;
+    background: rgba(47, 113, 75, .25);
+    color: #a8e2bd;
+}
+
+.player-page .player-scope-links {
+    font-size: .86rem;
+}
+
+.player-page .player-scope-note,
+.player-page .player-picker-note {
+    margin: 6px 0 0;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+}
+
+.player-page .player-scope .error {
+    margin: 8px 0 0;
+}
+
+/* Character */
+.player-page .background-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 12px;
+}
+
+.player-page .player-card-meta {
+    font-size: .76rem;
+}
+
+.player-page .player-character-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 4px 18px;
+}
+
+.player-page .player-character-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.player-page .player-character label:not(.checkbox),
+.player-page .player-current label {
+    display: block;
+    margin: 10px 0 3px;
+    font-size: .84rem;
+}
+
+.player-page .player-character-field > label:first-child {
+    margin-top: 0;
+}
+
+.player-page .player-character textarea {
+    width: 100%;
+    max-width: none;
+}
+
+.player-page #background-text {
+    flex: 1 1 auto;
+    min-height: 190px;
+}
+
+.player-page .player-help {
+    margin: 0 0 4px;
+    font-size: .78rem;
+    line-height: 1.35;
+}
+
+.player-page .player-count {
+    margin: 2px 0 0;
+    font-size: .76rem;
+    text-align: right;
+}
+
+.player-page .player-count.error-text {
+    color: #ffb7a7;
+    font-weight: 600;
+}
+
+.player-page label.player-audience {
+    margin: 8px 0 2px;
+    font-weight: 600;
+}
+
+.player-page .player-character .error {
+    margin: 10px 0 0;
+}
+
+.player-page .player-current {
+    margin-top: 10px;
+    padding: 4px 10px 10px;
+    border: 1px dashed #5a5a5a;
+    border-radius: 6px;
+}
+
+.player-page .player-current p {
+    margin: 8px 0 0;
+    font-size: .84rem;
+}
+
+/* A card footer: what is unsaved on the left, the card's buttons on the right. */
+.player-page .player-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 12px -14px -12px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--chim-border);
+}
+
+.player-page .player-card-footer .form-actions {
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+}
+
+.player-page .player-card-state {
+    margin: 0;
+    font-size: .82rem;
+}
+
+/* Voice: one compact row per setting (label, control, help, its own Save). */
+.player-page .player-voice-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.player-page .player-voice-row {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 16rem) minmax(0, 1fr) auto;
+    grid-template-areas: "label control help actions" ". status status status";
+    align-items: center;
+    gap: 2px 14px;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--chim-border-soft);
+}
+
+.player-page .player-voice-rows > .player-voice-row:last-child {
+    border-bottom: 0;
+}
+
+.player-page label.player-voice-label {
+    grid-area: label;
+    margin: 0;
+    font-size: .86rem;
+}
+
+.player-page .player-voice-row.is-changed .player-voice-label::after {
+    content: " \2022";
+    color: var(--chim-accent);
+}
+
+.player-page .player-voice-control {
+    grid-area: control;
+    min-width: 0;
+}
+
+.player-page .player-voice-control :where(select, input[type="text"], input[type="number"]) {
+    width: 100%;
+}
+
+.player-page label.player-voice-switch {
+    margin: 0;
+    font-weight: 400;
+}
+
+.player-page .player-voice-help {
+    grid-area: help;
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.35;
+}
+
+.player-page .player-voice-actions {
+    display: flex;
+    grid-area: actions;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.player-page .player-voice-actions button:not(.player-link-button) {
+    min-height: 28px !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+}
+
+.player-page .player-voice-status {
+    grid-area: status;
+    margin: 0;
+    font-size: .8rem;
+}
+
+.player-page .player-voice-status:empty {
+    display: none;
+}
+
+.player-page .player-voice-status.error-text {
+    color: #ffb7a7;
+    font-weight: 600;
+}
+
+.player-page .player-voice-more {
+    margin-top: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--chim-border);
+    border-radius: 6px;
+}
+
+.player-page .player-voice-more > summary {
+    padding: 8px 0;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.player-page .player-voice-more[open] > summary {
+    border-bottom: 1px solid var(--chim-border-soft);
+}
+
+.player-page .player-more-count {
+    color: var(--chim-accent);
+    font-weight: 400;
+}
+
+.player-page .player-voice-more h3 {
+    margin: 10px 0 2px;
+    color: var(--chim-gold) !important;
+}
+
+.player-page .player-voice-service ul {
+    margin: 2px 0 10px;
+    padding-left: 1.1rem;
+    font-size: .8rem;
+}
+
+.player-page .player-voice-service .muted,
+.player-page .player-voice-service .error {
+    margin: 2px 0 0;
+    font-size: .78rem;
+}
+
+/* In game: read-only data of the current loaded session. */
+.player-page .player-game .player-card-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.player-page .player-game .error-text {
+    color: #ffb7a7;
+    font-weight: 600;
+}
+
+.player-page .player-game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 10px 18px;
+    margin-top: 8px;
+}
+
+.player-page .player-game-block {
+    min-width: 0;
+}
+
+#page-content.player-page .player-game-block h3 {
+    margin: 0 0 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--chim-border-soft);
+    color: var(--chim-gold) !important;
+}
+
+.player-page .player-game-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .82rem;
+}
+
+.player-page .player-game-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 2px 0;
+}
+
+.player-page .player-game-list li > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.player-page .player-game-list strong {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.player-page .player-game-list .muted {
+    font-size: .76rem;
+    white-space: nowrap;
+}
+
+.player-page .player-game-scroll {
+    max-height: 15rem;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.player-page .player-game-meter {
+    flex-wrap: wrap;
+}
+
+.player-page .player-game-bar {
+    flex: 1 0 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--chim-border-soft);
+    overflow: hidden;
+}
+
+.player-page .player-game-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--chim-accent);
+}
+
+.player-page .player-game-meter.is-health .player-game-bar > span { background: #b8473d; }
+.player-page .player-game-meter.is-magicka .player-game-bar > span { background: #4a7fc4; }
+.player-page .player-game-meter.is-stamina .player-game-bar > span { background: #4c996b; }
+
+.player-page .player-game-gold {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 4px;
+    font-size: .82rem;
+}
+
+.player-page .player-game-missing {
+    margin: 2px 0 0;
+    font-size: .8rem;
+}
+
+@media (max-width: 900px) {
+    .player-page .player-character-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .player-page .player-voice-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "label actions" "control control" "help help" "status status";
+        gap: 4px 10px;
+    }
+}
+
+@media (max-width: 760px) {
+    .player-page .player-playthrough-picker select {
+        flex-basis: 100%;
+    }
+}
+
+.player-page .player-journal-stats {
+    margin-top: 8px;
+}
+
+.player-page .player-journal-stats summary {
+    cursor: pointer;
+}
+
+/* The read-only character facts from the game (app.js playerSaveDetails). */
+.player-page .player-save-details { display: grid; gap: 6px; margin-top: 8px; }
+.player-page .player-save-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
+.player-page .player-save-facts div { display: flex; gap: 6px; }
+.player-page .player-save-facts dt { color: var(--chim-text-muted); }
+.player-page .player-save-facts dd { margin: 0; }
+.player-page .player-save-source { margin: 0; font-size: 12px; }
+
+/* All saves (app.js savesListHtml): one compact card per save, Open on the right. */
+.player-page .saves-panel { padding: 10px 14px; }
+.player-page .saves-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.player-page .saves-search { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.player-page .saves-search input { width: min(20rem, 100%); }
+.player-page .saves-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.player-page .saves-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid #3a3a3a; border-radius: 6px; }
+.player-page .saves-card.is-active { border-color: #4c996b; }
+.player-page .saves-card[hidden], .player-page .save-scope-empty[hidden] { display: none; }
+.player-page .saves-card-main { flex: 1 1 14rem; min-width: 0; }
+.player-page .saves-card p { margin: 0; overflow-wrap: anywhere; }
+.player-page .saves-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* The save portrait follows the README portrait standard: the card portrait's 21:22 frame at list scale, corners about one
+   seventh of the shorter side, image and background clipped to the frame, and the card portrait ring. */
+.player-page .saves-card-title .player-thumbnail { float: none; flex: none; width: 42px; height: 44px; margin: 0; border-radius: 6px; object-fit: cover; object-position: 50% 20%; background: #1e1e1e; box-shadow: 0 0 0 1px #1a1a1a, 0 0 0 2px rgba(242, 124, 17, .55); }
+.player-page .saves-card-detail { font-size: .9rem; }
+.player-page .saves-card-facts { font-size: .82rem; }
+.player-page .saves-open { flex: none; width: auto !important; text-decoration: none; }
+.player-page .saves-panel .pagination { margin-top: 10px; }
+
+/* Keep the artwork visible beside the character editor and the in-game tabs. */
+.player-profile-layout { display:grid; grid-template-columns:clamp(230px,27%,360px) minmax(0,1fr); gap:1rem; align-items:start; }
+.player-picture { position:sticky; top:1rem; min-width:0; }
+.player-photo { position:relative; overflow:hidden; aspect-ratio:3/4; border-radius:24px; background:#191a1c center/cover; }
+.player-photo img { width:100%; height:100%; object-fit:cover; }
+.player-photo > div { position:absolute; inset:auto 0 0; padding:3em 1em 1em; background:linear-gradient(transparent,#0d0e11ed); color:#f6edd9; overflow-wrap:anywhere; }
+.player-photo strong { display:block; font:1.6rem Georgia,serif; }
+.player-photo-actions,.player-profile-tabs { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.65rem; }
+.player-profile-tabs button[aria-pressed=true] { box-shadow:inset 0 -3px #c5a774; }
+.player-picture [role=status] { font-size:.9em; margin:.65rem 0; }
+.player-photo-hint { font-size:.85em; margin:-.3rem 0 .65rem; }
+.player-photo-picker:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem; max-height:16rem; overflow:auto; }
+.player-photo-picker button { min-width:0; padding:.15rem!important; }
+.player-photo-picker img { border-radius:14% / 10.5%; width:100%; aspect-ratio:3/4; object-fit:cover; }
+.player-thumbnail { border-radius:6px; float:left; width:42px; height:56px; object-fit:cover; margin-right:.7rem; }
+.player-profile-content { min-width:0; }
+.player-profile-content > [hidden],.player-picture [hidden] { display:none!important; }
+@media(max-width:850px) {
+    .player-profile-layout { grid-template-columns:1fr; }
+    .player-picture { position:static; }
+    .player-photo { width:min(42vw,220px); margin:auto; }
+}
+
+.in-game-player .player-scope, .in-game-player .player-page-head,
+.in-game-player #player-quests-container, .in-game-player #player-books-container,
+.in-game-player .player-game { display:none!important; }
+.in-game-player .player-profile-layout { max-width:1350px; margin:1rem auto; }
+.in-game-player .player-profile-tabs button { font-size:1.05rem; padding:.65em 1em; }
+
+body.player-embedded, body.player-embedded main { top:0!important; padding-top:0!important; margin-top:0!important; height:100vh!important; }
+body.player-embedded .player-profile-tabs button[aria-pressed=true] { border-color:#d2b886!important; color:#f5d89e!important; }
+body.player-embedded .player-photo-actions button { flex:1 1 auto; }
+body.player-embedded .player-photo { max-height:47vh; margin-inline:auto; }
+body.player-embedded .player-picture { max-height:90vh; overflow:auto; }

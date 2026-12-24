@@ -1,0 +1,15 @@
+{# AI Quest Manager, from HerikaServer 6b45d9fa ui/addons/snqe/hub.php (hub title, subtitle and tab row) and ui/addons/snqe/index.php
+   (main card with its orange notice, Running Quests / Staged StoryLine sidebar). Only the AI Quest Manager tab has a CHIM
+   contract, so the donor's one-destination tab row and its reference and runner tabs are dropped.
+   quest-authoring.js renders the editor into the body mount and the saved quests and progress into the sidebar. #}
+<section id="quest-authoring" class="quest-authoring" aria-label="AI Quest Manager" data-quest-authoring>
+<div class="quest-layout">
+<div class="quest-main">
+<div data-quest-authoring-body><p role="status">Loading quest authoring…</p></div>
+</div>
+<aside class="quest-aside" aria-label="Saved quests and progress">
+<div data-quest-aside></div>
+</aside>
+</div>
+<noscript><p class="error">Quest authoring needs JavaScript.</p></noscript>
+</section>

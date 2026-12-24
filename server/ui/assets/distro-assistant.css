@@ -1,0 +1,312 @@
+/*
+  Distro assistant bubble and panel (components/distro-assistant.twig, distro-assistant.js).
+
+  In the top bar the button is the assistant's own title, left of the logo (.chim-top-assistant, top-nav.twig), and
+  the panel opens under it; on a page without the bar both stay in the bottom-right corner. Outside the page frame: it changes no gutter, header or
+  page spacing. Flat
+  chim look from tokens.css: surface-1 panel, border, 10px radius, accent-outlined primary buttons, 30px controls,
+  the title font for the name. Phones (<= 760px) get a bottom sheet. Pages with a bottom bar may set --da-offset.
+*/
+.chim-assistant {
+    --da-offset: 0px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--chim-text, #f5f1e8);
+}
+.chim-assistant[hidden] { display: none !important; }
+.chim-assistant *, .chim-assistant *::before, .chim-assistant *::after { box-sizing: border-box; }
+
+.da-bubble {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + var(--da-offset));
+    z-index: 1040;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--chim-accent, #f27c11);
+    border-radius: 999px;
+    background: var(--chim-surface-2, #2b2b2b);
+    color: var(--chim-accent, #f27c11);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+.da-bubble:hover { background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)); }
+.da-bubble:focus-visible { outline: 2px solid var(--chim-accent-bright, #ff9738); outline-offset: 3px; }
+.da-bubble svg { width: 22px; height: 22px; }
+.da-panel {
+    position: fixed;
+    right: 16px;
+    bottom: calc(76px + var(--da-offset));
+    z-index: 1041;
+    width: 390px;
+    height: min(580px, calc(100vh - 110px));
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: var(--chim-radius-md, 10px);
+    background: var(--chim-surface-1, #232323);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+.da-panel[hidden] { display: none; }
+
+.da-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px 6px 14px;
+    border-bottom: 1px solid var(--chim-border-soft, #343434);
+}
+.da-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--chim-accent, #f27c11);
+    font-family: var(--chim-font-title, serif);
+    word-spacing: 6px;
+    font-size: 1.08rem;
+    font-weight: normal;
+    letter-spacing: 0.5px;
+}
+.da-chip {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: 999px;
+    color: var(--chim-text-muted, #aaa69e);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+.da-chip.ok { border-color: var(--chim-success, #42a36d); color: var(--chim-success, #42a36d); }
+.da-chip.warn { border-color: var(--chim-warning, #d5a849); color: var(--chim-warning, #d5a849); }
+.da-chip.bad { border-color: var(--chim-danger, #c65353); color: var(--chim-danger, #c65353); }
+.da-icon {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--chim-radius-sm, 6px);
+    background: none;
+    color: var(--chim-text-muted, #aaa69e);
+    cursor: pointer;
+}
+.da-icon:hover { border-color: var(--chim-border, #404040); color: var(--chim-text, #f5f1e8); }
+.da-icon:focus-visible, .da-btn:focus-visible { outline: 2px solid var(--chim-accent-bright, #ff9738); outline-offset: 1px; }
+.da-icon svg { width: 16px; height: 16px; }
+
+.da-log {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overscroll-behavior: contain;
+}
+.da-empty { margin: auto 8px; color: var(--chim-text-muted, #aaa69e); font-size: 0.86rem; text-align: center; }
+.da-empty strong { display: block; margin-bottom: 6px; color: var(--chim-text, #f5f1e8); font-weight: 600; }
+.da-suggest { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+.da-suggest button {
+    padding: 4px 10px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: 999px;
+    background: var(--chim-surface-2, #2b2b2b);
+    color: var(--chim-text, #f5f1e8);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.da-suggest button:hover { border-color: var(--chim-accent, #f27c11); }
+
+.da-msg {
+    max-width: 88%;
+    padding: 7px 10px;
+    border-radius: var(--chim-radius-md, 10px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.da-msg.user { align-self: flex-end; background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)); border: 1px solid rgba(242, 124, 17, 0.35); }
+.da-msg.assistant { align-self: flex-start; background: var(--chim-surface-2, #2b2b2b); border: 1px solid var(--chim-border-soft, #343434); }
+.da-msg.assistant.failed { border-color: var(--chim-danger, #c65353); }
+.da-msg strong { font-weight: 600; color: var(--chim-text-bright, #e9efff); }
+.da-msg code { padding: 0 3px; border-radius: 4px; background: var(--chim-surface-3, #1d1d1d); font-size: 0.86em; }
+.da-msg .da-src { display: block; margin-top: 2px; color: var(--chim-text-muted, #aaa69e); font-size: 0.7rem; }
+.da-tool {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: 1px 8px;
+    border-left: 2px solid var(--chim-info, #5d91bd);
+    color: var(--chim-text-muted, #aaa69e);
+    font-size: 0.76rem;
+}
+.da-result {
+    align-self: stretch;
+    padding: 6px 10px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: var(--chim-radius-md, 10px);
+    font-size: 0.8rem;
+}
+.da-result.ok { border-color: var(--chim-success, #42a36d); color: var(--chim-success, #42a36d); }
+.da-result.bad { border-color: var(--chim-danger, #c65353); color: var(--chim-danger, #c65353); }
+.da-result.neutral { color: var(--chim-text-muted, #aaa69e); }
+.da-typing { align-self: flex-start; padding: 9px 12px; border-radius: var(--chim-radius-md, 10px); background: var(--chim-surface-2, #2b2b2b); }
+.da-typing span { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%; background: var(--chim-text-muted, #aaa69e); animation: da-blink 1s infinite; }
+.da-typing span:nth-child(2) { animation-delay: 0.15s; }
+.da-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes da-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .da-typing span { animation: none; } }
+
+.da-btn {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: var(--chim-radius-sm, 6px);
+    background: var(--chim-surface-2, #2b2b2b);
+    color: var(--chim-text, #f5f1e8);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+.da-btn:hover { border-color: var(--chim-line-strong, #4a4a4a); }
+.da-btn.primary { border-color: var(--chim-accent, #f27c11); color: var(--chim-accent, #f27c11); }
+.da-btn.primary:hover { background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)); }
+.da-btn:disabled { opacity: 0.5; cursor: default; }
+
+.da-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--chim-border-soft, #343434); }
+.da-input textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    max-height: 120px;
+    margin: 0;
+    padding: 7px 10px;
+    resize: none;
+    border: 1px solid var(--chim-border, #404040);
+    border-radius: var(--chim-radius-sm, 6px);
+    background: var(--chim-surface-3, #1d1d1d);
+    color: var(--chim-text, #f5f1e8);
+    font: inherit;
+}
+.da-input textarea:focus { outline: none; border-color: var(--chim-accent, #f27c11); }
+.da-input .da-btn { height: 36px; }
+
+@media (max-width: 760px) {
+    .da-panel {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: 85vh;
+        border-radius: var(--chim-radius-md, 10px) var(--chim-radius-md, 10px) 0 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .da-bubble { bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--da-offset)); }
+    .chim-assistant.is-open .da-bubble { display: none; }
+}
+
+/* In the top bar: the assistant's own title left of the logo, like a menu title but larger and glowing, set apart by a
+   divider. The panel drops under it (--da-left is set on open). */
+.chim-top-assistant { display: flex; flex: 0 0 auto; align-items: center; height: 64px; }
+.chim-top-assistant[hidden] { display: none; }
+.chim-top-assistant::after {
+    content: '';
+    width: 1px;
+    height: 36px;
+    margin-left: 6px;
+    background: linear-gradient(transparent, rgba(242, 124, 17, 0.6), transparent);
+}
+.chim-top-assistant .da-bubble {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto !important;
+    height: 64px !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none;
+    color: var(--chim-accent-bright, #ff9738) !important;
+    font-family: MagicCards, serif !important;
+    word-spacing: 5px;
+    font-size: 22px;
+    letter-spacing: 1.6px;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(242, 124, 17, 0.55);
+}
+.chim-top-assistant .da-bubble svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px rgba(242, 124, 17, 0.6)); }
+/* The navbar themes restyle text inside the bar (13px Futura); the name keeps the title face and size. */
+.chim-top-assistant .da-nav-label {
+    font-family: MagicCards, serif !important;
+    font-size: 22px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.6px;
+    word-spacing: 5px;
+    line-height: 1;
+    color: inherit !important;
+}
+.chim-top-assistant .da-bubble:hover,
+.chim-top-assistant .da-bubble[aria-expanded="true"] { color: #ffc28b !important; background: none !important; text-shadow: 0 0 14px rgba(242, 124, 17, 0.8); }
+.chim-top-assistant .da-bubble[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--chim-accent, #f27c11); }
+.chim-top-assistant .da-bubble:focus-visible { outline: 2px solid var(--chim-accent-bright, #ff9738); outline-offset: -2px; }
+.chim-assistant.in-nav .da-panel { top: 72px; bottom: auto; left: var(--da-left, 16px); right: auto; height: min(580px, calc(100vh - 88px)); }
+@media (max-width: 1200px) {
+    .chim-top-assistant .da-bubble { padding: 0 10px !important; }
+    .chim-top-assistant .da-nav-label { font-size: 19px !important; }
+}
+@media (max-width: 560px) {
+    /* Phones: the icon alone, so the logo and Pages still fit. */
+    .chim-top-assistant .da-nav-label { display: none; }
+    .chim-top-assistant .da-bubble { padding: 0 8px !important; }
+    .chim-top-assistant::after { display: none; }
+}
+@media (max-width: 760px) {
+    .chim-assistant.in-nav .da-panel { top: 64px; bottom: 0; left: 0; right: 0; height: auto; border-radius: 0; }
+}
+
+/* Page stylesheets (herika bootstrap) paint bare inputs white; the widget keeps its own dark field. */
+.chim-assistant textarea {
+    background-color: var(--chim-surface-3, #1d1d1d) !important;
+    color: var(--chim-text, #f5f1e8) !important;
+    border-color: var(--chim-border, #404040) !important;
+    box-shadow: none !important;
+}
+.chim-assistant textarea:focus {
+    border-color: var(--chim-accent, #f27c11) !important;
+    outline: none;
+}
+
+/* Page stylesheets also restyle bare buttons (green submit, square mobile buttons); the widget keeps its own. */
+.chim-assistant .da-bubble {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    border: 1px solid var(--chim-accent, #f27c11) !important;
+    border-radius: 999px !important;
+    background: var(--chim-surface-2, #2b2b2b) !important;
+    color: var(--chim-accent, #f27c11) !important;
+}
+.chim-assistant .da-bubble:hover { background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)) !important; }
+.chim-assistant .da-btn {
+    background: var(--chim-surface-2, #2b2b2b) !important;
+    border: 1px solid var(--chim-border, #404040) !important;
+    border-radius: var(--chim-radius-sm, 6px) !important;
+    color: var(--chim-text, #f5f1e8) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+.chim-assistant .da-btn.primary { border-color: var(--chim-accent, #f27c11) !important; color: var(--chim-accent, #f27c11) !important; }
+.chim-assistant .da-btn.primary:hover { background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)) !important; }

@@ -1,0 +1,28 @@
+/*
+ * The shared Settings row (settings-sections.twig) in the HerikaServer pilot shell, on the Settings, NPC, Profiles,
+ * Narration and Player pages. Donor look: HerikaServer 47eaae92 ui/global_settings.php .settings-tabs, moved here from
+ * settings.css so pages that do not load the Settings editor styles show the same row.
+ * Five Global tabs on the first row, then Profiles, Narrators and Player on a row of their own, outlined as pages.
+ * Narrower screens wrap each group to three, then two, per row; the pages still start a new row.
+ */
+:where(.herika-pilot) .herika-settings-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; padding: 8px; border: 1px solid #3a3a3a; border-radius: 10px; background: rgba(30, 30, 30, 0.92); }
+:where(.herika-pilot) .herika-settings-tabs .settings-tab { position: relative; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #444; border-radius: 7px; background: #303030; color: #ddd; font-weight: 700; line-height: 1.2; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+:where(.herika-pilot) .herika-settings-tabs .settings-tab:hover { border-color: rgba(242, 124, 17, 0.55); background: #383838; }
+body .herika-settings-tabs .settings-tab.is-active:where(.herika-pilot *) { border-color: rgb(242,124,17) !important; color: #fff !important; background: rgba(92, 53, 25, 0.95) !important; box-shadow: inset 0 0 0 1px rgba(242, 124, 17, 0.28), 0 0 12px rgba(242, 124, 17, 0.24) !important; transform: translateY(-1px) !important; }
+:where(.herika-pilot) .herika-settings-tabs .settings-tab:focus-visible { outline: 2px solid rgb(242,124,17); outline-offset: 2px; }
+/* chim: the tabs are links (each section has its own URL), so they centre their text the way the donor buttons did. */
+:where(.herika-pilot) .herika-settings-tabs a.settings-tab { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+/* chim: chim-theme.css colours every link gold; a tab link keeps the donor button's text colour (active: rule above). */
+body .herika-settings-tabs a.settings-tab:not(.is-active) { color: #ddd !important; }
+/* chim: Profiles, Narrators and Player are other pages, not Global tabs: their own row, a lighter outlined look. */
+:where(.herika-pilot) .herika-settings-tabs .settings-tab.is-page { min-height: 34px; padding: 6px 10px; border-style: dashed; background: transparent; font-weight: 600; }
+:where(.herika-pilot) .herika-settings-tabs .settings-tab.is-page-first { grid-column-start: 1; }
+@media (max-width: 1100px) { :where(.herika-pilot) .herika-settings-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { :where(.herika-pilot) .herika-settings-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+    :where(.herika-pilot) .herika-settings-tabs .settings-tab { transition: none; }
+    body .herika-settings-tabs .settings-tab.is-active:where(.herika-pilot *) { transform: none !important; }
+}
+/* The TTS row (tts-sections.twig): Connectors and Studio, two entries that keep a tab's width instead of the full row. */
+:where(.herika-pilot) .herika-settings-tabs.tts-sections { grid-template-columns: repeat(2, minmax(0, 200px)); justify-content: start; }
+@media (max-width: 600px) { :where(.herika-pilot) .herika-settings-tabs.tts-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

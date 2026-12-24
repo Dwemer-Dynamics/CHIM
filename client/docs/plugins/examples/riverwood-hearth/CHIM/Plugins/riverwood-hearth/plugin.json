@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "id": "riverwood-hearth",
+  "name": "Riverwood Hearth",
+  "version": "1.0.0",
+  "description": "Village life for Riverwood: a prompt note, a question for a model and a greeting at the village edge.",
+  "api": "^1.0",
+  "content": {
+    "prompt_fragments": "assets/prompt_fragments.json",
+    "asks": "assets/asks.json",
+    "scripts": "assets/scripts.json",
+    "triggers": "assets/triggers.json"
+  }
+}

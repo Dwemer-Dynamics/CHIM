@@ -1,0 +1,20 @@
+/* CHIM owns the control geometry. Packs supply only the documented sizing preferences.
+ * Page styles constrain their own grids, scrolling and narrow-screen behaviour. */
+#master-modal .close-btn, #utilities-modal .close-btn,
+#settings-shell .icon-button, #editor-modal .icon-button,
+#bgl-panel .panel-controls .btn-close, #chim-diaries-panel .panel-controls .btn-close,
+#focus-chatbox-shell .focus-btn-close, #chim-confirmation .confirmation-close {
+    --close-size: clamp(26px, var(--chim-close-size, 28px), 36px);
+    width: var(--close-size);
+    height: var(--close-size);
+    min-width: var(--close-size);
+    padding: 0;
+    line-height: 1;
+    font-size: 18px;
+}
+
+/* Match the controller focus ring when navigating with the keyboard. */
+body.chim-keyboard :focus {
+    outline: 2px solid #ffda89 !important;
+    outline-offset: -2px;
+}

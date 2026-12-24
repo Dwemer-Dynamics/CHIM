@@ -1,0 +1,16 @@
+{
+  "id": "wrong-type",
+  "name": "Test wrong-type",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "php": ">=8.3",
+  "entry": "ExtFixtures\\WrongType\\WrongTypePlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\WrongType\\": "src/"
+    }
+  },
+  "hooks": [
+    "tts.text"
+  ]
+}

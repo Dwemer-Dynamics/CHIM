@@ -1,0 +1,169 @@
+{#
+  TTS Studio: HerikaServer 47eaae92 ui/xtts_clone.php (Voice Management), rendered in the pilot shell.
+  Kept from the donor: the page header, the .tab-nav strip of .tab-btn tabs with .tab-status badges, the
+  "Voice Sample Upload" section with its File Requirements box, then the voice grid of .voice-status-item tiles
+  with their play button. chim keeps one server-local sample library (this tab); the provider tabs, Fallback
+  Voices and their tab badges are drawn by tts-studio-providers.twig / tts-studio-providers.js, which compare that
+  library with each provider's copies. ZIP upload is not offered; several new voices can be uploaded at once (one
+  file per voice ID, existing IDs skipped).
+  The selected voice opens below the grid (sample, SHA-256 guarded replace and audition), as tts-studio.js draws it.
+#}
+{% extends 'herika-shell.twig' %}
+{% block title %}TTS Studio · CHIM{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings-sections.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tts-studio.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tts-studio-providers.css">
+{% endblock %}
+{% block content %}
+<div class="herika-embed-main voice-management">
+    {% import 'components/ui.twig' as ui %}
+    {# The Connectors / Studio sub-tabs sit in the header bar, as on the TTS connectors page. #}
+    {% set sections %}{% include 'tts-sections.twig' with {tts_section: 'studio', tts_exact: true} %}{% endset %}
+    {{ ui.page_head('TTS Studio', 'Voice samples, fallback voices, filler lines and pronunciations for every TTS service', {actions_html: sections, focusable: true}) }}
+
+    {% include 'tts-studio-tabs.twig' with {studio_tab: studio_tab|default('samples')} %}
+
+    <div id="tts-studio" class="tab-content{{ studio_tab|default('samples') == 'samples' ? ' active' : '' }}" data-tab-type="samples" data-studio-panel="samples"{{ studio_tab|default('samples') == 'samples' ? '' : ' hidden' }} data-api-root="{{ tts_api_path|e }}">
+        <p class="tts-error" role="alert" tabindex="-1" data-role="load-error" hidden></p>
+
+        <div class="content-section full-width-section" role="region" aria-labelledby="tts-upload-title">
+            <h2 class="tts-section-title" id="tts-upload-title">Voice Sample Upload</h2>
+            <p>Upload a sample for a new voice ID. CHIM stores it and TTS connectors that clone voices read it from here.</p>
+
+            <form class="tts-upload-form" data-role="new-form" novalidate>
+                <div class="tts-upload-field">
+                    <label for="tts-studio-new-id">Voice ID</label>
+                    <input id="tts-studio-new-id" type="text" autocomplete="off" spellcheck="false" maxlength="256" aria-describedby="tts-studio-new-id-help" data-role="new-id">
+                    <p class="tts-hint" id="tts-studio-new-id-help" aria-live="polite" data-role="new-id-help"></p>
+                </div>
+                <div class="tts-upload-field">
+                    <label for="tts-studio-new-file">Sample File</label>
+                    <input id="tts-studio-new-file" type="file" accept=".wav,.fuz,.xwm,audio/wav,audio/x-wav,audio/wave" aria-describedby="tts-studio-new-file-info tts-studio-requirements" data-role="new-file">
+                    <p class="tts-hint" id="tts-studio-new-file-info" data-role="new-file-info"></p>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="action-button upload-csv btn-save" data-role="new-upload" disabled>Upload Voice Sample</button>
+                </div>
+                <p class="tts-hint" role="status" tabindex="-1" data-role="new-status"></p>
+                <p class="tts-error" role="alert" tabindex="-1" data-role="new-error" hidden></p>
+            </form>
+
+            <form class="tts-upload-form tts-batch-form" data-role="batch-form" novalidate aria-labelledby="tts-batch-title">
+                <h3 id="tts-batch-title">Several New Voices</h3>
+                <div class="tts-upload-field">
+                    <label for="tts-studio-batch-files">Sample Files</label>
+                    <p class="tts-hint" id="tts-studio-batch-help">Audio files or one ZIP. Each file name becomes its voice ID.</p>
+                    <input id="tts-studio-batch-files" type="file" multiple accept=".zip,.wav,.fuz,.xwm,application/zip,audio/wav,audio/x-wav,audio/wave" aria-describedby="tts-studio-batch-help tts-studio-batch-info tts-studio-requirements" data-role="batch-files">
+                    <p class="tts-hint" id="tts-studio-batch-info" data-role="batch-info"></p>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="action-button upload-csv btn-save" data-role="batch-upload" disabled>Upload New Voices</button>
+                    <button type="button" class="action-button" data-role="batch-cancel" hidden>Stop After This File</button>
+                </div>
+                <p class="tts-hint" role="status" tabindex="-1" data-role="batch-status"></p>
+                <ul class="tts-batch-results" aria-label="Upload results" data-role="batch-results" hidden></ul>
+            </form>
+
+            <div class="voice-requirements" id="tts-studio-requirements">
+                <p class="voice-requirements-title">File Requirements:</p>
+                <ul>
+                    <li>Format: one WAV file, or a Skyrim <code>.fuz</code> or <code>.xwm</code> voice file</li>
+                    <li>Size: 4 MiB or less</li>
+                    <li>Voice ID: lowercase letters, digits, <code>_</code>, <code>-</code> and <code>.</code>; spaces become <code>_</code> (e.g., "femalenord")</li>
+                    <li>The stored SHA-256 is that of the converted sample, not of the file you choose</li>
+                </ul>
+                <p class="voice-requirements-note"><b>Note:</b> Several New Voices uploads one file at a time and skips voice IDs that already have a sample. To replace an existing voice, choose it in the Voice Library. Replacing names the SHA-256 being overwritten; if the stored sample changed meanwhile, nothing is written.</p>
+            </div>
+        </div>
+
+        <div class="content-section full-width-section" role="region" aria-labelledby="tts-library-title">
+            <h2 class="tts-section-title" id="tts-library-title">Voice Library</h2>
+            <p>One sample per voice ID on this server, from the game's voice export and your uploads. Choose a voice to play, replace or audition it.</p>
+
+            <div class="button-group tts-library-tools">
+                <button type="button" class="action-button download-csv" data-role="reload" disabled>Refresh Voice Library</button>
+                <div class="tts-filter">
+                    <label for="tts-studio-filter">Filter by voice ID</label>
+                    <input id="tts-studio-filter" type="search" autocomplete="off" spellcheck="false" aria-controls="tts-studio-voices" aria-describedby="tts-studio-count" data-role="filter">
+                </div>
+                <p class="tts-hint" id="tts-studio-count" role="status" data-role="count">Loading voices…</p>
+            </div>
+
+            <ul id="tts-studio-voices" class="voice-status-grid" aria-label="Voices" aria-busy="true" data-role="voices"></ul>
+            <p class="tts-hint" role="status" data-role="library-status"></p>
+        </div>
+
+        <div class="content-section full-width-section tts-detail" role="region" aria-labelledby="tts-studio-detail-heading" data-role="detail">
+            <h2 class="tts-section-title tts-voice-title" id="tts-studio-detail-heading" tabindex="-1" data-role="detail-heading">No voice chosen</h2>
+            <p data-role="empty">Choose a voice in the Voice Library to play, replace or audition it.</p>
+
+            <div class="content-grid tts-detail-grid" data-role="detail-grid" hidden>
+                <div class="form-container" data-role="voice">
+                    <h3>Sample</h3>
+                    <dl class="tts-sample-facts">
+                        <dt>Voice ID</dt><dd><code data-role="voice-id"></code></dd>
+                        <dt>SHA-256</dt><dd><code data-role="sha"></code></dd>
+                        <dt>Size</dt><dd data-role="bytes"></dd>
+                        <dt data-role="source-term">Source</dt><dd data-role="source"></dd>
+                    </dl>
+                    <div class="button-group">
+                        <button type="button" class="action-button" data-role="play-source"><span aria-hidden="true">▶ </span>Play sample</button>
+                        <button type="button" class="action-button" data-role="copy-id">Copy voice ID</button>
+                    </div>
+                    <p class="tts-hint" role="status" data-role="copy-status"></p>
+
+                    <form class="tts-replace" data-role="replace-form" novalidate>
+                        <h3>Replace Sample</h3>
+                        <label for="tts-studio-replace-file">Sample File</label>
+                        <input id="tts-studio-replace-file" type="file" accept=".wav,.fuz,.xwm,audio/wav,audio/x-wav,audio/wave" aria-describedby="tts-studio-replace-file-info tts-studio-requirements" data-role="replace-file">
+                        <p class="tts-hint" id="tts-studio-replace-file-info" data-role="replace-file-info"></p>
+                        <div class="button-group">
+                            <button type="submit" class="action-button upload-csv" data-role="replace-upload" disabled>Replace…</button>
+                        </div>
+                        <div class="tts-confirm" data-role="confirm" hidden>
+                            <p tabindex="-1" data-role="confirm-text"></p>
+                            <div class="button-group">
+                                <button type="button" class="action-button delete-button" data-role="confirm-yes">Replace sample</button>
+                                <button type="button" class="action-button" data-role="confirm-no">Cancel</button>
+                            </div>
+                        </div>
+                        <p class="tts-hint" role="status" tabindex="-1" data-role="replace-status"></p>
+                        <p class="tts-error" role="alert" tabindex="-1" data-role="replace-error" hidden></p>
+                    </form>
+                </div>
+
+                <div class="form-container" data-role="audition-block">
+                    <h3>Audition</h3>
+                    <label for="tts-studio-connector">TTS connector</label>
+                    <select id="tts-studio-connector" data-role="connector" aria-describedby="tts-studio-connector-help"></select>
+                    <p class="tts-hint" id="tts-studio-connector-help" data-role="connector-help"></p>
+                    <label for="tts-studio-text">Line to speak</label>
+                    <textarea id="tts-studio-text" rows="2" maxlength="600" aria-describedby="tts-studio-text-count tts-studio-cost" data-role="text"></textarea>
+                    <p class="tts-hint" id="tts-studio-text-count" data-role="text-count"></p>
+                    <p class="tts-cost" id="tts-studio-cost">Each Audition sends the line to the connector's TTS provider, which may charge for it. Saved pronunciations apply. Nothing is saved or assigned to an NPC, and replaying the audio below sends nothing.</p>
+                    <div class="button-group">
+                        <button type="button" class="action-button upload-csv save-button" data-role="audition">Audition</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="response-container tts-player" data-role="player-block" hidden>
+                <p class="tts-hint" data-role="now-playing"></p>
+                <audio controls preload="none" aria-label="Studio audio" data-role="audio" hidden></audio>
+                <div class="button-group">
+                    <button type="button" class="action-button" data-role="stop" disabled>Stop</button>
+                </div>
+                <p class="tts-hint" role="status" data-role="play-status"></p>
+                <p class="tts-error" role="alert" tabindex="-1" data-role="play-error" hidden></p>
+            </div>
+        </div>
+    </div>
+    {% include 'tts-studio-providers.twig' %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ ui_base_path|e }}/assets/tts-studio-archive.js"></script>
+<script src="{{ ui_base_path|e }}/assets/tts-studio.js"></script>
+<script src="{{ ui_base_path|e }}/assets/tts-studio-providers.js"></script>
+{% endblock %}

@@ -1,0 +1,241 @@
+{
+  "format": "chim-oghma-jarls",
+  "format_version": 1,
+  "package": "skyrim-vanilla-v1",
+  "source": "Read-only xEdit dump of Skyrim.esm (winning overrides): every placed actor whose base is in JobJarlFaction, grouped by the hold of the location it is placed in. Vanilla quests (MQ302, CWResolution01) find the sitting Jarl with GetInFaction JobJarlFaction; the Civil War swaps Jarls by moving them in and out of that faction. Each hold also names its crime faction, whose crime gold is the player's bounty there.",
+  "faction": {
+    "plugin": "Skyrim.esm",
+    "form_id": "050920",
+    "editor_id": "JobJarlFaction"
+  },
+  "holds": [
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "016770",
+      "editor_id": "HaafingarHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "0198C1",
+          "editor_id": "ElisifTheFairREF",
+          "name": "Elisif the Fair"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "0198A9",
+          "editor_id": "ErikurREF",
+          "name": "Erikur"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "0198BF",
+          "editor_id": "BrylingREF",
+          "name": "Bryling"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "029DB0",
+        "editor_id": "CrimeFactionHaafingar"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676E",
+      "editor_id": "HjaalmarchHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01AA66",
+          "editor_id": "IdgrodRavencroneREF",
+          "name": "Idgrod Ravencrone"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01AA57",
+          "editor_id": "SorliREF",
+          "name": "Sorli the Builder"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "02816D",
+        "editor_id": "CrimeFactionHjaalmarch"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676D",
+      "editor_id": "PaleHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01A6C0",
+          "editor_id": "SkaldTheElderREF",
+          "name": "Skald"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01A6B8",
+          "editor_id": "BrinaMerilisREF",
+          "name": "Brina Merilis"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "02816E",
+        "editor_id": "CrimeFactionPale"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676B",
+      "editor_id": "WinterholdHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01C1B5",
+          "editor_id": "KorirRef",
+          "name": "Korir"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01C190",
+          "editor_id": "KraldarRef",
+          "name": "Kraldar"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "02816F",
+        "editor_id": "CrimeFactionWinterhold"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "016769",
+      "editor_id": "ReachHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "019903",
+          "editor_id": "IgmundREF",
+          "name": "Igmund"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "0198E3",
+          "editor_id": "ThongvorREF",
+          "name": "Thongvor Silver-Blood"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "02816C",
+        "editor_id": "CrimeFactionReach"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "016772",
+      "editor_id": "WhiterunHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01A677",
+          "editor_id": "BalgruufTheGreaterREF",
+          "name": "Balgruuf the Greater"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01A6A1",
+          "editor_id": "VignartheReveredREF",
+          "name": "Vignar Gray-Mane"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01A678",
+          "editor_id": "HrongarREF",
+          "name": "Hrongar"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "0267EA",
+        "editor_id": "CrimeFactionWhiterun"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676A",
+      "editor_id": "EastmarchHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01B131",
+          "editor_id": "UlfricREF",
+          "name": "Ulfric Stormcloak"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01B117",
+          "editor_id": "BrunwulfREF",
+          "name": "Brunwulf Free-Winter"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "0267E3",
+        "editor_id": "CrimeFactionEastmarch"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676F",
+      "editor_id": "FalkreathHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "019822",
+          "editor_id": "SiddgeirREF",
+          "name": "Siddgeir"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "01981B",
+          "editor_id": "DengeirREF",
+          "name": "Dengeir of Stuhn"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "028170",
+        "editor_id": "CrimeFactionFalkreath"
+      }
+    },
+    {
+      "plugin": "Skyrim.esm",
+      "form_id": "01676C",
+      "editor_id": "RiftHoldLocation",
+      "candidates": [
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "019DEA",
+          "editor_id": "LailaRef",
+          "name": "Laila Law-Giver"
+        },
+        {
+          "plugin": "Skyrim.esm",
+          "form_id": "019DD1",
+          "editor_id": "MavenRef",
+          "name": "Maven Black-Briar"
+        }
+      ],
+      "crime_faction": {
+        "plugin": "Skyrim.esm",
+        "form_id": "02816B",
+        "editor_id": "CrimeFactionRift"
+      }
+    }
+  ]
+}

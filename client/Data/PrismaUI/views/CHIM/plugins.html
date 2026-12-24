@@ -1,0 +1,83 @@
+<!doctype html>
+<!--
+    The in-game Plugins window, opened from the CHIM menu: the installed server plugins with their
+    on/off switches, each plugin's settings form as the server lays it out, and a plugin's own
+    in-game page when it ships one. It uses CHIM Settings' window and its theme rules (the root is
+    #settings-shell, with .plugins-shell for this window alone). The native view (PluginsView)
+    supplies every value; this page never calls the server. Behaviour is in plugins.js; the element
+    IDs are part of its wiring.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHIM Plugins</title>
+    <link rel="stylesheet" href="config_manager.css">
+    <link rel="stylesheet" href="help_tip.css">
+    <link rel="stylesheet" href="plugins.css">
+    <link rel="stylesheet" href="theme/layout.css">
+    <link rel="stylesheet" href="theme/default.css">
+    <link rel="stylesheet" href="theme/override.css">
+</head>
+<body>
+    <main id="settings-shell" class="settings-shell plugins-shell" aria-labelledby="plugins-title" hidden>
+        <header class="panel-header">
+            <div class="plugins-heading">
+                <span id="plugins-picture" class="plugin-picture is-small" aria-hidden="true" hidden></span>
+                <div>
+                    <h1 id="plugins-title">Plugins</h1>
+                    <p id="plugins-subtitle" hidden></p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="refresh-button" class="button secondary compact" type="button">↻ Refresh</button>
+                <button id="close-button" class="icon-button" type="button" aria-label="Close" title="Close (Esc)">&times;</button>
+            </div>
+        </header>
+        <!-- Shown only while it has something to say: loading, an error or what the last change did. -->
+        <div class="status-line">
+            <span id="status-line" data-chim-announce role="status" aria-live="polite"></span>
+        </div>
+
+        <section id="list-page" class="page plugins-page" aria-label="Installed Plugins">
+            <div id="plugin-list" class="plugin-list" role="list"></div>
+            <p id="plugins-empty" class="plugins-empty" hidden>No plugins are installed. Enable a plugin's mod and launch the game to install it.</p>
+        </section>
+
+        <form id="form-page" class="page plugins-page" aria-label="Plugin Settings" novalidate hidden>
+            <div id="form-sections" class="plugin-form"></div>
+        </form>
+
+        <section id="author-page" class="page plugins-page author-page" aria-label="Plugin Page" hidden>
+            <div id="author-slot" class="author-slot"></div>
+        </section>
+
+        <footer class="editor-actions plugins-footer">
+            <span id="save-status" role="status" aria-live="polite"></span>
+            <button id="reset-all-button" class="button secondary" type="button" hidden>Reset All To Defaults</button>
+            <button id="back-button" class="button secondary" type="button" hidden>Back</button>
+            <button id="footer-close" class="button secondary" type="button">Close</button>
+            <button id="save-button" class="button primary" type="button" hidden disabled>Save</button>
+        </footer>
+
+        <!-- Asked when the form is left with unsaved edits. Esc or Keep Editing goes back to the form. -->
+        <div id="unsaved-backdrop" class="unsaved-backdrop" hidden>
+            <section id="unsaved-dialog" class="unsaved-dialog" role="alertdialog" aria-modal="true"
+                     aria-labelledby="unsaved-title" aria-describedby="unsaved-summary">
+                <h2 id="unsaved-title">Discard Unsaved Changes?</h2>
+                <p id="unsaved-summary" class="unsaved-summary"></p>
+                <div class="unsaved-actions">
+                    <button id="unsaved-keep" class="button secondary" type="button">Keep Editing</button>
+                    <button id="unsaved-discard" class="button danger" type="button">Discard Changes</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="help_tip.js"></script>
+    <script src="accessibility.js"></script>
+    <script src="plugins.js"></script>
+    <script src="dropdown.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>

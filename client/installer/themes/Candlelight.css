@@ -1,0 +1,424 @@
+/* Made to sit beside Dear Diary Dark Mode: near-black brown journal pages, amber and cream serif lettering, thin warm double rules. */
+:root {
+    --chim-menu-columns: 2;
+    --chim-menu-width: 820px;
+    --chim-menu-height: 49px;
+
+    /* Pages and wells: plain colours, since shared.css mixes them. */
+    --chim-surface: #130e0af5;
+    --chim-surface-strong: #130e0afa;
+    --chim-surface-sunken: #0a0705e0;
+    --chim-surface-popover: #1a120cfc;
+    --chim-surface-raised: #261b12e8;
+    --chim-surface-raised-hover: #3a2817f0;
+    --chim-panel-soft: #1b130cd9;
+    --chim-backdrop-band: #2a1b0f59;
+    --chim-option-fill: #1a120c;
+
+    /* Ink and rules. */
+    --chim-text: #efd9b4;
+    --chim-text-strong: #f8e8c8;
+    --chim-text-muted: #cdb48e;
+    --chim-text-dim: #a88f6c;
+    --chim-heading: #f3dfba;
+    --chim-accent: #e0a85c;
+    --chim-frame: #8a613a;
+    --chim-frame-dim: #5e4228;
+    --chim-frame-bright: #c8914f;
+    --chim-speaker-player: #f6e6c6;
+    --chim-speaker-npc: #e3a85a;
+    --chim-help-idle: #c3aa83;
+    --chim-help-active: #f3dfba;
+
+    /* Candle-white focus ring, clearly brighter than the amber On wash. */
+    --chim-focus: #fff1d2;
+    --chim-focus-halo: #000000e6;
+
+    --chim-primary-fill: #4b3015;
+    --chim-button-fill: linear-gradient(180deg, #2b1e13, #1a120b);
+    --chim-button-fill-hover: linear-gradient(180deg, #4b3118, #2d1d0f);
+    --chim-chat-button-fill: linear-gradient(180deg, #2b1e13, #1a120b);
+    --chim-chat-button-fill-hover: linear-gradient(180deg, #4b3118, #2d1d0f);
+    --chim-confirm-fill: #d9a961;
+    --chim-confirm-fill-hover: #ecc584;
+    --chim-confirm-text: #1c1108;
+
+    /* Enabled stays green: a sage that sits with the amber. */
+    --chim-enabled: #b2cc96;
+    --chim-enabled-border: #627a4c;
+
+    --chim-wash-faint: #efd9b40a;
+    --chim-wash: #efd9b414;
+    --chim-wash-ring: #e0a85c47;
+    --chim-paused-fill: #e0a85c1f;
+    --chim-badge-fill: #e0a85c26;
+
+    /* No kit art: plain warm rules and a text close mark. */
+    --chim-close-image: none;
+    --chim-close-hover-image: none;
+
+    --chim-font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    --chim-font-body: Georgia, 'Palatino Linotype', serif;
+}
+
+/*
+ * Window frame: the panel's own 1px rule plus a second thin rule drawn outside it with box-shadow,
+ * so the double line changes no size or click area.
+ */
+#master-modal,
+#focus-chatbox-shell .focus-chatbox-panel,
+#utilities-modal,
+#chim-interact .interact-panel,
+#chim-confirmation .confirmation-panel,
+#chim-diaries-panel,
+#settings-shell,
+#editor-modal,
+#browser-container,
+#bgl-panel {
+    border-color: var(--chim-frame);
+    border-radius: 2px;
+    background-image: linear-gradient(125deg, #5a361b1f, transparent 55%);
+    box-shadow: inset 0 0 60px #000000b0, 0 0 0 3px #0b0806f0, 0 0 0 4px var(--chim-frame), 0 18px 44px #000a;
+}
+
+#focus-chatbox-shell .chatbox-targets-window,
+#chim-chatbox,
+#narrator-panel,
+#narrator-cue,
+#browser-container #confirm section {
+    border-color: var(--chim-frame);
+    box-shadow: inset 0 0 36px #00000090, 0 0 0 2px #0b0806e0, 0 0 0 3px var(--chim-frame-dim), 0 10px 28px #0009;
+}
+
+/* CHIM menu */
+#master-modal .prisma-panels-layout {
+    gap: 2px 26px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    border: 0;
+    border-bottom: 1px solid #b78a5040;
+    font-variant: small-caps;
+    font-size: 20px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: linear-gradient(90deg, #643f1d, #2b1c0980);
+    box-shadow: inset 0 1px var(--chim-frame), inset 0 -1px var(--chim-frame);
+}
+
+/* The wheel's ring captions use a narrower serif so Interact and Background Life fit their sectors. */
+#npc-wheel .npc-slot {
+    --chim-font-display: 'Sitka Banner', Cambria, Georgia, serif;
+}
+
+/* Interact's first letter sits on the centre ring otherwise; the nudge mirrors the page's own for Diary. */
+#npc-wheel .npc-slot[data-slot="interact"] span {
+    display: inline-block;
+    transform: translateX(8%);
+}
+
+/* Item NPC Name and Description: warm wells like the selects beside them, not the page's grey. */
+#master-modal .object-npc-field :is(input, textarea) {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+    color: var(--chim-text);
+}
+
+#master-modal .object-npc-field :is(input, textarea):hover {
+    border-color: var(--chim-frame-bright);
+}
+
+#master-modal .object-npc-field :is(input, textarea):focus {
+    border-color: var(--chim-accent);
+}
+
+/* Close marks: the × glyph in a thin warm frame, filled on hover. */
+#master-modal .close-btn,
+#utilities-modal .close-btn,
+#chim-confirmation .confirmation-close,
+#chim-diaries-panel .panel-controls .btn-close,
+#bgl-panel .panel-controls .btn-close,
+#settings-shell .icon-button,
+#editor-modal .icon-button {
+    border-color: var(--chim-frame);
+    background-color: transparent;
+    color: var(--chim-text-strong);
+}
+
+#master-modal .close-btn:hover,
+#utilities-modal .close-btn:hover,
+#chim-confirmation .confirmation-close:hover,
+#chim-diaries-panel .panel-controls .btn-close:hover,
+#bgl-panel .panel-controls .btn-close:hover,
+#settings-shell .icon-button:hover,
+#editor-modal .icon-button:hover,
+#focus-chatbox-shell .focus-btn-close:hover:enabled {
+    border-color: var(--chim-accent);
+    background-color: var(--chim-primary-fill);
+}
+
+/* Chat */
+#focus-chatbox-shell .focus-btn-soulgaze {
+    border-color: var(--chim-soulgaze-border);
+}
+
+#focus-chatbox-shell .focus-btn-soulgaze:hover:enabled {
+    border-color: var(--chim-soulgaze-border-hover);
+}
+
+/* Delete and Halt keep their red: shared.css clears every chat button to transparent and an amber hover. */
+#focus-chatbox-shell .focus-btn-danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#focus-chatbox-shell .focus-btn-danger:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#focus-chatbox-shell #chat-halt:hover:enabled {
+    border-color: var(--chim-stop-border-hover);
+    background: var(--chim-stop-fill-hover);
+}
+
+/* Option tiles (speech, mode, mood, model, Soulgaze, delete) follow the serif body instead of the engine face. */
+#focus-chatbox-shell .chatbox-option-tile {
+    font-family: var(--chim-font-control);
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-button-fill);
+    color: var(--chim-text);
+}
+
+/* A hovered tile only lifts, so it never reads as the selected choice. */
+#focus-chatbox-shell .chatbox-option-tile:hover:not(:disabled, .is-active, [aria-selected="true"]) {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-raised-hover);
+}
+
+/* The selected tile carries the bright accent ring. */
+#focus-chatbox-shell .chatbox-option-tile:is(.is-active, [aria-selected="true"]) {
+    border-color: var(--chim-accent);
+    background: var(--chim-primary-fill);
+    color: var(--chim-text-strong);
+    box-shadow: inset 0 0 0 1px var(--chim-accent);
+}
+
+/* Buttons and fields the pages leave on the engine face. The × close marks keep theirs. */
+#chim-interact :is(input, textarea, select),
+#chim-diaries-panel button:not(.btn-close),
+#bgl-panel button:not(.btn-close),
+#bgl-panel :is(input, select),
+#utilities-modal button:not(.close-btn) {
+    font-family: var(--chim-font-control);
+}
+
+#chim-interact ::placeholder,
+#master-modal ::placeholder,
+#settings-shell ::placeholder,
+#editor-modal ::placeholder,
+#bgl-panel ::placeholder {
+    color: var(--chim-text-dim);
+}
+
+/* CHIM Settings and the NPC editor: the page's neutral greys become warm pages, cards and wells. */
+#settings-shell .settings-content-panel,
+#settings-shell .settings-section,
+#settings-shell .profile-sidebar,
+#settings-shell .context-bucket,
+#settings-shell #globals-page .preset-bar,
+#settings-shell #profiles-page .profile-preset-row,
+#settings-shell .profile-editor-toolbar,
+#settings-shell .notice,
+#editor-modal .toggle-card,
+#editor-modal .history-section,
+#editor-modal .npc-action-card,
+#editor-modal .side-tab-head,
+#editor-modal .metadata-readonly {
+    border-color: var(--chim-frame-dim);
+    background-color: var(--chim-panel-soft);
+}
+
+#settings-shell .settings-section .settings-section,
+#settings-shell .settings-content-panel .settings-section,
+#settings-shell .toggle-field,
+#settings-shell .override-field,
+#settings-shell .profile-action-box,
+#settings-shell .profile-card,
+#settings-shell .npc-card,
+#editor-modal .history-event {
+    border-color: var(--chim-frame-dim);
+    background-color: #20170fe6;
+}
+
+#settings-shell .profile-card:hover,
+#settings-shell .npc-card:hover,
+#settings-shell .npc-card:focus-visible {
+    border-color: var(--chim-frame-bright);
+    background-color: #2e2014;
+}
+
+#settings-shell .profile-card.active {
+    border-color: var(--chim-toggle-on-border);
+    background: var(--chim-toggle-on-fill);
+}
+
+/* Solid, so the Prompt text does not show through the sticky toolbar while scrolling. */
+#settings-shell .profile-editor-toolbar {
+    background-color: #1a120b;
+}
+
+#settings-shell .profile-editor-toolbar::before {
+    background: #130e0a;
+}
+
+#settings-shell :is(input, textarea),
+#editor-modal :is(input, textarea) {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+}
+
+#settings-shell :is(input, textarea):hover:not(:disabled, [readonly]),
+#editor-modal :is(input, textarea):hover:not(:disabled, [readonly]) {
+    border-color: var(--chim-frame-bright);
+}
+
+#settings-shell :is(input, textarea):focus,
+#editor-modal :is(input, textarea):focus {
+    border-color: var(--chim-accent);
+    box-shadow: 0 0 0 1px #e0a85c55;
+}
+
+#settings-shell :is(input, textarea)[readonly],
+#editor-modal :is(input, textarea)[readonly] {
+    background-color: #17110bcc;
+    color: var(--chim-text-muted);
+}
+
+/* Edited and refused fields keep their green and red edges over the warm border above. */
+#settings-shell .is-dirty :is(input, textarea),
+#editor-modal .is-dirty :is(input, textarea) {
+    border-color: var(--chim-mark-edited);
+}
+
+#settings-shell .has-error :is(input, textarea),
+#editor-modal .has-error :is(input, textarea) {
+    border-color: var(--chim-mark-error);
+}
+
+#settings-shell .button:hover:enabled:not(.primary, .danger) {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-button-fill-hover);
+}
+
+#settings-shell .npc-card img,
+#settings-shell .npc-card-portrait,
+#editor-modal .editor-identity img {
+    border-color: var(--chim-frame);
+    background-color: #0d0906;
+}
+
+#settings-shell .pill:not(.good, .nearby),
+#editor-modal .pill:not(.good, .nearby) {
+    background: #3a2816;
+    color: #ecd2a6;
+}
+
+#settings-shell .status-line,
+#settings-shell .pagination-bar,
+#settings-shell .toolbar,
+#editor-modal .editor-tabs,
+#editor-modal .editor-header {
+    border-color: var(--chim-frame-dim);
+}
+
+#settings-shell .toolbar,
+#settings-shell .scope-switch {
+    background-color: #160f0a;
+}
+
+#editor-modal .editor-actions, #settings-shell .plugins-footer {
+    border-top-color: var(--chim-frame-dim);
+    background: #1a120bf5;
+}
+
+#editor-modal .inherit-button:not(.inherited) {
+    border-color: var(--chim-frame-dim);
+    background: #2a1d12;
+    color: var(--chim-text-muted);
+}
+
+#settings-shell .unsaved-dialog {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-popover);
+    box-shadow: 0 0 0 3px #0b0806f0, 0 0 0 4px var(--chim-frame), 0 18px 50px #000c;
+}
+
+/* The MCM question matches the Unsaved Changes dialog; the 100vmax ring keeps the page's dim layer. */
+#settings-shell #mcm-confirm {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-popover);
+    box-shadow: 0 0 0 100vmax #000000a8, 0 0 0 3px #0b0806f0, 0 0 0 4px var(--chim-frame), 0 18px 50px #000c;
+}
+
+/* Utilities: warm wells for the place name, description and progress track; a framed close mark. */
+#utilities-modal .tool-input,
+#utilities-modal .tool-progress {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text);
+}
+
+#utilities-modal .tool-input:focus {
+    border-color: var(--chim-accent);
+}
+
+#utilities-modal .tool-counts {
+    color: var(--chim-text-muted);
+}
+
+/* The page draws this close mark without a border, so the frame is an inset line instead. */
+#utilities-modal .close-btn {
+    box-shadow: inset 0 0 0 1px var(--chim-frame);
+}
+
+#utilities-modal .close-btn:hover {
+    box-shadow: inset 0 0 0 1px var(--chim-accent);
+}
+
+/* Chat's NPC profile popup: the Off switch and its frame lose the page's slate grey, and each hint clears the serif label above it. */
+#profile-panel .profile-default-toggle {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-surface-raised);
+}
+
+#profile-panel .profile-default-toggle:hover:not(:disabled) {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+}
+
+#profile-panel .profile-default-toggle:not(.on) .profile-switch-track {
+    background: #5e422880;
+}
+
+#profile-panel .profile-default-toggle:not(.on) .profile-switch-knob {
+    background: var(--chim-text-muted);
+}
+
+#profile-panel .profile-default-toggle.on {
+    border-color: var(--chim-enabled-border);
+}
+
+#profile-panel .profile-default-list .profile-menu-hint {
+    margin-top: 1px;
+}
+
+/* Narrator picker: the bold serif cut the name off ("The Greybear…"), so the select and New Narrator run a little narrower. */
+#narrator-panel .narrator-definition-controls .profile-menu-select {
+    font-weight: 400;
+}
+
+#narrator-panel .narrator-definition-controls button {
+    padding-inline: 8px;
+}

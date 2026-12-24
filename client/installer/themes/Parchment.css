@@ -1,0 +1,929 @@
+/* Made to sit beside Dear Diary Paper: aged-paper pages, dark brown ink, deep red ink headings and serif type. */
+/*
+ * Every window is a light paper page. The palette sits on :root, so the shared tokens, the open
+ * dropdown list (which hangs off the page body) and every window resolve against the same paper.
+ */
+:root {
+    --chim-menu-columns: 2;
+    --chim-menu-width: 820px;
+    --chim-menu-height: 50px;
+
+    /* Paper, ink and red ink. Fills used inside color-mix() stay plain colours. */
+    --chim-surface: #e8dec8;
+    --chim-surface-popover: #efe6d1;
+    --chim-surface-sunken: #f8f2e4;
+    --chim-option-fill: #f4ecd9;
+    --chim-backdrop-band: #7a4f2a14;
+    --chim-text: #2f1e13;
+    --chim-text-strong: #24160c;
+    /* Secondary and faint ink, set outright so they hold 4.5:1 on paper and on the tan fills. */
+    --chim-text-muted: #574332;
+    --chim-text-dim: #6a5644;
+    --chim-help-idle: #574332;
+    --chim-heading: #7e2a1c;
+    --chim-accent: #852c1d;
+    --chim-frame: #9a7550;
+    --chim-frame-bright: #6e4a2c;
+    --chim-primary-fill: #d8c09b;
+    --chim-speaker-player: #2f1e13;
+    --chim-speaker-npc: #852c1d;
+    /* On stays green, deepened so it reads on paper. */
+    --chim-enabled: #2f6b3e;
+    --chim-enabled-border: #3c7a4c;
+
+    /* Keyboard focus: near-black ink with a pale paper halo, unlike the red wash of an On switch. */
+    --chim-focus: #1d1009;
+    --chim-focus-halo: #fffaee;
+
+    /* The confirming answer is dark brown ink with paper letters, so red keeps meaning stop or danger. */
+    --chim-confirm-fill: #4a2c1b;
+    --chim-confirm-fill-hover: #5e3a22;
+    --chim-confirm-text: #fbf1dc;
+
+    /* Meaning colours, deepened so they read on paper. */
+    --chim-danger-border: #a7372b;
+    --chim-danger-fill: #a7372b1f;
+    --chim-danger-border-hover: #8c2418;
+    --chim-danger-fill-hover: #a7372b38;
+    --chim-stop-border: #a7372b;
+    --chim-stop-fill: #a7372b24;
+    --chim-stop-border-hover: #8c2418;
+    --chim-stop-fill-hover: #a7372b40;
+    --chim-soulgaze-border: #3d6b98;
+    --chim-soulgaze-fill: #3d6b9821;
+    --chim-soulgaze-border-hover: #2b5682;
+    --chim-soulgaze-fill-hover: #3d6b983b;
+    --chim-good-border: #3c7a4c;
+    --chim-good-fill: #3c7a4c24;
+    --chim-good-text: #235c32;
+    --chim-bad-border: #a7372b;
+    --chim-bad-fill: #a7372b1f;
+    --chim-bad-text: #8c2418;
+    --chim-mark-edited: #3c7a4c;
+    --chim-mark-error: #b03a2e;
+
+    /* Small washes, the Info HUD and its badges, in brown ink rather than silver. */
+    --chim-wash-faint: #7a4f2a0d;
+    --chim-wash: #7a4f2a1a;
+    --chim-wash-ring: #7a4f2a33;
+    --chim-paused-fill: #7a4f2a1f;
+    --chim-hud-good-fill: #3c7a4c26;
+    --chim-hud-bad-fill: #a7372b26;
+    --chim-badge-fill: #7a4f2a1a;
+    /* The Info HUD is paper at 90%: the game still shows through, the ink stays readable over it. */
+    --chim-hud-surface: #ece3cee6;
+
+    --chim-font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    --chim-font-body: Georgia, 'Palatino Linotype', serif;
+
+
+    /* The kit's silver close art does not suit paper: close buttons show their own × in ink. */
+    --chim-close-image: none;
+    --chim-close-hover-image: none;
+}
+
+/* ===== Pages: paper with a leather binding ===== */
+#master-modal,
+#utilities-modal,
+#focus-chatbox-shell .focus-chatbox-panel,
+#focus-chatbox-shell .chatbox-targets-window,
+#chim-chatbox,
+#narrator-panel,
+#narrator-cue,
+#chim-interact .interact-panel,
+#chim-confirmation .confirmation-panel,
+#chim-diaries-panel,
+#bgl-panel,
+#settings-shell,
+#editor-modal,
+#browser-container,
+#browser-container #confirm section {
+    border-image: none;
+    border-color: #5e3a22;
+    border-radius: 2px;
+    background-color: var(--chim-surface);
+    background-image: radial-gradient(ellipse at 50% 40%, #f3ede0, #e6dcc6 70%, #cdbb9c);
+    color: var(--chim-text);
+    box-shadow: inset 0 0 30px #6b3f1a40, 0 0 0 4px #4a2c1b, 0 0 0 5px #2a170d, 0 22px 45px #000a;
+}
+
+#master-modal,
+#utilities-modal,
+#focus-chatbox-shell .focus-chatbox-panel {
+    border: 6px double #5e3a22;
+}
+
+#master-modal *,
+#utilities-modal *,
+#focus-chatbox-shell *,
+#chim-chatbox *,
+#narrator-panel *,
+#chim-interact *,
+#chim-confirmation *,
+#chim-diaries-panel *,
+#settings-shell *,
+#editor-modal *,
+#bgl-panel * {
+    text-shadow: none;
+}
+
+/* The open journal: a faint fold down the middle of the two-column menu. */
+#master-modal .prisma-panels-layout {
+    background: linear-gradient(90deg, transparent 46%, #79553922 49.7%, #71412465 50%, #fff6 50.4%, transparent 54%);
+}
+
+#master-modal .prisma-panels-layout {
+    gap: 3px 50px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    border: 0;
+    border-bottom: 1px solid #79522a55;
+    font-size: 19px;
+}
+
+/* Recent Context and Info HUD when On: a green wash, so On never reads as a red warning. */
+#master-modal .prisma-panels-layout .setting-btn[aria-pressed="true"] {
+    border-bottom-color: var(--chim-good-border);
+    background: linear-gradient(90deg, #3c7a4c38, #3c7a4c12);
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: linear-gradient(90deg, #ab6b444a, transparent);
+    box-shadow: inset 3px 0 var(--chim-accent);
+}
+
+#master-modal .breadcrumb {
+    font: italic 34px Georgia, serif;
+    color: var(--chim-heading);
+}
+
+/* Connected stays green, darkened so it reads on paper. */
+#master-modal .master-menu-server:not(.is-offline) {
+    color: #2f6b3e;
+}
+
+#master-modal .menu-version {
+    opacity: 1;
+    color: var(--chim-text-muted);
+}
+
+/* ===== Close buttons: an ink × in a thin ruled box ===== */
+#master-modal .close-btn,
+#utilities-modal .close-btn,
+#focus-chatbox-shell .focus-btn-close,
+#chim-confirmation .confirmation-close,
+#chim-diaries-panel .panel-controls .btn-close,
+#bgl-panel .panel-controls .btn-close,
+#settings-shell .icon-button,
+#editor-modal .icon-button {
+    border-color: var(--chim-frame);
+    background: transparent;
+    color: var(--chim-text-strong);
+}
+
+#master-modal .close-btn:hover,
+#utilities-modal .close-btn:hover,
+#focus-chatbox-shell .focus-btn-close:hover:enabled,
+#chim-confirmation .confirmation-close:hover,
+#chim-diaries-panel .panel-controls .btn-close:hover,
+#bgl-panel .panel-controls .btn-close:hover,
+#settings-shell .icon-button:hover,
+#editor-modal .icon-button:hover {
+    border-color: var(--chim-accent);
+    background: var(--chim-primary-fill);
+    color: var(--chim-accent);
+}
+
+/* ===== Chat ===== */
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    background: #613525;
+}
+
+/* A chip set away from its default is marked in solid red ink, so its light icon still shows. */
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-accent);
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger .chat-chip-icon .chat-icon,
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger .chat-chip-icon {
+    color: #fff6dc;
+}
+
+#focus-chatbox-shell .chat-chips,
+#focus-chatbox-shell .chatbox-tile-trigger,
+#focus-chatbox-shell .chat-shortcut-help {
+    color: var(--chim-accent);
+    border-color: var(--chim-frame);
+}
+
+#focus-chatbox-shell .chat-chips {
+    background: var(--chim-backdrop-band);
+}
+
+#focus-chatbox-shell #chat-input {
+    border: 1px solid var(--chim-frame);
+    background: var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell #chat-send {
+    border-color: var(--chim-confirm-fill);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}
+
+#focus-chatbox-shell #chat-send:hover:enabled {
+    background: var(--chim-confirm-fill-hover);
+}
+
+#focus-chatbox-shell .chatbox-tile-options {
+    background: var(--chim-surface-popover);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .chatbox-tile-options button {
+    color: var(--chim-text);
+    background: var(--chim-option-fill);
+}
+
+#focus-chatbox-shell .chatbox-tile-options button:hover {
+    background: var(--chim-primary-fill);
+}
+
+/* The list tiles' icons in ink: chat.css draws them white, which vanishes on paper. */
+#focus-chatbox-shell .chatbox-option-tile > .chat-icon {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .chatbox-option-tile.is-active > .chat-icon,
+#focus-chatbox-shell .chatbox-option-tile[aria-selected="true"] > .chat-icon {
+    color: var(--chim-accent);
+}
+
+#focus-chatbox-shell .focus-chatbox-panel .chat-composer {
+    background: transparent;
+}
+
+/* ===== Gamepad and keyboard rings =====
+ * default.css (gamepad) and layout.css (keyboard) draw the chosen control in pale gold with !important,
+ * which vanishes on paper. Only an !important rule can recolour them; this changes the colour alone.
+ */
+#master-modal [data-ml-focused],
+#master-modal :focus,
+#npc-wheel [data-ml-focused],
+#npc-wheel :focus,
+#utilities-modal [data-ml-focused],
+#utilities-modal :focus,
+#focus-chatbox-shell [data-ml-focused],
+#focus-chatbox-shell :focus,
+#focus-chatbox-shell ~ #profile-dialog [data-ml-focused],
+#focus-chatbox-shell ~ #profile-dialog :focus,
+#chim-chatbox [data-ml-focused],
+#chim-chatbox :focus,
+#narrator-panel [data-ml-focused],
+#narrator-panel :focus,
+#chim-interact [data-ml-focused],
+#chim-interact :focus,
+#chim-confirmation [data-ml-focused],
+#chim-confirmation :focus,
+#chim-diaries-panel [data-ml-focused],
+#chim-diaries-panel :focus,
+#settings-shell [data-ml-focused],
+#settings-shell :focus,
+#editor-modal [data-ml-focused],
+#editor-modal :focus,
+#browser-container [data-ml-focused],
+#browser-container :focus,
+#bgl-panel [data-ml-focused],
+#bgl-panel :focus {
+    outline-color: var(--chim-focus) !important;
+}
+
+/* ===== Background Life: a paper map in ink ===== */
+#bgl-panel {
+    --bgl-map-frame: #c4ad86;
+    --bgl-map-edge: #852c1d73;
+    --bgl-map-gold: #852c1d;
+    --bgl-map-label-halo: #f8f2e4eb;
+    --bgl-map-text: #2f1e13;
+    --bgl-map-place: #8a6a42;
+    --bgl-map-building: #b9a17c;
+    --bgl-map-ground-top: #e2d4b6;
+    --bgl-map-ground-bottom: #cdb894;
+    --bgl-own: #5a4130;
+}
+
+/* ===== Chat: the NPC profile popup ===== */
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-slot {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-label,
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-connector-name {
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-hint,
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-connector-slot,
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-connector-empty {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-problem {
+    color: var(--chim-bad-text);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-header,
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-section {
+    border-color: var(--chim-frame-dim);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-close {
+    border-color: var(--chim-frame);
+    background: transparent;
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-select {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+    background-image: linear-gradient(45deg, transparent 50%, var(--chim-frame-bright) 50%), linear-gradient(135deg, var(--chim-frame-bright) 50%, transparent 50%);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-default-toggle {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-switch-track {
+    background: #9a755080;
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-switch-knob {
+    background: #fffaee;
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-default-toggle.on {
+    border-color: var(--chim-good-border);
+    background: var(--chim-good-fill);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-default-toggle.on .profile-switch-track {
+    background: var(--chim-good-border);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-connector-row {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-surface-sunken);
+}
+
+#narrator-panel .profile-menu-eyebrow {
+    color: var(--chim-accent);
+}
+
+/* ===== Confirmation dialogs: warning titles in inks that read on paper ===== */
+#chim-confirmation[data-kind="rollback"] .confirmation-title,
+#chim-confirmation[data-kind="version"] .confirmation-title {
+    color: #8a5300;
+}
+
+#chim-confirmation[data-kind="rollbackDelete"] .confirmation-title,
+#chim-confirmation[data-kind="connection"] .confirmation-title,
+#chim-confirmation[data-kind="pluginIssues"] .confirmation-title,
+#chim-confirmation[data-kind="incompatible"] .confirmation-title {
+    color: #a42a20;
+}
+
+/* ===== Diaries: the scroll fades take the paper colour ===== */
+#chim-diaries-panel .panel-body::before {
+    background: linear-gradient(to bottom, #e6dcc6, transparent);
+}
+
+#chim-diaries-panel .panel-body::after {
+    background: linear-gradient(to top, #e6dcc6, transparent);
+}
+
+/* ===== CHIM Settings and the NPC editor: paper cards, ink labels ===== */
+#settings-shell,
+#editor-backdrop {
+    --panel-soft: #f1e9d680;
+    --panel-raised: #e9dec5;
+    --card: #efe6d2;
+    --line: #b89c78;
+}
+
+#settings-shell .settings-content-panel,
+#settings-shell .settings-section,
+#settings-shell .profile-sidebar {
+    border-color: #b89c78;
+    background: #f3ecdb99;
+}
+
+#settings-shell .settings-section .settings-section,
+#settings-shell .settings-content-panel .settings-section {
+    border-color: #c4aa86;
+    background: #efe6d1;
+}
+
+#settings-shell .toggle-field,
+#settings-shell .context-bucket,
+#settings-shell .override-field,
+#settings-shell .profile-action-box,
+#settings-shell .notice,
+#settings-shell #globals-page .preset-bar,
+#settings-shell #profiles-page .profile-preset-row,
+#settings-shell .profile-editor-toolbar,
+#editor-modal .toggle-card,
+#editor-modal .history-section,
+#editor-modal .metadata-readonly,
+#editor-modal .side-tab-head,
+#editor-modal .history-event {
+    border-color: #c4aa86;
+    background: #e9dec6;
+}
+
+#settings-shell .profile-editor-toolbar::before {
+    background: var(--chim-surface);
+}
+
+#settings-shell .profile-card {
+    border-color: #c4aa86;
+    background: #ece2cc;
+    color: var(--chim-text);
+}
+
+#settings-shell .toolbar,
+#editor-modal .editor-actions, #settings-shell .plugins-footer {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band);
+}
+
+#settings-shell .scope-switch {
+    background: var(--chim-surface-sunken);
+}
+
+#settings-shell .scope-button.active,
+#settings-shell .mcm-key.capturing {
+    color: var(--chim-confirm-text);
+    background: var(--chim-accent);
+}
+
+#settings-shell .npc-card {
+    border-color: #c4aa86;
+    background: #efe6d2;
+    color: var(--chim-text);
+}
+
+#settings-shell .npc-card:hover,
+#settings-shell .npc-card:focus-visible {
+    border-color: var(--chim-accent);
+    background: #e6d8bb;
+}
+
+#settings-shell .npc-card-name {
+    color: var(--chim-text-strong);
+}
+
+#settings-shell .npc-card img,
+#settings-shell .npc-card-portrait,
+#editor-modal .editor-identity img {
+    border-color: var(--chim-frame);
+    background: #d9c9a8;
+    color: #6e4a2c;
+}
+
+#settings-shell .pill {
+    background: #7a4f2a24;
+    color: #4a3020;
+}
+
+#settings-shell .pill.nearby,
+#settings-shell .changed-mark {
+    background: #b0741f2e;
+    color: #6b4210;
+}
+
+#settings-shell .pill.good {
+    background: var(--chim-good-fill);
+    color: var(--chim-good-text);
+}
+
+#settings-shell input,
+#settings-shell textarea,
+#editor-modal input,
+#editor-modal textarea {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#settings-shell input[readonly],
+#settings-shell textarea[readonly],
+#editor-modal input[readonly],
+#editor-modal textarea[readonly] {
+    background: #e6dcc6;
+    color: #4f3b2c;
+}
+
+#settings-shell ::placeholder,
+#editor-modal ::placeholder {
+    color: #7a6450;
+}
+
+#settings-shell .field > span,
+#settings-shell .toggle-field > span,
+#settings-shell .override-enable,
+#settings-shell .common-intro > span,
+#settings-shell .filter-field,
+#settings-shell #globals-page .preset-bar-label,
+#settings-shell #profiles-page .profile-preset-label,
+#editor-modal .form-field,
+#editor-modal .check-field,
+#editor-modal .filter-field,
+#editor-modal .metadata-readonly summary {
+    color: var(--chim-text);
+}
+
+#editor-modal .metadata-readonly pre {
+    color: #4f3b2c;
+}
+
+#settings-shell .context-bucket h3,
+#settings-shell .connector-selection-grid > .settings-section h2,
+#settings-shell .profile-settings-columns > .settings-section h2,
+#settings-shell .mcm-column > .settings-section h2,
+#settings-shell .advanced-metadata summary,
+#settings-shell .notice strong,
+#settings-shell .npc-card-profile,
+#editor-modal .npc-action-copy h3,
+#editor-modal .voice-filter-status,
+#editor-modal .inherit-button.inherited {
+    color: var(--chim-accent);
+}
+
+#settings-shell .status-line.error,
+#settings-shell #save-status.error,
+#settings-shell .notice.error,
+#settings-shell .field-note.error,
+#settings-shell .save-note.error,
+#settings-shell #globals-page .preset-status.error,
+#settings-shell #profiles-page .profile-preset-status.error,
+#settings-shell .preset-name-error,
+#editor-modal .voice-filter-status.error,
+#editor-modal .history-status.error,
+#editor-modal .history-empty.error,
+#editor-modal .action-status.error,
+#editor-modal #save-status.error {
+    color: var(--chim-bad-text);
+}
+
+#settings-shell .mcm-row .field-note.ok,
+#settings-shell .save-note.ok,
+#settings-shell #save-status.ok,
+#editor-modal .action-status.ok,
+#editor-modal #save-status.ok {
+    color: var(--chim-good-text);
+}
+
+#settings-shell .is-dirty > span::after,
+#settings-shell .is-dirty > .toggle-field > span::after,
+#settings-shell .is-dirty > .override-enable > span::after,
+#editor-modal .is-dirty > span::after {
+    color: var(--chim-good-text);
+}
+
+#settings-shell .has-error > span::after,
+#settings-shell .has-error > .toggle-field > span::after,
+#settings-shell .has-error > .override-enable > span::after,
+#editor-modal .has-error > span::after {
+    color: var(--chim-bad-text);
+}
+
+#settings-shell .button,
+#editor-modal .button,
+#editor-modal .inherit-button {
+    border-color: var(--chim-frame);
+    background: var(--chim-button-fill);
+    color: var(--chim-text);
+}
+
+#settings-shell .button:hover:enabled,
+#editor-modal .button:hover:enabled,
+#editor-modal .inherit-button:hover:enabled {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+}
+
+#settings-shell .button.primary,
+#editor-modal .button.primary,
+#editor-modal #save-button {
+    border-color: var(--chim-confirm-fill);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}
+
+#settings-shell .button.primary:hover:enabled,
+#editor-modal .button.primary:hover:enabled,
+#editor-modal #save-button:hover:enabled {
+    background: var(--chim-confirm-fill-hover);
+}
+
+#settings-shell .button.danger,
+#editor-modal .button.danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+    color: var(--chim-text-strong);
+}
+
+/* The open tab: solid red ink with paper letters, clearer than red text on a rose wash. */
+#settings-shell .top-tab.active,
+#settings-shell .sub-tab.active,
+#editor-modal .editor-tab.active {
+    border-color: var(--chim-accent);
+    background: var(--chim-accent);
+    color: var(--chim-confirm-text);
+}
+
+#settings-shell .star-button.active {
+    color: #a86f00;
+}
+
+#settings-shell .empty-state,
+#settings-shell .unavailable-panel {
+    border-color: var(--chim-frame);
+}
+
+#settings-shell .status-line,
+#settings-shell .pagination-bar,
+#editor-modal .editor-header,
+#editor-modal .editor-tabs {
+    border-color: var(--chim-frame-dim);
+}
+
+/* ===== Item NPC, Create Character and Custom Location fields (CHIM menu and Utilities) ===== */
+#master-modal .tool-input,
+#utilities-modal .tool-input,
+#master-modal .object-npc-field input,
+#master-modal .object-npc-field select,
+#master-modal .object-npc-field textarea {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#master-modal .object-npc-field select option,
+#master-modal .tool-input option,
+#utilities-modal .tool-input option {
+    background: var(--chim-option-fill);
+    color: var(--chim-text-strong);
+}
+
+/* Create Character's Advanced fields take the same sunken paper as every other input. */
+#master-modal #creator-panel input:not([type=checkbox]),
+#master-modal #creator-panel textarea {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#master-modal .object-npc-field,
+#master-modal .object-npc-check,
+#master-modal .tool-check,
+#utilities-modal .tool-check {
+    color: var(--chim-text);
+}
+
+#master-modal .object-npc-check small,
+#master-modal .object-npc-item-label {
+    color: var(--chim-text-muted);
+}
+
+#master-modal .object-npc-status {
+    color: var(--chim-bad-text);
+}
+
+/* The NPC wheel: the chosen slot is red ink without a blurred glow. */
+#npc-wheel .npc-slot.is-selected {
+    text-shadow: none;
+}
+
+/* The serif capitals are wider than the default condensed face: tighter tracking keeps each caption in its sector. */
+#npc-wheel .npc-slot,
+#npc-wheel .npc-slot[data-other] {
+    letter-spacing: 0;
+}
+
+#npc-wheel .npc-slot span {
+    font-size: 0.92em;
+}
+
+/* Interact sits just off the hub ring, and Background Life is a touch smaller, so neither caption
+   touches the ring in the wider serif capitals. */
+#npc-wheel .npc-slot[data-slot="interact"] span {
+    display: inline-block;
+    transform: translateX(8px);
+}
+
+#npc-wheel .npc-slot[data-slot="npcBackgroundLife"] span {
+    font-size: 0.84em;
+}
+
+#npc-wheel .npc-slot[data-slot] span {
+    letter-spacing: 0;
+}
+
+/* ===== Chat ===== */
+#focus-chatbox-shell .chatbox-target-tab {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .story-entry-delete {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .story-entry-delete:hover,
+#focus-chatbox-shell .story-entry-delete:focus-visible,
+#focus-chatbox-shell .story-entry-delete.confirm-delete {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill-hover);
+    color: var(--chim-bad-text);
+}
+
+#focus-chatbox-shell ~ #profile-dialog #profile-panel .profile-menu-target,
+#focus-chatbox-shell ~ #profile-dialog #profile-panel-target {
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .capture-background-chat-state {
+    color: var(--chim-good-text);
+}
+
+#focus-chatbox-shell .narrator-web-note {
+    color: var(--chim-text-muted);
+}
+
+/* ===== Diaries ===== */
+#chim-diaries-panel .btn-retry {
+    color: var(--chim-text-strong);
+}
+
+#chim-diaries-panel .diary-entry .entry-timestamp,
+#chim-diaries-panel .diaries-author-meta {
+    color: var(--chim-text-muted);
+}
+
+#chim-diaries-panel #error-message {
+    color: var(--chim-text);
+}
+
+/* ===== NPC editor action cards ===== */
+#editor-modal .npc-action-card {
+    border-color: #c4aa86;
+    background: #e9dec6;
+}
+
+/* ===== Background Life state badges, deepened for paper; their hues keep their meaning ===== */
+#bgl-panel {
+    --bgl-travel: #9a4c00;
+    --bgl-stay: #1f63a8;
+}
+
+#master-modal ::placeholder,
+#utilities-modal ::placeholder,
+#chim-interact ::placeholder,
+#focus-chatbox-shell ::placeholder {
+    color: var(--chim-text-muted);
+}
+
+/* Vanilla Dialogue: the On/Off chip sits on the button's own green or red wash. */
+#focus-chatbox-shell .focus-btn-capture .capture-background-chat-state {
+    background: #fffaee99;
+}
+
+#focus-chatbox-shell .focus-btn-capture.is-on .capture-background-chat-state {
+    border-color: var(--chim-good-border);
+    color: var(--chim-good-text);
+}
+
+#focus-chatbox-shell .focus-btn-capture.is-off .capture-background-chat-state {
+    border-color: var(--chim-stop-border);
+    color: var(--chim-bad-text);
+}
+
+#focus-chatbox-shell .focus-btn-capture.is-on,
+#focus-chatbox-shell .focus-btn-capture.is-off {
+    color: var(--chim-text-strong);
+}
+
+/* The Scene Note tab: a paper card instead of the page's dark box. */
+#focus-chatbox-shell .scene-note {
+    background: transparent;
+}
+
+#focus-chatbox-shell .scene-note-title {
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .scene-note-audience,
+#focus-chatbox-shell .scene-note-hint,
+#focus-chatbox-shell .scene-note-status {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .scene-note-input {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .scene-note-input:focus {
+    border-color: var(--chim-accent);
+}
+
+#focus-chatbox-shell .scene-note-status.is-posted {
+    color: var(--chim-good-text);
+}
+
+#focus-chatbox-shell .scene-note-status.is-problem {
+    color: var(--chim-bad-text);
+}
+
+/* MCM values and plugin status read as plain ink: red here would read as an error. */
+#settings-shell .mcm-value,
+#settings-shell .mcm-status-value {
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .focus-chatbox-mood-picker {
+    background: var(--chim-backdrop-band);
+}
+
+/* The page draws the scene tick boxes in the browser's dark style; paper needs the light one. */
+#focus-chatbox-shell .scene-member {
+    color-scheme: light;
+}
+
+/* A box that cannot be ticked keeps the page's grey fill, so it still shows on paper. */
+#focus-chatbox-shell .scene-member:disabled {
+    color-scheme: dark;
+}
+
+/* The profile popup sits beside the chat window, outside its font root. */
+#focus-chatbox-shell ~ #profile-dialog #profile-panel {
+    font-family: var(--chim-font-body);
+    border-color: #5e3a22;
+    background-color: var(--chim-surface-popover);
+    background-image: radial-gradient(ellipse at 50% 40%, #f3ede0, #e6dcc6 70%, #cdbb9c);
+    color: var(--chim-text);
+}
+
+/* Interact's Send is the confirming action: the same brown ink as Chat Send and Settings Save. */
+#chim-interact .interact-send {
+    border-color: var(--chim-confirm-fill);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}
+
+#chim-interact .interact-send:hover:enabled {
+    border-color: var(--chim-confirm-fill-hover);
+    background: var(--chim-confirm-fill-hover);
+}
+
+/* Interact's text fields take the same sunken paper as the other windows' inputs. */
+#chim-interact .interact-intent,
+#chim-interact .interact-picker-search,
+#chim-interact .interact-count input {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+/* Settings' tick boxes take default.css's dark scheme; on paper they need the light one. */
+#settings-shell input[type="checkbox"], #editor-modal input[type="checkbox"] {
+    color-scheme: light;
+}
+
+/* Profile overrides: the "Global: 0.85" note keeps full muted ink; default.css dims only the control. */
+#settings-shell .override-inherited {
+    color: var(--chim-text-muted);
+}
+
+/* The Narrator picker beside New Narrator: the wider serif clipped "The Greybeard", so the
+   select keeps only the room its arrow needs. */
+#narrator-panel .narrator-definition-controls .profile-menu-select {
+    padding-right: 22px;
+    padding-left: 7px;
+}
+
+/* An armed Halt or Delete turns solid red, so the next press clearly stops or deletes. */
+#focus-chatbox-shell .chat-halt.is-confirming,
+#focus-chatbox-shell .chat-halt.is-confirming:hover:enabled,
+#focus-chatbox-shell .chat-delete-confirm.is-confirming,
+#focus-chatbox-shell .chat-delete-confirm.is-confirming:hover:enabled {
+    border-color: #8c2418;
+    background: #a7372b;
+    color: #fbf1dc;
+}

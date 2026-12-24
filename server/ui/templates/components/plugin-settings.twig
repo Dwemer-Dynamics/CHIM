@@ -1,0 +1,8 @@
+{#
+  A plugin page's settings form: include it in a plugin's Twig page with
+  {{ include('components/plugin-settings.twig') }}. assets/plugin-settings.js builds the form from the
+  settings the plugin's plugin.json declares and saves them through PATCH /api/v1/plugins/<id>/settings.
+  A web folder page gets the same form from an element with data-chim-settings and data-api-base plus that script.
+#}
+<section data-chim-settings data-api-base="{{ api_base|e('html_attr') }}" aria-label="{{ plugin.name|e('html_attr') }} settings"></section>
+<script src="{{ ui_base_path|e('html_attr') }}/assets/plugin-settings.js"></script>

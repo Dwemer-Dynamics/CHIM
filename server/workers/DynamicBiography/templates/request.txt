@@ -1,0 +1,6 @@
+Write the updated "recent developments" note of {{npc}}: what has changed for {{npc}} lately, such as new acquaintances and how {{npc}} feels about them, events that affected {{npc}}, new worries, hopes, plans or habits.
+- When there is a previous note, carry forward what still matters, drop what is resolved or stale, and add what is new.
+- Plain prose in the third person, 1 to 8 sentences (fewer when little happened), at most {{max_characters}} characters.
+- No headings, no lists, no quotation of the character sheet.
+- Only what the summary and the events show. If they show nothing new since the previous note, answer exactly {{unchanged}} to keep it; never invent developments.
+- Answer with the note only.

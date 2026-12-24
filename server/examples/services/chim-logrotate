@@ -1,0 +1,20 @@
+# Example logrotate policy for chim's runtime text logs (install as /etc/logrotate.d/chim).
+# Adjust the directory when the runtime is not /opt/chim-runtime.
+# copytruncate keeps Apache, PHP-FPM, the notification server and the worker supervisor
+# writing to the same file without a reload. Server Logs reads the current file and the
+# uncompressed ".1" generation; older generations are compressed and kept for support.
+# The diagnostic journal (/var/log/chim-diagnostics) rotates itself and is not listed here.
+# "su root root" is required: the log directory is writable by the web server's group, and
+# logrotate skips every file in such a directory unless it is told which user to rotate as.
+# Rotating as root also lets it truncate the root-owned Apache and PHP-FPM logs.
+/opt/chim-runtime/log/*.log /opt/chim-runtime/log/*.out {
+    su root root
+    daily
+    maxsize 20M
+    rotate 7
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

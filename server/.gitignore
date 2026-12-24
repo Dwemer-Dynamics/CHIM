@@ -1,0 +1,82 @@
+# Local configuration containing database credentials.
+/config/config.inc.php
+/config/*.local.php
+
+# Environment files and local secret overrides.
+/.env
+/.env.*
+!.env.example
+*.secret
+*.credentials
+
+# Private keys and certificates.
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Composer-managed dependencies.
+/vendor/
+
+/.phpunit.result.cache
+
+# Runtime logs are local; keep the directory placeholder in Git.
+/log/*
+!/log/.placeholder
+
+# Generated audio cache is local; keep the directory placeholder in Git.
+/cache/audio/*
+!/cache/audio/.placeholder
+
+# Voice samples exported from the game are local; keep the directory placeholder in Git.
+/cache/voices/*
+!/cache/voices/.placeholder
+
+# Background Life map tiles built from the player's own game (bin/bgl-map-import.php) never leave this machine.
+/cache/bgl-map/
+
+# Lock held while a speech recording is transcribed.
+/cache/stt.lock
+
+# Lock held while a background frame is described.
+/cache/itt-background.lock
+
+# Compiled list of enabled server plugins; rebuilt by bin/plugins.php.
+/cache/plugins.php
+/cache/plugins.php.*.tmp
+
+# Plugin browser list from GitHub, cached by api/v1/plugins.php.
+/cache/plugin-catalog*.json
+
+# Voice preview audio, removed right after each preview, and the lock held while one runs.
+/cache/tts-preview/
+/cache/tts-preview.lock
+
+# Lock that keeps global connector tests one at a time.
+/cache/connector-test.lock
+
+# Locks that keep paid reply replays and rating summaries of a playthrough one at a time.
+/cache/reply-review-*.lock
+
+# Lock and cancel markers of requested NPC diary entries.
+/cache/player-diary-*.lock
+/cache/requested-diary-*.lock
+/cache/requested-diary-cancel-*
+
+# Heartbeat and single-instance lock of bin/worker-supervisor.php.
+/cache/worker-supervisor.json
+/cache/worker-supervisor.json.*.tmp
+/cache/worker-supervisor.lock
+
+# Build stamp written by the installation step in install.txt; without it the version is "unknown" (lib/ServerBuild.php).
+/build-info.json
+/build-info.json.tmp
+
+# Wake signals between the web server and the worker supervisor are runtime files.
+/cache/worker-wake/
+/cache/npc-triggers/
+
+# Soulgaze gallery pictures and videos (core_soulgaze_image) are the player's own and never leave this machine.
+/cache/soulgaze-gallery/
+# Lock that keeps the paid Soulgaze gallery tools one at a time.
+/cache/gallery-tool.lock

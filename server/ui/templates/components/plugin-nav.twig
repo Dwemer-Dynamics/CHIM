@@ -1,0 +1,13 @@
+{#
+  chim's top bar for a plugin's own web page: the frame "nav" draws it above the page, and a page with
+  the frame "none" can print it itself with $web->navBar(). It brings its own stylesheets and script, which style only
+  the bar (top-nav.css, plugin-nav.css; tokens.css defines --chim-* values only), so the page keeps its own look.
+  Needs nav, ui_base_path and optionally nav_current and nav_menu, as top-nav.twig does.
+#}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tokens.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/top-nav.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/plugin-nav.css">
+<header class="chim-navbar-wrapper chim-plugin-nav">
+{% include 'components/top-nav.twig' %}
+</header>
+<script src="{{ ui_base_path|e }}/assets/top-nav.js"></script>

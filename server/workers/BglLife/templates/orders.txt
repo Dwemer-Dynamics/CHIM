@@ -1,0 +1,4 @@
+{{npc}} is {{player}}'s companion. From the history above, also answer:
+- new_orders: lasting orders {{player}} gave {{npc}} in the history that are not among the standing orders yet, such as "sell these gems at the Whiterun market" or "look after the house while I am away". One short sentence each, saying what to do. Leave out one-off requests already answered, orders already carried out, and "follow me", "wait here" or "sit down". Usually there are none.
+- done_orders: the numbers of standing orders that are now done or that {{player}} called off.
+Add both to the same JSON object, for example "new_orders": ["..."], "done_orders": [2]; use empty lists when there is nothing.

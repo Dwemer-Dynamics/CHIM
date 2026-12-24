@@ -1,0 +1,135 @@
+/*
+ * Server Plugins: HerikaServer 47eaae92 ui/server_plugins.php inline <style>, scoped to .plugins-page.
+ * Donor rules kept, flattened: the orange section headings, the dark rows with a bottom rule, .plugin-discovery-status
+ * and the muted repository line. Both lists use one card in a grid of up to four per row: the whole picture on top,
+ * details, then the buttons at the bottom. chim additions: state notes, lifecycle dialogs,
+ * embedded page, the CHIM / CHIM list toggle and one button size for the whole page.
+ */
+.plugins-page .plugins-section { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--chim-border, #404040); border-radius: 8px; background: var(--chim-surface-1, #232323); }
+.plugins-page .plugins-section h2 { margin: 0 0 6px; font-family: var(--chim-font-title, 'MagicCards', serif); font-size: 1.2em; font-weight: normal; word-spacing: 6px; }
+.plugins-page .plugins-lead { margin: 0 0 8px; color: #bbb; font-size: 0.9em; }
+.plugins-page .plugins-lead code { color: #ddd; }
+.plugins-page .plugin-discovery-status { margin: 0 0 10px; padding: 8px 10px; border-radius: 5px; background: #181818; color: #ddd; overflow-wrap: anywhere; }
+.plugins-page .plugins-notice:empty { display: none; }
+.plugins-page .plugins-notice[role=alert] { color: #ffb5a5; border: 1px solid rgba(220, 110, 110, 0.45); }
+.plugins-page .plugins-notice:focus { outline: 2px solid rgba(242, 124, 17, 0.5); outline-offset: 1px; }
+.plugins-page .plugins-guard { margin: 0 0 12px; padding: 10px 12px; border: 1px solid rgba(216, 165, 76, 0.45); border-radius: 6px; background: rgba(98, 73, 27, 0.3); color: #f3d8a0; overflow-wrap: anywhere; }
+.plugins-page .plugins-guard[hidden] { display: none; }
+
+/* Up to four cards per row; fewer as the page narrows (a card never gets narrower than its two button columns). */
+.plugins-page .plugins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(252px, calc((100% - 36px) / 4))), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.plugins-page .plugin-card { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border: 1px solid #3a3a3a; border-radius: 6px; background: #222; color: #f8f9fa; }
+.plugins-page .plugin-card:hover { border-color: rgba(242, 124, 17, 0.45); }
+/* A plugin's picture is shown whole (letterboxed) in one 16:9 area; without one the area shows the plugin's initial. */
+.plugins-page .plugin-picture { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border-bottom: 1px solid #333; background: #141414; }
+.plugins-page .plugin-initial { color: #555; font-family: 'MagicCards', serif; font-size: 3rem; line-height: 1; }
+.plugins-page .plugin-thumb { position: absolute; inset: 0; width: 100%; height: 100%; background: #141414; object-fit: contain; }
+.plugins-page .plugin-text { flex: 1; padding: 8px 10px 0; overflow-wrap: anywhere; }
+.plugins-page .plugin-name { color: #fff; font-weight: 600; }
+.plugins-page .plugin-meta { color: #999; font-size: 0.85em; }
+.plugins-page .plugin-installed { color: #6dd19c; }
+/* A newer GitHub release than the installed version: a small green pill in the version line. */
+.plugins-page .plugin-update { display: inline-block; padding: 0 6px; border: 1px solid #2e9e5e; border-radius: 999px; background: rgba(31, 122, 70, 0.3); color: #8fe3b4; font-size: 11px; white-space: nowrap; }
+.plugins-page .plugin-description { margin-top: 4px; color: #bbb; font-size: 0.9em; overflow-wrap: anywhere; }
+/* A 2x2 grid of buttons filling the card's width at its bottom; Enable/Disable always starts a row, so it sits next
+   to Uninstall, and a lone button (the browser's Download) takes the whole row. */
+.plugins-page .plugin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; padding: 10px; }
+.plugins-page .plugin-actions > :only-child { grid-column: 1 / -1; }
+.plugins-page .plugin-actions [data-kind=toggle] { grid-column: 1; }
+/* The shell's global button margin (2px !important) would shift the <button>s off the link buttons' grid lines. */
+.plugins-page .plugin-actions .btn-base { margin: 0 !important; }
+/* Every page button and link button has one size, the shared control height: the head bar, the list toggle, the card
+   buttons and All Plugins. */
+.plugins-page :is(.chim-page-head-actions, .plugins-topics, .plugin-actions, .plugins-toolbar) .btn-base { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 108px; height: var(--chim-control, 36px); margin: 0; font-size: 13px; line-height: 1.2; text-decoration: none; white-space: nowrap; vertical-align: middle; }
+.plugins-page .plugin-actions .btn-base { width: 100%; }
+/* Download is green, apart from the brand-orange Open. */
+.plugins-page .plugin-download { border-color: #2e9e5e !important; background: #1f7a46 !important; color: #fff !important; }
+.plugins-page .plugin-download:hover, .plugins-page .plugin-download:focus-visible { border-color: #3fbf75 !important; background: #258f53 !important; }
+.plugins-page .plugins-browser-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.plugins-page .plugins-browser-head .plugins-lead { margin: 0; }
+.plugins-page .plugins-topics { display: inline-flex; gap: 4px; }
+/* The advanced folder scan: a small secondary button under the installed cards, not a main action. */
+.plugins-page .plugins-advanced { margin: 8px 0 0; text-align: right; }
+.plugins-page .btn-base:disabled { opacity: 0.6; cursor: not-allowed; }
+.plugins-page [aria-disabled=true] { opacity: .6; cursor: progress; }
+.plugins-page button:focus-visible { outline: 2px solid rgba(242, 124, 17, 0.7); outline-offset: 2px; }
+
+/* chim: status only when a plugin is not simply enabled, and notes that need attention. */
+.plugins-page .plugin-notes { margin-top: 4px; }
+.plugins-page .plugin-notes small { display: block; margin-top: 2px; color: #bbb; }
+.plugins-page .plugin-notes .plugin-error { color: #ffb5a5; }
+.plugins-page .plugin-state-label { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid #4a4a4a; font-size: 11px; white-space: nowrap; }
+.plugins-page .plugin-state-label:is([data-state=auto_disabled], [data-state=invalid], [data-state=incompatible], [data-state=missing]) { color: #ffb3b3; border-color: rgba(220, 110, 110, 0.45); background: rgba(96, 32, 32, 0.32); }
+.plugins-page .plugin-state-label[data-state=needs_upgrade] { color: #f3d8a0; border-color: rgba(216, 165, 76, 0.45); background: rgba(98, 73, 27, 0.3); }
+
+/* chim: lifecycle confirmations (native modal dialogs) in the donor dark card look. */
+.plugins-page dialog {
+    padding: 0;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1c1c1c;
+    color: #f8f9fa;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    max-height: min(88vh, 900px);
+}
+.plugins-page dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.plugins-page .plugins-confirm { width: min(560px, 94vw); padding: 18px 20px; }
+.plugins-page .plugins-confirm p { color: #ddd; }
+.plugins-page .plugins-confirm ul { margin: 8px 0; padding-left: 20px; color: #ddd; }
+.plugins-page .plugins-confirm li { margin: 4px 0; }
+.plugins-page .plugins-option { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; color: #f3d8a0; }
+.plugins-page .plugins-option input { width: auto; margin-top: 3px; accent-color: rgb(242, 124, 17); }
+.plugins-page .plugins-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+/* chim: a plugin's own page shown inside this page (?plugin=<id>), under its All Plugins bar. */
+.plugins-page .plugins-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; }
+.plugins-page .plugins-toolbar-note { color: #bbb; font-size: 0.85em; }
+.plugins-page .plugin-embed-frame { display: block; width: 100%; min-height: 70vh; border: 0; border-radius: 6px; }
+
+/* chim: what a plugin can do, from its manifest, and its settings opened inline in the card. */
+.plugins-page .plugin-abilities { margin-top: 4px; color: #bbb; font-size: 0.85em; }
+.plugins-page .plugin-abilities span { color: #999; }
+.plugins-page .plugin-settings { margin-top: 6px; border-top: 1px solid #333; }
+.plugins-page .plugin-settings > summary { padding: 6px 0 2px; color: rgb(242, 124, 17); font-size: 0.9em; cursor: pointer; }
+.plugins-page .plugin-settings .chim-settings { margin: 4px 0 0; padding: 0; border: 0; }
+.plugins-page .plugin-settings .chim-settings input:not([type=checkbox]),
+.plugins-page .plugin-settings .chim-settings select,
+.plugins-page .plugin-settings .chim-settings textarea { max-width: 100%; }
+/* An open Settings section takes the whole row, so the form has room; the picture steps aside meanwhile. */
+.plugins-page .plugin-card:has(.plugin-settings[open]) { grid-column: 1 / -1; }
+.plugins-page .plugin-card:has(.plugin-settings[open]) .plugin-picture { display: none; }
+
+/* chim: a plugin's Logs link in its card and its Logs window: the failure record, a level filter, then compact
+   monospace rows with a level-coloured edge, newest first (the Server Logs colours). */
+.plugins-page .plugin-logs-open { display: block; min-height: 0 !important; height: auto !important; margin: 4px 0 0 !important; padding: 2px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: rgb(242, 124, 17) !important; font-size: 0.9em !important; font-weight: 400 !important; cursor: pointer; }
+.plugins-page .plugin-logs-open:hover { text-decoration: underline; }
+.plugins-page .plugins-logs { width: min(1000px, 96vw); padding: 14px 16px; }
+.plugins-page .plugin-logs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plugins-page .plugin-logs-record { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; color: #ddd; font-size: 0.9em; overflow-wrap: anywhere; }
+.plugins-page .plugin-logs-record .plugin-error { color: #ffb5a5; }
+.plugins-page .plugin-logs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; }
+.plugins-page .plugin-logs-bar label { display: inline-flex; align-items: center; gap: 6px; color: #bbb; font-size: 0.9em; }
+.plugins-page .plugin-logs-bar select { width: auto; }
+.plugins-page :is(.plugin-logs-bar, .plugin-logs-head) .btn-base { margin: 0 !important; }
+.plugins-page .plugin-logs-status { color: #999; font-size: 0.85em; }
+.plugins-page .plugin-logs-list { max-height: 55vh; margin: 0; padding: 0; overflow: auto; border: 1px solid #333; border-radius: 4px; background: #141414; list-style: none; font: 12px/1.45 ui-monospace, Consolas, monospace; }
+.plugins-page .plugin-log-row { display: grid; grid-template-columns: max-content 3.6em minmax(0, 1fr); gap: 0 10px; padding: 3px 8px 3px 6px; border-bottom: 1px solid #222; border-left: 3px solid #4677a4; }
+.plugins-page .plugin-log-row[data-level=error] { border-left-color: #d04545; background: rgba(171, 58, 58, 0.08); }
+.plugins-page .plugin-log-row[data-level=warn] { border-left-color: #d69726; }
+.plugins-page .plugin-log-row[data-level=debug] { border-left-color: #6f7a6f; color: #b8b8b8; }
+.plugins-page .plugin-log-time { color: #999; }
+.plugins-page .plugin-log-level { color: #9cc3e6; text-transform: uppercase; }
+.plugins-page .plugin-log-row[data-level=error] .plugin-log-level { color: #ff8a8a; }
+.plugins-page .plugin-log-row[data-level=warn] .plugin-log-level { color: #ffcf73; }
+.plugins-page .plugin-log-row[data-level=debug] .plugin-log-level { color: #9aa59a; }
+.plugins-page .plugin-log-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.plugins-page .plugin-log-tag { padding: 0 4px; border: 1px solid #444; border-radius: 3px; color: #aaa; font-size: 11px; }
+.plugins-page .plugins-logs-empty { padding: 10px; color: #bbb; }
+.plugins-page .plugin-logs-foot { margin: 8px 0 0; color: #999; font-size: 0.85em; }
+.plugins-page .plugin-logs-foot a { color: rgb(242, 124, 17); }
+/* Phones: time and level on one line, the text full width below. */
+@media (max-width: 600px) {
+    .plugins-page .plugins-logs { padding: 12px; }
+    .plugins-page .plugin-log-row { grid-template-columns: max-content minmax(0, 1fr); }
+    .plugins-page .plugin-log-text { grid-column: 1 / -1; }
+}

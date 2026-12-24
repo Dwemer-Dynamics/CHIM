@@ -1,0 +1,13 @@
+{
+  "app_dir": "/opt/chim",
+  "php": "/opt/chim-runtime/php-8.4.27/bin/php",
+  "runtime_user": "www-data",
+  "database": "chim_controller",
+  "app_role": "chim_controller",
+  "postgres_socket": "/var/run/postgresql",
+  "postgres_port": 5432,
+  "backup_directory": "/var/lib/chim/db-backups",
+  "health_url": "http://127.0.0.1:8100/chim",
+  "service_manager": "none",
+  "stop_units": []
+}

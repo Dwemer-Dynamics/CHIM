@@ -1,0 +1,123 @@
+{#
+  Provider tabs (PocketTTS, Chatterbox, XTTS, Higgs TTS 3, OmniVoice, Cartesia, Inworld)
+  and Fallback Voices of Voice Management, after HerikaServer
+  origin/aiagent ui/xtts_clone.php: per provider the voice cache grid with its on-server mark and sync/remove
+  buttons, Batch Process Missing Voices with progress and cancel, and the voice test; Fallback Voices is the race
+  card grid with Male and Female fields. One provider panel is drawn and tts-studio-providers.js fills it for the
+  chosen tab. Unlike the donor nothing contacts a provider while the page loads or a tab opens: status, voice
+  lists, libraries, sync, removal and tests each wait for their button. The local sample (Voice Samples) and the
+  provider's copy are always shown apart.
+#}
+{# The provider tabs of nav.studio (ui/nav.php) share this panel. #}
+{% set provider_tabs = nav.studio|filter(t => t.provider|default(false))|map(t => t.key) %}
+<div id="tts-provider" class="tab-content{{ studio_tab|default('samples') in provider_tabs ? ' active' : '' }}" data-tab-type="provider" data-studio-panel="provider" data-api-root="{{ tts_api_path|e }}" data-connectors-url="{{ ui_base_path|e }}/configuration?tab=ttscfg" data-samples-url="{{ ui_base_path|e }}/tts-studio"{{ studio_tab|default('samples') in provider_tabs ? '' : ' hidden' }}>
+    <p class="tts-error" role="alert" tabindex="-1" data-p="load-error" hidden></p>
+
+    <div class="content-section full-width-section" role="region" aria-labelledby="tts-prov-title">
+        <h2 class="tts-section-title" id="tts-prov-title" tabindex="-1" data-p="title">Provider</h2>
+        <p data-p="intro"></p>
+        <div class="tts-prov-setup">
+            <div class="tts-prov-field">
+                <label for="tts-prov-connector">Saved connector</label>
+                <select id="tts-prov-connector" aria-describedby="tts-prov-connector-help" data-p="connector"></select>
+                <p class="tts-hint" id="tts-prov-connector-help" data-p="connector-help"></p>
+            </div>
+            <div class="tts-prov-field" data-p="library-field" hidden>
+                <label for="tts-prov-library">Language library</label>
+                <div class="tts-prov-inline">
+                    <select id="tts-prov-library" aria-describedby="tts-prov-library-help" data-p="library"></select>
+                    <button type="button" class="action-button download-csv" data-p="libraries-load">Load Libraries</button>
+                </div>
+                <p class="tts-hint" id="tts-prov-library-help" data-p="library-help"></p>
+            </div>
+            <div class="tts-prov-field tts-prov-status">
+                <span class="tts-prov-label" id="tts-prov-status-label">Status</span>
+                <div class="tts-prov-inline">
+                    <span class="tab-status unconfigured" aria-labelledby="tts-prov-status-label" data-p="status-chip">Not checked</span>
+                    <button type="button" class="action-button" data-p="status-check">Check Status</button>
+                </div>
+                <p class="tts-hint" role="status" data-p="status-text"></p>
+            </div>
+        </div>
+        <ul class="tts-prov-ops" aria-label="What this provider supports" data-p="ops"></ul>
+    </div>
+
+    <div class="content-section full-width-section" role="region" aria-labelledby="tts-prov-cache-title">
+        <h2 class="tts-section-title" id="tts-prov-cache-title" data-p="cache-title">Voice Cache</h2>
+        <p data-p="cache-intro"></p>
+        <div class="button-group tts-library-tools">
+            <button type="button" class="action-button download-csv" data-p="refresh">Refresh Server Voices</button>
+            <button type="button" class="action-button delete-button" data-p="clear-cache" hidden>Unlink All Voices…</button>
+            <div class="tts-filter">
+                <label for="tts-prov-filter">Filter by voice ID</label>
+                <input id="tts-prov-filter" type="search" autocomplete="off" spellcheck="false" aria-controls="tts-prov-voices" aria-describedby="tts-prov-count" data-p="filter">
+            </div>
+            <p class="tts-hint" id="tts-prov-count" role="status" data-p="count"></p>
+        </div>
+        <ul class="tts-prov-legend" aria-label="Legend" data-p="legend"></ul>
+        <div class="tts-confirm" role="group" aria-labelledby="tts-prov-confirm-text" data-p="confirm" hidden>
+            <p id="tts-prov-confirm-text" tabindex="-1" data-p="confirm-text"></p>
+            <div class="button-group">
+                <button type="button" class="action-button delete-button" data-p="confirm-yes">Confirm</button>
+                <button type="button" class="action-button" data-p="confirm-no">Cancel</button>
+            </div>
+        </div>
+        <p class="tts-hint" role="status" tabindex="-1" data-p="action-status"></p>
+        <p class="tts-error" role="alert" tabindex="-1" data-p="action-error" hidden></p>
+        <ul id="tts-prov-voices" class="voice-status-grid tts-prov-grid" aria-label="Voices" data-p="voices"></ul>
+        <p class="tts-prov-empty" data-p="voices-empty"></p>
+    </div>
+
+    <div class="content-section full-width-section" role="region" aria-labelledby="tts-prov-batch-title" data-p="batch-section">
+        <h2 class="tts-section-title" id="tts-prov-batch-title" data-p="batch-title">Batch Process Missing Voices</h2>
+        <p data-p="batch-intro"></p>
+        <p class="tts-prov-batch-count" data-p="batch-count"></p>
+        <div class="button-group">
+            <button type="button" class="action-button upload-csv" data-p="batch-start" disabled>Batch Upload Missing Voices</button>
+            <button type="button" class="action-button delete" data-p="batch-cancel" hidden>Stop After This Voice</button>
+        </div>
+        <div class="response-container tts-prov-progress" data-p="batch-progress" hidden>
+            <p class="tts-prov-progress-line"><strong data-p="batch-line">Progress: 0 / 0</strong> <span class="tts-hint" data-p="batch-eta"></span></p>
+            <progress max="1" value="0" aria-labelledby="tts-prov-batch-title" data-p="batch-bar"></progress>
+            <p class="tts-hint" role="status" tabindex="-1" data-p="batch-status"></p>
+            <ul class="tts-batch-results" aria-label="Batch results" data-p="batch-log"></ul>
+        </div>
+    </div>
+
+    <div class="content-section full-width-section" role="region" aria-labelledby="tts-prov-test-title">
+        <h2 class="tts-section-title" id="tts-prov-test-title">Voice Test</h2>
+        <p data-p="test-intro"></p>
+        <p class="tts-cost" data-p="test-cost"></p>
+        <div class="response-container tts-player">
+            <p class="tts-hint" role="status" data-p="test-status">Press ▶ on a voice to test it.</p>
+            <audio controls preload="none" aria-label="Provider test audio" data-p="test-audio" hidden></audio>
+            <ol class="tts-prov-results" aria-label="Recent tests" data-p="test-results"></ol>
+        </div>
+    </div>
+</div>
+
+<div id="tts-fallbacks" class="tab-content{{ studio_tab|default('samples') == 'fallbacks' ? ' active' : '' }}" data-tab-type="fallbacks" data-studio-panel="fallbacks"{{ studio_tab|default('samples') == 'fallbacks' ? '' : ' hidden' }}>
+    <div class="content-section full-width-section" role="region" aria-labelledby="tts-fallback-title">
+        <h2 class="tts-section-title" id="tts-fallback-title" tabindex="-1">Fallback Voices</h2>
+        <p>The voice an NPC uses when it has none of its own. These apply to every TTS connector.</p>
+        <p class="tts-prov-note"><strong>Order:</strong> the NPC's own voice, then race and gender, then the connector default. Leave a field blank to skip that race.</p>
+        <p class="tts-hint" role="status" data-f="load-status">Loading fallback voices…</p>
+        <div class="tts-error" role="alert" tabindex="-1" data-f="load-error" hidden>
+            <p data-f="load-error-text"></p>
+            <button type="button" class="action-button" data-f="retry">Retry Loading</button>
+        </div>
+        <p class="tts-cost" data-f="runtime" hidden></p>
+        <form class="tts-fallback-form" novalidate data-f="form" hidden>
+            <div class="fallback-voice-grid" data-f="grid"></div>
+            <datalist id="tts-fallback-voiceids" data-f="voiceids"></datalist>
+            <div class="button-group">
+                <button type="submit" class="action-button upload-csv save-button" data-f="save" disabled>Save Fallback Voices</button>
+                <button type="button" class="action-button" data-f="discard" disabled>Discard Changes</button>
+                <button type="button" class="action-button" data-f="builtin">Fill Built-in Voices</button>
+                <span class="tts-prov-unsaved" data-f="unsaved" hidden></span>
+            </div>
+            <p class="tts-hint" role="status" tabindex="-1" data-f="save-status"></p>
+            <p class="tts-error" role="alert" tabindex="-1" data-f="save-error" hidden></p>
+        </form>
+    </div>
+</div>

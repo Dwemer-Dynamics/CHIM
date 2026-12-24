@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Configuration · CHIM{% endblock %}</title>
+    <link rel="icon" href="{{ ui_base_path|e }}/assets/favicon.ico">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tokens.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/app.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/voice-preview.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/hub-navigation.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/npc-cards.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/chim-shell.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/top-nav.css">
+    {% block styles %}{% endblock %}
+    {# After the page styles, so every page shares one button family (buttons.css). #}
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/buttons.css">
+    {# Last, so the shared page gutters and header bar win over page styles. #}
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/page-shell.css">
+    <link rel="stylesheet" href="{{ ui_base_path|e }}/assets/distro-assistant.css">
+</head>
+<body class="hub-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="chim-navbar-wrapper">
+    {# The server names the section it rendered, so bare /ui/ marks Home and fallbacks mark Configuration. #}
+    {% set current_section = current_section|default('configuration') %}
+{% include 'components/top-nav.twig' %}
+</header>
+<div class="hub-container">
+{% block navigation %}
+{# The row of the current menu's pages (components/chim-nav.twig), as in herika-shell.twig, so the strip does not change between the two shells. #}
+{% include 'components/chim-nav.twig' %}
+{% endblock %}
+{% block content %}{% endblock %}
+</div>
+<script src="{{ ui_base_path|e }}/assets/chim-shell.js"></script>
+<script src="{{ ui_base_path|e }}/assets/top-nav.js"></script>
+{# Shared page library (ui/assets/lib, window.ChimUi); page scripts below may use it. #}
+<script src="{{ ui_base_path|e }}/assets/lib-dom.js"></script>
+<script src="{{ ui_base_path|e }}/assets/lib-url.js"></script>
+<script src="{{ ui_base_path|e }}/assets/lib-api.js"></script>
+<script src="{{ ui_base_path|e }}/assets/lib-guard.js"></script>
+<script src="{{ ui_base_path|e }}/assets/lib-toast.js"></script>
+<script src="{{ ui_base_path|e }}/assets/lib-page.js"></script>
+{# The distro assistant bubble and panel, outside the page frame (components/distro-assistant.twig). #}
+{% include 'components/distro-assistant.twig' %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

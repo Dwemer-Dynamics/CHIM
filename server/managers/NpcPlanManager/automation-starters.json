@@ -1,0 +1,145 @@
+{
+  "_comment": "Templates for New automation on the Automations page (NpcScriptStarters). fields are what the player fills in (an NPC or place field has no default); a script param of the same name, and {\"field\": name} in the trigger filter, take the value. trigger.args are fixed arguments, such as a role actor {\"role\": \"innkeeper\"}.",
+  "starters": [
+    {
+      "id": "after-fight-check",
+      "title": "Check on me after a fight",
+      "description": "When a fight ends, your follower comes over and asks how you are, in their own words.",
+      "fields": [{"name": "who", "type": "actor", "label": "Follower"}],
+      "script": {
+        "name": "Check on me after a fight",
+        "description": "An NPC walks up to the player after a fight and checks on them.",
+        "params": [{"name": "who", "type": "actor", "description": "Who checks on the player"}],
+        "program": [
+          {"type": "approach", "actor": {"param": "who"}, "target": "player", "on_fail": "skip", "retries": 0},
+          {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "The fight just ended. Ask the player whether they are hurt, and say one thing about the battle."}
+        ]
+      },
+      "trigger": {"event": "combat_end", "filter": {}, "once": false, "cooldown_minutes": 30}
+    },
+    {
+      "id": "battle-cry",
+      "title": "Battle cry",
+      "description": "When you get into a fight, your follower shouts a short warning.",
+      "fields": [{"name": "who", "type": "actor", "label": "Follower"}],
+      "script": {
+        "name": "Battle cry",
+        "description": "An NPC shouts a warning as a fight starts.",
+        "params": [{"name": "who", "type": "actor", "description": "Who shouts"}],
+        "program": [
+          {"type": "say", "actor": {"param": "who"}, "mode": "line", "text": "Watch yourself, we have company!"}
+        ]
+      },
+      "trigger": {"event": "combat_start", "filter": {}, "once": false, "cooldown_minutes": 10}
+    },
+    {
+      "id": "inn-welcome",
+      "title": "Innkeeper's welcome",
+      "description": "When you walk into any inn, its innkeeper comes over and welcomes you. Once every half day at most.",
+      "fields": [],
+      "script": {
+        "name": "Innkeeper's welcome",
+        "description": "An innkeeper walks up to the player and welcomes them in.",
+        "params": [{"name": "who", "type": "actor", "default": {"role": "innkeeper"}, "description": "The innkeeper"}],
+        "program": [
+          {"type": "approach", "actor": {"param": "who"}, "target": "player", "on_fail": "skip", "retries": 0},
+          {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "Welcome the player into the inn and offer them a drink, a meal or a room."}
+        ]
+      },
+      "trigger": {"event": "enter", "filter": {"place_type": "Inn"}, "args": {"who": {"role": "innkeeper"}}, "once": false, "cooldown_minutes": 720}
+    },
+    {
+      "id": "morning-market",
+      "title": "Morning market call",
+      "description": "Every morning at 8, a trader walks to the market and calls out their wares.",
+      "fields": [
+        {"name": "who", "type": "actor", "label": "Trader"},
+        {"name": "place", "type": "place", "label": "Market"}
+      ],
+      "script": {
+        "name": "Morning market call",
+        "description": "A trader walks to the market and calls out their wares.",
+        "params": [
+          {"name": "who", "type": "actor", "description": "The trader"},
+          {"name": "place", "type": "place", "description": "Where they sell"}
+        ],
+        "program": [
+          {"type": "travel", "actor": {"param": "who"}, "place": {"param": "place"}, "on_fail": "skip"},
+          {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "Call out your wares to the morning market crowd, loud and cheerful."}
+        ]
+      },
+      "trigger": {"event": "time", "filter": {"hour": 8, "minute": 0}, "once": false, "cooldown_minutes": 0}
+    },
+    {
+      "id": "evening-at-the-inn",
+      "title": "Evening at the inn",
+      "description": "Every evening at 8, an NPC heads to the inn and spends two hours there.",
+      "fields": [
+        {"name": "who", "type": "actor", "label": "Who goes"},
+        {"name": "place", "type": "place", "label": "Inn"}
+      ],
+      "script": {
+        "name": "Evening at the inn",
+        "description": "An NPC spends two hours of the evening at the inn.",
+        "params": [
+          {"name": "who", "type": "actor", "description": "Who goes"},
+          {"name": "place", "type": "place", "description": "The inn"}
+        ],
+        "program": [
+          {"type": "stay", "actor": {"param": "who"}, "place": {"param": "place"}, "minutes": 120, "on_fail": "skip"}
+        ]
+      },
+      "trigger": {"event": "time", "filter": {"hour": 20, "minute": 0}, "once": false, "cooldown_minutes": 0}
+    },
+    {
+      "id": "spotted-greeting",
+      "title": "Greeting when they spot you",
+      "description": "When an NPC sees you, they come over and greet you. Once a game day at most.",
+      "fields": [{"name": "who", "type": "actor", "label": "NPC"}],
+      "script": {
+        "name": "Greeting when they spot you",
+        "description": "An NPC walks up to the player and greets them.",
+        "params": [{"name": "who", "type": "actor", "description": "Who greets the player"}],
+        "program": [
+          {"type": "approach", "actor": {"param": "who"}, "target": "player", "on_fail": "skip", "retries": 0},
+          {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "You just spotted the player. Greet them warmly, as someone who knows them."}
+        ]
+      },
+      "trigger": {"event": "sees", "filter": {"npc": {"field": "who"}}, "once": false, "cooldown_minutes": 1440}
+    },
+    {
+      "id": "call-for-help",
+      "title": "Come when I call",
+      "description": "When you say the words you choose, an NPC walks over to you and answers.",
+      "fields": [
+        {"name": "words", "type": "text", "label": "Words to say", "default": "I need a hand"},
+        {"name": "who", "type": "actor", "label": "Who comes"}
+      ],
+      "script": {
+        "name": "Come when I call",
+        "description": "An NPC walks up to the player and answers their call.",
+        "params": [{"name": "who", "type": "actor", "description": "Who comes"}],
+        "program": [
+          {"type": "approach", "actor": {"param": "who"}, "target": "player", "on_fail": "skip", "retries": 0},
+          {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "The player just called for help. Tell them you are here and ask what they need."}
+        ]
+      },
+      "trigger": {"event": "dialogue", "filter": {"text": {"field": "words"}}, "once": false, "cooldown_minutes": 5}
+    },
+    {
+      "id": "nightfall",
+      "title": "Nightfall",
+      "description": "Every night at 9, the narrator says a few words as darkness falls.",
+      "fields": [],
+      "script": {
+        "name": "Nightfall",
+        "description": "The narrator marks the fall of night.",
+        "params": [],
+        "program": [
+          {"type": "narrate", "mode": "improvise", "text": "Night falls over Skyrim around the player."}
+        ]
+      },
+      "trigger": {"event": "time", "filter": {"hour": 21, "minute": 0}, "once": false, "cooldown_minutes": 0}
+    }
+  ]
+}

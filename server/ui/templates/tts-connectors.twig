@@ -1,0 +1,41 @@
+{#
+  TTS connectors: HerikaServer ui/tts_connectors.php -> ui/core/tts_connectors.php, rendered in the pilot shell.
+  Compact .chim-page-head row, .layout split, sidebar New/Import grid, .list-wrap of .conn-card records and the
+  .right-col editor (Save/Test/Export/Clone/Delete row, Name/Service/URL/API Badge grid, NPC Fallbacks and
+  "<PROVIDER> Settings" groups) follow the donor markup. tts-connectors.js fills the list and the editor from
+  /api/v1/edit/tts-connector. Saved keys are never sent to the page. Shared styles come from connectors.css.
+  chim: one preset per service (connector-presets.js) replaces New/Import; additional saved connectors stay reachable
+  by their record links and the existing editor. Connectors and Studio are sibling sub-tabs (tts-sections.twig).
+  Built from layouts/page.twig.
+#}
+{% extends 'layouts/page.twig' %}
+{% set page = {class: 'connectors-page connectors-' ~ connector_tab ~ ' tts-connectors-page', title: connector_title,
+    note: connector_description, head_class: 'cw-page-head', shell: true} %}
+{% block title %}{{ connector_title }} · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/connectors.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/tts-connectors.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/connector-workbench.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings-sections.css">{% endblock %}
+{% block page_attrs %} data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}"
+     data-ui-base="{{ ui_base_path|e }}" data-entity="{{ connector_entity|e }}" data-tab="{{ connector_tab|e }}"{% endblock %}
+{% block page_head %}
+{% import 'components/ui.twig' as ui %}
+{# The Connectors / Studio sub-tabs sit in the compact page head row, after the title (connector-workbench.css). #}
+{% set sections %}{% include 'tts-sections.twig' with {tts_section: 'connectors', tts_exact: true} %}{% endset %}
+        {{ ui.page_head(page.title, page.note, {class: page.head_class, actions_html: sections}) }}
+{% endblock %}
+{% block page_body %}
+{% import 'components/ui.twig' as ui %}
+
+        <div class="layout connector-layout">
+            <div class="left-col connector-list-panel">
+                <p class="connector-transfer-status" data-transfer-status role="status"></p>
+                {{ ui.search({label: 'Search TTS connectors', id: 'connector-search', hidden: {tab: connector_tab}, placeholder: 'Search connectors'}) }}
+                <div class="list-wrap connector-list" id="connector-list" aria-busy="true" aria-label="TTS connectors">
+                    {{ ui.loading('Loading connectors…', {class: 'connector-list-status'}) }}
+                </div>
+                <div class="connector-list-foot" data-list-foot></div>
+            </div>
+            <div class="right-col connector-editor-panel" id="connector-content">
+                {{ ui.loading('Loading connector…') }}
+            </div>
+        </div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/connector-csv.js"></script><script src="{{ ui_base_path|e }}/assets/connector-presets.js"></script><script src="{{ ui_base_path|e }}/assets/tts-connectors.js"></script><script src="{{ ui_base_path|e }}/assets/connector-workbench.js"></script>{% endblock %}

@@ -1,0 +1,6 @@
+It is {{date}}, {{time}} ({{period}}). {{npc}} is {{place}}.{{routine}}
+
+1. thought: what {{npc}} is thinking right now, in three to six sentences, ending with what {{npc}} means to do next.
+{{diary_line}}
+
+Answer exactly in this shape: {{shape}}

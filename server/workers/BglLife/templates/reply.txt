@@ -1,0 +1,1 @@
+3. letter ({{need}}): {{npc}} has read the letters {{player}} sent, shown above, and writes back now: a letter to {{player}} signed by {{npc}}, with a title, that answers what {{player}} wrote, in {{npc}}'s own voice.

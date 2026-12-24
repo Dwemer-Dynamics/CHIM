@@ -1,0 +1,146 @@
+/* Voice Management provider tabs and Fallback Voices (tts-studio-providers.twig).
+   Part 1 is HerikaServer origin/aiagent ui/xtts_clone.php inline <style> for the controls tts-studio.css leaves
+   out: provider tab badges, the on-server mark and sync/unsync/resync/delete buttons of a voice tile, and the
+   fallback race cards (MIT, see herika/LICENSE-HerikaServer). Part 2 is chim layout. */
+
+/* ===== Part 1: donor ui/xtts_clone.php ===== */
+.voice-management .tab-status.connected { background: rgba(76, 175, 80, 0.16); color: #7ee08a; border-color: rgba(76, 175, 80, 0.35); }
+.voice-management .tab-status.disconnected { background: rgba(244, 67, 54, 0.16); color: #ff9b92; border-color: rgba(244, 67, 54, 0.35); }
+.voice-management .tab-status.unconfigured { background: rgba(158, 158, 158, 0.16); color: #d1d5db; border-color: rgba(158, 158, 158, 0.3); }
+
+.voice-management .voice-status-item .sync-btn,
+.voice-management .voice-status-item .unsync-btn,
+.voice-management .voice-status-item .resync-btn,
+.voice-management .voice-status-item .delete-provider-btn {
+    opacity: 0.55; background: none !important; border: none !important; box-shadow: none !important; color: #fff !important;
+    cursor: pointer; padding: 4px 6px; min-height: 0; font-size: 14px; line-height: 1; transition: all 0.2s ease;
+}
+.voice-management .voice-status-item:hover .sync-btn,
+.voice-management .voice-status-item:hover .unsync-btn,
+.voice-management .voice-status-item:hover .resync-btn,
+.voice-management .voice-status-item:hover .delete-provider-btn { opacity: 0.85; }
+.voice-management .voice-status-item .sync-btn:hover:not(:disabled),
+.voice-management .voice-status-item .resync-btn:hover:not(:disabled) { opacity: 1; transform: scale(1.1); color: rgb(242, 124, 17) !important; }
+.voice-management .voice-status-item .unsync-btn:hover:not(:disabled),
+.voice-management .voice-status-item .delete-provider-btn:hover:not(:disabled) { opacity: 1; transform: scale(1.1); color: #f44336 !important; }
+.voice-management .voice-status-item button:disabled { opacity: 0.2; cursor: not-allowed; }
+.voice-management .voice-status-item .status-icon { margin: 0 8px; font-size: 18px; }
+.voice-management .voice-status-item .status-icon.cloned { color: #4caf50; }
+.voice-management .voice-status-item .status-icon.not-cloned { color: #f44336; }
+.voice-management .voice-status-item .status-icon.unknown { color: #9aa4b1; }
+
+.voice-management .fallback-voice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 18px 0; }
+.voice-management .fallback-race-card { background: #242424; border: 1px solid #414141; border-radius: 7px; padding: 14px; }
+.voice-management .fallback-race-card h2 { color: #f2f2f2; font-size: 16px; margin: 0 0 4px; }
+.voice-management .fallback-race-key { color: #8b98a8; font-size: 11px; margin-bottom: 12px; }
+.voice-management .fallback-gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.voice-management .fallback-gender-grid label { color: #cfd8e3; display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+.voice-management .fallback-gender-grid input { background: #191919; border: 1px solid #4a4a4a; border-radius: 5px; box-sizing: border-box; color: #f8f9fa; padding: 9px 10px; width: 100%; }
+.voice-management .fallback-gender-grid input:focus { border-color: rgb(242, 124, 17); outline: none; }
+@media (max-width: 560px) {
+    .voice-management .fallback-voice-grid, .voice-management .fallback-gender-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== Part 2: chim ===== */
+.voice-management .tts-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.voice-management .tab-nav a.tab-btn:focus-visible { outline: 2px solid var(--chim-accent-bright, rgb(242, 124, 17)); outline-offset: -3px; }
+.voice-management .tab-nav { display: grid; gap: 8px; margin-bottom: 18px; }
+.voice-management .studio-tab-group {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+}
+.voice-management .studio-group-label {
+    color: #efbb78;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.voice-management .studio-tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.voice-management .tab-nav a.tab-btn {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 0;
+    padding: 8px 4px !important;
+    margin: 0 !important;
+    border-radius: 6px;
+    border-bottom: 2px solid #3a3a3a;
+}
+.voice-management .tab-nav a.tab-btn.active { border-bottom-color: rgba(242, 124, 17, 0.5); }
+.voice-management .tab-nav .tab-status { padding: 2px 5px; letter-spacing: normal; }
+@media (max-width: 1099px) {
+    .voice-management .studio-tab-group { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 979px) {
+    .voice-management .tab-nav a.tab-btn { flex-basis: calc((100% - 18px) / 4); }
+}
+@media (max-width: 560px) {
+    .voice-management .tab-nav a.tab-btn { flex-basis: calc(50% - 3px); }
+}
+
+/* Provider setup row: connector, OmniVoice library, status. */
+.voice-management .tts-prov-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; align-items: start; margin-top: 10px; }
+.voice-management .tts-prov-field { min-width: 0; }
+.voice-management .tts-prov-field > label, .voice-management .tts-prov-label { display: block; margin-bottom: 6px; font-weight: 600; color: #cfd8e3; }
+.voice-management .tts-prov-field select { width: 100%; max-width: 100%; }
+.voice-management .tts-prov-inline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.voice-management .tts-prov-inline select { flex: 1 1 12rem; width: auto; min-width: min(11rem, 100%); }
+.voice-management .tts-prov-status .tab-status { font-size: 11px; padding: 4px 10px; }
+.voice-management .tts-prov-ops { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.85rem; color: #cfd8e3; }
+.voice-management .tts-prov-op.is-off { color: #8b98a8; }
+.voice-management .tts-prov-op.is-on > span:first-child { color: #7ee08a; }
+.voice-management .tts-prov-op.is-unknown > span:first-child, .voice-management .tts-prov-op.is-pending > span:first-child { color: #f0ad4e; }
+.voice-management .tts-prov-op-note { flex-basis: 100%; color: #f0ad4e; }
+.voice-management .tts-prov-op-key { flex-basis: 100%; color: #8b98a8; font-size: 12px; }
+.voice-management .tts-prov-note { color: #aeb8c4; }
+
+/* Voice grid: name, mark, where, buttons. */
+.voice-management .tts-prov-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: #aaa; }
+.voice-management .tts-prov-legend .status-icon { font-size: 14px; }
+.voice-management .tts-prov-legend .status-icon.cloned { color: #4caf50; }
+.voice-management .tts-prov-legend .status-icon.not-cloned { color: #f44336; }
+.voice-management .tts-prov-legend .status-icon.unknown { color: #9aa4b1; }
+.voice-management .tts-prov-grid { cursor: default; }
+.voice-management .tts-prov-tile { cursor: default; gap: 4px; }
+.voice-management .tts-prov-tile .voice-name { min-width: 0; overflow-wrap: anywhere; }
+.voice-management .tts-prov-tile[aria-busy="true"] { border-color: rgba(242, 124, 17, 0.65) !important; }
+.voice-management .tts-prov-where { flex: 0 0 auto; margin-right: 4px; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.voice-management .tts-prov-where.is-server { color: #93c5fd; border-color: rgba(74, 138, 182, 0.4); }
+.voice-management .tts-prov-where.is-both { color: #7ee08a; border-color: rgba(76, 175, 80, 0.35); }
+.voice-management .tts-prov-legend .tts-prov-where { display: inline-block; font-size: 11px; }
+.voice-management .tts-prov-tile .button-container { flex: 0 0 auto; }
+.voice-management .tts-prov-tile .play-btn { font-size: 12px !important; padding: 4px 6px !important; min-height: 0; background: none !important; border: none !important; box-shadow: none !important; }
+.voice-management .tts-prov-empty { margin: 16px 0 0; text-align: center; color: #bbb; }
+.voice-management .tts-prov-empty[hidden] { display: none; }
+.voice-management #tts-provider .tts-confirm { margin-top: 14px; }
+
+/* Batch and tests. */
+.voice-management .tts-prov-batch-count { color: #4a8ab6; }
+.voice-management .tts-prov-progress progress { display: block; width: 100%; height: 18px; margin: 8px 0 4px; accent-color: rgb(242, 124, 17); }
+.voice-management .tts-prov-progress-line { margin: 0; }
+.voice-management .tts-prov-progress-line .tts-hint { display: inline; margin-left: 12px; }
+.voice-management .tts-prov-results { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; overflow-wrap: anywhere; }
+.voice-management .tts-prov-results li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0; color: #ccc; }
+.voice-management .tts-prov-results li[data-result="refused"] { color: #ffc0b4; }
+.voice-management .tts-prov-results .tts-prov-replay { min-height: 0; padding: 2px 10px; font-size: 0.8rem; }
+.voice-management #tts-provider audio { display: block; width: 100%; max-width: 700px; margin-top: 8px; }
+.voice-management #tts-provider q { font-style: italic; color: #cfd8e3; }
+
+/* Fallback Voices. */
+.voice-management .tts-fallback-hint { margin-top: 4px; font-size: 0.75rem; }
+.voice-management .fallback-gender-grid input.is-changed { border-color: #9c7b3f; }
+.voice-management .tts-prov-unsaved { align-self: center; color: #ffe2a5; font-size: 0.9rem; }
+.voice-management .tts-prov-unsaved[hidden] { display: none; }
+
+@media (max-width: 768px) {
+    .voice-management .voice-status-grid { grid-template-columns: 1fr; }
+    /* Touch: tile buttons at least 36px square. */
+    .voice-management .tts-prov-tile .button-container button { min-width: 36px; min-height: 36px !important; opacity: 0.85; }
+}
+@media (max-width: 480px) {
+    .voice-management .tts-prov-tile { flex-wrap: wrap; }
+    .voice-management .tts-prov-tile .voice-name { flex-basis: 100%; }
+}

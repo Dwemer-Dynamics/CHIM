@@ -1,0 +1,39 @@
+{#
+  Page skeleton for a page in the HerikaServer shell (herika-shell.twig). A page extends this layout, sets `page`
+  before any block, and fills page_body (and page_attrs) instead of writing its own root and header.
+
+    {% extends 'layouts/page.twig' %}
+    {% set page = {class: 'keys-page', title: 'API Keys', note: 'Manage API keys…'} %}
+    {% block page_attrs %} data-api-base="{{ api_base_path|e }}" data-ui-base="{{ ui_base_path|e }}"{% endblock %}
+    {% block page_body %}…{% endblock %}
+
+  page:
+    class       classes after herika-embed-main on the root, usually the page's own scope class (keys-page).
+    title       the h1 of the canonical header (components/ui.twig page_head).
+    note        the header's subtitle line; omit for none.
+    head_class  extra header classes (cw-page-head on the connector pages).
+    shell       true to wrap the header and body in .page-shell, as the connector pages do.
+
+  Blocks:
+    page_attrs  the root's data-* attributes, written out by the page in its own order, each starting with a space.
+                The page script reads them; data-api-base always means /api/v1/edit.
+    page_head   the canonical header; override it only to add actions_html (buttons, a section row).
+    page_tabs   a section_tabs row under the header, when the page has one.
+    page_body   everything else.
+  The title, styles and scripts blocks are herika-shell.twig's.
+#}
+{% extends 'herika-shell.twig' %}
+{% block content %}
+{% set page = {class: '', title: '', note: null, head_class: '', shell: false}|merge(page|default({})) %}
+<div class="herika-embed-main{{ page.class ? ' ' ~ page.class : '' }}"{% block page_attrs %}{% endblock %}>
+{% if page.shell %}
+    <div class="page-shell">
+{% endif %}
+        {% block page_head %}{% import 'components/ui.twig' as ui %}{{ ui.page_head(page.title, page.note, {class: page.head_class}) }}{% endblock %}
+{% block page_tabs %}{% endblock %}
+{% block page_body %}{% endblock %}
+{% if page.shell %}
+    </div>
+{% endif %}
+</div>
+{% endblock %}

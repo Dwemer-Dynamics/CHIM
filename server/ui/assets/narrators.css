@@ -1,0 +1,168 @@
+/* Settings > Narration (narration.twig, narrators-roster.js). Builds on npc-cards.css (cards, toolbar, editor window,
+   section cards, tabs) and narration.css (page head, read-only lists). The directory reads like CHIM NPCs, and a
+   narrator opens in the same kind of editor window as an NPC. The donor theme styles every button and link with
+   !important colours, so the few overrides that must win here say so. */
+.narrators-page { min-width: 0; }
+.narrators-page .narrators-loading { margin: 12px 4px; color: #aaa; }
+.narrators-page h1:focus, .narrators-page h1:focus-visible { outline: none; }
+
+/* Page head: title, one note, then the playthrough, Import and New narrator. */
+.narrators-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; }
+.narrators-head-tools label, .narrators-label { margin: 0; color: #f27c11; font-size: .82rem; font-weight: 600; }
+.narrators-head-tools select { width: auto; min-width: 12em; max-width: 100%; margin: 0; }
+.narrators-playthrough-name { color: #e8e8e8; font-size: .9rem; overflow-wrap: anywhere; }
+.narrators-directory-notice { margin: 0 0 10px; }
+.narrators-directory-notice.is-error { color: #ffd8cf; }
+
+/* Toolbar: the profile choice sits in a Show pill. */
+.narrators-toolbar { margin: 0 0 12px; }
+.narrators-toolbar label.npc-pill.narrators-profile-pill { padding: 0 4px; }
+.narrators-profile-pill select { width: auto; min-height: 28px; margin: 0; padding: 2px 6px; border: 0; background: transparent; color: inherit; font-size: 13px; font-weight: 600; }
+.narrators-toolbar > form.npc-library-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.narrators-toolbar .npc-library-actions > button { flex: 0 0 auto; margin: 0; }
+.narrators-toolbar .npc-search button { margin: 0; }
+
+/* Selected narrators: one bar in place of the count line. */
+.narrators-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid rgba(242, 124, 17, .6); border-radius: 8px; background: #2b2219; }
+.narrators-bulk > strong { margin-right: 4px; color: #ff9738; }
+.narrators-bulk button { margin: 0; }
+.narrators-bulk .narrators-bulk-clear { margin-left: auto; }
+
+/* Sections and cards */
+.narrators-section { margin: 0 0 18px; }
+.narrators-section-title { margin: 0; color: #e8e8e8; font-family: MagicCards, serif; font-size: 1.15rem; font-weight: normal; letter-spacing: .5px; word-spacing: .2em; }
+.narrators-none { margin: 4px 2px 18px; }
+.narrators-page .narrators-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.narrators-page .narrators-card { position: relative; display: flex; flex-direction: column; min-height: 220px; }
+.narrators-page .narrators-card.is-active { border-color: #f27c11; box-shadow: 0 0 0 1px rgba(242, 124, 17, .35); }
+.narrators-page .narrators-card.is-picked { border-color: #d9a54a; background: #2b2620; }
+.narrators-page .narrators-card.is-retired { opacity: .6; }
+.narrators-page .narrators-card.is-openable { cursor: pointer; }
+.narrators-page .narrators-card.is-openable:hover { border-color: #ff9738; }
+.narrators-page .narrators-card .npc-title { padding-right: 40px; }
+/* Names and voice IDs stay in the body face: the heading font has no underscore glyph. */
+body .narrators-page a.narrators-name, body .narrators-page a.narrators-name:hover { max-width: 100%; color: #e9efff !important; font-family: inherit; text-decoration: none !important; overflow-wrap: anywhere; }
+body .narrators-page a.narrators-name:hover { color: #ff9738 !important; }
+.narrators-page a.narrators-name:focus-visible { outline: 2px solid #ff9738; outline-offset: 2px; }
+.narrators-page .narrators-card .npc-divider { margin: 0 0 8px; }
+.narrators-card-body { display: flex; flex: 1 1 auto; gap: 12px; min-width: 0; }
+.narrators-page .narrators-card .npc-fields { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; }
+.narrators-page .narrators-card .npc-line { margin: 0; overflow-wrap: anywhere; }
+.narrators-excerpt { display: -webkit-box; overflow: hidden; color: #b9b9b9 !important; font-style: italic; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+/* The narrator's portrait: the NPC card shape and ring, with the name's first letter in the title font. */
+.narrators-portrait { display: grid; flex: none; place-items: center; width: min(168px, 45%); aspect-ratio: 21 / 22; align-self: center; border-radius: 14.2857% / 13.6364%; background: radial-gradient(circle at 50% 38%, #3b2e4f 0, #15131c 72%); box-shadow: 0 0 0 2px #1a1a1a, 0 0 0 3.5px rgba(242, 124, 17, .55), 0 6px 16px rgba(0, 0, 0, .45); color: #e8d3a8; font-family: MagicCards, serif; font-size: 2.6rem; line-height: 1; text-shadow: 0 0 12px rgba(255, 170, 60, .45); user-select: none; }
+.narrators-portrait.is-small { width: 68px; height: 72px; border-radius: 10px; font-size: 1.4rem; }
+.narrators-pick { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; margin: 0; border: 1px solid #4a4a4a; border-radius: 6px; background: #2a2a2a; cursor: pointer; }
+.narrators-pick input { width: 16px; height: 16px; margin: 0; accent-color: #f27c11; cursor: pointer; }
+.narrators-pick:has(input:focus-visible) { outline: 2px solid #ff9738; outline-offset: 2px; }
+.narrators-card-foot { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #3a3a3a; font-size: 13px; }
+.narrators-card-foot > :is(button, a.button) { flex: none; margin: 0; padding: 4px 9px; font-size: 13px; white-space: nowrap; }
+.narrators-card-state { margin-right: auto; color: #ff9738; font-weight: 700; }
+.narrators-card-state.is-muted { color: #9a9a9a; font-weight: 600; }
+.narrators-include { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin: 0 auto 0 0; white-space: nowrap; color: #cfcfcf; font-weight: 400; cursor: pointer; }
+.narrators-include input { margin: 0; accent-color: #f27c11; }
+/* Built-in: a quiet label on the shipped preview. */
+.narration-tag.is-builtin { border-color: #b9925580; background: #b992551a; color: #dcc08e; }
+.narrators-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+
+/* One empty state with one action. */
+.narrators-page .narrators-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 18px; text-align: center; }
+.narrators-page .narrators-empty > .connector-title { margin: 0; padding: 0; border: 0; font-family: MagicCards, serif; font-size: 1.25rem; word-spacing: 6px; }
+.narrators-page .narrators-empty p { max-width: 36em; margin: 0; color: #c8c8c8; }
+.narrators-page .narrators-empty.is-error { border-color: #c6535380; }
+.narrators-empty-icon { font-size: 2rem; line-height: 1; }
+
+/* Breadcrumb (shipped preview and not-found pages) */
+.narrators-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0 0 8px; padding: 0; list-style: none; font-size: .85rem; }
+.narrators-crumbs li { min-width: 0; color: #c8c8c8; overflow-wrap: anywhere; }
+.narrators-crumbs li + li::before { content: "›"; margin: 0 8px; color: #777; }
+.narrators-crumbs [aria-current="page"] { color: #e8e8e8; font-weight: 600; }
+
+/* Shipped preview head */
+.narrators-page .narrators-editor-head:not(.npc-editor-heading) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px; padding: 10px 14px; border: 1px solid #404040; border-radius: 6px; background: #262626; }
+.narrators-editor-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.narrators-editor-title h1 { margin: 0; color: #f27c11; font-size: 1.45rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+
+/* Editor window: the NPC editor's window, header and cards (npc-cards.css), with the narrator's own padding. */
+.narrators-dialog-body { padding: 0 18px 16px; }
+.narrators-dialog .page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.narrators-dialog .npc-editor-heading h1 { color: #f5f1e8; font-weight: normal; word-spacing: .16em; }
+.narrators-dialog .npc-sec-head h3 { color: #ddb574 !important; font-family: inherit; letter-spacing: 0; word-spacing: normal; }
+.narrators-dialog .npc-editor-name { font-family: MagicCards, serif; word-spacing: 6px; }
+.narrators-dialog .narrators-editor-head { margin: 0 -18px 10px; }
+.narrators-editor-meta { min-height: 1.2em; margin: 2px 0 0; color: #ff9738; font-size: 12.5px; }
+.narrators-editor-meta:empty { display: none; }
+.narrators-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+.narrators-editor-actions > button { min-width: 6rem; margin: 0; }
+.narrators-editor .npc-editor-tabs { display: flex; gap: 2px; margin: 0 0 4px; border-bottom: 1px solid #3a3a3a; }
+/* The narration page's theme drops button shadows, which hid the selected tab's underline; keep it as in the NPC editor. */
+.narrators-editor .npc-editor-tabs [aria-selected="true"] { box-shadow: inset 0 -2px 0 #f27c11 !important; color: #fff !important; }
+.narrators-editor [role="tabpanel"][hidden] { display: none; }
+.narrators-dialog .npc-sec .npc-field-cell + .npc-field-cell { margin-top: 4px; }
+.narrators-dialog .npc-sec label.npc-row :is(input:not([type="checkbox"]), select, textarea) { width: 100%; max-width: none; }
+.narrators-dialog .npc-sec .hint { margin: 2px 0 6px; }
+/* Behaviour: numbers stay short, and a switch's numbers sit indented under it. */
+.narrators-dialog .npc-sec label.npc-row input.narrators-number { width: 7em; justify-self: end; }
+.narrators-dialog .npc-sec label.npc-row select#narrators-g-limit { width: 7em; justify-self: end; }
+.narrators-dialog .narrators-behaviour-row.is-switch:not(:first-of-type) { margin-top: 10px; padding-top: 8px; border-top: 1px solid #333; }
+.narrators-dialog .narrators-behaviour-row.is-sub { padding-left: 18px; }
+.narrators-group-status:empty { display: none; }
+.narrators-target-status { margin: 0 0 6px; color: #d8d8d8; overflow-wrap: anywhere; }
+.narrators-target-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.narrators-target-actions button { margin: 6px 0 0; }
+.narrators-target-actions .narrators-target-note { margin: 6px 0 0; }
+.narrators-dialog [hidden] { display: none !important; }
+
+.narrators-notice, .narrators-errors { margin: 0 0 10px; padding: 8px 12px; border: 1px solid #404040; border-left-width: 4px; border-radius: 6px; background: #262626; color: #e8e8e8; }
+.narrators-notice:focus, .narrators-errors:focus { outline: none; }
+.narrators-notice > span { margin-right: 8px; }
+.narrators-notice button { margin: 4px 0 0; }
+.narrators-notice.is-ok { border-color: #42a36d; background: #1d2a22; color: #c9eed8; }
+.narrators-notice.is-error, .narrators-errors { border-color: #9d5f53; background: #3a2320; color: #ffd8cf; }
+.narrators-errors ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Fields: text counts line up under their control. */
+.narrators-field { min-width: 0; margin: 0 0 10px; }
+.narrators-field > label { display: block; margin: 0 0 6px; color: #ddd8cf; font-size: 13px; font-weight: 600; }
+.narrators-field :is(input:not([type="checkbox"]), select, textarea) { display: block; box-sizing: border-box; width: 100%; max-width: none; margin: 0; }
+.narrators-field-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2px; }
+.narrators-page .narration-count { flex: 0 0 auto; color: #8f8f8f; font-size: 11.5px; }
+.narrators-page .narration-count.is-over { color: #f0a3a3; font-weight: 700; }
+.narrators-page [aria-invalid="true"] { border-color: #e06a5a !important; }
+
+/* Voice preview: a card in General, outside what Save sends. */
+.narrators-voice-info { margin: 0 0 8px; }
+.narrators-voice-info dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
+.narrators-voice-info[aria-busy="true"] dd { color: #8f8f8f; }
+.narrators-voice-chip { font-size: 11px; }
+.narrators-voice-ready { margin: 0 0 8px; }
+.narrators-voice-ready.is-error { color: #f0b9ad; }
+.narrators-voice .narrators-field textarea { min-height: 3.2em; }
+.narrators-voice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.narrators-voice-actions button { min-width: 8rem; margin: 0; }
+.narrators-voice-actions button:focus-visible { outline: 2px solid #ff9738; outline-offset: 2px; }
+.narrators-voice-block { margin: 6px 0 0; }
+.narrators-voice-status { min-height: 1.4em; margin: 6px 0 0; color: #d8d8d8; overflow-wrap: anywhere; }
+.narrators-voice-status:empty { min-height: 0; margin: 0; }
+.narrators-voice-alert { margin: 6px 0 0; padding: 6px 10px; border: 1px solid #9d5f53; border-left-width: 4px; border-radius: 6px; background: #3a2320; color: #ffd8cf; }
+.narrators-voice-alert:focus { outline: none; }
+.narrators-voice audio { display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: 8px 0 0; }
+.narrators-page .narrators-voice-later { margin: 0; }
+.narrators-unset { color: #8f8f8f; font-style: italic; }
+
+@media (max-width: 720px) {
+    .narrators-head-tools { width: 100%; margin-left: 0; }
+    .narrators-head-tools select { flex: 1 1 10em; }
+    /* Import and New Narrator share one row as an even pair. */
+    .narrators-head-tools :is(button, .narrators-new) { flex: 1 1 0; }
+    .narrators-page .narrators-card { min-height: 0; }
+    .narrators-portrait { width: min(168px, 42%); font-size: 2rem; }
+    .narrators-bulk .narrators-bulk-clear { margin-left: 0; }
+    .narrators-dialog-body { padding: 0 10px 12px; }
+    .narrators-dialog .narrators-editor-head { margin: 0 -10px 10px; padding-inline: 10px; }
+    .narrators-editor-actions { width: 100%; flex-wrap: nowrap; gap: 6px; }
+    .narrators-editor-actions > :is(button, .chim-more) { flex: 1 1 0; min-width: 0; }
+    .narrators-editor-actions > .npc-save-state { display: none; }
+    .narrators-editor-actions > .chim-more > summary { justify-content: center; width: 100%; margin: 0; }
+    .narrators-voice-actions button { flex: 1 1 0; min-width: 0; }
+}

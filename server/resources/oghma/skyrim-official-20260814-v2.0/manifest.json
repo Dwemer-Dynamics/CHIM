@@ -1,0 +1,34 @@
+{
+    "format": "chim-oghma-catalog",
+    "format_version": 1,
+    "catalog_version": "skyrim-official-20260814-v2.0",
+    "game": "The Elder Scrolls V: Skyrim",
+    "articles_file": "articles.json",
+    "articles_bytes": 2020610,
+    "articles_sha256": "226b4b3fd23dca1e97b3dabc5b1e37e76689637dea755a97f8130f36e3765bee",
+    "row_count": 1562,
+    "row_fields": [
+        "topic",
+        "aliases",
+        "retrieval_phrases",
+        "topic_desc",
+        "knowledge_class",
+        "topic_desc_basic",
+        "knowledge_class_basic",
+        "tags",
+        "category"
+    ],
+    "row_checksum": "row_sha256 is the SHA-256 of the JSON object of row_fields in this order, encoded with unescaped slashes and unescaped Unicode.",
+    "donor": {
+        "repository": "Dwemer-Dynamics/HerikaServer",
+        "commit": "5fe38b770ac5f0c989d24ae2e2e24ac758e35351",
+        "path": "resources/oghma/skyrim-official/catalogs/skyrim-official-20260814-v2.0",
+        "articles_git_blob": "36e5769da25700f4c7076dcae9ae7a5637a027e7",
+        "manifest_file": "donor-manifest.json",
+        "manifest_git_blob": "07cc6ec82155bfa5fcdacff79fe3b0c291c23b82",
+        "manifest_bytes": 212869,
+        "manifest_sha256": "4f9ece4315e74afe22a44366c11b14744037eec2f2936d33d15137dbdda35b50"
+    },
+    "ontology": "Not included. The donor manifest names ontology_sha256 f10f73d09cb67216b454c0799295a5214912eef5dde25ec312f8212e6da457df, which does not match the donor ontology file (6b5455481afb6e6324a7954e06621ee9d0f98b7d0c9fcde5798ff53c6bb8c418). Topics are found only by topic, aliases and retrieval_phrases from articles.json.",
+    "provenance": "Repository-reviewed catalog data copied byte for byte from the donor commit. It is not a claim of independent historical or lore accuracy."
+}

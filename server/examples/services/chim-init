@@ -1,0 +1,153 @@
+#!/bin/bash
+### BEGIN INIT INFO
+# Provides:          chim
+# Required-Start:    $remote_fs $network postgresql
+# Required-Stop:     $remote_fs $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: CHIM notify-server and worker supervisor
+### END INIT INFO
+# chim-distro-init: bin/distro-deploy.sh installs this file as /etc/init.d/chim on a DwemerDistro.
+# It runs the two long-running CHIM components from /opt/chim as www-data:
+#   notify-server      WebSocket 127.0.0.1:8101 (Apache proxies /chim/ws), internal HTTP 127.0.0.1:8102
+#   worker-supervisor  the background workers
+# Apache and PostgreSQL are DwemerDistro's shared services; this script never starts or stops them.
+#
+# Each component runs under "/bin/bash /etc/init.d/chim _supervise <component>", which leads its own process
+# group, records "<pid> <start time>" in /run/chim/<component>.pid and starts the component again when it exits.
+# DwemerDistro's ensure_php_security reads that record to restart only the components still running replaced
+# PHP code. Every command takes an optional component; status returns 0 while it runs (or both run) and 3 when
+# it is stopped or waiting to start again. Output goes to /opt/chim/log/<component>.out and PHP's log to
+# /opt/chim/log/php-errors.log, which Server Logs reads.
+
+INIT=/etc/init.d/chim
+ROOT=/opt/chim
+RUN=/run/chim
+LOG="$ROOT/log"
+USER=www-data
+PHP="$(readlink -f /usr/bin/php)"
+COMPONENTS="notify-server worker-supervisor"
+
+# Prints field $2 (0 = state) of /proc/<pid>/stat, counted after the command name.
+stat_field() {
+    local line
+    local -a fields
+    read -r line 2>/dev/null < "/proc/$1/stat" || return 1
+    line="${line##*) }"
+    read -r -a fields <<< "$line"
+    printf '%s\n' "${fields[$2]}"
+}
+
+# Prints the supervisor's pid while its pid file names that live supervisor process.
+supervisor_pid() {
+    local pid start
+    read -r pid start 2>/dev/null < "$RUN/$1.pid" || return 1
+    [[ $pid =~ ^[0-9]+$ ]] && [ -n "$start" ] && [ "$(stat_field "$pid" 19)" = "$start" ] || return 1
+    [ "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" = "/bin/bash $INIT _supervise $1 " ] || return 1
+    printf '%s\n' "$pid"
+}
+
+running() {
+    local pid child
+    pid="$(supervisor_pid "$1")" || return 1
+    read -r child 2>/dev/null < "$RUN/$1.child" || return 1
+    [[ $child =~ ^[0-9]+$ ]] && [ "$(stat_field "$child" 1)" = "$pid" ]
+}
+
+supervise() {
+    local name="$1" child="" stopping="" delay=1 started
+    trap 'stopping=1; [ -z "$child" ] || kill -TERM "$child" 2>/dev/null' TERM INT
+    printf '%s %s\n' "$$" "$(stat_field "$$" 19)" > "$RUN/$name.pid"
+    while [ -z "$stopping" ]; do
+        started=$SECONDS
+        # The component opens its own output as www-data, so root never writes into the www-data log folder.
+        setpriv --reuid="$USER" --regid="$USER" --init-groups -- /bin/sh -c 'exec "$@" >> "$0" 2>&1' \
+            "$LOG/$name.out" "$PHP" -d error_log="$LOG/php-errors.log" "$ROOT/bin/$name.php" < /dev/null &
+        child=$!
+        printf '%s\n' "$child" > "$RUN/$name.child"
+        while kill -0 "$child" 2>/dev/null; do
+            wait "$child"
+        done
+        rm -f "$RUN/$name.child"
+        child=""
+        [ -z "$stopping" ] || break
+        # A component that keeps exiting soon after it starts waits longer each time, up to a minute.
+        if (( SECONDS - started < 30 )); then
+            delay=$(( delay * 2 > 60 ? 60 : delay * 2 ))
+        else
+            delay=1
+        fi
+        sleep "$delay" &
+        wait $!
+    done
+    rm -f "$RUN/$name.pid"
+}
+
+start_one() {
+    local attempt
+    supervisor_pid "$1" >/dev/null && return 0
+    setsid /bin/bash "$INIT" _supervise "$1" < /dev/null > /dev/null 2>&1 &
+    for attempt in $(seq 20); do
+        running "$1" && return 0
+        sleep 0.5
+    done
+    return 1
+}
+
+# The worker supervisor stops after the worker run in progress (up to its --max-seconds, 120 s).
+stop_one() {
+    local pid attempt
+    if pid="$(supervisor_pid "$1")"; then
+        kill -TERM "$pid" 2>/dev/null
+        for attempt in $(seq 130); do
+            supervisor_pid "$1" >/dev/null || break
+            sleep 1
+        done
+        # Anything left in the component's process group ends with it.
+        kill -KILL -- "-$pid" 2>/dev/null
+    fi
+    rm -f "$RUN/$1.pid" "$RUN/$1.child"
+}
+
+command="${1:-}"
+selected="${2:-$COMPONENTS}"
+for name in $selected; do
+    [[ " $COMPONENTS " == *" $name "* ]] || { echo "Unknown CHIM component: $name (expected $COMPONENTS)" >&2; exit 2; }
+done
+
+case "$command" in
+    start)
+        install -d -o root -g root -m 0755 "$RUN"
+        for name in $selected; do
+            start_one "$name" || { echo "$name failed to start; see $LOG/$name.out" >&2; exit 1; }
+        done
+        ;;
+    stop)
+        for name in $selected; do
+            stop_one "$name"
+        done
+        ;;
+    restart|force-reload)
+        "$INIT" stop "${2:-}" && "$INIT" start "${2:-}"
+        ;;
+    status)
+        state=0
+        for name in $selected; do
+            if running "$name"; then
+                echo "$name: running"
+            else
+                echo "$name: stopped"
+                state=3
+            fi
+        done
+        exit "$state"
+        ;;
+    _supervise)
+        [ -n "${2:-}" ] && [ "$#" -eq 2 ] || exit 2
+        supervise "$2"
+        ;;
+    *)
+        echo "Usage: service chim {start|stop|restart|status} [notify-server|worker-supervisor]" >&2
+        exit 2
+        ;;
+esac

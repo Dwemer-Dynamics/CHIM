@@ -1,0 +1,41 @@
+/* Oghma Audit (Control Panel): scoped to this tab. Reuses control.css card, toolbar, table panel and pills. */
+@media (min-width: 901px) {
+    .control-page[data-control-tab="oghmaaudit"] .table-container { max-height:max(320px, calc(100dvh - 420px)); }
+}
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table { min-width:760px; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table .col-time { width:14%; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table .col-status { width:10%; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table .col-routing { width:18%; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table .col-topics { width:36%; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-table .col-request { width:22%; }
+.control-page[data-control-tab="oghmaaudit"] .meta-line[role="status"] { margin-top:10px; }
+.control-page[data-control-tab="oghmaaudit"] .muted { color:#888; }
+
+/* Disclosure toggle: a small text button (the shared theme styles every <button> with !important). */
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle { display:inline-flex !important; align-items:center; gap:6px; min-width:0 !important; min-height:var(--chim-btn-height-sm) !important; margin:0 8px 2px 0 !important; padding:4px 10px !important;
+    border:1px solid var(--chim-btn-border) !important; border-radius:var(--chim-btn-radius) !important; background:var(--chim-btn-bg) !important; color:var(--chim-btn-text) !important;
+    font-family:inherit !important; font-size:var(--chim-btn-font-size-sm) !important; font-weight:var(--chim-btn-font-weight) !important; line-height:1.2 !important; text-transform:none !important; letter-spacing:normal !important; box-shadow:none !important; cursor:pointer; vertical-align:middle; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle:hover { background:var(--chim-btn-bg-hover) !important; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle[aria-expanded="true"] { border-color:var(--chim-btn-selected-border) !important; background:var(--chim-btn-selected-bg) !important; color:var(--chim-btn-selected-text) !important; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle:focus-visible { outline:2px solid var(--chim-btn-focus) !important; outline-offset:2px; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-chevron { flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .15s ease; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle[aria-expanded="true"] .oghma-audit-chevron { transform:rotate(45deg); }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-names { color:#c8c8c8; overflow-wrap:anywhere; }
+.control-page[data-control-tab="oghmaaudit"] .table-container tbody tr.is-open > td { background:rgba(242,124,17,.07); border-bottom-color:transparent; }
+
+/* Detail row: one line per topic. */
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-detail > td { padding:4px 10px 14px 24px; background:rgba(0,0,0,.18); border-bottom:1px solid rgba(242,124,17,.25); }
+.control-page[data-control-tab="oghmaaudit"] .table-container .oghma-audit-topic-table { width:100%; min-width:0; margin:4px 0 0; table-layout:auto; border-collapse:collapse; font-size:12px; }
+.control-page[data-control-tab="oghmaaudit"] .table-container .oghma-audit-topic-table th { position:static; padding:6px 8px; color:#d5a56f !important; background:transparent !important; border-bottom:1px solid rgba(242,124,17,.25); font-size:11px; font-weight:600; }
+.control-page[data-control-tab="oghmaaudit"] .table-container .oghma-audit-topic-table td { padding:5px 8px; background:transparent; border-bottom:1px solid rgba(74,74,74,.3); }
+.control-page[data-control-tab="oghmaaudit"] .table-container .oghma-audit-topic-table tr:last-child td { border-bottom:0; }
+.control-page[data-control-tab="oghmaaudit"] .oghma-audit-detail .empty-state { margin:0; padding:8px 0 0; }
+
+@media (min-width: 601px) {
+    .control-page[data-control-tab="oghmaaudit"] .control-filters button[type="submit"] { min-height:var(--chim-control-sm) !important; padding:7px 12px !important; margin:0 !important; font-size:12px !important; line-height:1.2; }
+}
+@media (max-width: 600px) {
+    .control-page[data-control-tab="oghmaaudit"] .oghma-audit-toggle { min-height:36px !important; padding-inline:12px !important; }
+    .control-page[data-control-tab="oghmaaudit"] .control-filters input[name="request"] { width:100%; }
+    .control-page[data-control-tab="oghmaaudit"] .oghma-audit-detail > td { padding-left:10px; }
+}

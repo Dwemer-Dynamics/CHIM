@@ -1,0 +1,2 @@
+# Catalog packages are checked byte for byte against their manifests, so Git must never change their line endings.
+* -text

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "id": "camp-rest",
+  "name": "Camp Rest",
+  "version": "1.0.0",
+  "description": "Camp lore, a prompt note about life on the road, and a companion who sits down when the player makes camp.",
+  "api": "^1.0",
+  "requires": {
+    "game_files": ["CampRest.esp"]
+  },
+  "event_types": {
+    "camp_made": {
+      "description": "The player made camp, and a companion should sit down to rest.",
+      "fields": {
+        "seat": {"type": "integer", "required": true, "description": "Form id of the seat the companion sits on."}
+      },
+      "roles": ["companion"],
+      "visible_to_npcs": true,
+      "lifetime_hours": 8
+    }
+  },
+  "content": {
+    "lore": "assets/lore.json",
+    "prompt_fragments": "assets/prompt_fragments.json",
+    "scripts": "assets/scripts.json",
+    "triggers": "assets/triggers.json"
+  }
+}

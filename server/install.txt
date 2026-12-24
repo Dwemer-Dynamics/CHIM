@@ -1,0 +1,425 @@
+CHIM Installation
+=================
+
+This document describes a local Apache, PHP, PostgreSQL, and WebSocket
+installation. The server code lives in /opt/chim. The plugin defaults to
+http://127.0.0.1:8100/chim with or without chim.ini. For a separate server,
+set [Connection] ApiUrl to the address reachable from the game PC, for
+example http://server-host:8100/chim (see section 9). SocketUrl follows
+ApiUrl automatically. The examples use the default game endpoint. If Apache
+listens on port 80 without a port forward, omit :8100 in the examples and
+set ApiUrl=http://server-host/chim instead.
+
+DwemerDistro installs and updates CHIM for you: its launcher runs
+bin/distro-deploy.sh, which does sections 2 to 7 and installs
+examples/services/chim-init as /etc/init.d/chim for the notification server
+and the worker supervisor. Follow this document for a server without
+DwemerDistro.
+
+1. Requirements
+---------------
+
+The supported server is Debian 13 (trixie) with PHP 8.4 from apt.
+composer.lock needs PHP 8.4.1 or newer. Debian 12 ships PHP 8.2, which is
+too old, and is not supported.
+
+Install the following software:
+
+- PHP 8.4 or newer
+- PHP PDO and PostgreSQL extensions
+- PHP GD extension with JPEG, PNG and WebP support for gallery appearance picture conversion
+- PHP curl, mbstring and zip extensions, and intl for accent-insensitive place names
+- PHP XML extensions (dom, xmlwriter), needed by the test packages a plain
+  composer install adds
+- PHP pcntl and posix for the command-line PHP (built into Debian's php-cli)
+- Apache 2.4 or newer
+- Composer
+- PostgreSQL with the pgvector extension
+- ffmpeg, which converts the voice samples the game exports to WAV
+  (without it, voice-sample export fails)
+
+On Debian or Ubuntu, the PHP extensions can be installed with:
+
+    sudo apt install php-cli php-pgsql php-gd php-curl php-mbstring php-zip php-intl php-xml
+
+and ffmpeg with:
+
+    sudo apt install ffmpeg
+
+
+2. Install PHP dependencies
+---------------------------
+
+Change to the project directory and install the Composer dependencies:
+
+    cd /opt/chim
+    composer install
+
+
+2a. Create the writable state directory
+---------------------------------------
+
+CHIM keeps installed plugins in /var/lib/chim/plugins and database backups
+in /var/lib/chim/db-backups. If a folder is missing or not writable, the
+matching page reports store_unwritable. Create them for the account that
+runs Apache/PHP and the workers (www-data on Debian):
+
+    sudo install -d -o www-data -g www-data -m 750 \
+        /var/lib/chim /var/lib/chim/plugins /var/lib/chim/db-backups
+
+
+3. Configure PostgreSQL
+-----------------------
+
+Create a PostgreSQL database and user, then grant the user access to the
+database.
+
+Copy the configuration template:
+
+    cp config/config.inc.tmpl.php config/config.inc.php
+
+Edit config/config.inc.php and set:
+
+- host
+- port
+- database
+- username
+- password
+
+The internal_api setting should point to the notification server:
+
+    'internal_api' => 'http://127.0.0.1:8102',
+
+The database connection is configured with SSL disabled for local use.
+
+
+3a. Prepare the database on install and update
+---------------------------------------------
+
+Start with an empty PostgreSQL database owned by the server account.
+Install pgvector on the host. If the account cannot create extensions,
+have the database administrator run CREATE EXTENSION vector WITH SCHEMA
+public in this database first. Keep development databases separate.
+CHIM refuses their old migration history. Never clear the history table.
+
+For updates, stop the game, HTTP traffic, notify-server and workers. Save
+the current server and configuration and verify a full database backup.
+Run from the new server directory as the server account on every install
+or update, including updates that only change bundled content.
+
+    php bin/migrate.php
+
+This applies pending schema changes, synchronizes the bundled actions,
+biographies, item descriptions and Oghma articles, then checks the result.
+Only start the matching server and workers after success. If the command
+fails, fix the reported problem and retry. To roll back a release, restore
+the backup with the previous server and configuration before reopening
+traffic. See SERVER-RELEASES.md for managed updates and recovery.
+Create the shared log directory in section 7 before starting services.
+
+
+4. Configure Apache
+-------------------
+
+CHIM reserves TCP ports 8100 through 8109:
+
+    8100       Apache web UI, API and /chim/ws WebSocket proxy (0.0.0.0)
+    8101       notify-server WebSocket backend (127.0.0.1 only)
+    8102       notify-server internal HTTP API, no auth (127.0.0.1 only)
+    8103-8109  Reserved for future CHIM services
+
+PostgreSQL stays on 127.0.0.1:5432. The game PC and browsers only use
+port 8100.
+
+Enable the Apache modules required by the front controller and WebSocket
+proxy:
+
+    sudo a2enmod rewrite
+    sudo a2enmod proxy
+    sudo a2enmod proxy_http
+    sudo a2enmod proxy_wstunnel
+    sudo systemctl restart apache2
+
+Start from the sample site file examples/apache/chim-site.conf:
+
+    sudo cp /opt/chim/examples/apache/chim-site.conf \
+        /etc/apache2/sites-available/chim.conf
+    sudo a2ensite chim
+    sudo apache2ctl configtest && sudo systemctl reload apache2
+
+The core of it:
+
+    Listen 0.0.0.0:8100
+    <VirtualHost *:8100>
+        Alias /chim /opt/chim
+        <Directory /opt/chim>
+            AllowOverride All
+            Require all granted
+        </Directory>
+        ProxyPass        /chim/ws ws://127.0.0.1:8101/
+        ProxyPassReverse /chim/ws ws://127.0.0.1:8101/
+    </VirtualHost>
+
+The file also has PHP handler notes (mod_php, or php8.4-fpm through its
+local Unix socket), rules that keep config/, log/ and cache/ from being
+served directly, and per-site logs. Remove its Listen line if ports.conf
+already listens on 8100.
+
+The project .htaccess file routes requests through index.php. It also has
+a /chim/ws proxy rule as a fallback. The vhost ProxyPass runs first, so the
+vhost line is the one that applies.
+
+When changing an existing installation, update ApiUrl in chim.ini, any
+explicit SocketUrl, the Apache listener and /chim/ws proxy, notify-server
+arguments and internal_api in config/config.inc.php together. Update the
+assistant callback as described in managers/AssistantManager/README.md.
+Keep custom ports if the server already uses a different coordinated map.
+For a separate WebSocket endpoint, make sure --ws-address matches the
+intended listener and SocketUrl points to its published address.
+
+Check the published Apache address from the game PC. For a local server:
+
+    http://127.0.0.1:8100/chim/
+
+
+5. Start the notification server
+---------------------------------
+
+Run the following from /opt/chim as the account that runs PHP (after a
+DwemerDistro launcher restart, the same WSL account), then open
+http://127.0.0.1:8100/chim/ or the server's LAN address.
+
+    bash bin/chim-services.sh start
+    bash bin/chim-services.sh status
+
+This starts both processes. Skip the two manual commands below if using
+the script. To run them in separate terminals for troubleshooting, start
+the notification server from the project directory:
+
+    php bin/notify-server.php
+
+The server provides:
+
+- WebSocket listener: 127.0.0.1:8101 (Apache proxies /chim/ws to it)
+- Internal HTTP API: 127.0.0.1:8102 (internal_api in config/config.inc.php)
+
+Both stay on loopback. Do not open them in the firewall.
+
+Keep this process running while using the application. A process manager
+such as systemd can be added later for automatic startup.
+
+Start the worker supervisor the same way, in a second terminal:
+
+    php bin/worker-supervisor.php
+
+It keeps running the background workers (NPC memories, deferred plugin
+events) and needs the pcntl extension of the command-line PHP. Only one runs
+at a time; stop it with Ctrl+C or SIGTERM.
+
+
+6. Stamp the build and verify the installation
+-----------------------------------------------
+
+Before live use, record which revision of the code is installed. A release
+archive already carries this stamp (see SERVER-RELEASES.md); a Git checkout
+needs this step. From the project directory run:
+
+    cd /opt/chim
+    rev="$(git rev-parse --short=12 HEAD)" && [ -n "$rev" ] \
+        && printf '{"version":"git-%s"}\n' "$rev" > build-info.json.tmp \
+        && mv build-info.json.tmp build-info.json
+
+If git fails (not a checkout, or git is missing) nothing is written and an
+earlier stamp, if any, stays; fix the checkout and run it again.
+
+Run it again after every update of the checkout (for example after git
+pull); otherwise the server keeps naming the earlier revision. Without the
+file the server reports its version as "unknown". See api/v1/HEALTH.md.
+
+Open the application:
+
+    http://127.0.0.1:8100/chim/
+
+Check the basic application health endpoint. For checks inside WSL, use
+the Apache listener port if it differs from the published port.
+
+    curl http://127.0.0.1:8100/chim/api/v1/health
+
+Expected response, with the revision from the stamp:
+
+    {"status":"ok","server":{"version":"git-be9d6b8c1f2a","protocol":1,"min_client_protocol":1}}
+
+Check the PostgreSQL connection:
+
+    curl http://127.0.0.1:8100/chim/api/v1/health/db
+
+Check the notification server connection:
+
+    curl http://127.0.0.1:8100/chim/api/v1/health/internal
+
+Check the notification server directly:
+
+    curl http://127.0.0.1:8102/health
+
+The WebSocket endpoint is:
+
+    ws://127.0.0.1:8100/chim/ws
+
+
+7. Diagnostic journal
+---------------------
+
+Server failures can be appended to a journal outside the application tree.
+The fixed installation path is /var/log/chim-diagnostics. Keep it outside
+all web document roots and Apache aliases. The application uses the path
+only when the directory is provisioned directly, without a symlink. A
+missing directory disables the optional journal. An unavailable provisioned
+sink reports a fixed warning through PHP's error log and requests continue.
+
+Create it before use and give it to the shared group of the web server, the
+notification server, and the worker supervisor. The directory needs the
+set-group bit so files created by either account stay in that group:
+
+    sudo mkdir -p /var/log/chim-diagnostics
+    sudo chgrp chim /var/log/chim-diagnostics
+    sudo chmod 2770 /var/log/chim-diagnostics
+
+Replace chim with the shared group those accounts already use. New files are
+mode 0660. The current journal is events.jsonl. It rotates at 8 MiB and three
+older files are kept: events.jsonl.1, events.jsonl.2, and events.jsonl.3.
+events.lock is the cross-user lock. Do not delete or replace it while a
+server process is running. state.json, incident, and identity-http.txt,
+identity-notify.txt, and identity-worker.txt are internal cursors.
+
+The Server Logs reader may read only the journal files above. Each line is
+one JSON object with timestamp (UTC), event, severity, component, reason and message. It may
+also include request_id, message_id, chain_id, session_id, llm_log_id,
+connector_id, and, only for the codes that define them, role, version, worker,
+or count. Lines use fixed sentences. Ignore a partial last line. Do not follow
+paths in the journal; it does not store any. Routine message queueing and
+announcing are not journaled (they are DEBUG lines in the application log), so
+failures stay within the journal's retention.
+
+Logs and retention:
+
+- Application log level: set 'log_level' (error, warn, info, debug) in
+  config/config.inc.php, or the CHIM_LOG_LEVEL environment variable. PHP-FPM
+  pools with clear_env = yes need env[CHIM_LOG_LEVEL] to pass the variable.
+- Runtime text logs (PHP, PHP-FPM, Apache, notification server, worker
+  supervisor) are not rotated by chim. Install
+  examples/services/chim-logrotate as /etc/logrotate.d/chim, adjusting the
+  directory to your runtime.
+- LLM request log: set 'llm_request_log_retention_days' to delete older
+  entries, and run bin/log-maintenance.php daily
+  (examples/services/chim-log-maintenance.cron). 0, the default, keeps every
+  entry, because the AI Responses page, ratings and replays read them; rated
+  entries are always kept.
+- Apache access log: static UI assets make up most of its lines. To leave them
+  out, mark them and log everything else:
+
+      SetEnvIf Request_URI "^/chim/ui/assets/" chim_static
+      CustomLog /path/to/apache-access.log "%h %t %m %U %>s" env=!chim_static
+
+- Development and test runs: run scripts and tests against the runtime with
+  their own error log (for example php -d error_log=/tmp/chim-dev.log ...)
+  so they do not mix into the server's PHP log. Server Logs tags PHP log lines
+  that come from code outside the installation as component "dev-run".
+
+
+8. Configuration and credentials
+--------------------------------
+
+config/config.inc.php contains local database credentials and is excluded
+from version control. Never commit real passwords or other private
+credentials. Use config/config.inc.tmpl.php as the shareable configuration
+template.
+
+Managed release updates use an official stable release and an
+operator-provisioned host lifecycle. See SERVER-RELEASES.md for setup,
+discovery, apply and recovery.
+
+
+9. LAN, WSL and multi-machine access
+------------------------------------
+
+The game PC and the CHIM server can be different machines: a second PC, a
+VM, or WSL reached by its LAN address. Everything goes through Apache on
+port 8100.
+
+On the game PC, set the server address in Data/SKSE/Plugins/chim.ini:
+
+    [Connection]
+    ApiUrl=http://<server LAN IP>:8100/chim
+
+Open the UI from any browser that can reach the server:
+
+    http://<server LAN IP>:8100/chim/ui/
+
+CHIM itself does not limit pages to localhost. Every page and route
+answers any browser that can reach Apache. Same-origin checks refuse
+cross-site requests on some routes, but not on every write route.
+
+Anyone who can reach port 8100 has full control of CHIM. They can change
+any setting, use the API keys saved in it and install server plugins,
+which run code on the server. Expose the port only on a trusted network,
+bound and firewalled in the web server as below.
+
+To keep a server off a network, protect it in Apache or the host firewall:
+
+- Bind the Listen line to one address instead of 0.0.0.0.
+- Allow TCP 8100 only from the game PC and trusted browsers.
+- Optionally add a login and TLS, as in the example below.
+
+WSL: from another PC, WSL in NAT mode needs a Windows port forward for TCP
+8100, or WSL mirrored networking. Forward only port 8100. Ports 8101, 8102
+and 5432 stay inside the server.
+
+Optional hardening: a Basic auth login with TLS. Keep the password file
+outside the document root. On Debian, enable the authentication and TLS
+modules alongside the modules from section 4. Then create the password file.
+
+    sudo apt install apache2-utils
+    sudo a2enmod auth_basic authn_file ssl
+    sudo install -d -m 755 /etc/chim
+    sudo htpasswd -c /etc/chim/config.htpasswd config
+    sudo chown root:www-data /etc/chim/config.htpasswd
+    sudo chmod 640 /etc/chim/config.htpasswd
+
+Use -c only when creating the password file. Add later users without it.
+Example for a separate HTTPS port, with a certificate trusted by the browser
+and valid for the name or address in the URL.
+
+    Listen 8443 https
+    <VirtualHost *:8443>
+        ServerName chim.lan
+        SSLEngine on
+        SSLCertificateFile /etc/chim/chim.lan.crt
+        SSLCertificateKeyFile /etc/chim/chim.lan.key
+
+        Alias /chim /opt/chim
+        <Directory /opt/chim>
+            AllowOverride All
+            Require all granted
+        </Directory>
+        ProxyPass        /chim/ws ws://127.0.0.1:8101/
+        ProxyPassReverse /chim/ws ws://127.0.0.1:8101/
+
+        <Location />
+            AuthType Basic
+            AuthName "CHIM"
+            AuthUserFile /etc/chim/config.htpasswd
+            Require valid-user
+        </Location>
+    </VirtualHost>
+
+Check the configuration with sudo apache2ctl configtest and reload the
+service. Open https://chim.lan:8443/chim/ui/ and sign in. Keep the browser
+and its API calls on the same scheme, host and port.
+
+The game does not send a web password. If you add a login, keep the game
+on a separate listener (for example port 8100) and allow that listener
+only from the game PC in the host firewall.
+
+An HTTP 401 asks for the web-server login. A 403 invalid_origin means the
+request failed the same-origin checks. Reopen the UI at its own address
+and retry.

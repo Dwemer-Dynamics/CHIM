@@ -1,0 +1,64 @@
+{# Masked Dashboard keys by provider and write-only Custom keys below. Built from layouts/page.twig. #}
+{% extends 'layouts/page.twig' %}
+{% set page = {class: 'keys-page', title: 'API Keys', note: 'Keys for paid AI and voice services'} %}
+{% block title %}API Keys · CHIM{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/herika-api-badge.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/keys.css">
+{% endblock %}
+{% block page_attrs %} data-api-base="{{ api_base_path|e }}" data-ui-base="{{ ui_base_path|e }}"
+     data-global-api="{{ global_api_path|default('')|e }}" data-global-csrf="{{ global_csrf|default('')|e }}"{% endblock %}
+{% block page_head %}
+{% import 'components/ui.twig' as ui %}
+{% set actions %}<div class="chim-page-head-actions"><a id="keys-return" class="button" href="#" hidden></a></div>{% endset %}
+    {{ ui.page_head(page.title, page.note, {actions_html: actions}) }}
+{% endblock %}
+{% block page_body %}
+{# Donor preset order and "Create Key" pages. #}
+{% set presets = [
+    ['openrouter', 'OpenRouter', 'https://openrouter.ai/keys'],
+    ['openai', 'OpenAI', 'https://platform.openai.com/api-keys'],
+    ['deepgram', 'Deepgram', 'https://console.deepgram.com/'],
+    ['google', 'Google', 'https://console.cloud.google.com/apis/credentials'],
+    ['elevenlabs', 'ElevenLabs', 'https://elevenlabs.io/app/settings/api-keys'],
+    ['cartesia', 'Cartesia', 'https://play.cartesia.ai/console'],
+    ['inworld', 'Inworld', 'https://studio.inworld.ai/'],
+    ['replicate', 'Replicate', 'https://replicate.com/account/api-tokens'],
+    ['groq', 'Groq', 'https://console.groq.com/keys'],
+    ['nano-gpt', 'Nano-GPT', 'https://nano-gpt.com/'],
+    ['ploofy', 'Ploofy', 'https://ploofy.ai/portal#api-key-card'],
+] %}
+    <p id="keys-status" class="key-load-status" role="status" tabindex="-1">Loading keys…</p>
+    <button id="keys-retry" type="button" class="button" hidden>Retry loading keys</button>
+
+    <div class="content-grid">
+        {% embed 'components/card.twig' with {card: {element: 'div', class: 'full-width-section', region: true, id: 'keys-presets-title', title: 'Provider keys'}} %}
+        {% block body %}
+            <p id="keys-global-state" class="key-intro key-global-state" role="status" hidden></p>
+            <div class="key-list" id="provider-list">
+                {% for preset in presets %}
+                <div class="key-row key-provider" id="provider-{{ preset[0]|e }}" data-provider="{{ preset[0]|e }}" data-provider-name="{{ preset[1]|e }}"
+                     tabindex="-1" role="group" aria-labelledby="provider-{{ preset[0]|e }}-title">
+                    <div class="key-row-name">
+                        <img class="key-provider-icon" src="{{ ui_base_path|e }}/assets/key-icons/{{ preset[0]|e }}.png" width="20" height="20" alt="">
+                        <h3 class="key-row-title" id="provider-{{ preset[0]|e }}-title">{{ preset[1] }}</h3>
+                        <a class="key-service-link" href="{{ preset[2]|e }}" target="_blank" rel="noopener noreferrer"
+                           aria-label="Get a {{ preset[1]|e }} key (opens the provider site)">Get Key<span aria-hidden="true"> ↗</span></a>
+                    </div>
+                    <div class="key-row-body" data-key-rows><span class="key-status">Loading…</span></div>
+                </div>
+                {% endfor %}
+            </div>
+        {% endblock %}
+        {% endembed %}
+
+        {% embed 'components/card.twig' with {card: {element: 'div', class: 'full-width-section', region: true, id: 'keys-custom-title', title: 'Custom keys'}} %}
+        {% block body %}
+            <p class="key-intro">Keys saved in CHIM. The saved key is never shown; paste a new one to replace it.</p>
+            <div id="custom-keys" class="key-list"></div>
+            <button type="button" id="keys-add-custom" class="action-button add-new" disabled>Add custom key</button>
+        {% endblock %}
+        {% endembed %}
+    </div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/keys.js"></script>{% endblock %}

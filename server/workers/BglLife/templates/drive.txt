@@ -1,0 +1,5 @@
+{{npc}} may also go somewhere in this run{{instead}}:
+- {"name": "travel", "place": "..."}: set out for one of the places {{npc}} knows the way to. Use the exact name from the list.{{stay_line}}{{home_line}}{{find_line}}
+An open standing order from {{player}} that names one of those places (to sell, buy, fetch or meet someone there) is carried out by travelling there now, unless something more urgent keeps {{npc}} here; once there, the rest of the order is done in a later run. To sell at the market of another place, {{npc}} travels there first. Without such a reason, {{npc}} goes nowhere.{{travel_rule}}
+Where {{npc}} is, a stay says what {{npc}} does there until the next run: most nights are for sleep, meals come morning and evening, and the working hours of the day are for work. Leave "intent" out for rest.
+Only one action fits in a run. The action carries out what the thought ends with, never something the thought argues against. Put it in the same JSON object, right after "thought", as "action": {"name": "...", ..., "reason": "why, in a few words"}, or leave "action" out when the thought ends with carrying on as before.

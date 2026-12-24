@@ -1,0 +1,214 @@
+{#
+    Prompts Manager: a persistent list/detail page in the pilot shell.
+    The list pane searches the catalog by metadata, groups it by feature and keeps one prompt selected.
+    The detail pane follows the original HerikaServer editor: the read-only Default Prompt, then the editable
+    Custom Prompt (empty means the default is used) with Save and Clear. A synthetic-sample preview and the
+    previous wording are optional disclosures below the editor. template.wording_mode "replace" swaps the default
+    for the saved wording, "append" (older additive entries) writes it after the default. A record whose wording
+    lives in existing settings (owner_edit=true) offers an explicit link to them; a record made of live inputs only
+    says so. Fixed instructions CHIM adds sit in their own disclosure: read-only, or their own editor when the server allows writes.
+    A record with a setting_key edits that existing setting here for Global or one named profile (Applies to), through
+    `api_base_path` (/api/v1/edit) with the settings page's compare-and-set writes; Settings keeps no second editor.
+    At narrow widths the page becomes one pane with Back to prompts. Expects `prompt_catalog` from
+    PromptTemplateCatalog::catalog(); without it the page shows an unavailable state. Edit permission is asked of
+    /api/v1/prompt-templates. Text is written by prompts-manager.js with textContent only, so placeholders and
+    markup stay literal.
+#}
+{% extends 'herika-shell.twig' %}
+{% block title %}Prompts Manager · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/prompts-manager.css">{% endblock %}
+{% block content %}
+<div class="herika-embed-main prompts-page">
+    <div class="page-header chim-page-head pm-head">
+        <h1 class="chim-page-head-title">Prompts Manager</h1>
+        <p class="page-subtitle chim-page-head-note">The prompt texts CHIM sends to the AI, with your edits beside the defaults</p>
+    </div>
+
+    <section class="pm-catalog" aria-labelledby="pm-catalog-heading"
+             data-pm-root data-api-root="{{ api_root_path|default('')|e }}" data-api-base="{{ api_base_path|default('')|e }}" data-ui-base="{{ ui_base_path|default('')|e }}"
+             {% if prompt_catalog is defined and prompt_catalog is iterable %}data-catalog="{{ prompt_catalog|json_encode|e }}"{% endif %}>
+        <h2 class="visually-hidden" id="pm-catalog-heading">Prompts</h2>
+
+        <div class="warning-box" id="pm-unavailable" role="alert" hidden>
+            <h3>Prompts unavailable</h3>
+            <p>The prompt catalog can't be shown right now.</p>
+            <button type="button" class="btn btn-edit" id="pm-reload-page">Reload page</button>
+        </div>
+
+        <div class="pm-layout" id="pm-layout" data-pane="list">
+            <div class="pm-list-pane" id="pm-list-pane">
+                <div class="pm-search">
+                    <label class="pm-search-label" for="pm-search">Search prompts</label>
+                    <div class="pm-search-field">
+                        <input type="search" id="pm-search" class="pm-search-input" autocomplete="off" spellcheck="false"
+                               placeholder="Search prompts…" aria-describedby="pm-search-help pm-count" aria-controls="pm-list" disabled>
+                        <button type="button" class="pm-search-clear" id="pm-search-clear" aria-label="Clear search" hidden>&times;</button>
+                    </div>
+                    <p class="visually-hidden" id="pm-search-help">Searches names, features, keys, uses and status. Prompt text is not searched.</p>
+                    <p class="pm-count" id="pm-count" role="status" aria-live="polite"></p>
+                    <p class="pm-access" id="pm-access" data-kind="muted" hidden><span id="pm-access-text"></span> <button type="button" class="pm-link-button" id="pm-access-retry" hidden>Check again</button></p>
+                </div>
+                <div class="pm-empty" id="pm-empty" hidden>
+                    <p id="pm-empty-text"></p>
+                    <button type="button" class="btn btn-cancel" id="pm-clear-search">Clear search</button>
+                </div>
+                <div class="pm-list" id="pm-list" aria-label="Prompts by feature"><p class="pm-help" role="status">Loading prompts…</p></div>
+            </div>
+
+            <section class="pm-detail-pane" id="pm-detail" aria-labelledby="pm-title">
+                <button type="button" class="btn btn-cancel pm-back" id="pm-back">← Back to prompts</button>
+                <p class="pm-placeholder" id="pm-placeholder">Select a prompt to see its wording.</p>
+
+                <div class="pm-detail-body" id="pm-detail-body" hidden>
+                    <header class="pm-detail-head">
+                        <div class="pm-title-row">
+                            <h2 class="pm-title" id="pm-title" tabindex="-1"></h2>
+                            <span id="pm-state"></span>
+                        </div>
+                        <p class="pm-context" id="pm-context"></p>
+                        <p class="pm-use" id="pm-use"></p>
+                        <p class="pm-owner" id="pm-owner" hidden></p>
+                        <p class="pm-owner pm-inline-relations" id="pm-inline-relations" hidden></p>
+                    </header>
+
+                    <div class="pm-field pm-tokens" id="pm-tokens" hidden>
+                        <label class="pm-field-label" for="pm-token-value">Output token limit</label>
+                        <p class="pm-help" id="pm-token-status"></p>
+                        <div class="pm-actions">
+                            <input type="text" inputmode="numeric" class="form-control" id="pm-token-value" aria-describedby="pm-token-status pm-token-message">
+                            <button type="button" class="btn btn-save" id="pm-token-save">Save limit</button>
+                            <button type="button" class="btn btn-cancel" id="pm-token-discard" hidden>Discard limit draft</button>
+                            <button type="button" class="btn btn-clear" id="pm-token-reset" hidden>Reset to default</button>
+                            <button type="button" class="btn btn-edit" id="pm-token-refresh" hidden>Check saved limit</button>
+                        </div>
+                        <p class="pm-help" id="pm-token-message" role="status"></p>
+                    </div>
+
+                    <div class="info-box pm-callout" id="pm-owner-action" role="group" aria-labelledby="pm-owner-action-title" hidden>
+                        <p class="pm-callout-title" id="pm-owner-action-title">This wording is edited in settings</p>
+                        <p id="pm-owner-action-text"></p>
+                        <p class="pm-actions"><a class="btn btn-edit pm-owner-link" id="pm-owner-link" href="#"></a></p>
+                    </div>
+                    <div class="info-box pm-callout" id="pm-live" role="note" aria-labelledby="pm-live-title" hidden>
+                        <p class="pm-callout-title" id="pm-live-title">Live inputs only</p>
+                        <p id="pm-live-text"></p>
+                    </div>
+
+                    <div class="pm-wording" id="pm-wording" hidden>
+                        <div class="pm-scope" id="pm-scope-row" hidden>
+                            <label class="pm-field-label" for="pm-scope">Applies to</label>
+                            <div class="pm-scope-field">
+                                <select id="pm-scope" class="form-control pm-scope-select" aria-describedby="pm-scope-help"></select>
+                                <button type="button" class="pm-link-button" id="pm-scope-retry" hidden>List profiles again</button>
+                            </div>
+                            <p class="pm-help" id="pm-scope-help"></p>
+                        </div>
+                        <div class="pm-field">
+                            <h3 class="pm-field-label" id="pm-source-label">Default prompt</h3>
+                            <p class="pm-help" id="pm-source-note" hidden></p>
+                            <p class="info-box pm-callout-danger" id="pm-source-missing" hidden>This prompt's default wording can't be read on this server.</p>
+                            <p class="warning-box pm-callout" id="pm-source-changed" hidden>The default wording changed on this server after the page was loaded. The current default is shown.</p>
+                            <pre class="readonly-content pm-text" id="pm-source" tabindex="0" aria-labelledby="pm-source-label"></pre>
+                            <details class="pm-disclosure" id="pm-protected" hidden>
+                                <summary>Fixed instructions</summary>
+                                <pre class="readonly-content pm-text" id="pm-protected-text"></pre>
+                                <div class="pm-fixed-editor" id="pm-fixed-editor" hidden>
+                                    <p class="warning-box pm-callout">CHIM and the game read this text. Keep the answer format, field names and variables, or replies can stop working. Changes apply to every NPC on this server.</p>
+                                    <p class="pm-help" id="pm-fixed-status"></p>
+                                    <textarea id="pm-fixed-draft" class="form-control" rows="12" spellcheck="false" aria-label="Fixed instructions" aria-describedby="pm-fixed-status pm-fixed-help pm-fixed-error"></textarea>
+                                    <p class="pm-error" id="pm-fixed-error" hidden></p>
+                                    <p class="pm-help" id="pm-fixed-help"></p>
+                                    <div class="warning-box pm-confirm" id="pm-fixed-confirm" role="group" aria-labelledby="pm-fixed-confirm-question" hidden>
+                                        <p id="pm-fixed-confirm-question">Clear the edited fixed instructions and use the default? The edit is kept on the server as the previous value.</p>
+                                        <div class="pm-actions">
+                                            <button type="button" class="btn btn-clear" id="pm-fixed-confirm-yes">Clear and use default</button>
+                                            <button type="button" class="btn btn-cancel" id="pm-fixed-confirm-no">Cancel</button>
+                                        </div>
+                                    </div>
+                                    <div class="pm-actions">
+                                        <button type="button" class="btn btn-save" id="pm-fixed-save">Save fixed instructions</button>
+                                        <button type="button" class="btn btn-cancel" id="pm-fixed-discard" hidden>Discard changes</button>
+                                        <button type="button" class="btn btn-clear" id="pm-fixed-reset" hidden>Clear…</button>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="pm-field" id="pm-addition">
+                            <div class="info-box pm-callout" id="pm-addition-note" hidden>
+                                <p id="pm-addition-note-text"></p>
+                                <button type="button" class="btn btn-cancel" id="pm-addition-retry" hidden>Check again</button>
+                            </div>
+
+                            <div class="pm-editor" id="pm-editor" hidden>
+                                <div class="warning-box pm-callout" id="pm-conflict" tabindex="-1" aria-labelledby="pm-conflict-title" role="group" hidden>
+                                    <p class="pm-callout-title" id="pm-conflict-title">This wording changed on the server. Nothing of yours was saved.</p>
+                                    <p id="pm-conflict-text"></p>
+                                    <pre class="readonly-content pm-text" id="pm-conflict-saved" aria-label="Wording on the server now"></pre>
+                                    <div class="pm-actions">
+                                        <button type="button" class="btn btn-edit" id="pm-conflict-keep">Keep my draft</button>
+                                        <button type="button" class="btn btn-cancel" id="pm-conflict-take">Use the server version</button>
+                                    </div>
+                                    <p class="pm-help">Keeping your draft saves nothing; choose Save again once you have compared it with the server version above.</p>
+                                </div>
+                                <div class="warning-box pm-callout" id="pm-uncertain" tabindex="-1" aria-labelledby="pm-uncertain-title" role="group" hidden>
+                                    <p class="pm-callout-title" id="pm-uncertain-title">The server did not confirm the last change.</p>
+                                    <p>It may or may not have been saved. Your draft is kept. Reload the saved state before trying again.</p>
+                                    <button type="button" class="btn btn-edit" id="pm-uncertain-reload">Reload saved state</button>
+                                </div>
+                                <div class="warning-box pm-callout" id="pm-legacy" role="note" hidden>
+                                    <p>The saved addition follows the default in ordinary dialogue. Saving this draft replaces the default and also applies in Rechat and observation turns.</p>
+                                </div>
+
+                                <label class="pm-field-label" for="pm-draft" id="pm-draft-label">Custom prompt</label>
+                                <p class="pm-help" id="pm-addition-status"></p>
+                                <label class="pm-inherit" id="pm-inherit-row" hidden><input type="checkbox" id="pm-inherit"> <span id="pm-inherit-label"></span></label>
+                                <textarea id="pm-draft" class="form-control" rows="10" spellcheck="true" aria-describedby="pm-addition-status pm-draft-help pm-draft-error"></textarea>
+                                <div class="pm-draft-foot">
+                                    <button type="button" class="pm-link-button" id="pm-use-default" hidden>Copy Default Prompt</button>
+                                    <p class="pm-help pm-draft-count" id="pm-draft-count"></p>
+                                </div>
+                                <p class="pm-error" id="pm-draft-error" hidden></p>
+                                <p class="pm-help pm-draft-help" id="pm-draft-help"></p>
+                            </div>
+                        </div>
+
+                        <div class="pm-extras">
+                            <details class="pm-disclosure" id="pm-preview">
+                                <summary>Preview with sample values</summary>
+                                <p class="pm-help" id="pm-effective-tag"></p>
+                                <pre class="readonly-content pm-text" id="pm-effective" tabindex="0" aria-label="Preview with sample values"></pre>
+                                <p class="pm-help" id="pm-preview-help"></p>
+                            </details>
+                            <details class="pm-disclosure" id="pm-previous" hidden>
+                                <summary id="pm-previous-summary">Previous wording</summary>
+                                <pre class="readonly-content pm-text" id="pm-previous-text"></pre>
+                                <p class="pm-help" id="pm-previous-append-help" hidden>Saving this copy replaces the default and also applies in Rechat and observation turns.</p>
+                                <button type="button" class="btn btn-cancel" id="pm-previous-use">Copy into the custom prompt</button>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="pm-actionbar" id="pm-editor-actions" hidden>
+                        <div class="warning-box pm-confirm" id="pm-confirm" role="group" aria-labelledby="pm-confirm-question" hidden>
+                            <p id="pm-confirm-question"></p>
+                            <div class="pm-actions">
+                                <button type="button" class="btn btn-clear" id="pm-confirm-yes"></button>
+                                <button type="button" class="btn btn-cancel" id="pm-confirm-no">Cancel</button>
+                            </div>
+                        </div>
+                        <div class="pm-actionbar-row">
+                            <button type="button" class="btn btn-clear" id="pm-reset">Clear…</button>
+                            <span class="pm-actionbar-spacer"></span>
+                            <button type="button" class="btn btn-cancel" id="pm-discard" hidden>Discard changes</button>
+                            <button type="button" class="btn btn-save" id="pm-save" aria-keyshortcuts="Control+S">Save custom prompt</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+    <p class="visually-hidden" id="pm-announce" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/prompts-manager.js"></script>{% endblock %}

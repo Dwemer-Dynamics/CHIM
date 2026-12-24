@@ -1,0 +1,98 @@
+The 10 Commandments of Coding Principles
+Core Principles
+Class-Based Architecture: Organize code around classes with clear responsibilities. Use static or instance methods as appropriate.
+High-Level Orchestration: Write main execution flows as clear, sequential steps that describe what the system does. Delegate implementation details to appropriate classes and methods.
+Single Responsibility: Keep each class focused on a clear purpose. Separate unrelated responsibilities without overcomplicating the architecture.
+Mandatory Documentation: Every source file must begin with a comment explaining its purpose. Every method must include at least one comment line; complex methods must include at least two. Comments should explain intent, not simply repeat the code.
+Separation of Abstraction Levels: Keep high-level code readable and free from unnecessary implementation details. Each method should operate at a consistent level of abstraction.
+Clear Ownership: Each class must manage its own responsibilities. Avoid duplicated logic, overlapping responsibilities, and unnecessary dependencies.
+Readability First: Use descriptive names, straightforward logic, and consistent formatting. Write comments in clear, natural English. Avoid unnecessary technical jargon, especially terms such as "contracts," "consumers," and "producers."
+Explicit Error Handling: Validate inputs, handle failures deliberately, and manage resources and execution lifecycles correctly. Avoid silent failures and hidden side effects.
+Avoid Over-Fragmentation: Use methods to eliminate meaningful code duplication, but do not create excessive short methods that make code harder to follow. Prefer a few readable lines of repeated code over unnecessary layers of function calls. Extract methods when they provide clear value.
+Respect Existing Conventions: Follow the project's architecture, naming conventions, and established patterns. Preserve existing behavior unless a change is required, and avoid unrelated modifications.
+PHP-Specific Standards
+Naming Conventions: Use PascalCase for classes, camelCase for methods and variables, and UPPER_SNAKE_CASE for constants.
+Indentation: Use four spaces per indentation level. Never use tabs or mix indentation styles.
+Braces and Formatting: Follow PSR-12 formatting conventions. Place opening braces on the same line for classes and methods.
+Visibility: Explicitly declare public, protected, or private. Prefer private unless wider access is necessary.
+Type Declarations: Use parameter types and return types wherever practical. Use declare(strict_types=1); in new PHP files.
+Class Organization: Use appropriate namespaces, autoloading, and class structure. Avoid unnecessary procedural code and workarounds.
+No Function Existence Checks: Avoid function_exists(), class_exists(), and similar checks as substitutes for proper code organization. Required functionality should be available through a well-structured application.
+Comments: Document files and methods as specified above, using clear English and avoiding unnecessary jargon.
+Consistency: Use PSR-12 as the default formatting baseline while respecting established project conventions.
+Code Generation Rules
+When generating or modifying code, the AI must:
+Follow these principles consistently.
+Inspect and reuse the existing project architecture.
+Keep entry points focused on orchestration and delegate implementation where appropriate.
+Avoid unnecessary abstractions, excessive short methods, and duplicated business logic.
+Document every new source file and method according to these rules.
+Preserve existing interfaces, data structures, and behavior unless changes are necessary.
+Produce complete, syntactically valid, maintainable code.
+Explain significant architectural decisions or deviations when relevant.
+Golden Rule
+Code must not only work; it must clearly communicate its purpose and execution flow. Prioritize readability, simplicity, and maintainability over minimizing line count or maximizing abstraction.
+
+
+C++ Coding Principles — Skyrim Mod DLL
+Core Principles
+Class-Based Architecture: Organize code around classes with clear responsibilities. Prefer the Singleton pattern for managers and shared systems when a single global instance is appropriate. Avoid unnecessary singletons when they introduce tight coupling or complicate testing.
+Readable Execution Flow: Write high-level code as clear, sequential steps. Delegate implementation details to dedicated classes and methods without creating excessive layers of abstraction.
+Thread Safety: The DLL is multithreaded. Consider thread safety whenever code accesses shared state, objects, resources, or game data. Use appropriate synchronization mechanisms when necessary, and avoid race conditions, deadlocks, and unsafe concurrent access.
+Mandatory Documentation: Every source file must begin with a comment describing its purpose. Every method must include at least one comment line; complex methods must include at least two. Comments should explain intent and non-obvious behavior in clear English.
+Separation of Responsibilities: Keep classes focused on a clear purpose. Separate shared infrastructure, Skyrim/game integration, and individual features.
+Avoid Over-Fragmentation: Use methods to eliminate meaningful duplication, but avoid excessive short methods that make the execution flow difficult to follow. Prefer straightforward code over unnecessary layers of function calls.
+Readability First: Use descriptive names, consistent formatting, and straightforward logic. Avoid unnecessary technical jargon in comments.
+Explicit Error Handling: Handle failures, resource lifetimes, initialization, and cleanup deliberately. Do not silently ignore errors or introduce hidden side effects.
+Respect Existing Architecture: Reuse existing classes, utilities, interfaces, and project conventions. Avoid unnecessary rewrites and unrelated changes.
+Avoid Unnecessary Complexity: Prefer simple, maintainable solutions. Introduce abstractions and synchronization only when they provide a clear benefit or are required for correctness.
+C++ Formatting Standards
+Naming: Use PascalCase for classes and types, camelCase for methods and variables, and UPPER_SNAKE_CASE for constants and macros.
+Indentation: Use four spaces per indentation level. Never mix tabs and spaces.
+Braces: Place opening braces on the same line for classes, methods, and control structures, following the project's PHP-style formatting.
+Headers and Source Files: Use .h/.cpp or the project's existing convention consistently. Keep declarations in headers and implementations in source files where appropriate.
+Modern C++: Prefer RAII, smart pointers, appropriate const-correctness, and clear ownership over manual resource management.
+Thread Synchronization: Prefer established synchronization primitives, such as mutexes, atomics, and condition variables, when appropriate. Avoid holding locks longer than necessary.
+Game Thread Safety: Respect Skyrim's thread-affinity requirements. Do not assume game APIs or engine objects are safe to access from arbitrary threads. Dispatch operations to the appropriate game thread when required.
+Singletons: Use a single shared instance for genuinely global managers and services. Ensure initialization and access are thread-safe where necessary.
+Dependencies: Avoid circular dependencies and unnecessary coupling between modules.
+Folder Structure
+Organize code by responsibility. The current layout of src/ is shown below; place new files by the same rules:
+src/
+├── core/               # Code shared by the whole plugin, with no game pointers: Config, Log, AgentRegistry, Text, Uuid
+├── skyrim/             # Skyrim engine integration: GameEvents, ActorInventory, Subtitles, MissingEvents
+├── net/                # Server communication: ApiClient (HTTP) and ServerSocket (WebSocket)
+├── audio/              # Voice playback: AudioManager (XAudio2) and WavData
+├── ui/                 # PrismaUI views: ChatView and the PrismaUI SDK header
+├── features/           # One folder per mod functionality
+│   ├── context/        # ContextEvents, ActionEvents
+│   ├── dialogue/       # DialogueRequests, DialogueResults
+│   ├── npcs/           # NpcRegistration
+│   ├── references/     # ReferenceResolver
+│   ├── rpc/            # RpcDispatcher and one handler file per game method, such as InventoryRpc
+│   ├── saves/          # SaveState
+│   └── speech/         # SpeakerManager, LipSync, FacialAnimation and the BFA provider header
+├── PCH.h               # Precompiled header
+└── plugin.cpp          # DLL entry point: starts the modules in order
+Core: Contains code used across the project. It holds plain data only and never touches engine objects, so any thread may use it.
+Skyrim: Contains game-specific logic and engine integration. Reusable readers of game data, such as ActorInventory, live here so that any feature can use them; they know nothing about the server.
+Net, Audio and UI: Each holds one piece of shared infrastructure that features build on.
+Features: Each distinct functionality belongs in its own subfolder. A feature turns server messages into game actions, or game state into server messages; engine code that more than one feature needs moves to skyrim/.
+RPC: Server calls ("rpc.request") enter through RpcDispatcher. Each game method gets its own handler file in features/rpc/ that converts JSON to and from the skyrim/ reader it uses.
+Third-party API headers: Keep an external SDK header, unmodified, next to the code that uses it (for example ui/PrismaUI_API.h and features/speech/BFA_API.h). Do not create a separate interfaces folder unless shared interfaces provide a real architectural benefit.
+Entry point: plugin.cpp only starts the modules in order; each module owns its own work.
+Dependencies: Keep folder responsibilities clear and avoid circular dependencies. core/ depends on nothing else in src/, and net/, audio/ and ui/ depend only on core/. skyrim/GameEvents is the one place that subscribes to events and hands them to the features, so it is the expected link from skyrim/ to features/.
+Code Generation Rules
+When generating or modifying C++ code, the AI must:
+Inspect the existing project structure, C++ standard, build system, and conventions before making changes.
+Follow the established formatting style, consistent with the PHP codebase.
+Consider thread safety and game-thread restrictions whenever applicable.
+Use classes and appropriate Singleton patterns for shared managers.
+Place files in the correct folders according to their responsibilities.
+Document every new source file and method according to these rules.
+Avoid excessive short methods, unnecessary abstractions, and duplicated logic.
+Preserve existing behavior and public interfaces unless changes are necessary.
+Produce complete, compilable code consistent with the project's compiler and dependencies.
+Golden Rule
+Code must be easy to read, correctly organized, and safe to execute in a multithreaded game environment. Prioritize clarity, predictable behavior, and maintainability over excessive abstraction or unnecessary complexity.
+

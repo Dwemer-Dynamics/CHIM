@@ -1,0 +1,299 @@
+/* Made to sit beside SkyUI: flat near-black panels, thin light rules, condensed lettering and white-silver selection. */
+:root {
+    --chim-menu-columns: 2;
+    --chim-menu-width: 770px;
+    --chim-menu-height: 46px;
+    --chim-surface: #08090ae8;
+    --chim-surface-popover: #0b0c0dfa;
+    --chim-surface-sunken: #00000066;
+    --chim-backdrop-band: #ffffff08;
+    --chim-option-fill: #111214;
+    --chim-text: #eceeef;
+    --chim-text-strong: #ffffff;
+    --chim-heading: #ffffff;
+    --chim-accent: #d3d7da;
+    --chim-frame: #858b90;
+    --chim-frame-dim: #ffffff2b;
+    --chim-frame-bright: #e4e7e9;
+    --chim-primary-fill: #3a3f43;
+    /* Player in white, NPCs in a cool steel tone, so names never read as body text. */
+    --chim-speaker-player: #ffffff;
+    --chim-speaker-npc: #a9c3d3;
+    /* Flat panels: cards and buttons take only a faint light wash. */
+    --chim-surface-raised: #ffffff0e;
+    --chim-surface-raised-hover: #ffffff1f;
+    --chim-panel-soft: #ffffff06;
+    /* Selection is a white-silver bar, never the focus ring (which is a solid white outline). */
+    --chim-toggle-on-border: #d3d7dab0;
+    --chim-toggle-on-fill: linear-gradient(180deg, #ffffff36, #ffffff1c);
+    --chim-toggle-on-fill-hover: linear-gradient(180deg, #ffffff47, #ffffff29);
+    --chim-confirm-fill: #dde1e3;
+    --chim-confirm-fill-hover: #ffffff;
+    --chim-confirm-text: #0d0e10;
+    --chim-wash-faint: #ffffff0a;
+    --chim-wash: #ffffff17;
+    --chim-wash-ring: #ffffff2e;
+    --chim-badge-fill: #ffffff1c;
+    --chim-close-image: none;
+    --chim-close-hover-image: none;
+    --chim-font-display: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    --chim-font-body: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+}
+
+/* ===== CHIM menu ===== */
+#master-modal .prisma-panels-layout {
+    gap: 0 20px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn {
+    border: none;
+    border-bottom: 1px solid #ffffff24;
+    font-size: 20px;
+}
+
+#master-modal .prisma-panels-layout .setting-btn:is(:focus, :hover) {
+    background: linear-gradient(90deg, #838a8eaa, #9da5a527);
+    box-shadow: none;
+}
+
+#master-modal .breadcrumb, #master-modal .master-menu-server {
+    justify-self: start;
+    grid-column: 1/3;
+}
+
+#master-modal .modal-header {
+    border-bottom: 1px solid #e4e4e4;
+}
+
+#master-modal .prisma-panels-layout .menu-glyph {
+    color: #fff;
+}
+
+/* Create Character face presets: the button's outer corner follows the portrait's 24px corner plus its 4px
+   padding and 2px border, so the picture and its frame round together. */
+#master-modal .char-create .cc-faces button {
+    border-radius: 30px 30px 8px 8px;
+}
+
+/* The wheel's chosen slot reads in white on its lighter segment. */
+#npc-wheel .npc-slot.is-selected:not([aria-disabled="true"]) {
+    color: var(--chim-text-strong);
+}
+
+/* ===== Window frames: square, one thin silver line, a light rule under each header ===== */
+#utilities-modal, #chim-confirmation .confirmation-panel, #chim-diaries-panel, #settings-shell, #editor-modal,
+#bgl-panel, #browser-container, #browser-container #confirm section, #chim-interact .interact-panel,
+#focus-chatbox-shell .chatbox-targets-window, #narrator-panel, #profile-dialog #profile-panel {
+    border-image: none;
+    border-color: var(--chim-frame);
+    border-radius: 0;
+}
+
+#utilities-modal .modal-header, #chim-confirmation .confirmation-header, #chim-diaries-panel .panel-header,
+#bgl-panel .panel-header, #browser-container header, #chim-interact .interact-header,
+#editor-modal .editor-header, #focus-chatbox-shell .chatbox-side-header {
+    background: transparent;
+    border-bottom-color: #e4e4e4b3;
+}
+
+#settings-shell .top-tabs, #settings-shell .sub-tabs {
+    border-radius: 0;
+}
+
+/* Close buttons: the kit's knotwork square becomes a plain framed square with its own × glyph. */
+#utilities-modal .close-btn, #chim-confirmation .confirmation-close, #chim-diaries-panel .panel-controls .btn-close,
+#bgl-panel .panel-controls .btn-close, #settings-shell .icon-button, #editor-modal .icon-button {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+    background: transparent;
+    color: var(--chim-text-strong);
+}
+
+#utilities-modal .close-btn:hover, #chim-confirmation .confirmation-close:hover,
+#chim-diaries-panel .panel-controls .btn-close:hover, #bgl-panel .panel-controls .btn-close:hover,
+#settings-shell .icon-button:hover, #editor-modal .icon-button:hover {
+    border-color: var(--chim-accent);
+    background: var(--chim-primary-fill);
+}
+
+/* Utilities' close has no border of its own; give it the same 1px frame as the menu's close. */
+#utilities-modal .close-btn {
+    border: 1px solid var(--chim-frame);
+}
+
+/* ===== Open tabs and chosen rows: white text on the silver bar ===== */
+#focus-chatbox-shell .chatbox-target-item.active,
+#focus-chatbox-shell .chatbox-target-tab[aria-selected="true"],
+#settings-shell .top-tab.active,
+#settings-shell .sub-tab.active,
+#editor-modal .editor-tab.active,
+#bgl-panel .bgl-tab[aria-selected="true"],
+#chim-diaries-panel .diaries-author.is-selected,
+#master-modal #creator-panel .cc-mode button[aria-pressed="true"] {
+    color: var(--chim-text-strong);
+}
+
+/* ===== Chat ===== */
+/* The scene list's pressed mode, initials and tags lose the page's orange wash. */
+#focus-chatbox-shell .scene-mode button[aria-pressed="true"],
+#focus-chatbox-shell .scene-tag,
+#focus-chatbox-shell .scene-avatar {
+    background: var(--chim-wash);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .scene-mode button[aria-pressed="true"] {
+    border-color: var(--chim-toggle-on-border);
+}
+
+#focus-chatbox-shell .scene-row.will-answer, #focus-chatbox-shell .scene-row.picked {
+    background: var(--chim-wash-faint);
+}
+
+#focus-chatbox-shell .scene-note {
+    border-top-color: var(--chim-frame-dim);
+    border-left-color: var(--chim-accent);
+    background: var(--chim-panel-soft);
+}
+
+#focus-chatbox-shell .scene-note-title {
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .scene-note-audience {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .scene-note-input {
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell .scene-note-input:focus {
+    border-color: var(--chim-focus);
+    box-shadow: 0 0 0 2px var(--chim-focus-halo);
+}
+
+#narrator-panel .narrator-web-note {
+    color: var(--chim-text-muted);
+}
+
+/* The chat-wide flat button rule in shared.css clears the meaning fills; red and Soulgaze blue come back here.
+   Armed Halt and Delete keep their own confirming look from the page. */
+#focus-chatbox-shell .focus-btn.focus-btn-danger:not(.is-confirming) {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-danger:not(.is-confirming):hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze {
+    border-color: var(--chim-soulgaze-border);
+    background: var(--chim-soulgaze-fill);
+}
+
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze:hover:enabled,
+#focus-chatbox-shell .focus-btn.focus-btn-soulgaze[aria-expanded="true"] {
+    border-color: var(--chim-soulgaze-border-hover);
+    background: var(--chim-soulgaze-fill-hover);
+}
+
+/* ===== Utilities and Background Life: quieter secondary lines ===== */
+#utilities-modal .tool-status, #utilities-modal .tool-counts {
+    color: var(--chim-text-muted);
+}
+
+#bgl-panel .bgl-roster td small:not(.bgl-run-note) {
+    color: var(--chim-text-muted);
+}
+
+/* ===== CHIM Settings: MCM values in silver instead of the page's amber ===== */
+#settings-shell .mcm-value, #settings-shell .mcm-status-value:not(.off) {
+    color: var(--chim-accent);
+}
+
+/* ===== Diaries and Info HUD ===== */
+#chim-diaries-panel .diaries-author.is-selected .diaries-author-meta {
+    color: var(--chim-text);
+}
+
+#chim-status-hud {
+    border-radius: 0;
+}
+
+/* Settings' fixed grey boxes and the NPC editor's footer band take the flat panel wash instead. */
+#settings-shell .profile-card {
+    background: var(--chim-surface-raised);
+}
+
+#settings-shell .profile-action-box:not(#mcm-confirm), #settings-shell .notice {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-panel-soft);
+}
+
+/* The Send All Factions question floats over the page, so it keeps a solid popover fill. */
+#settings-shell #mcm-confirm {
+    border-color: var(--chim-frame);
+    border-radius: 0;
+    background: var(--chim-surface-popover);
+}
+
+/* Settings sections, switch rows and context buckets: flat near-black, square, one thin rule. */
+#settings-shell .settings-content-panel, #settings-shell .settings-section,
+#settings-shell .settings-content-panel .settings-section, #settings-shell .settings-section .settings-section,
+#settings-shell .toggle-field, #settings-shell .context-bucket, #settings-shell .override-field {
+    border-color: var(--chim-frame-dim);
+    border-radius: 0;
+}
+
+#settings-shell .settings-content-panel .settings-section {
+    background: transparent;
+}
+
+#settings-shell .settings-section .settings-section, #settings-shell .toggle-field, #settings-shell .context-bucket,
+#settings-shell .override-field {
+    background: var(--chim-panel-soft);
+}
+
+#editor-modal .editor-actions, #settings-shell .plugins-footer {
+    border-top-color: #e4e4e4b3;
+    background: var(--chim-backdrop-band);
+}
+
+/* The page's other boxes keep its 5-9px corners; square them so every Settings frame matches the square
+   sections above. Portraits keep their own corners. */
+#settings-shell .profile-sidebar, #settings-shell .profile-editor-toolbar, #settings-shell #globals-page .preset-bar,
+#settings-shell #profiles-page .profile-preset-row, #settings-shell .npc-card, #settings-shell .unsaved-dialog,
+#editor-modal .toggle-card, #editor-modal .npc-action-card, #editor-modal .metadata-readonly,
+#editor-modal .history-section, #editor-modal .history-event, #editor-modal .side-tab-head {
+    border-radius: 0;
+}
+
+/* Interact's item and spell search is a bare input, which falls back to the engine's sans face;
+   give it the theme's lettering like the fields around it. */
+#chim-interact .interact-picker-search {
+    font-family: var(--chim-font-body);
+}
+
+/* Background Life map: silver labels and frame instead of gold; the travel, stay and own pin colours stay. */
+#bgl-panel {
+    --bgl-map-gold: #e4e7e9;
+    --bgl-map-edge: #ffffff47;
+    --bgl-map-place: #8d9399;
+}
+
+/* The inherited value under an override that is off stays readable. */
+#settings-shell .override-field .override-inherited,
+#editor-modal .override-field .override-inherited {
+    color: var(--chim-text-muted);
+}
+
+/* The NPC profile popup's boxes are square like the rest; the pill switch keeps its shape. */
+#profile-dialog #profile-panel .profile-menu-select,
+#profile-dialog #profile-panel .profile-default-toggle,
+#profile-dialog #profile-panel .profile-connector-row {
+    border-radius: 0;
+}

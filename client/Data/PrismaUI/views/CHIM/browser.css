@@ -1,0 +1,36 @@
+/* Reachable original CHIM browser proportions in the theme colours, with a reserved close strip and narrow layout. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: transparent; color: #eee; font: 16px Arial, sans-serif; overflow: hidden; }
+#browser-container { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80vw; height: 80vh; display: flex; flex-direction: column; background: rgba(20,20,24,.95); border: 1px solid var(--chim-frame); border-radius: 14px; box-shadow: 0 24px 64px rgba(0,0,0,.55); overflow: hidden; }
+header { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 5px 8px; }
+button { border: 2px solid var(--chim-frame); border-radius: 6px; background: var(--chim-button-fill); color: var(--chim-text-strong); font: 600 16px Arial, sans-serif; padding: 10px 20px; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--chim-button-fill-hover); }
+button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+button:disabled { opacity: .6; cursor: default; }
+/* The status shares the close strip, so the bar stays one slim row. */
+#status { flex: 1; min-width: 0; margin: 0; padding: 0 4px; font-size: 13px; }
+/* The same framed square X as the CHIM menu, Diaries and confirmations. */
+header #close { width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: var(--chim-close-image) no-repeat center / contain; color: var(--chim-text-strong); font-size: 24px; line-height: 1; }
+header #close:hover { background-image: var(--chim-close-hover-image); }
+#frame-slot { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+iframe { display: block; width: 125%; height: 125%; transform: scale(.8); transform-origin: top left; border: none; background: white; }
+#confirm { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.8); }
+#confirm section { width: 420px; max-width: 100%; padding: 24px; border: 2px solid var(--chim-frame); border-radius: 8px; background: #1c1c20; }
+#confirm h2 { margin-top: 0; }
+#confirm p { line-height: 1.5; }
+#confirm section div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+#cancel { background: #1c1c20; color: #eee; }
+@media (max-width: 900px) {
+    #browser-container { width: 96vw; height: 94vh; }
+    header { gap: 8px; }
+    button { padding: 10px 12px; }
+    iframe { width: 100%; height: 100%; transform: none; }
+    #confirm { padding: 12px; }
+}
+
+/* The Player layout already fits the window. Keep its text and controls at native size. */
+#browser-container.player-browser { width: min(94vw, 1480px); height: min(92vh, 960px); }
+.player-browser iframe { width:100%; height:100%; transform:none; }
+.player-browser #status { font-size:1.2rem; color:var(--chim-accent, #dfbe86); }
+#browser-container #status.is-title { color: var(--chim-accent); font-size: 15px; font-weight: 600; }

@@ -1,0 +1,6 @@
+id,name,category,mod,animation,gender,enabled
+AMA_Nails,Check nails,check_nails,Arm Movement Animations,Animations\OpenAnimationReplacer\AMA\38nailsO\_variants_offsetarmscrossed\mt_idlelookinga.hkx,any,true
+AMA_Wave,Wave hello,wave_hand,Arm Movement Animations,Animations\OpenAnimationReplacer\AMA\61waving\_variants_offsetarmscrossed\idlewave.hkx,any,true
+AMA_Salute,Formal salute,salute,Arm Movement Animations,Animations\OpenAnimationReplacer\AMA\62formalsalute\_variants_offsetarmscrossed\idlesalute.hkx,any,true
+AMA_Point,Point nearby,point_hand,Arm Movement Animations,Animations\OpenAnimationReplacer\AMA\12pointingG\_variants_offsetarmscrossed\mt_pointclose.hkx,any,true
+AMA_Dismiss,Dismissive gesture,dismissive,Arm Movement Animations,Animations\OpenAnimationReplacer\AMA\13whateverG\_variants_offsetarmscrossed\dialogueneutralexpressiveh.hkx,any,true

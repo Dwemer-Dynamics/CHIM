@@ -1,0 +1,455 @@
+/* Read-only CHIM Diaries, using the original CHIM panel and dialogue card styling. */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: transparent;
+    color: #e8e8e8;
+}
+
+/* Main Panel */
+#chim-diaries-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(860px, var(--chim-diary-width, 1000px), 1360px);
+    max-width: 90vw;
+    height: 80vh;
+    max-height: 900px;
+    background: rgba(18, 18, 22, 0.94);
+    border: 1px solid var(--chim-frame-dim);
+    border-radius: 8px;
+    box-shadow:
+        0 0 30px rgba(0, 0, 0, 0.6),
+        inset 0 0 50px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: linear-gradient(180deg, rgba(35, 35, 42, 0.95), rgba(25, 25, 30, 0.98));
+    border-bottom: 1px solid var(--chim-frame-dim);
+}
+
+.panel-title {
+    font-size: 1.3em;
+    font-weight: 600;
+    color: var(--chim-accent);
+    text-shadow: none;
+    letter-spacing: 0.5px;
+}
+
+.panel-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.panel-controls button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--chim-frame-dim);
+    background: rgba(40, 40, 48, 0.8);
+    color: #aaa;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.panel-controls button:hover {
+    background: rgba(60, 60, 70, 0.9);
+    color: var(--chim-accent);
+    border-color: var(--chim-accent);
+}
+
+.btn-close:hover {
+    color: #ff6b6b;
+    border-color: #ff6b6b;
+}
+
+/* Body */
+.panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    position: relative;
+}
+
+/* Scrollbar styling */
+.panel-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.panel-body::-webkit-scrollbar-thumb {
+    background: var(--chim-frame-dim);
+    border-radius: 3px;
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover {
+    background: var(--chim-frame);
+}
+
+/* History List */
+#diaries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Entry Styles */
+.diary-entry {
+    padding: 10px 12px;
+    background: rgba(30, 30, 38, 0.7);
+    border-radius: 6px;
+    border-left: 3px solid rgba(100, 100, 120, 0.5);
+    transition: background 0.2s ease;
+}
+
+.diary-entry:hover {
+    background: rgba(40, 40, 50, 0.8);
+}
+
+/* Speaker-specific colors */
+.diary-entry.player {
+    border-left-color: #4a9eff;
+    background: rgba(30, 40, 55, 0.7);
+}
+
+.diary-entry.npc {
+    border-left-color: var(--chim-accent);
+}
+
+/* Keep playback controls reachable when the status wraps. */
+.entry-header [role="status"] { margin-left: auto; color: #ccc; font-size: .85em; }
+
+/* Entry Header */
+.entry-header {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.entry-speaker {
+    font-weight: 600;
+    font-size: 1.05em;
+}
+
+.diary-entry.player .entry-speaker {
+    color: #4a9eff;
+}
+
+.diary-entry.npc .entry-speaker {
+    color: var(--chim-accent);
+}
+
+.entry-timestamp {
+    font-size: 0.75em;
+    color: #666;
+}
+
+/* Entry Text */
+.entry-text {
+    font-size: 1em;
+    line-height: 1.6;
+    color: #ccc;
+    word-wrap: break-word;
+}
+
+/* Loading Indicator */
+#loading-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    color: #888;
+}
+
+.loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--chim-frame-dim);
+    border-top-color: var(--chim-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Empty Message */
+#empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+}
+
+#empty-message p {
+    font-size: 0.95em;
+}
+
+/* Fade effect at top and bottom */
+.panel-body::before,
+.panel-body::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 6px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.panel-body::before {
+    top: 0;
+    background: linear-gradient(to bottom, rgba(18, 18, 22, 0.9), transparent);
+}
+
+.panel-body::after {
+    bottom: 0;
+    background: linear-gradient(to top, rgba(18, 18, 22, 0.9), transparent);
+}
+
+/* CHIM additions: hidden states, keyboard access and compact bounds. */
+[hidden] {
+    display: none !important;
+}
+
+.panel-header {
+    flex: 0 0 auto;
+    gap: 12px;
+}
+
+.panel-body {
+    min-height: 0;
+}
+
+.panel-controls button:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+}
+
+/* Keep the donor card height after removing its 24px delete control. */
+.entry-header {
+    min-height: 24px;
+}
+
+.entry-text {
+    overflow-wrap: anywhere;
+}
+
+#error-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 20px;
+    color: #ddd;
+    text-align: center;
+}
+
+/* Refresh says what it does; Retry inside the error is the same command. Neither is red. */
+#chim-diaries-panel .panel-controls .btn-refresh {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.btn-retry {
+    min-height: 32px;
+    padding: 0 18px;
+    border: 1px solid var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-primary-fill);
+    color: #f3f0e8;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-retry:hover {
+    background: var(--chim-primary-fill-hover);
+}
+
+.btn-retry:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+}
+
+/* One heading per game day; each line then shows only its time of day. */
+.diary-day {
+    margin: 6px 0 -2px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--chim-frame-dim);
+    color: #c9c5ba;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.diary-day:first-child {
+    margin-top: 0;
+}
+
+/* Brighter and larger than the theme's dim stamp: the time is read, not decoration. */
+#chim-diaries-panel .diary-entry .entry-timestamp {
+    color: #a9a7a0;
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Rows of the last answer while a Refresh reads. */
+#diaries-list.is-stale {
+    opacity: 0.55;
+}
+
+.panel-body:focus {
+    outline: none;
+}
+
+.panel-body:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--chim-frame);
+}
+
+@media (max-width: 360px) {
+    .panel-title {
+        font-size: 1em;
+    }
+    .panel-header {
+        padding: 8px;
+    }
+    .panel-controls {
+        flex-shrink: 0;
+    }
+}
+
+/* Diarists on the left, the chosen diary book on the right. */
+.diaries-authors[hidden],
+#chim-diaries-panel .panel-controls .btn-refresh[hidden] {
+    display: none;
+}
+
+.diaries-layout {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.diaries-authors {
+    width: clamp(210px, var(--chim-author-width, 260px), 320px);
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 12px 8px;
+    border-right: 1px solid var(--chim-frame-dim);
+}
+
+.diaries-authors ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.diaries-author {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: rgba(30, 30, 38, 0.7);
+    color: #e8e8e8;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.diaries-author:hover,
+.diaries-author:focus-visible {
+    border-color: var(--chim-frame);
+    outline: none;
+}
+
+.diaries-author.is-selected {
+    border-color: var(--chim-accent);
+    background: rgba(60, 45, 30, 0.8);
+}
+
+.diaries-author-name {
+    font-weight: 600;
+}
+
+.diaries-author-meta {
+    font-size: 0.8em;
+    color: #a9a7a0;
+}
+
+.diaries-book-title {
+    margin-bottom: 10px;
+    font-size: 1.1em;
+    color: var(--chim-accent);
+}
+
+/* A diary entry keeps its paragraphs. */
+#chim-diaries-panel .entry-text {
+    white-space: pre-wrap;
+}
+
+.diaries-more {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.diaries-more button[hidden] + button {
+    margin-left: auto;
+}
+
+@media (max-width: 700px) {
+    .diaries-layout {
+        flex-direction: column;
+    }
+
+    .diaries-authors {
+        width: auto;
+        max-height: 30vh;
+        border-right: none;
+        border-bottom: 1px solid var(--chim-frame-dim);
+    }
+}
+
+.diaries-author { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+.diaries-author .list-portrait { grid-row: 1 / 3; position: relative; width: 38px; height: 42px; overflow: hidden; border-radius: 5.5px; border: 1px solid var(--chim-frame-dim); background: var(--chim-surface-raised); }
+.diaries-author .list-portrait svg, .diaries-author .list-portrait img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+.diaries-author .list-portrait svg { fill: var(--chim-text-muted); opacity: 0.6; }
+.diaries-author .list-portrait img { object-fit: cover; object-position: center 20%; }
+#player-diary img { border-radius: 3.5px; vertical-align: middle; }
+.diaries-author-name, .diaries-author-meta { grid-column: 2; }
+.diaries-author-date { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chim-diaries-panel .diary-entry { padding: 14px 8px; margin-bottom: 0; border: 0; border-bottom: 1px solid; }
+#chim-diaries-panel .entry-text { font-size: 1.08em; line-height: 1.55; }
+#chim-diaries-panel .diary-day, #chim-diaries-panel .entry-timestamp { font-size: .84em; font-weight: 400; }

@@ -1,0 +1,49 @@
+{# Saved bard performances share the Roleplay playthrough selector. #}
+<section class="bard-library" data-library data-scope="{{ roleplay_scope|default('')|e }}" aria-label="Saved bard songs">
+    <div class="bard-tools">
+        <input data-search type="search" maxlength="300" placeholder="Search songs, lyrics or places" aria-label="Search songs, lyrics or places">
+        <select data-bard aria-label="Bard"><option value="">All bards</option></select>
+        <select data-run aria-label="Playthrough"><option value="">All playthroughs</option></select>
+        <button type="button" data-stars aria-pressed="false">★ Favourites</button>
+    </div>
+    <p role="status" data-notice>Loading songs…</p>
+    <div class="bard-layout">
+        <div class="bard-catalogue">
+            <div class="bard-columns"><span data-count>Songs</span><span>Service</span><span>Length</span></div>
+            <div data-list></div>
+            <div class="bard-pages" hidden><button data-back>Previous</button><span data-page></span><button data-next>Next</button></div>
+        </div>
+        <article class="bard-player" hidden>
+            <div class="bard-art">
+                <svg viewBox="0 0 440 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                    <circle cx="350" cy="48" r="29" fill="#ffc574" opacity=".74"/>
+                    <path fill="#855139" d="M0 90L43 53 80 66 144 18 187 61 217 40 284 78 321 49 350 67 387 33 440 68V120H0Z"/>
+                    <path fill="#cb8754" d="M86 62L144 18 175 50 145 34 139 43 132 37ZM194 59L217 40 252 60 219 49 214 54 210 51ZM359 58L387 33 415 51 388 42 383 47 379 44Z"/>
+                    <path fill="#492f28" d="M0 71L65 52 132 73 183 58 264 87 311 71 345 78 411 51 440 60V120H0Z"/>
+                    <path fill="#251e1c" d="M0 81Q100 71 235 97T440 68V120H0Z"/>
+                    <defs><path id="bard-fir" d="M0 0L-5 13H-2L-9 25H-5L-13 38H13L5 25H9L2 13H5Z" fill="#251e1c"/></defs>
+                    <use href="#bard-fir" transform="translate(10 37) scale(1.5)"/><use href="#bard-fir" x="34" y="48"/>
+                    <use href="#bard-fir" x="375" y="58"/><use href="#bard-fir" transform="translate(396 35) scale(1.4)"/>
+                    <use href="#bard-fir" transform="translate(428 14) scale(2)"/>
+                </svg>
+                <div><h2 data-title></h2><span data-place></span></div>
+            </div>
+            <div class="bard-content">
+                <audio controls preload="metadata" aria-label="Listen to the selected song"></audio>
+                <div class="bard-actions">
+                    <button type="button" data-star aria-pressed="false">☆ Favourite</button>
+                    <a data-download download>↓ Download WAV</a>
+                    <button type="button" class="danger" data-delete>Delete</button>
+                </div>
+                <h3>Lyrics</h3>
+                <p data-lyrics></p>
+                <dl>
+                    <dt>Recorded</dt><dd data-date></dd>
+                    <dt>Playthrough</dt><dd data-playthrough></dd>
+                    <dt>Music</dt><dd data-provider></dd>
+                    <dt>Singing voice</dt><dd data-voice></dd>
+                </dl>
+            </div>
+        </article>
+    </div>
+</section>

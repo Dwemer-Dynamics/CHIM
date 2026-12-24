@@ -1,0 +1,29 @@
+{#
+  The Settings sections in one row, shared by the Settings (Global), Profiles, Narrators and Player pages.
+  The hub navigation names only Settings; every Settings page reaches the others through this row.
+
+  Inputs:
+    settings_section  The section this page shows: a global category key, 'profiles', 'narration' or 'player'.
+                      On the Global page settings.js switches the seven categories in place and marks the active one.
+    settings_page     'globals' or 'profiles' on a Settings editor page, else null. Links that leave a Settings
+                      editor carry data-settings-destination, so settings-page.js offers Save All, Discard or Stay first.
+                      Narrators (key 'narration', URL tab=narration) and Player keep their own unsaved-change guards.
+    herika_tabs       true in the HerikaServer pilot shell: the donor's category tab look (ui/global_settings.php
+                      .settings-tabs) with icons. settings-sections.css styles it.
+
+  Every setting is edited once, as Global, in its category; Profiles opens the optional named profiles (tab=profiles),
+  which hold only their differences. Old scope=profile links redirect to Profiles and old scope=npc (NPC Defaults)
+  links to Global Settings in ui/public/index.php.
+#}
+{% set settings_page = settings_page|default(null) %}
+{% set herika_tabs = herika_tabs|default(false) %}
+{# The sections are nav.settings in ui/nav.php. Global categories switch in place on the Global page; every other link
+   from a Settings editor is a guarded page change. #}
+{% set guard = '' %}
+{% if settings_page == 'profiles' %}{% set guard = 'all' %}{% elseif settings_page == 'globals' %}{% set guard = 'pages' %}{% endif %}
+{% import 'components/ui.twig' as ui %}
+{# In the pilot shell a div, as in config_hub.php: a <nav> element would take the donor's global nav font size.
+   Profiles, Narrators and Player follow the seven Global tabs on their own row, outlined as separate pages. #}
+{{ ui.section_tabs(nav.settings, settings_section|default(null), {style: 'pills', base: ui_base_path, element: herika_tabs ? 'div' : 'nav',
+    class: 'settings-tabs settings-sections' ~ (herika_tabs ? ' herika-settings-tabs' : ''), label: 'Settings sections',
+    data: 'settings-section', icons: herika_tabs, guard: guard}) }}

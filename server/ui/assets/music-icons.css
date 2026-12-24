@@ -1,0 +1,18 @@
+/* Use the server's local connector artwork in the editor, picker and library. */
+[data-music-icon="eleven"] { --music-art: url("connector-icon-elevenlabs.png"); }
+[data-music-icon="suno"] { --music-art: url("connector-icon-suno.png"); }
+[data-music-icon="minimax"] { --music-art: url("connector-icon-minimax.png"); }
+[data-music-icon="ace"] { --music-art: url("connector-icon-ace.png"); }
+
+[data-music-icon]::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 22px;
+    height: 22px;
+    margin-right: 7px;
+    border-radius: 5px;
+    background: #18191e var(--music-art) center / contain no-repeat;
+}
+.conn-name[data-music-icon]::before { width: 30px; height: 30px; }
+.cx-opt-icon [data-music-icon]::before { margin-right: 0; }

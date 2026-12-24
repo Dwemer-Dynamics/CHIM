@@ -1,0 +1,748 @@
+/*
+ * Roleplay hub page styles, ported from HerikaServer 6b45d9fa (MIT, see herika/LICENSE-HerikaServer):
+ * the inline <style> blocks of ui/events-memories.php and ui/ai-response.php, ui/css/diary_adventure.css (calendar and
+ * event table), ui/addons/snqe/hub.php and index.php (AI Quest Manager), ui/mapview.php and
+ * ui/css/background_life_history.css (Background Life tabs and history). Every rule is scoped to
+ * .roleplay-page inside herika-shell.twig, so no other page changes. Shared donor CSS and the pilot shell CSS load
+ * unchanged before this file. Rules marked "chim" style controls that exist only in CHIM (dialogs, filters, gaps).
+ */
+
+/* ---- Document (events-memories.php inline style) ---- */
+/* herika-shell.twig's .tab-content is the donor tab panel and its #main-content scrolls like the donor page did. Gutters,
+   top spacing and the page header come from page-shell.css, as on every other page. */
+body.herika-pilot .roleplay-page h1, body.herika-pilot .roleplay-page h3 { font-family: 'MagicCards', sans-serif; letter-spacing: 1.5px; word-spacing: 6px; }
+/* The donor embedded these pages in an iframe whose document had its own 20px top padding (adventurelog.php,
+   diarylog.php, soulgaze_gallery.php, snqe/hub.php, mapview.php with ?embed=1). */
+
+/* ---- Tables (events-memories.php inline style) ---- */
+body.herika-pilot .roleplay-page .table-container {
+    max-height: calc(100vh - 310px);
+    margin-top: 8px;
+    width: 100%;
+    overflow: auto;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+    border-radius: 10px;
+    border: 1px solid #3a3a3a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.03);
+    padding: 8px;
+}
+body.herika-pilot .roleplay-page .table-container table { width: 100%; border-collapse: collapse; margin-bottom: 0; background: transparent; }
+body.herika-pilot .roleplay-page table { width: 100%; border-collapse: collapse; font-size: small; }
+body.herika-pilot .roleplay-page .table-container th,
+body.herika-pilot .roleplay-page th {
+    padding: 12px 10px;
+    font-weight: bold;
+    text-align: left;
+    vertical-align: top;
+    color: rgb(242, 124, 17);
+    background: rgba(26, 26, 26, 0.6);
+    border: 0;
+    border-bottom: 2px solid rgba(242, 124, 17, 0.3);
+    font-size: 0.95em;
+}
+body.herika-pilot .roleplay-page .table-container td,
+body.herika-pilot .roleplay-page td {
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    padding: 10px;
+    line-height: 1.5;
+    border: 0;
+    border-bottom: 1px solid rgba(74, 74, 74, 0.3);
+    color: #d0d0d0;
+}
+body.herika-pilot .roleplay-page tr:nth-child(even) { background: transparent; }
+body.herika-pilot .roleplay-page .table-container tr:hover td { background: rgba(242, 124, 17, 0.05); }
+body.herika-pilot .roleplay-page .table-container thead th { position: sticky; top: -8px; z-index: 1; background: #232323; }
+body.herika-pilot .roleplay-page td pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #d0d0d0; font-size: 0.95em; }
+body.herika-pilot .roleplay-page td button { white-space: nowrap; }
+
+/* Empty lists use the donor's bordered empty table box with centred muted text (Books, Memories). */
+body.herika-pilot .roleplay-page :is(.activity-empty, .memory-empty, .roleplay-table-empty) {
+    margin: 8px 0 0;
+    padding: 30px 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+    color: #8a96a3;
+    text-align: center;
+}
+body.herika-pilot .roleplay-page .table-container .memory-empty { border: 0; background: none; margin: 0; }
+body.herika-pilot .roleplay-page .roleplay-table-empty p { margin: 0; }
+body.herika-pilot .roleplay-page .roleplay-lead { margin: 0 0 8px; color: #d0d0d0; }
+
+/* ---- Note and toolbar bands (events-memories.php .event-log-*); the intro band is the page header bar now ---- */
+body.herika-pilot .roleplay-page .event-log-note { padding: 9px 12px; border-radius: 5px; margin: 0 0 6px; font-size: 0.88em; line-height: 1.4; }
+body.herika-pilot .roleplay-page .event-log-note { background: #1a4d6d; border-left: 4px solid #3b82f6; color: #e0f2ff; }
+body.herika-pilot .roleplay-page .event-log-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 6px; }
+body.herika-pilot .roleplay-page .event-log-toolbar[hidden] { display: none; }
+
+/* chim: the playthrough scope and filters sit in the donor toolbar row as compact inline fields. */
+body.herika-pilot .roleplay-page #activity-filters label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #9fb1c9; font-size: 0.85em; white-space: nowrap; }
+body.herika-pilot .roleplay-page #activity-filters :is(select, input:not([type=hidden])) { width: auto; min-width: 150px; max-width: 340px; min-height: 34px; padding: 5px 8px; font-size: 0.8rem; }
+body.herika-pilot .roleplay-page #activity-filters select[name=playthrough] { max-width: 380px; }
+body.herika-pilot .roleplay-page .activity-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+body.herika-pilot .roleplay-page .activity-tools-start { order: -1; margin-left: 0; margin-right: 8px; }
+body.herika-pilot .roleplay-page .activity-live-indicator { color: #28a745; font-weight: bold; font-size: 0.9em; }
+body.herika-pilot .roleplay-page a.button { text-decoration: none; }
+
+/* Pagination: the donor's page buttons; the current page is the grey #6c757d button. */
+body.herika-pilot .roleplay-page .activity-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+body.herika-pilot .roleplay-page .activity-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+body.herika-pilot .roleplay-page .activity-pages :is(a, [aria-current]) {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 34px; padding: 0 10px;
+    border: 1px solid #505050; border-radius: 6px; background: #383838; color: var(--chim-text); font-size: 0.82rem; font-weight: 700; text-decoration: none;
+}
+body.herika-pilot .roleplay-page .activity-pages a:hover { filter: brightness(1.12); color: var(--chim-text); }
+/* chim: pager links (Refresh, pages) are grey secondary buttons, not accent links. */
+body.herika-pilot .roleplay-page .activity-pages a { color: var(--chim-text) !important; }
+body.herika-pilot .roleplay-page .activity-pages [aria-current] { background: #6c757d; border-color: #7c858d; }
+body.herika-pilot .roleplay-page :is(.activity-page-count, .activity-summary, .memory-summary) { margin: 4px 0; color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .activity-pages .activity-page-count { margin: 0 4px; }
+body.herika-pilot .roleplay-page .activity-recover { margin: 8px 0; }
+
+/* chim: donor operations without a CHIM contract are named in a quiet disclosure, never as a control. */
+body.herika-pilot .roleplay-page :is(.activity-unavailable, .roleplay-unavailable-list, .memory-unavailable) { max-width: 46rem; margin: 6px 0; font-size: 0.85em; }
+body.herika-pilot .roleplay-page :is(.activity-unavailable, .roleplay-unavailable-list, .memory-unavailable) > summary {
+    display: inline-block; padding: 3px 10px; border: 1px dashed #8a6a45; border-radius: 6px; color: #d5a56f; cursor: pointer;
+}
+body.herika-pilot .roleplay-page :is(.activity-unavailable, .roleplay-unavailable-list, .memory-unavailable)[open] { padding: 0 0 6px; }
+body.herika-pilot .roleplay-page :is(.activity-unavailable, .roleplay-unavailable-list, .memory-unavailable) ul { margin: 8px 0 0; padding-left: 1.2rem; color: #ccc; text-align: left; }
+body.herika-pilot .roleplay-page .activity-pager > .activity-unavailable[open] { flex-basis: 100%; max-width: none; }
+body.herika-pilot .roleplay-page .activity-note { margin: 6px 0; font-size: 0.85em; color: #c9c9c9; }
+body.herika-pilot .roleplay-page .activity-note summary, body.herika-pilot .roleplay-page details summary { color: #d5a56f; cursor: pointer; }
+
+/* ---- Shared chim utilities the page scripts emit (app.css is not loaded on this donor page) ---- */
+body.herika-pilot .roleplay-page .muted { color: #9a9a9a; }
+body.herika-pilot .roleplay-page :is(p, div, span).error, body.herika-pilot .roleplay-page .error-text { color: #ffb7a7; }
+body.herika-pilot .roleplay-page div.error { padding: 9px 12px; border-left: 4px solid var(--chim-danger); border-radius: 5px; background: #2a1d1d; }
+body.herika-pilot .roleplay-page .success { color: #8fe0ad; }
+body.herika-pilot .roleplay-page .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #3a3a3a; color: #f5f1e8; font-size: 0.78em; font-weight: 700; }
+body.herika-pilot .roleplay-page :is(.toolbar, .form-actions, .event-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+body.herika-pilot .roleplay-page :is(button, a.button).danger { border-color: #bd5858 !important; background: var(--chim-danger-dark) !important; color: #fff !important; }
+body.herika-pilot .roleplay-page label { color: #d0d0d0; }
+body.herika-pilot .roleplay-page fieldset { margin: 8px 0; padding: 8px 12px; border: 1px solid #3a3a3a; border-radius: 6px; }
+body.herika-pilot .roleplay-page legend { float: none; width: auto; padding: 0 4px; font-size: 0.9em; color: #d5a56f; }
+body.herika-pilot .roleplay-page pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #e0e0e0; }
+
+/* ---- Detail dialogs: the donor #contentModal / .modal-content Prompt Viewer ---- */
+body.herika-pilot .roleplay-page dialog.event-dialog {
+    width: 90%;
+    max-width: 1600px;
+    max-height: 90vh;
+    margin-top: 3vh;
+    padding: 20px;
+    overflow-y: auto;
+    border: 2px solid rgba(242, 124, 17, 0.5);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(42, 42, 42, 0.98), rgba(34, 34, 34, 0.98));
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px rgba(255, 255, 255, 0.03);
+}
+/* chim: confirm and list dialogs (delete, forget, sync, history) stay compact; Cancel first, the action last. */
+body.herika-pilot .roleplay-page dialog:is(.event-edit-dialog, .event-detail-dialog) { width: min(640px, 94vw); }
+body.herika-pilot .roleplay-page dialog.event-dialog details.event-raw > summary { cursor: pointer; margin: 4px 0 8px; color: #d5a56f; }
+body.herika-pilot .roleplay-page dialog.event-dialog::backdrop { background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); }
+body.herika-pilot .roleplay-page dialog.event-dialog h3 { margin: 12px 0 6px; color: #d5a56f; font-size: 1.05rem; }
+body.herika-pilot .roleplay-page dialog.event-dialog > header .event-actions { flex: 0 0 auto; margin: 0; }
+body.herika-pilot .roleplay-page dialog.event-dialog [role=status] { margin: 0 0 10px; color: #b9b9b9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page dialog.event-dialog [role=status].error { color: #ffb7a7; }
+body.herika-pilot .roleplay-page dialog.event-dialog pre {
+    margin: 0 0 10px; padding: 20px; border-radius: 8px; background: #1a1a1a; color: #e0e0e0;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+body.herika-pilot .roleplay-page dialog.event-dialog pre:empty { display: none; }
+body.herika-pilot .roleplay-page .response-prompt-manual { width: 100%; box-sizing: border-box; margin-top: 10px; font: inherit; }
+/* The AI Responses popup: a facts strip, then the Response and Prompt sections on one page. */
+body.herika-pilot .roleplay-page dialog.event-dialog .response-detail { display: grid; gap: 16px; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-facts > div { min-width: 0; padding: 6px 10px; border: 1px solid #3a3a3a; border-radius: 6px; background: #1d1d1d; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-facts dt { color: #9fb1c9; font-size: 0.75rem; font-weight: normal; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-facts dd { margin: 0; color: #f2f2f2; font-size: 0.9rem; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-detail-section { display: grid; gap: 10px; min-width: 0; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-detail-section > h3 { margin: 0; padding-bottom: 4px; border-bottom: 1px solid #3a3a3a; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-detail-section > :is(p, details) { margin: 0; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message { min-width: 0; padding: 12px 14px; border-left: 4px solid #888; border-radius: 6px; background: #202020; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message[data-role="system"] { border-color: #e5ae55; background: #30291e; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message[data-role="developer"] { border-color: #b98be8; background: #2b2333; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message[data-role="user"] { border-color: #63b8d2; background: #1d2b31; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message[data-role="assistant"] { border-color: #76c28a; background: #202d23; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-prompt-message h4 { margin: 0 0 8px; color: #f0c987; text-transform: capitalize; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-message-text { margin: 0; color: #f2f2f2; font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page dialog.event-dialog > details { margin: 0 0 10px; }
+body.herika-pilot .roleplay-page dialog.event-dialog .response-answer { padding: 12px 14px; border-left: 4px solid #76c28a; border-radius: 6px; background: #202d23; color: #f2f2f2; font-size: 1.05rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page dialog.event-dialog details > summary { cursor: pointer; color: #d5a56f; }
+body.herika-pilot .roleplay-page dialog.event-dialog details > pre { margin-top: 8px; }
+
+/* ---- Events, AI Responses, Books cells ---- */
+body.herika-pilot .roleplay-page .activity-tag { display: inline-block; padding: 0 6px; border: 1px solid #a95109; border-radius: 4px; color: #ffc28b; font-size: 0.85em; line-height: 1.5; }
+body.herika-pilot .roleplay-page :is(.activity-text, .adventure-text, .response-preview) { white-space: pre-wrap; overflow-wrap: anywhere; color: #f8f9fa; }
+body.herika-pilot .roleplay-page .activity-table small { font-size: 0.85em; }
+body.herika-pilot .roleplay-page .event-record { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+body.herika-pilot .roleplay-page .event-person { display: flex; align-items: center; min-width: 140px; gap: 6px; }
+body.herika-pilot .roleplay-page .event-person + .event-person { margin-top: 2px; }
+body.herika-pilot .roleplay-page .event-person img { flex: none; border-radius: 3px; object-fit: cover; }
+body.herika-pilot .roleplay-page .event-person img.saved-headshot { filter: url(#portrait-matte); }
+body.herika-pilot .roleplay-page .activity-fresh td { background: #1f3324; }
+body.herika-pilot .roleplay-page .activity-new { color: #7fd19b; }
+/* Columns count from the end (Record is last) so the optional selection column does not shift them: Text and People
+   get room, and the UTC time stays on two short lines. This keeps the table inside 1440px. */
+body.herika-pilot .roleplay-page[data-roleplay-tab=events] .activity-table th:nth-last-child(6), body.herika-pilot .roleplay-page[data-roleplay-tab=events] .activity-table td:nth-last-child(6) { min-width: 140px; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=events] .activity-table td:nth-last-child(7) { min-width: 180px; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=events] .activity-table :is(.event-utc, .event-clock, .activity-tag) { white-space: nowrap; overflow-wrap: normal; }
+
+/* Reply ratings on AI Responses (chim): stars in the list, the rating form and answers side by side. */
+body.herika-pilot .roleplay-page .reply-rating-cell { white-space: nowrap; }
+body.herika-pilot .roleplay-page .reply-stars { color: #f27c11; letter-spacing: 1px; }
+body.herika-pilot .roleplay-page .reply-unrated { color: #b9b9b9; letter-spacing: 0; }
+body.herika-pilot .roleplay-page .reply-replay-mark { color: #d5a56f; font-size: 0.9em; }
+
+/* AI Responses list: time, reply with its view links, model, status pill, rating. Buttons keep buttons.css styling. */
+body.herika-pilot .roleplay-page[data-roleplay-tab=responselog] #activity-filters select[name=limit] { min-width: 0; }
+body.herika-pilot .roleplay-page .response-table td small { display: block; color: #9a9a9a; line-height: 1.4; }
+body.herika-pilot .roleplay-page .response-table .response-when { width: 1%; white-space: nowrap; }
+body.herika-pilot .roleplay-page .response-time { color: #f8f9fa; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.herika-pilot .roleplay-page .response-table .response-reply { min-width: 240px; }
+body.herika-pilot .roleplay-page .response-table .response-preview { display: block; font-size: 1.05em; line-height: 1.5; }
+body.herika-pilot .roleplay-page .response-table .response-row { cursor: pointer; }
+body.herika-pilot .roleplay-page .response-table .response-row:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: -2px; }
+body.herika-pilot .roleplay-page .response-table .response-actions-cell { width: 1%; white-space: nowrap; }
+body.herika-pilot .roleplay-page .response-actions { display: flex; gap: 6px; }
+body.herika-pilot .roleplay-page .response-table .response-model { width: 1%; min-width: 150px; max-width: 220px; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .response-table .response-model .activity-tag { display: table; margin-top: 4px; }
+body.herika-pilot .roleplay-page .response-table .response-state { width: 1%; white-space: nowrap; }
+body.herika-pilot .roleplay-page .response-status { display: inline-block; padding: 0 8px; border-radius: 999px; border: 1px solid; font-size: 0.85em; font-weight: 600; line-height: 1.6; text-transform: capitalize; }
+body.herika-pilot .roleplay-page .response-status-ok { border-color: #2f714b; background: #1b2e22; color: #8fd6a6; }
+body.herika-pilot .roleplay-page .response-status-bad { border-color: #9b3f3f; background: #3a1f1f; color: #f2a3a3; }
+body.herika-pilot .roleplay-page .response-status-other { border-color: #8a6a45; background: #2e261c; color: #e5c48f; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=responselog] .activity-pager .activity-summary { margin: 0 0 0 auto; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=responselog] #roleplay-content > .activity-unavailable { margin-top: 10px; }
+body.herika-pilot .roleplay-page .rating-panel { margin: 0 0 10px; font-size: 0.88rem; }
+body.herika-pilot .roleplay-page .rating-reply { margin: 0 0 10px; padding: 9px 12px; border-left: 4px solid #f27c11; border-radius: 5px; background: #1a1a1a; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .rating-form { display: grid; gap: 10px; margin: 0 0 10px; }
+body.herika-pilot .roleplay-page .rating-form fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; }
+body.herika-pilot .roleplay-page .rating-form fieldset label { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
+body.herika-pilot .roleplay-page .rating-form fieldset input { width: auto; min-height: 0; margin: 0; }
+body.herika-pilot .roleplay-page .rating-form > label { display: grid; gap: 3px; color: #d5a56f; }
+body.herika-pilot .roleplay-page .rating-form .event-actions { margin: 0; }
+body.herika-pilot .roleplay-page .rating-scale { color: #b9b9b9; font-size: 0.9em; }
+body.herika-pilot .roleplay-page .rating-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+body.herika-pilot .roleplay-page .rating-card { min-width: 0; padding: 10px 12px; border: 1px solid #705136; border-radius: 8px; background: #222; }
+body.herika-pilot .roleplay-page .rating-card h3 { margin: 0 0 4px; color: #f27c11; font-size: 0.95rem; }
+body.herika-pilot .roleplay-page .rating-card-meta { margin: 0 0 8px; color: #b9b9b9; font-size: 0.85em; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .rating-card pre { max-height: 320px; overflow: auto; }
+body.herika-pilot .roleplay-page .rating-quick { display: flex; gap: 5px; margin: 8px 0 0; }
+body.herika-pilot .roleplay-page .rating-quick [aria-pressed=true] { border-color: #d5a56f !important; background: #d5a56f !important; color: #1a1a1a !important; }
+body.herika-pilot .roleplay-page .rating-card .rating-card-state { margin: 6px 0 0; }
+
+/* ---- Page header: the shared bar from page-shell.css; the donor's embedded-page headers are gone. ---- */
+body.herika-pilot .roleplay-page .roleplay-scope-bar { justify-content: flex-start; }
+/* chim: the Tamrielic date keeps a readable width in the 10% gutter frame instead of one word per line. */
+body.herika-pilot .roleplay-page .activity-table td:has(> small[title^="gamets"]) { min-width: 9.5rem; }
+
+/* ---- Adventure Log (diary_adventure.css) ---- */
+body.herika-pilot .roleplay-page[data-roleplay-tab=adventure] { --log-accent: #f27c11; --log-accent-hover: #ca5c0a; }
+body.herika-pilot .roleplay-page .csv-buttons { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 10px; gap: 10px; }
+body.herika-pilot .roleplay-page .csv-buttons a.button { min-width: 200px; background: #2f714b !important; border-color: #4c996b !important; color: #fff !important; }
+body.herika-pilot .roleplay-page .calendar-mode-toggle { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+body.herika-pilot .roleplay-page .calendar-mode-toggle a.button { padding: 10px 20px !important; font-size: 0.95rem !important; border-radius: 5px !important; background: #3b3b3b !important; border: 2px solid #565656 !important; color: #f5f1e8 !important; }
+body.herika-pilot .roleplay-page .calendar-mode-toggle a.button[aria-current] { border-color: var(--log-accent) !important; }
+body.herika-pilot .roleplay-page .calendar-navigation { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 20px 0; }
+body.herika-pilot .roleplay-page .calendar-navigation span { display: inline-grid; width: 300px; min-width: 200px; padding: 0 15px; color: #f8f9fa; font-size: 1.5em; text-align: center; white-space: nowrap; }
+body.herika-pilot .roleplay-page .calendar-navigation span small { color: #9fb1c9; font-size: 0.5em; }
+body.herika-pilot .roleplay-page .calendar-navigation a,
+body.herika-pilot .roleplay-page .calendar-navigation .calendar-navigation-blank {
+    display: inline-block; min-width: 150px; padding: 8px 15px; border-radius: 5px; text-align: center; text-decoration: none;
+    background-color: var(--log-accent); color: #000; border: 2px solid var(--log-accent-hover); transition: all 0.3s ease;
+}
+body.herika-pilot .roleplay-page .calendar-navigation .calendar-navigation-blank { visibility: hidden; }
+body.herika-pilot .roleplay-page .calendar-navigation a:hover { background-color: var(--log-accent-hover); color: #000; }
+body.herika-pilot .roleplay-page table.calendar { width: 100%; margin: 20px 0; border-collapse: collapse; table-layout: fixed; font-size: 1rem; background: transparent; }
+body.herika-pilot .roleplay-page table.calendar th,
+body.herika-pilot .roleplay-page table.calendar td { position: relative; width: 14.28%; padding: 10px; border: 1px solid #555; text-align: center; vertical-align: middle; }
+body.herika-pilot .roleplay-page table.calendar th { background-color: #3a3a3a; color: #f8f9fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #555; }
+body.herika-pilot .roleplay-page table.calendar td { height: 100px; color: #f8f9fa; border-bottom: 1px solid #555; }
+body.herika-pilot .roleplay-page table.calendar td a { display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; min-height: 78px; padding: 5px; box-sizing: border-box; color: inherit; text-decoration: none; }
+body.herika-pilot .roleplay-page table.calendar td.has-event a {
+    background-color: var(--log-accent); color: #000; border: 2px solid var(--log-accent-hover); border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); font-weight: 700; transition: all 0.3s ease-in-out;
+}
+body.herika-pilot .roleplay-page table.calendar td.has-event a:hover { background-color: var(--log-accent-hover); color: #000; transform: translateY(-2px); }
+body.herika-pilot .roleplay-page table.calendar td.has-event a:hover::after {
+    content: attr(data-event-count) " entries"; position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+    padding: 5px 10px; border-radius: 5px; background-color: #333; color: #fff; font-size: 12px; white-space: nowrap; z-index: 4;
+}
+body.herika-pilot .roleplay-page table.calendar td.current-date a { background-color: #1e7e34; color: #fff; border: 2px solid #28a745; border-radius: 5px; font-weight: bold; }
+body.herika-pilot .roleplay-page table.calendar td.adventure-unavailable { color: #8a8a8a; background: #222; }
+body.herika-pilot .roleplay-page table.calendar td.adventure-unavailable small { display: block; font-size: 0.72em; }
+body.herika-pilot .roleplay-page .adventure-goto { justify-content: center; }
+body.herika-pilot .roleplay-page .adventure-goto label { display: inline-flex; align-items: center; gap: 6px; color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .adventure-goto input { width: auto; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=adventure] > #roleplay-content > .activity-summary { text-align: center; }
+body.herika-pilot .roleplay-page .adventure-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 4px; }
+body.herika-pilot .roleplay-page .adventure-day-head h3 { margin: 0; color: rgb(242, 124, 17); font-size: 1.4rem; word-spacing: 0.35em; }
+body.herika-pilot .roleplay-page .adventure-table-wrap { overflow-x: auto; }
+body.herika-pilot .roleplay-page table.event-table { width: 100%; margin-top: 10px; font-size: small; background-color: #1a1a1a; }
+body.herika-pilot .roleplay-page table.event-table th { padding: 12px; background-color: #3a3a3a; color: #f8f9fa; border: 1px solid #333; }
+body.herika-pilot .roleplay-page table.event-table td { padding: 12px; border: 1px solid #333; color: #e0e0e0; }
+body.herika-pilot .roleplay-page table.event-table tbody tr:nth-child(even) { background-color: #2d2d2d; }
+body.herika-pilot .roleplay-page table.event-table .col-context { width: 55%; }
+body.herika-pilot .roleplay-page table.event-table .col-people { width: 20%; }
+body.herika-pilot .roleplay-page table.event-table .col-gamets { width: 15%; }
+body.herika-pilot .roleplay-page table.event-table .col-time { width: 10%; }
+body.herika-pilot .roleplay-page table.event-table td:last-child { font-family: monospace; font-size: 0.9em; }
+body.herika-pilot .roleplay-page table.event-table tr.location-change-row th { padding: 8px; background-color: #34495e; color: #ecf0f1; font-weight: bold; text-align: center; border: 1px solid #333; }
+body.herika-pilot .roleplay-page table.event-table details { margin: 4px 0 2px; font-size: 0.9em; }
+
+/* ---- Memories (events-memories.php second inline style: overview band and full-height table) ---- */
+body.herika-pilot .roleplay-page .memory-overview { font-size: 0.9rem; }
+body.herika-pilot .roleplay-page .memory-overview-title { margin: 0 0 2px; color: #f8f9fa; font-family: 'MagicCards', sans-serif; font-size: 1.1em; letter-spacing: 1.5px; word-spacing: 5px; }
+body.herika-pilot .roleplay-page .memory-overview-desc { margin: 0; color: #f8f9fa; line-height: 1.4; }
+body.herika-pilot .roleplay-page .memory-overview-term { color: rgb(242, 124, 17); font-weight: bold; }
+body.herika-pilot .roleplay-page .memory-overview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+body.herika-pilot .roleplay-page .memory-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+body.herika-pilot .roleplay-page .memory-actions .memory-unavailable { margin: 0; }
+body.herika-pilot .roleplay-page .memory-actions .memory-unavailable[open] { max-width: 34rem; }
+body.herika-pilot .roleplay-page a.memory-status-link { min-height: 30px !important; margin: 0 !important; padding: 5px 11px !important; font-size: 0.95em !important; white-space: nowrap; }
+body.herika-pilot .roleplay-page .memory-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+body.herika-pilot .roleplay-page .memory-filters label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #9fb1c9; font-size: 0.85em; white-space: nowrap; }
+body.herika-pilot .roleplay-page .memory-filters :is(select, input) { width: auto; min-width: 120px; max-width: 260px; min-height: 32px; padding: 5px 8px; font-size: 0.95em; font-weight: normal; }
+body.herika-pilot .roleplay-page .memory-filters select[name=playthrough] { max-width: 360px; }
+body.herika-pilot .roleplay-page .memory-filters [data-filter-error] { flex-basis: 100%; margin: 0; color: #ffb7a7; }
+body.herika-pilot .roleplay-page .memory-filters [data-filter-error]:empty { display: none; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=memory] .activity-pages { margin: 8px 0 0; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=memory] .table-container { padding-top: 0; }
+body.herika-pilot .roleplay-page[data-roleplay-tab=memory] .memory-text { margin: 0 0 4px; color: #f8f9fa; }
+@media (min-width: 901px) {
+    body.herika-pilot .roleplay-page[data-roleplay-tab=memory] .table-container { max-height: calc(100vh - 380px); min-height: 160px; }
+}
+
+/* ---- Memories manager: NPC picker, Filters disclosure, timeline + inspector, Digests (roleplay-memories.js) ---- */
+body.herika-pilot .roleplay-page .memory-filters { flex-direction: column; align-items: stretch; }
+body.herika-pilot .roleplay-page .memory-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+body.herika-pilot .roleplay-page .memory-npc { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 360px; min-width: 0; }
+body.herika-pilot .roleplay-page .memory-npc-label { color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .memory-npc-current { display: inline-flex; align-items: center; gap: 6px; }
+body.herika-pilot .roleplay-page .memory-npc-chosen { color: #eee; overflow-wrap: anywhere; }
+
+body.herika-pilot .roleplay-page .memory-npc-chosen small { color: #9fb1c9; }
+body.herika-pilot .roleplay-page .memory-npc-search { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 320px; }
+body.herika-pilot .roleplay-page .memory-filters .memory-npc-search input { width: 100%; max-width: none; }
+body.herika-pilot .roleplay-page .memory-npc-results {
+    position: absolute; z-index: 20; top: calc(100% + 2px); left: 0; right: 0; max-height: 280px; overflow-y: auto;
+    margin: 0; padding: 4px; list-style: none; background: #1b1b1b; border: 1px solid #555; border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+body.herika-pilot .roleplay-page .memory-npc-results li { margin: 0; }
+body.herika-pilot .roleplay-page button.memory-npc-option {
+    display: block !important; width: 100% !important; margin: 0 !important; padding: 6px 8px !important; text-align: left !important;
+    background: transparent !important; color: #f8f9fa !important; border: 1px solid transparent !important; border-radius: 4px !important; font-weight: normal !important;
+}
+body.herika-pilot .roleplay-page button.memory-npc-option:is(:hover, :focus-visible) { background: #2f2a24 !important; border-color: rgb(242, 124, 17) !important; }
+body.herika-pilot .roleplay-page button.memory-npc-option small { color: #9fb1c9; }
+body.herika-pilot .roleplay-page .memory-npc-none { padding: 6px 8px; color: #ccc; }
+body.herika-pilot .roleplay-page .memory-filters label.memory-search { flex: 0 1 auto; min-width: 0; }
+body.herika-pilot .roleplay-page .memory-filters label.memory-search input { flex: 1 1 auto; max-width: 420px; }
+body.herika-pilot .roleplay-page .memory-more-filters { margin: 0; }
+body.herika-pilot .roleplay-page :is(.memory-more-filters, .memory-advanced-filters) > summary { cursor: pointer; color: #efb47d; }
+body.herika-pilot .roleplay-page .memory-more-filters > summary:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+body.herika-pilot .roleplay-page .memory-filter-count { color: rgb(242, 124, 17); }
+body.herika-pilot .roleplay-page .memory-more-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; padding: 8px; border: 1px solid #3a3a3a; border-radius: 6px; }
+body.herika-pilot .roleplay-page .memory-filter-note { flex-basis: 100%; margin: 0; color: #9fb1c9; font-size: 0.92em; }
+body.herika-pilot .roleplay-page .memory-live { margin: 4px 0 0; color: #aaa; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .memory-notice { margin: 8px 0; color: #f8f9fa; }
+body.herika-pilot .roleplay-page .memory-views { display: flex; gap: 4px; margin: 8px 0 0; border-bottom: 1px solid #3a3a3a; }
+body.herika-pilot .roleplay-page .memory-views[hidden], body.herika-pilot .roleplay-page .memory-views [role=tab][hidden] { display: none !important; }
+body.herika-pilot .roleplay-page .memory-views [role=tab] {
+    min-height: 30px !important; margin: 0 0 -1px !important; padding: 5px 14px !important; border: 1px solid #3a3a3a !important; border-bottom-color: transparent !important;
+    border-radius: 6px 6px 0 0 !important; background: #1f1f1f !important; color: #ccc !important; font-weight: normal !important;
+}
+body.herika-pilot .roleplay-page .memory-views [role=tab][aria-selected=true] { background: #2a2018 !important; color: #f8f9fa !important; border-color: rgb(242, 124, 17) !important; border-bottom-color: #2a2018 !important; font-weight: bold !important; }
+body.herika-pilot .roleplay-page .memory-views [role=tab]:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+body.herika-pilot .roleplay-page .memory-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 1fr); gap: 12px; align-items: start; margin-top: 8px; }
+body.herika-pilot .roleplay-page .memory-layout[hidden], body.herika-pilot .roleplay-page .memory-digests[hidden] { display: none; }
+body.herika-pilot .roleplay-page .memory-layout.memory-stale .memory-timeline { opacity: 0.45; }
+body.herika-pilot .roleplay-page .memory-timeline { min-width: 0; }
+body.herika-pilot .roleplay-page [data-timeline]:focus { outline: none; }
+body.herika-pilot .roleplay-page .memory-timeline-list { clear: both; border: 1px solid #3a3a3a; border-radius: 6px; background: #1a1a1a; }
+body.herika-pilot .roleplay-page .memory-day {
+    position: sticky; top: 0; z-index: 1; margin: 0; padding: 10px 12px; background: #202020; border-bottom: 1px solid rgba(242, 124, 17, 0.5);
+    font: 600 0.8rem/1.3 var(--chim-font-body, sans-serif) !important; letter-spacing: normal !important; word-spacing: normal !important;
+    text-transform: none !important; color: #efb47d !important;
+}
+body.herika-pilot .roleplay-page .memory-rows { margin: 0; padding: 0; list-style: none; }
+body.herika-pilot .roleplay-page .memory-rows li { margin: 0; border-bottom: 1px solid #2c2c2c; }
+body.herika-pilot .roleplay-page .memory-rows li:last-child { border-bottom: 0; }
+body.herika-pilot .roleplay-page button.memory-row {
+    display: block !important; width: 100% !important; min-height: 0 !important;
+    margin: 0 !important; padding: 8px 10px !important; text-align: left !important; white-space: normal !important; text-transform: none !important;
+    background: transparent !important; color: #e8e8e8 !important; border: 0 !important; border-left: 4px solid transparent !important; border-radius: 0 !important;
+    font-size: 0.92em !important; font-weight: normal !important; box-shadow: none !important; transform: none !important;
+}
+body.herika-pilot .roleplay-page button.memory-row:hover { background: #242424 !important; }
+body.herika-pilot .roleplay-page button.memory-row:focus-visible { outline: 2px solid rgb(242, 124, 17) !important; outline-offset: -2px; }
+body.herika-pilot .roleplay-page li.is-selected > button.memory-row { background: #2a2018 !important; border-left-color: rgb(242, 124, 17) !important; }
+body.herika-pilot .roleplay-page .memory-row-time { color: #ddd; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.herika-pilot .roleplay-page .memory-row-meta { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; color: #aaa; font-size: 0.8rem; }
+body.herika-pilot .roleplay-page .memory-row-text { color: #f2f2f2; line-height: 1.55; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.herika-pilot .roleplay-page .memory-manage { margin-bottom: 8px; }
+body.herika-pilot .roleplay-page .memory-manage > summary { cursor: pointer; color: #efb47d; font-size: 0.88rem; }
+body.herika-pilot .roleplay-page .memory-summary { overflow-wrap: anywhere; max-width: 65%; float: right; margin: 0 0 4px 8px; }
+body.herika-pilot .roleplay-page .memory-pages { margin: 8px 0 0; }
+body.herika-pilot .roleplay-page .memory-inspector { min-width: 0; padding: 14px 16px; background: #202020; border-radius: 7px; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .memory-inspector:focus { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+body.herika-pilot .roleplay-page .memory-inspector-title { margin: 0 0 6px; color: #efb47d !important; font: 600 1rem/1.4 var(--chim-font-body, sans-serif) !important; letter-spacing: normal !important; word-spacing: normal !important; }
+body.herika-pilot .roleplay-page .memory-inspector h3 { margin: 12px 0 4px; color: rgb(242, 124, 17); font-size: 0.95em; font-family: inherit; letter-spacing: normal; }
+body.herika-pilot .roleplay-page .memory-inspector h4 { margin: 8px 0 2px; color: #ccc; font-size: 0.9em; }
+body.herika-pilot .roleplay-page :is(.memory-inspector-empty, .memory-inspector-status) { margin: 0; color: #9fb1c9; }
+body.herika-pilot .roleplay-page .memory-inspector-status:empty { display: none; }
+body.herika-pilot .roleplay-page .memory-inspector-meta { margin: 10px 0 6px; color: #bbb; font-size: 0.85rem; }
+body.herika-pilot .roleplay-page .memory-full-text { margin: 0; color: #f2f2f2; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+body.herika-pilot .roleplay-page .memory-inspector pre { max-height: 220px; overflow: auto; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88em; }
+body.herika-pilot .roleplay-page :is(.memory-origin, .memory-evidence) p { margin: 0 0 4px; }
+body.herika-pilot .roleplay-page :is(.memory-origin-events, .memory-recalls) { margin: 4px 0; padding-left: 1.2rem; }
+body.herika-pilot .roleplay-page .memory-origin-events { max-height: 200px; overflow-y: auto; }
+body.herika-pilot .roleplay-page .memory-note { color: #9fb1c9; font-size: 0.92em; }
+body.herika-pilot .roleplay-page .memory-missing { color: #e6c08a; }
+body.herika-pilot .roleplay-page .memory-error { color: #ffb7a7; }
+body.herika-pilot .roleplay-page .memory-error-box { padding: 10px; border: 1px solid #6b3a30; border-radius: 6px; background: #241816; }
+body.herika-pilot .roleplay-page .memory-details { margin-top: 12px; }
+body.herika-pilot .roleplay-page .memory-details > summary { cursor: pointer; color: #efb47d; font-size: 0.88rem; margin-bottom: 6px; }
+body.herika-pilot .roleplay-page .memory-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 6px 0; }
+body.herika-pilot .roleplay-page .memory-facts dt { color: #9fb1c9; }
+body.herika-pilot .roleplay-page .memory-facts dd { margin: 0; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .memory-back { display: none !important; }
+body.herika-pilot .roleplay-page .memory-digests { margin-top: 8px; padding: 10px 12px; background: #1f1f1f; border: 1px solid #3a3a3a; border-radius: 6px; }
+body.herika-pilot .roleplay-page .memory-section-title { margin: 0 0 4px; color: #f8f9fa; font-size: 1.05em; font-family: inherit; letter-spacing: normal; }
+body.herika-pilot .roleplay-page .memory-digest-list { margin: 8px 0 0; padding: 0; list-style: none; }
+body.herika-pilot .roleplay-page .memory-digest { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid #555; background: #1a1a1a; }
+body.herika-pilot .roleplay-page .memory-digest:first-child { border-left-color: rgb(242, 124, 17); }
+body.herika-pilot .roleplay-page .memory-digest h3 { margin: 0 0 4px; color: rgb(242, 124, 17); font-size: 0.95em; font-family: inherit; letter-spacing: normal; }
+body.herika-pilot .roleplay-page .memory-digest h3 small { color: #9fb1c9; font-weight: normal; }
+@media (min-width: 901px) {
+    body.herika-pilot .roleplay-page .memory-timeline-list { max-height: calc(100vh - 360px); min-height: 160px; overflow-y: auto; }
+    body.herika-pilot .roleplay-page .memory-inspector { position: sticky; top: 8px; max-height: calc(100vh - 180px); overflow-y: auto; }
+}
+@media (max-width: 900px) {
+    body.herika-pilot .roleplay-page .memory-layout { grid-template-columns: minmax(0, 1fr); }
+    body.herika-pilot .roleplay-page .memory-back { display: inline-block !important; margin: 0 0 6px !important; }
+    body.herika-pilot .roleplay-page .memory-npc-search { max-width: none; }
+    body.herika-pilot .roleplay-page .memory-timeline-list { max-height: 38vh; overflow-y: auto; }
+
+    body.herika-pilot .roleplay-page .memory-filters label { flex-wrap: wrap; max-width: 100%; white-space: normal; }
+    body.herika-pilot .roleplay-page .memory-filters :is(select, input), body.herika-pilot .roleplay-page .memory-filters select[name=playthrough] { min-width: 0; max-width: 100%; }
+    body.herika-pilot .roleplay-page .memory-npc-search { min-width: 0; flex-basis: 100%; }
+    body.herika-pilot .roleplay-page .memory-npc-chosen { white-space: normal; }
+}
+
+/* ---- CHIM Diaries and Soulgaze Gallery: the donor page header, then what CHIM lacks ---- */
+body.herika-pilot .roleplay-page .roleplay-gap { max-width: 60rem; margin: 0 auto; text-align: center; color: #d0d0d0; }
+body.herika-pilot .roleplay-page .roleplay-gap h2 { margin: 0 0 6px; color: rgb(242, 124, 17); font-family: 'MagicCards', sans-serif; font-size: 1.15rem; letter-spacing: 1.5px; word-spacing: 0.35em; }
+body.herika-pilot .roleplay-page .roleplay-gap p { margin: 6px 0; }
+body.herika-pilot .roleplay-page .roleplay-gap .roleplay-unavailable-list { max-width: none; margin: 10px 0; text-align: left; }
+body.herika-pilot .roleplay-page .roleplay-gap-table { margin-top: 8px; }
+body.herika-pilot .roleplay-page .roleplay-gap-table th[scope=row] { width: 38%; color: #e0e0e0; background: none; text-align: left; font-weight: 600; }
+
+/* ---- AI Quest Manager (snqe/hub.php header and tab row; snqe/index.php card, notice and sidebar) ---- */
+body.herika-pilot .roleplay-page .qa-hub-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid rgba(242, 124, 17, 0.2); }
+body.herika-pilot .roleplay-page .qa-hub-tab {
+    padding: 12px 16px; border: 2px solid #3a3a3a; border-bottom: none; border-top-left-radius: 8px; border-top-right-radius: 8px;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.8), rgba(34, 34, 34, 0.9)); color: #f8f9fa;
+    font-family: 'MagicCards', sans-serif; letter-spacing: 1px; word-spacing: 6px;
+}
+body.herika-pilot .roleplay-page .qa-hub-tab.active { color: rgb(242, 124, 17); border-color: rgb(242, 124, 17); background: linear-gradient(180deg, rgba(60, 40, 20, 0.9), rgba(34, 34, 34, 0.95)); }
+body.herika-pilot .roleplay-page .quest-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; padding: 20px 16px; border: 1px solid #3a3a3a; border-radius: 10px; background: rgba(26, 26, 26, 0.4); }
+body.herika-pilot .roleplay-page .quest-main { min-width: 0; padding: 24px 28px; border: 1px solid #3a3a3a; border-radius: 10px; background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98)); }
+body.herika-pilot .roleplay-page .quest-notice { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #a95109; border-radius: 8px; background: linear-gradient(180deg, rgba(90, 52, 20, 0.55), rgba(60, 38, 20, 0.45)); color: #f8f9fa; }
+body.herika-pilot .roleplay-page .quest-notice p { margin: 0; }
+body.herika-pilot .roleplay-page .quest-main h2 { margin: 10px 0 8px; color: #f8f9fa; font-family: 'MagicCards', serif; font-size: 1.8rem; letter-spacing: 1px; word-spacing: 0.35em; }
+body.herika-pilot .roleplay-page .quest-main .panel { margin: 0 0 12px; padding: 10px 14px; }
+body.herika-pilot .roleplay-page .quest-main .panel summary { font-weight: 700; }
+body.herika-pilot .roleplay-page .quest-main .form-actions button { min-width: 140px; }
+body.herika-pilot .roleplay-page .quest-main :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { max-width: 100%; }
+body.herika-pilot .roleplay-page .quest-main label { display: block; margin: 6px 0 2px; font-weight: 600; }
+body.herika-pilot .roleplay-page .quest-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+body.herika-pilot .roleplay-page .quest-aside-panel { padding: 16px 18px; border: 1px solid #3a3a3a; border-radius: 10px; background: #262626; }
+body.herika-pilot .roleplay-page .quest-aside-panel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+body.herika-pilot .roleplay-page .quest-aside-panel h2 { margin: 0; color: #f8f9fa; font-family: 'MagicCards', serif; font-size: 1.1rem; letter-spacing: 1px; word-spacing: 0.35em; }
+body.herika-pilot .roleplay-page .quest-aside-panel h2::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #42a36d; vertical-align: middle; }
+body.herika-pilot .roleplay-page .quest-saved, body.herika-pilot .roleplay-page .quest-progress-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body.herika-pilot .roleplay-page button.quest-card { display: grid !important; justify-items: start; gap: 2px; width: 100%; padding: 8px 10px !important; text-align: left; font-weight: 400; }
+body.herika-pilot .roleplay-page .quest-card strong { color: #f27c11; }
+body.herika-pilot .roleplay-page .quest-card small { color: #b9b9b9; }
+body.herika-pilot .roleplay-page button.quest-card[aria-current] { box-shadow: inset 4px 0 0 #42a36d !important; }
+body.herika-pilot .roleplay-page .badge.quest-badge-active { background: #176529; color: #d7f1df; }
+body.herika-pilot .roleplay-page .quest-progress-list li { padding: 6px 8px; border-left: 3px solid #666; border-radius: 4px; background: #1f1f1f; font-size: 0.88em; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .quest-progress-list .quest-progress-current { border-left-color: #f27c11; }
+body.herika-pilot .roleplay-page .quest-progress-list .quest-progress-complete { border-left-color: #42a36d; }
+body.herika-pilot .roleplay-page .quest-aside > .roleplay-unavailable-list { max-width: none; }
+
+/* ---- Background Life History and the panels the Diaries page shares (.info-panel, .bgl-layout, .bgl-aside) ---- */
+body.herika-pilot .roleplay-page .info-panel { margin: 0 0 20px; padding: 20px; border: 1px solid #4a4a4a; border-left: 4px solid rgb(242, 124, 17); border-radius: 8px; background: #2a2a2a; }
+body.herika-pilot .roleplay-page .info-panel h3 { margin: 0 0 4px; color: rgb(242, 124, 17); }
+body.herika-pilot .roleplay-page .bgl-history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+body.herika-pilot .roleplay-page :is(.bgl-history-subtitle, .bgl-history-status) { margin: 0; color: #aaa; font-size: 0.88rem; }
+body.herika-pilot .roleplay-page .bgl-history-status { min-height: 20px; text-align: right; }
+body.herika-pilot .roleplay-page .bgl-history-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+body.herika-pilot .roleplay-page .bgl-history-toolbar :is(select, input) { width: auto; min-width: 180px; min-height: 38px; }
+body.herika-pilot .roleplay-page .bgl-history-toolbar input[type=search] { flex: 1 1 240px; }
+body.herika-pilot .roleplay-page .bgl-history-table-wrap { overflow-x: auto; border: 1px solid #393939; border-radius: 7px; background: #181818; }
+body.herika-pilot .roleplay-page table.bgl-history-table { table-layout: fixed; background: transparent; }
+body.herika-pilot .roleplay-page table.bgl-history-table th { padding: 10px 12px; border-bottom: 1px solid rgba(242, 124, 17, 0.5); background: #202020; color: #efb47d; font-size: 0.8rem; }
+body.herika-pilot .roleplay-page table.bgl-history-table th:nth-child(1) { width: 240px; }
+/* The in-game date and the local time each stay on one line. */
+body.herika-pilot .roleplay-page table.bgl-history-table td:first-child { white-space: nowrap; }
+body.herika-pilot .roleplay-page table.bgl-history-table th:nth-child(2) { width: 190px; }
+body.herika-pilot .roleplay-page table.bgl-history-table td { padding: 10px 12px; border-bottom: 1px solid #303030; }
+body.herika-pilot .roleplay-page table.bgl-history-table tr:hover td { background: #242424; }
+body.herika-pilot .roleplay-page .bgl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+body.herika-pilot .roleplay-page .bgl-main { min-width: 0; }
+body.herika-pilot .roleplay-page .bgl-aside { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+body.herika-pilot .roleplay-page .bgl-aside-panel { padding: 12px 14px; border: 1px solid #4a4a4a; border-radius: 8px; background: #2a2a2a; font-size: 0.88em; }
+body.herika-pilot .roleplay-page .bgl-aside-panel h3 { margin: 0 0 6px; color: rgb(242, 124, 17); font-size: 1rem; }
+body.herika-pilot .roleplay-page .bgl-aside-panel summary { font-weight: 700; }
+body.herika-pilot .roleplay-page .bgl-aside-panel ul { margin: 6px 0; padding-left: 1.1rem; }
+body.herika-pilot .roleplay-page .bgl-aside-panel p { margin: 6px 0; }
+body.herika-pilot .roleplay-page .bgl-kind { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #333; border-left: 3px solid #666; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-thought { border-left-color: #7aa2d6; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-diary { border-left-color: #f27c11; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-letter { border-left-color: #c9a64b; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-deal, body.herika-pilot .roleplay-page .bgl-kind.bgl-move { border-left-color: #5b9a68; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-refused { border-left-color: #a85050; }
+body.herika-pilot .roleplay-page .bgl-suspended { color: #e07a7a; }
+body.herika-pilot .roleplay-page .bgl-text { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #f2f2f2; }
+body.herika-pilot .roleplay-page .bgl-meta { color: #bbb; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-conversation { border-left-color: #b07ad6; }
+body.herika-pilot .roleplay-page details.bgl-conversation { margin-top: 4px; }
+body.herika-pilot .roleplay-page details.bgl-conversation ul { margin: 4px 0 0; padding-left: 18px; }
+body.herika-pilot .roleplay-page details.bgl-conversation li { margin-bottom: 2px; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .bgl-kind.bgl-inception { border-left-color: #a46fd1; }
+
+@media (max-width: 1100px) {
+    body.herika-pilot .roleplay-page :is(.quest-layout, .bgl-layout) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+    body.herika-pilot .roleplay-page .table-container { margin: 10px 0; border-radius: 0; }
+    body.herika-pilot .roleplay-page table { font-size: smaller; }
+    body.herika-pilot .roleplay-page .calendar-navigation span { width: auto; }
+}
+
+/* main.css gives every nav 20px bold type. The donor rendered pagination and the calendar toggle as divs and forms,
+   so those chim navs take body type. MagicCards draws a
+   hairline space, so multi-word headings set explicit word spacing. */
+body.herika-pilot .roleplay-page :is(nav.activity-pages, nav.calendar-mode-toggle) { font-size: 15px; font-weight: normal; }
+body.herika-pilot .roleplay-page :is(h1, h3, .quest-aside-panel h2, .qa-hub-tab) { word-spacing: 0.35em; }
+body.herika-pilot .roleplay-page .calendar-navigation a { color: #000 !important; font-weight: 600; }
+body.herika-pilot .roleplay-page .quest-aside-panel header { flex-wrap: wrap; }
+
+/* ---- Background Life map (roleplay-bgl-map.js) and its side panel (roleplay-bgl.js) ---- */
+body.herika-pilot .roleplay-page .bgl-board { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: stretch; }
+body.herika-pilot .roleplay-page .bgl-map { position: relative; height: min(72vh, 760px); min-height: 440px; overflow: hidden; border: 1px solid var(--chim-border-soft, #343434); border-radius: var(--chim-radius-md, 10px); background: #10141a; }
+body.herika-pilot .roleplay-page .bgl-map-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+body.herika-pilot .roleplay-page .bgl-map-canvas.dragging { cursor: grabbing; }
+body.herika-pilot .roleplay-page .bgl-map-canvas:focus-visible { outline: 2px solid var(--chim-accent, #f27c11); outline-offset: -2px; }
+body.herika-pilot .roleplay-page .bgl-map-crumbs { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: calc(100% - 64px); padding: 3px 6px; border: 1px solid var(--chim-border, #404040); border-radius: 8px; background: rgba(20, 22, 26, 0.9); font-size: 13px; font-weight: normal; }
+/* The shell styles every button as a raised control; the map's crumbs, the panel rows and its text links are flat. */
+body.herika-pilot .roleplay-page :is(.bgl-map-crumbs button, button.bgl-row, button.bgl-link) {
+    min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 6px !important; background: transparent !important;
+    box-shadow: none !important; transform: none !important; text-transform: none !important; white-space: normal !important; font-family: inherit !important;
+}
+body.herika-pilot .roleplay-page .bgl-map-crumbs button { padding: 2px 6px !important; color: #ffb36b !important; font-size: 13px !important; }
+body.herika-pilot .roleplay-page .bgl-map-crumbs button[aria-current] { color: var(--chim-text, #f5f1e8) !important; font-weight: 600 !important; cursor: default; }
+body.herika-pilot .roleplay-page .bgl-map-sep { color: #6c6a66; }
+body.herika-pilot .roleplay-page select.bgl-map-switch { min-height: 0; width: auto; margin: 0; padding: 1px 4px; border: 1px solid var(--chim-border, #404040); border-radius: 6px; background: transparent; color: var(--chim-text, #f5f1e8); font: inherit; font-weight: 600; cursor: pointer; }
+body.herika-pilot .roleplay-page select.bgl-map-switch option { background: #16181c; color: var(--chim-text, #f5f1e8); }
+body.herika-pilot .roleplay-page .bgl-map-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
+body.herika-pilot .roleplay-page .bgl-map-zoom button { width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; background: rgba(20, 22, 26, 0.9) !important; font-size: 16px !important; line-height: 1 !important; }
+body.herika-pilot .roleplay-page .bgl-map-legend { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(20, 22, 26, 0.85); color: var(--chim-text-muted, #aaa69e); font-size: 11px; }
+body.herika-pilot .roleplay-page .bgl-map-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+body.herika-pilot .roleplay-page .bgl-map-hint { position: absolute; right: 10px; bottom: 10px; max-width: 44%; margin: 0; padding: 4px 8px; border-radius: 6px; background: rgba(20, 22, 26, 0.85); color: var(--chim-text-muted, #aaa69e); font-size: 11px; text-align: right; }
+body.herika-pilot .roleplay-page .bgl-map-tip { position: absolute; z-index: 2; padding: 4px 8px; transform: translate(12px, -50%); border: 1px solid var(--chim-border, #404040); border-radius: 6px; background: rgba(12, 14, 17, 0.95); font-size: 12px; white-space: nowrap; pointer-events: none; }
+body.herika-pilot .roleplay-page .bgl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; background: #c9ccd1; }
+body.herika-pilot .roleplay-page .bgl-dot.bgl-travel { background: #f27c11; }
+body.herika-pilot .roleplay-page .bgl-dot.bgl-stay { background: #50aaff; }
+body.herika-pilot .roleplay-page .bgl-dot.bgl-trip { background: transparent; box-shadow: inset 0 0 0 2px #b48cff; }
+body.herika-pilot .roleplay-page .bgl-panel { min-width: 0; height: min(72vh, 760px); min-height: 440px; overflow-y: auto; padding: 12px; border: 1px solid var(--chim-border-soft, #343434); border-radius: var(--chim-radius-md, 10px); background: var(--chim-surface-1, #232323); font-size: 14px; }
+body.herika-pilot .roleplay-page .bgl-panel h2 { margin: 0 0 4px; color: var(--chim-text, #f5f1e8); font-size: 17px; }
+body.herika-pilot .roleplay-page .bgl-panel h3 { margin: 14px 0 6px; color: var(--chim-gold, #ddb574); font-family: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; word-spacing: normal; }
+body.herika-pilot .roleplay-page .bgl-panel p { margin: 6px 0; }
+body.herika-pilot .roleplay-page .bgl-muted { color: var(--chim-text-muted, #aaa69e); font-size: 12px; }
+body.herika-pilot .roleplay-page .bgl-panel-foot { margin-top: 14px; }
+body.herika-pilot .roleplay-page button.bgl-link { display: inline !important; padding: 0 !important; color: #ffb36b !important; font-size: inherit !important; font-weight: inherit !important; text-align: left !important; cursor: pointer; }
+body.herika-pilot .roleplay-page button.bgl-link:hover { text-decoration: underline; }
+body.herika-pilot .roleplay-page button.bgl-back-link { display: block !important; margin-bottom: 8px !important; font-size: 12px !important; }
+body.herika-pilot .roleplay-page .bgl-state-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+body.herika-pilot .roleplay-page .bgl-state-filter button { min-height: 0 !important; padding: 2px 9px !important; border-radius: 999px !important; font-size: 12px !important; }
+body.herika-pilot .roleplay-page .bgl-state-filter button[aria-pressed="true"] { border-color: var(--chim-accent, #f27c11) !important; background: var(--chim-accent-soft, rgba(242, 124, 17, 0.13)) !important; color: #ffb36b !important; }
+body.herika-pilot .roleplay-page :is(.bgl-roster, .bgl-feed, .bgl-places) { margin: 0; padding: 0; list-style: none; }
+body.herika-pilot .roleplay-page button.bgl-row { display: grid !important; grid-template-columns: 12px minmax(0, 1fr); gap: 0 8px; width: 100% !important; padding: 6px !important; color: var(--chim-text, #f5f1e8) !important; text-align: left !important; font-size: 14px !important; font-weight: normal !important; }
+body.herika-pilot .roleplay-page button.bgl-row:is(:hover, .selected) { background: var(--chim-surface-2, #2b2b2b) !important; }
+body.herika-pilot .roleplay-page button.bgl-row:focus-visible { outline: 2px solid var(--chim-accent, #f27c11) !important; outline-offset: -2px; }
+body.herika-pilot .roleplay-page .bgl-row .bgl-dot { margin-top: 5px; }
+body.herika-pilot .roleplay-page .bgl-row-name { font-weight: 600; }
+body.herika-pilot .roleplay-page .bgl-row-where { grid-column: 2; color: var(--chim-text-muted, #aaa69e); font-size: 12px; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .bgl-chip { display: inline-block; margin: 0 3px 3px 0; padding: 1px 7px; border: 1px solid var(--chim-border, #404040); border-radius: 999px; color: var(--chim-text-muted, #aaa69e); font-size: 11px; }
+body.herika-pilot .roleplay-page .bgl-chip.bgl-travel { border-color: #f27c11; color: #ffb36b; }
+body.herika-pilot .roleplay-page .bgl-chip.bgl-stay { border-color: #50aaff; color: #9fd0ff; }
+body.herika-pilot .roleplay-page .bgl-chip.bgl-trip { border-color: #b48cff; color: #d4bfff; }
+body.herika-pilot .roleplay-page .bgl-facts { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 8px; margin: 10px 0 0; font-size: 13px; }
+body.herika-pilot .roleplay-page .bgl-facts dt { color: var(--chim-text-muted, #aaa69e); font-weight: normal; }
+body.herika-pilot .roleplay-page .bgl-facts dd { margin: 0; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .bgl-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+body.herika-pilot .roleplay-page .bgl-thought { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+body.herika-pilot .roleplay-page .bgl-thought[hidden] { display: none; }
+body.herika-pilot .roleplay-page .bgl-thought label { font-size: 12px; color: var(--chim-text-muted, #aaa69e); }
+body.herika-pilot .roleplay-page .bgl-thought textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+body.herika-pilot .roleplay-page .bgl-thought button { align-self: flex-start; }
+body.herika-pilot .roleplay-page .bgl-planted { color: #c9a3e6; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .bgl-status { min-height: 1em; color: #9fd0ff; font-size: 12px; }
+body.herika-pilot .roleplay-page .bgl-warn { color: #e07a7a; }
+body.herika-pilot .roleplay-page .bgl-feed li { padding: 6px 0; border-top: 1px solid var(--chim-border-soft, #343434); font-size: 13px; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .bgl-feed li:first-child { border-top: 0; }
+body.herika-pilot .roleplay-page .bgl-feed-kind { margin-right: 6px; color: var(--chim-gold, #ddb574); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+/* A diary entry's source, coloured as on the diary book (roleplay-diaries.css .rd-src). */
+body.herika-pilot .roleplay-page .bgl-diary-src { display: inline-block; padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; line-height: 1.5; vertical-align: 1px; }
+body.herika-pilot .roleplay-page .bgl-diary-src[data-source="requested"] { color: #ff9738; }
+body.herika-pilot .roleplay-page .bgl-diary-src:is([data-source="after_wait"], [data-source="after_sleep"]) { color: #7f8fd6; }
+body.herika-pilot .roleplay-page .bgl-diary-src[data-source="background_life"] { color: #6aa7a0; }
+body.herika-pilot .roleplay-page .bgl-places { columns: 2; column-gap: 12px; font-size: 13px; }
+body.herika-pilot .roleplay-page .bgl-places li { padding: 2px 0; break-inside: avoid; }
+body.herika-pilot .roleplay-page .bgl-head-actions { font-size: 13px; }
+body.herika-pilot .roleplay-page .bgl-summary { color: var(--chim-text-muted, #aaa69e); white-space: nowrap; }
+body.herika-pilot .roleplay-page .bgl-refresh-status { color: var(--chim-text-muted, #aaa69e); font-size: 12px; }
+/* An empty summary or status takes no gap, so Refresh Positions lines up with the page-head text on phones. */
+body.herika-pilot .roleplay-page :is(.bgl-summary, .bgl-refresh-status):empty { display: none; }
+body.herika-pilot .roleplay-page .bgl-back { margin: 0 0 8px; }
+body.herika-pilot .roleplay-page .bgl-history h2 { margin: 0; font-size: 17px; }
+@media (max-width: 900px) {
+    body.herika-pilot .roleplay-page .bgl-board { grid-template-columns: minmax(0, 1fr); }
+    body.herika-pilot .roleplay-page .bgl-map { height: 58vh; min-height: 340px; }
+    body.herika-pilot .roleplay-page .bgl-panel { height: auto; min-height: 0; }
+    body.herika-pilot .roleplay-page .bgl-map-hint { display: none; }
+}
+
+/* ---- chim: the Events page. Events | Adventure subtabs under the playthrough bar. ---- */
+body.herika-pilot .roleplay-page .event-log-views { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 4px 0 12px; border-bottom: 1px solid var(--chim-border, #404040); }
+body.herika-pilot .roleplay-page .event-log-views a { display: grid; padding: 6px 14px 7px; margin-bottom: -1px; border: 1px solid transparent; border-radius: 6px 6px 0 0; color: var(--chim-text-muted, #aaa69e); text-decoration: none; line-height: 1.2; }
+body.herika-pilot .roleplay-page .event-log-views a b { font-size: 0.95rem; }
+body.herika-pilot .roleplay-page .event-log-views a small { font-size: 0.72rem; }
+body.herika-pilot .roleplay-page .event-log-views a:hover { color: var(--chim-text, #f5f1e8); }
+body.herika-pilot .roleplay-page .event-log-views a[aria-current] { color: #ff9738; background: var(--chim-surface-1, #232323); border-color: var(--chim-border, #404040); border-bottom-color: var(--chim-surface-1, #232323); box-shadow: inset 0 2px 0 #f27c11; }
+body.herika-pilot .roleplay-page .event-log-views a[aria-current] small { color: var(--chim-text-muted, #aaa69e); }
+@media (max-width: 760px) {
+    body.herika-pilot .roleplay-page .event-log-views a { flex: 1; }
+    /* A long filter (Request type) shrinks to the phone width instead of scrolling the page sideways. */
+    body.herika-pilot .roleplay-page #activity-filters label { max-width: 100%; min-width: 0; }
+    body.herika-pilot .roleplay-page #activity-filters label select { min-width: 0; max-width: 100%; flex: 1 1 auto; }
+}
+/* ---- chim: the Adventure subtab as a journal. One chapter per day in a serif reading column. The date between the
+   previous and next day opens a month calendar popup; quest and Background Life notes sit at the side. ---- */
+body.herika-pilot .roleplay-page .journal-page { position: relative; padding: 14px clamp(14px, 3vw, 36px) 22px; background: #1e1c19; border: 1px solid #3b362e; border-radius: 10px; }
+body.herika-pilot .roleplay-page .journal-head { display: grid; justify-items: center; gap: 2px; margin-bottom: 16px; text-align: center; }
+body.herika-pilot .roleplay-page .journal-nav { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; }
+body.herika-pilot .roleplay-page .journal-step { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; color: #ddb574; font-size: 1.6rem; line-height: 1; text-decoration: none; }
+body.herika-pilot .roleplay-page a.journal-step:hover { background: rgba(221, 181, 116, 0.12); }
+body.herika-pilot .roleplay-page span.journal-step { color: #4a443a; }
+/* chim-theme.css paints every button with !important, so these resets say so too. */
+body.herika-pilot .roleplay-page .journal-date { display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 0 !important; margin: 0 !important; padding: 4px 12px !important; border: 1px solid transparent !important; border-radius: 8px !important; background: none !important; color: #f1e4c8 !important; cursor: pointer; }
+body.herika-pilot .roleplay-page .journal-date:hover, body.herika-pilot .roleplay-page .journal-date:focus-visible { border-color: #5a5040 !important; background: rgba(221, 181, 116, 0.06) !important; }
+body.herika-pilot .roleplay-page .journal-date svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #ddb574; stroke-width: 1.7; stroke-linecap: round; }
+body.herika-pilot .roleplay-page .journal-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.55rem; font-weight: 600; text-wrap: balance; }
+body.herika-pilot .roleplay-page .journal-sub { margin: 0; color: var(--chim-text-muted, #aaa69e); font-size: 0.85rem; }
+body.herika-pilot .roleplay-page .journal-menu { position: absolute; top: 12px; right: 14px; font-size: 0.8rem; text-align: left; z-index: 2; }
+body.herika-pilot .roleplay-page .journal-menu summary { cursor: pointer; color: var(--chim-text-muted, #aaa69e); list-style: none; }
+body.herika-pilot .roleplay-page .journal-menu summary::-webkit-details-marker { display: none; }
+body.herika-pilot .roleplay-page .journal-menu summary::after { content: ' ▾'; }
+body.herika-pilot .roleplay-page .journal-menu summary:hover { color: var(--chim-text, #f5f1e8); }
+body.herika-pilot .roleplay-page .journal-menu > div { position: absolute; right: 0; display: grid; gap: 2px; min-width: 200px; margin-top: 4px; padding: 6px; background: var(--chim-surface-1, #232323); border: 1px solid var(--chim-border, #404040); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+body.herika-pilot .roleplay-page .journal-menu > div a { padding: 5px 8px; border-radius: 5px; color: var(--chim-text, #f5f1e8); text-decoration: none; }
+body.herika-pilot .roleplay-page .journal-menu > div a:hover { background: var(--chim-surface-2, #2b2b2b); }
+body.herika-pilot .roleplay-page .journal-chapter { max-width: calc(64ch + 260px); margin: 0 auto; }
+body.herika-pilot .roleplay-page .journal-body { display: flow-root; }
+body.herika-pilot .roleplay-page .journal-body > p { max-width: 64ch; margin: 0 0 0.65em; color: #e8dfcd; font-family: Georgia, 'Times New Roman', serif; font-size: 1.12rem; line-height: 1.6; }
+body.herika-pilot .roleplay-page .journal-say b { color: #f6ead2; font-weight: 600; }
+body.herika-pilot .roleplay-page .journal-say.journal-you b { color: #ff9738; }
+body.herika-pilot .roleplay-page .journal-body > p.journal-overheard, body.herika-pilot .roleplay-page .journal-body > p.journal-note { color: #c9bfab; font-style: italic; }
+body.herika-pilot .roleplay-page .journal-body > p.journal-small { color: #b7ad9b; font-size: 1rem; }
+body.herika-pilot .roleplay-page .journal-place { clear: both; display: flex; gap: 8px; align-items: baseline; max-width: 64ch; margin: 1.1em 0 0.35em; color: #42a36d; font-family: inherit; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+body.herika-pilot .roleplay-page .journal-place time { color: var(--chim-text-muted, #aaa69e); letter-spacing: 0.02em; text-transform: none; }
+body.herika-pilot .roleplay-page .journal-aside { float: right; clear: right; display: grid; gap: 2px; width: 240px; margin: 4px 0 10px 20px; padding: 7px 10px; border-radius: 6px; font-size: 0.82rem; line-height: 1.4; }
+body.herika-pilot .roleplay-page .journal-aside b { font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; }
+body.herika-pilot .roleplay-page .journal-quest { background: rgba(221, 181, 116, 0.08); border: 1px solid rgba(221, 181, 116, 0.35); }
+body.herika-pilot .roleplay-page .journal-quest b { color: #ddb574; }
+body.herika-pilot .roleplay-page .journal-elsewhere { background: rgba(106, 167, 160, 0.08); border: 1px solid rgba(106, 167, 160, 0.35); }
+body.herika-pilot .roleplay-page .journal-elsewhere b { color: #6aa7a0; }
+body.herika-pilot .roleplay-page .journal-private { padding: 0 6px; border: 1px solid #8f6aa8; border-radius: 999px; color: #c9a0e6; letter-spacing: 0; text-transform: none; }
+body.herika-pilot .roleplay-page .journal-hidden, body.herika-pilot .roleplay-page .journal-foot { clear: both; max-width: 64ch; margin: 14px 0 0; font-size: 0.85rem; color: var(--chim-text-muted, #aaa69e); }
+/* The calendar popup is appended to the page body, outside .roleplay-page. */
+body.herika-pilot dialog.journal-calendar { width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 14px 16px 16px; color: var(--chim-text, #f5f1e8); background: var(--chim-surface-1, #232323); border: 1px solid #5a5040; border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6); }
+body.herika-pilot dialog.journal-calendar::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(3px); }
+body.herika-pilot dialog.journal-calendar button { min-height: 0 !important; margin: 0 !important; font-weight: normal; cursor: pointer; }
+body.herika-pilot dialog.journal-calendar .journal-x { width: 30px; height: 30px; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: none !important; color: #ddb574 !important; font-size: 1.3rem !important; line-height: 1; }
+body.herika-pilot dialog.journal-calendar .journal-x:hover:not(:disabled) { background: rgba(221, 181, 116, 0.12) !important; }
+body.herika-pilot dialog.journal-calendar .journal-x:disabled { color: #4a443a !important; cursor: default; }
+body.herika-pilot dialog.journal-calendar .journal-switch { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; padding: 3px; background: var(--chim-surface-3, #1d1d1d); border-radius: 8px; }
+body.herika-pilot dialog.journal-calendar .journal-switch button { padding: 5px 8px !important; border: 0 !important; border-radius: 6px !important; background: none !important; color: var(--chim-text-muted, #aaa69e) !important; font-size: 0.85rem !important; }
+body.herika-pilot dialog.journal-calendar .journal-switch button[aria-pressed=true] { background: rgba(242, 124, 17, 0.16) !important; color: #ff9738 !important; }
+body.herika-pilot dialog.journal-calendar .journal-month-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+body.herika-pilot dialog.journal-calendar .journal-month-head span { display: grid; text-align: center; }
+body.herika-pilot dialog.journal-calendar .journal-month-head small { color: var(--chim-text-muted, #aaa69e); font-size: 0.75rem; }
+body.herika-pilot dialog.journal-calendar .journal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+body.herika-pilot dialog.journal-calendar .journal-weekday { padding-bottom: 2px; color: var(--chim-text-muted, #aaa69e); font-size: 0.7rem; text-align: center; }
+body.herika-pilot dialog.journal-calendar .journal-cell { display: grid; place-items: center; align-content: center; aspect-ratio: 1; border-radius: 7px; font-size: 0.85rem; line-height: 1.1; text-decoration: none; }
+body.herika-pilot dialog.journal-calendar .journal-quiet { color: #5c5850; }
+body.herika-pilot dialog.journal-calendar .journal-busy { color: var(--chim-text, #f5f1e8); background: rgba(221, 181, 116, 0.1); border: 1px solid rgba(221, 181, 116, 0.3); }
+body.herika-pilot dialog.journal-calendar .journal-busy small { color: #ddb574; font-size: 0.62rem; }
+body.herika-pilot dialog.journal-calendar .journal-busy:hover { background: rgba(221, 181, 116, 0.2); }
+body.herika-pilot dialog.journal-calendar .journal-picked { outline: 2px solid #f27c11; outline-offset: -1px; }
+body.herika-pilot dialog.journal-calendar .journal-none { margin: 10px 0 0; color: var(--chim-text-muted, #aaa69e); font-size: 0.85rem; text-align: center; }
+@media (max-width: 1100px) {
+    body.herika-pilot .roleplay-page .journal-aside { float: none; width: auto; max-width: 64ch; margin: 6px 0 10px; }
+}
+@media (max-width: 760px) {
+    body.herika-pilot .roleplay-page .journal-menu { position: static; order: 3; }
+    body.herika-pilot .roleplay-page .journal-menu > div { right: auto; left: 50%; transform: translateX(-50%); }
+    body.herika-pilot .roleplay-page .journal-title { font-size: 1.2rem; }
+    body.herika-pilot .roleplay-page .journal-body > p { font-size: 1.02rem; }
+}
+/* Deleting events (roleplay-event-edits.js): the selection column, the toolbar, the preview dialog and the undo toasts. */
+body.herika-pilot .roleplay-page .activity-table .event-select { width: 28px; text-align: center; }
+body.herika-pilot .roleplay-page .activity-table .event-select input { width: auto; min-height: 0; margin: 0; }
+body.herika-pilot .roleplay-page .event-edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+body.herika-pilot .roleplay-page .event-edit-bar button[data-delete-selected]:not(:disabled) { border-color: #a04a3a; color: #f0b3a6; }
+body.herika-pilot .roleplay-page .event-edit-latest { display: inline-flex; align-items: center; gap: 6px; color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .event-edit-latest select { width: auto; min-height: 30px; padding: 2px 6px; }
+body.herika-pilot .roleplay-page .event-edit-dialog { width: min(760px, 94vw); }
+body.herika-pilot .roleplay-page .event-edit-dialog .btn-danger { background: #8b2f22; border-color: #a04a3a; color: #fff; }
+body.herika-pilot .roleplay-page .event-edit-dialog .btn-danger:disabled { opacity: 0.5; }
+body.herika-pilot .roleplay-page .event-edit-list { max-height: 14rem; overflow: auto; margin: 6px 0; padding-left: 1.2rem; font-size: 0.85em; overflow-wrap: anywhere; }
+body.herika-pilot .roleplay-page .event-edit-kept { color: #9a9a9a; }
+/* The diary entries a delete may take along sit under their checkbox, apart from the event list. */
+body.herika-pilot .roleplay-page .event-edit-diaries { margin: 10px 0; padding-left: 10px; border-left: 2px solid #4a4a4a; }
+body.herika-pilot .roleplay-page .event-edit-check { display: flex; align-items: center; gap: 8px; margin: 8px 0; text-transform: none; }
+body.herika-pilot .roleplay-page .event-edit-check input[type=checkbox] { width: auto; min-height: 0; }
+body.herika-pilot .roleplay-page .event-edit-check input[type=text] { width: 9rem; }
+.event-edit-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.event-edit-toast { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #505050; border-radius: 6px; background: #262626; color: #eee; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+.event-edit-toast span { flex: 1; }
+.event-edit-toast button { min-height: 28px; padding: 2px 10px; }
+.event-edit-toast .event-edit-toast-close { padding: 0 6px; background: transparent; border: 0; color: #aaa; }
+body.herika-pilot .roleplay-page .event-edit-recent { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
+body.herika-pilot .roleplay-page .event-edit-recent li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #3a3a3a; font-size: 0.88em; }
+body.herika-pilot .roleplay-page .event-edit-recent small { color: #9fb1c9; }
+
+/* Memories: the Book/List switch and the Book view (roleplay-memories.js); the book's pages are journal-book.css. */
+body.herika-pilot .roleplay-page .memory-modebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.herika-pilot .roleplay-page .memory-modebar .rd-views { display: inline-flex; gap: 4px; }
+
+body.herika-pilot .roleplay-page .memory-overview.is-book .memory-filter-row + .memory-filter-row { display: none; }
+body.herika-pilot .roleplay-page .memory-overview.is-book [data-filter-error]:empty { display: none; }
+body.herika-pilot .roleplay-page .memory-book { margin-top: 12px; }
+body.herika-pilot .roleplay-page .memory-book-chooser { max-width: 620px; margin: 8px auto; padding: 26px 30px; border-radius: 4px; text-align: center;
+    background: radial-gradient(ellipse at center, rgba(255, 245, 220, 0) 55%, rgba(110, 70, 30, 0.22) 100%), #efe2c4 url(diary-paper.jpg) center / cover no-repeat;
+    box-shadow: inset 0 0 0 2px #1c1009, 0 12px 30px rgba(0, 0, 0, 0.5); }
+body.herika-pilot .roleplay-page .memory-book-chooser p { margin: 0 0 12px; color: #3a210d !important; font: 1.5rem/1.3 DiaryHand, 'Segoe Print', cursive !important; }
+body.herika-pilot .roleplay-page .memory-book-chooser p.memory-note { margin: 14px 0 0; color: #6d5434 !important; font-size: 1rem !important; }
+body.herika-pilot .roleplay-page .memory-book-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+body.herika-pilot .roleplay-page .memory-book-names button { border-color: #5a3d22 !important; background: rgba(58, 33, 13, 0.08) !important; color: #3a210d !important; font: 1.1rem DiaryHand, 'Segoe Print', cursive !important; }
+body.herika-pilot .roleplay-page .memory-book-names button:hover { background: rgba(58, 33, 13, 0.18) !important; }
+/* chim: Songs hides its empty list frame (column header and rule) while there are no songs. */
+body.herika-pilot .roleplay-page .bard-catalogue:has(> [data-list]:empty) { display: none; }

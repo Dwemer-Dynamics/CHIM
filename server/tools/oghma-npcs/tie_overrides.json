@@ -1,0 +1,24 @@
+{
+ "_comment": "Reviewed corrections applied after the prune pass. add/remove change who knows a person directly (the advanced level, NPC name tags); basic_remove takes a tag off the basic level. The game's records miss Serana's family ties, and she is sealed in Dimhollow, so the Pale has not heard of her.",
+ "serana": {
+  "add": [
+   "lord_harkon",
+   "valerica"
+  ],
+  "basic_remove": [
+   "pale"
+  ]
+ },
+ "lord_harkon": {
+  "add": [
+   "serana",
+   "valerica"
+  ]
+ },
+ "valerica": {
+  "add": [
+   "serana",
+   "lord_harkon"
+  ]
+ }
+}

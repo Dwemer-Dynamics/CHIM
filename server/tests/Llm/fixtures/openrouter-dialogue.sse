@@ -1,0 +1,40 @@
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"{\"c"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"haracter\": \"Xa"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"n"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"a\", \"listener\": \"Varek"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"\", \"emotion\": \"aroused\", \"emotion_int"},"finish_reason":null}]}
+
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"ensity\": \"strong\", \"mess"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"age\": \""},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"H"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"e said"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":" \\\"run\\\" — so we ran. C"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"afé 😀 ñ"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"andú \\\\"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":" end\", \"ge"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"sture\": \"\", \"action\": \"talk\", "},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"\"mode\": \"\", \"action_target\": \""},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"role":"assistant","content":"\", \"action_item\": \"\", \"lang\": \"en\"}"},"finish_reason":null}]}
+
+data: {"id":"gen-1","model":"google\/gemini-2.5-flash","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}],"usage":{"prompt_tokens":120,"completion_tokens":60,"total_tokens":180}}
+
+data: [DONE]
+

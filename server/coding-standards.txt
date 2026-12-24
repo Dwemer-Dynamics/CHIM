@@ -1,0 +1,28 @@
+Core Principles
+Mandatory Documentation: Every source file must begin with a comment explaining its purpose. Every method must include at least one comment line; complex methods must include at least two. Comments should explain intent, not simply repeat the code.
+Separation of Abstraction Levels: Keep high-level code readable FOR HUMANS and free from unnecessary implementation details. Each method should operate at a consistent level of abstraction.
+Readability First: Use descriptive names, straightforward logic, and consistent formatting. Write comments in clear, natural English. Avoid unnecessary technical jargon, especially terms such as "contracts," "consumers," and "producers."
+Avoid Over-Fragmentation: Use methods to eliminate meaningful code duplication, but do not create excessive short methods that make code harder to follow. Prefer a few readable lines of repeated code over unnecessary layers of function calls. Extract methods when they provide clear value.
+Respect Existing Conventions: Follow the project's architecture, naming conventions, and established patterns. Preserve existing behavior unless a change is required, and avoid unrelated modifications.
+PHP-Specific Standards
+Naming Conventions: Use PascalCase for classes, camelCase for methods and variables, and UPPER_SNAKE_CASE for constants.
+Indentation: Use four spaces per indentation level. Never use tabs or mix indentation styles.
+Braces and Formatting: Follow PSR-12 formatting conventions. Place opening braces on the same line for classes and methods.
+Visibility: Explicitly declare public, protected, or private. Prefer private unless wider access is necessary.
+Type Declarations: Use parameter types and return types wherever practical. Use declare(strict_types=1); in new PHP files.
+Class Organization: Use appropriate namespaces, autoloading, and class structure. Avoid unnecessary procedural code and workarounds.
+No Function Existence Checks: Avoid function_exists(), class_exists(), and similar checks as substitutes for proper code organization. Required functionality should be available through a well-structured application.
+Comments: Document files and methods as specified above, using clear English and avoiding unnecessary jargon.
+Consistency: Use PSR-12 as the default formatting baseline while respecting established project conventions.
+Code Generation Rules
+When generating or modifying code, the AI must:
+Follow these principles consistently.
+Inspect and reuse the existing project architecture.
+Keep entry points focused on orchestration and delegate implementation where appropriate.
+Avoid unnecessary abstractions, excessive short methods, and duplicated business logic.
+Document every new source file and method according to these rules.
+Preserve existing interfaces, data structures, and behavior unless changes are necessary.
+Produce complete, syntactically valid, maintainable code.
+Explain significant architectural decisions or deviations when relevant.
+Golden Rule
+Code must not only work; it must clearly communicate its purpose and execution flow. Prioritize readability, simplicity, and maintainability over minimizing line count or maximizing abstraction.

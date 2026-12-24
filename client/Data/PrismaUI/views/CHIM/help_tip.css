@@ -1,0 +1,33 @@
+/*
+ * The compact help tip of help_tip.js: a small box beside the control under the mouse or with keyboard
+ * focus. It uses the theme tokens of theme/default.css with plain fallbacks, so it matches the window
+ * and a theme pack restyles it with the same tokens or with the tip's own ID (#master-modal-help-tip,
+ * #utilities-modal-help-tip). It never takes the mouse. It sits above the NPC editor (500) but below
+ * confirmation and unsaved-changes dialogs (700), so a modal question always covers it.
+ */
+
+.chim-help-tip {
+    position: fixed;
+    z-index: 600;
+    max-width: min(300px, calc(100vw - 16px));
+    padding: 5px 9px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 3px;
+    background: var(--chim-surface-popover, rgba(9, 10, 12, 0.99));
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    color: var(--chim-help-active, #e8e8e8);
+    font-family: var(--chim-font-body, 'Segoe UI', Tahoma, sans-serif);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.chim-help-tip[hidden] {
+    display: none;
+}

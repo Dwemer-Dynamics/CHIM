@@ -1,0 +1,4 @@
+Write the "Speech style" of {{npc}} as it is today. It is the instruction someone follows to speak as {{npc}}, so every line must be usable: accent, vocabulary, rhythm, forms of address, filler words and when each is used, and example phrases.
+- Take the original and follow it point by point. Keep its labels, its lists and its quoted example phrases, and copy word for word every rule and phrase that still fits. Change, replace or add only what the life of {{npc}} requires, written as one more rule or phrase of the same kind.
+- Do not explain why {{npc}} talks this way or what {{npc}} feels.
+- Answer with the whole speech style text only, about as long as the original, or at most 150 words without one.

@@ -1,0 +1,67 @@
+{#
+  Descriptions: HerikaServer 47eaae92 ui/description_upload.php, rendered in the pilot shell. Donor order: compact page
+  head, Batch Upload and Database Management cards, then "Item Catalog" with the shared library toolbar (A-Z name filter above
+  Add New Entry and search), the Base ID / Plugin / Name / Description / Actions table and the Edit / Add New Description modals.
+  descriptions.js reads /api/v1/edit/item-descriptions; uploads and the removal of all your descriptions are reviewed (preview digest) before
+  anything is written, and stock descriptions never change.
+#}
+{% extends 'library-page.twig' %}
+{% set library_page_class = 'descriptions-page' %}
+{% block title %}Items · CHIM{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/descriptions.css">{% endblock %}
+{% block library_title %}Items{% endblock %}
+{% block library_intro %}Manage inventory for character creation and the descriptions NPCs use in dialogue{% endblock %}
+{% block library_notices %}<p id="desc-global-status" class="desc-alert" role="alert"></p>{% endblock %}
+{% block library_batch %}
+            <div>
+                <label for="csv_file">Choose a CSV or JSON file</label>
+                <input type="file" name="csv_file" id="csv_file" accept=".csv,.json,text/csv,application/json" style="margin-top: 10px;" data-desc-file>
+            </div>
+            <div class="button-group">
+                <button type="button" class="action-button upload-csv" data-desc-import>Upload Items</button>
+                <button type="button" class="action-button download-csv" data-desc-example>Download example CSV</button>
+                <button type="button" class="action-button export-csv" data-desc-export="csv">Export my items</button>
+            </div>
+            <p style="margin-top: 15px;">Use <code>plugin,baseid,name,description,tags</code>. Only plugin and baseid are required. Omitted columns keep their saved values. You can also use <code>form_id</code> instead of <code>baseid</code>.</p>
+            <p style="margin-top: 10px; color: #bbb;">
+                Use the plugin filename in the first column, such as <code>Skyrim.esm</code>, and a local FormID such as <code>012EB7</code> or <code>00012EB7</code>. Use 1–6 hex digits or 8 starting with 00.
+                Every row needs its plugin: wildcard keys like <code>XX0098A0</code> are not supported. Uploads are reviewed before they are saved; JSON exports keep empty values exactly.
+            </p>
+{% endblock %}
+{% block library_manage %}
+            <p>Your descriptions replace the <strong>Stock</strong> description for the same plugin and base ID; a blank one uses the stock text. Uploaded items are listed as <strong>Custom</strong> and ones typed here as <strong>Manual</strong>. The list below shows the description each item uses.</p>
+            <div class="button-group" style="margin-top: 20px;">
+                <button type="button" class="action-button download-csv" data-desc-export="json">Export JSON backup</button>
+                <button type="button" class="btn-danger" data-desc-reset>Remove all Custom &amp; Manual items</button>
+            </div>
+            <p style="margin-top: 15px;">Removes every Custom and Manual item, after a review and a JSON backup.</p>
+{% endblock %}
+{% block library_database_title %}Item catalog{% endblock %}
+{% block library_database_body %}
+        {# Shared library toolbar (herika/shell-pilot.css): filters, then Add New Entry and Search, in visual and Tab order. descriptions.js fills the letters and the Sort Order links (as on Oghma). #}
+        <div class="chim-library-toolbar">
+            <div class="chim-library-filters">
+                <div class="chim-library-filter">
+                    <strong class="chim-library-filter-label" id="desc-letter-label">Filter By Name:</strong>
+                    <nav class="filter-buttons" aria-labelledby="desc-letter-label" data-desc-letters></nav>
+                </div>
+                <div class="chim-library-filter chim-library-filter--fixed">
+                    <strong class="chim-library-filter-label" id="desc-source-label">Source:</strong>
+                    <div class="filter-buttons" role="group" aria-labelledby="desc-source-label" data-library-source></div>
+                </div>
+                <div class="chim-library-filter chim-library-filter--fixed">
+                    <strong class="chim-library-filter-label" id="desc-sort-label">Sort Order:</strong>
+                    <div class="filter-buttons" role="group" aria-labelledby="desc-sort-label" data-desc-sort></div>
+                </div>
+            </div>
+            <div class="action-container">
+                <button type="button" class="action-button add-new" data-desc-new>Add Item</button>
+                <form class="search-container" role="search" data-desc-search>
+                    <input type="text" id="searchBox" name="q" maxlength="128" placeholder="Search items..." aria-label="Search plugin, base ID, name, description or tags">
+                    <button type="submit" class="action-button edit">Search</button>
+                </form>
+            </div>
+        </div>
+        <div id="description-content"><p role="status">Loading items…</p></div>
+{% endblock %}
+{% block scripts %}<script src="{{ ui_base_path|e }}/assets/library-source.js"></script><script src="{{ ui_base_path|e }}/assets/library-list.js"></script><script src="{{ ui_base_path|e }}/assets/connector-csv.js"></script><script src="{{ ui_base_path|e }}/assets/descriptions-transfer.js"></script><script src="{{ ui_base_path|e }}/assets/descriptions.js"></script>{% endblock %}

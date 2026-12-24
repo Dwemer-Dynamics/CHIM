@@ -1,0 +1,181 @@
+/*
+ * Automations (Configuration → Settings, automations.js), scoped to .automations-page. The page shell owns the gutters
+ * and the header bar. Cards follow the Server Plugins cards (dark #222, 6px radius, a brand-orange hover edge); the
+ * on/off switch is the shared .chim-switch, made larger here; buttons keep the shared family and set only layout.
+ */
+.automations-page .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.automations-page .auto-dim { color: #9a9a9a; }
+.automations-page h2 { margin: 0 0 4px; font-size: 1.1em; }
+.automations-page .auto-lead { margin: 0; color: #aaa; font-size: .9em; }
+.automations-page .auto-section { margin: 0 0 20px; }
+.automations-page .auto-section-head { margin: 0 0 10px; }
+.automations-page .auto-note { margin: 0 0 14px; padding: 10px 12px; border: 1px solid rgba(216, 165, 76, .4); border-radius: 6px; background: rgba(98, 73, 27, .22); color: #f3e2bd; }
+.automations-page .auto-note b { color: #fff; }
+
+/* Running now: a strip at the top with a live dot; quiet (no colour edge) when nothing runs. */
+.automations-page .auto-running { margin: 0 0 16px; padding: 10px 12px; border: 1px solid rgba(242, 124, 17, .45); border-left-width: 4px; border-radius: 6px; background: rgba(242, 124, 17, .06); }
+.automations-page .auto-running.is-idle { border-color: #3a3a3a; background: #1d1d1d; }
+.automations-page .auto-running h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 1em; }
+.automations-page .auto-live { width: 9px; height: 9px; border-radius: 50%; background: var(--chim-accent, #f27c11); box-shadow: 0 0 0 0 rgba(242, 124, 17, .6); animation: auto-pulse 1.8s ease-out infinite; }
+.automations-page .is-idle .auto-live { background: #666; animation: none; }
+.automations-page .auto-live-note { font-size: 12px; font-weight: 400; }
+@keyframes auto-pulse { 70% { box-shadow: 0 0 0 7px rgba(242, 124, 17, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 124, 17, 0); } }
+@media (prefers-reduced-motion: reduce) { .automations-page .auto-live { animation: none; } }
+.automations-page .auto-running-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.automations-page .auto-run { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 6px; background: #222; }
+.automations-page .auto-run-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.automations-page .auto-run p { margin: 0; }
+.automations-page .auto-run-who { color: #bbb; }
+.automations-page .auto-run-step { margin-top: 2px !important; color: #e8e8e8; }
+.automations-page .auto-run-meta { margin-top: 2px !important; color: #999; font-size: .85em; }
+.automations-page .auto-run-none { color: #999; font-size: .9em; }
+.automations-page .auto-stop { flex: none; min-width: 84px; margin: 0 !important; }
+
+/* Search and filter chips. */
+.automations-page .auto-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+.automations-page .auto-search { flex: 1 1 260px; max-width: 420px; margin: 0; }
+.automations-page .auto-search input { width: 100%; box-sizing: border-box; }
+.automations-page .auto-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.automations-page .auto-filters .btn-base { margin: 0 !important; }
+.automations-page .auto-count { margin-left: 2px; color: #999; font-weight: 400; }
+.automations-page .auto-nomatch { color: #bbb; }
+
+/* Cards: three per row on a wide frame, two on a laptop, one on a phone. */
+.automations-page .auto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.automations-page .auto-card { display: flex; gap: 12px; min-width: 0; padding: 12px; border: 1px solid #3a3a3a; border-radius: 6px; background: #222; color: #f2f2f2; }
+.automations-page .auto-card:hover, .automations-page .auto-card:focus-within { border-color: rgba(242, 124, 17, .45); }
+.automations-page .auto-trigger:is([data-status=off], [data-status=spent]) .auto-sentence { color: #a8a8a8; }
+.automations-page .auto-card-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.automations-page .auto-card p { margin: 0; }
+.automations-page .auto-sentence { font-size: 1.02em; line-height: 1.45; }
+.automations-page .auto-sentence b { color: #fff; }
+.automations-page .auto-trigger:is([data-status=off], [data-status=spent]) .auto-sentence b { color: #d6d6d6; }
+.automations-page .auto-arrow { margin: 0 2px; color: var(--chim-accent, #f27c11); font-weight: 700; }
+.automations-page .auto-args { color: #bbb; }
+.automations-page .auto-facts { margin-top: 6px !important; color: #999; font-size: .85em; }
+.automations-page .auto-result { margin-top: 4px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #bbb; font-size: .85em; }
+.automations-page .auto-result[data-tone=warn] { padding: 3px 8px; border-left: 3px solid #d8a54c; border-radius: 3px; background: rgba(216, 165, 76, .1); color: #f0c97a; }
+.automations-page .auto-card-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
+.automations-page .auto-card-side .btn-base { margin: 0 !important; white-space: nowrap; }
+
+/* The ⋯ menu: a small round button that opens one red action under it. */
+.automations-page .auto-more { position: relative; }
+.automations-page .auto-more summary { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #999; font-size: 18px; line-height: 1; list-style: none; cursor: pointer; }
+.automations-page .auto-more summary::-webkit-details-marker { display: none; }
+.automations-page .auto-more summary:hover, .automations-page .auto-more[open] summary { background: #2e2e2e; color: #eee; }
+.automations-page .auto-more summary:focus-visible { outline: 2px solid rgba(242, 124, 17, .8); outline-offset: 2px; }
+.automations-page .auto-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; padding: 4px; border: 1px solid #3a3a3a; border-radius: 6px; background: #1c1c1c; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); white-space: nowrap; }
+.automations-page .auto-remove { display: block; width: 100%; margin: 0 !important; padding: 6px 10px !important; border-radius: 4px; color: #ff9c8c !important; font-size: 13px; text-align: left; }
+.automations-page .auto-remove:hover, .automations-page .auto-remove:focus-visible { background: rgba(255, 107, 87, .12); }
+.automations-page .auto-script-name { margin: 0 0 2px; color: #fff; font-size: 1.02em; font-weight: 600; }
+.automations-page .auto-desc { color: #bbb; font-size: .92em; }
+
+/* The big switch: the shared .chim-switch at 52x28, with its word beside it. */
+.automations-page .auto-switch { gap: 8px; margin: 0; padding: 2px; border-radius: 999px; }
+.automations-page .auto-switch > span { width: 52px; height: 28px; flex: none; }
+.automations-page .auto-switch > span::after { top: 4px; left: 4px; width: 18px; height: 18px; }
+.automations-page .auto-switch input:checked + span::after { left: 28px; }
+.automations-page .auto-switch b { min-width: 24px; color: #999; font-size: .85rem; }
+.automations-page .auto-switch input:checked ~ b { color: #69c77d; }
+.automations-page .auto-switch input:focus-visible + span { outline: 2px solid rgba(242, 124, 17, .8); outline-offset: 2px; }
+.automations-page .auto-switch input:disabled + span { opacity: .5; cursor: progress; }
+
+/* Pills and chips. */
+.automations-page .auto-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.automations-page .auto-pill { display: inline-block; padding: 1px 8px; border: 1px solid #4a4a4a; border-radius: 999px; color: #c8c8c8; font-size: 11px; white-space: nowrap; }
+.automations-page .auto-pill[data-tone=done] { border-color: rgba(138, 155, 182, .4); background: rgba(55, 66, 84, .3); color: #c9d3e5; }
+.automations-page .auto-pill[data-tone=plugin] { border-color: rgba(242, 124, 17, .45); background: rgba(242, 124, 17, .1); color: #f5b877; white-space: normal; }
+.automations-page .auto-pill[data-tone=rule] { border-color: #3d3d3d; color: #aaa; }
+.automations-page .auto-chips-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.automations-page .auto-chip { padding: 2px 8px; border-radius: 4px; background: #2d2d2d; color: #e6e6e6; font-size: 12px; overflow-wrap: anywhere; }
+.automations-page .auto-chip span { color: #999; }
+
+/* Empty state: what automations are, and three requests to give the assistant. */
+.automations-page .auto-empty { padding: 18px; border: 1px dashed #4a4a4a; border-radius: 8px; background: #1d1d1d; }
+.automations-page .auto-empty > p { max-width: 70ch; margin: 0 0 8px; color: #ccc; }
+.automations-page .auto-empty-new { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.automations-page .auto-empty-new .btn-base { margin: 0 !important; }
+
+/* Dialogs: steps and confirmations, in the Server Plugins dialog look. */
+.automations-page .auto-dialog { width: min(720px, 94vw); max-height: min(88vh, 900px); padding: 0; border: 1px solid #3a3a3a; border-radius: 10px; background: #1c1c1c; color: #f2f2f2; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+.automations-page .auto-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.automations-page .auto-dialog h3 { margin: 14px 0 6px; color: #ddd; font-size: .95em; }
+.automations-page .auto-dialog-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #333; background: #1c1c1c; }
+.automations-page .auto-dialog-head .btn-base { margin: 0 !important; }
+.automations-page .auto-dialog-body { padding: 12px 18px 18px; }
+.automations-page .auto-confirm { padding: 18px 20px; }
+.automations-page .auto-dialog:has(.auto-confirm) { width: min(480px, 94vw); }
+.automations-page .auto-confirm p { margin: 10px 0 0; color: #ddd; overflow-wrap: anywhere; }
+.automations-page .auto-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.automations-page .auto-dialog-actions .btn-base { margin: 0 !important; }
+
+/* ⋯ menu items that are not destructive ("Change with assistant"), above the red one. */
+.automations-page .auto-menu-item { display: block; width: 100%; margin: 0 !important; padding: 6px 10px !important; border-radius: 4px; color: #e6e6e6 !important; font-size: 13px; text-align: left; }
+.automations-page .auto-menu-item:hover, .automations-page .auto-menu-item:focus-visible { background: #2e2e2e; }
+
+/* New automation: a When / Who / What form and the request it will send. */
+.automations-page .auto-dialog:has(.auto-new) { width: min(560px, 94vw); }
+.automations-page .auto-new .auto-dialog-body { display: grid; gap: 12px; }
+/* The form is taller than a laptop screen: only the body scrolls, so the footer below it stays in view and never
+   covers a field. */
+.automations-page .auto-dialog:has(.auto-new) { overflow: hidden; }
+.automations-page .auto-new { display: flex; flex-direction: column; max-height: min(88vh, 900px); }
+.automations-page .auto-new .auto-dialog-head { flex: none; }
+.automations-page .auto-new .auto-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.automations-page .auto-new > .auto-dialog-actions { flex: none; margin: 0; padding: 12px 18px 14px; }
+.automations-page .auto-new .auto-lead, .automations-page .auto-new h3 { margin: 0; }
+.automations-page .auto-new-when { display: grid; gap: 10px; margin: 0; padding: 10px 12px 12px; border: 1px solid #3a3a3a; border-radius: 6px; }
+.automations-page :is(.auto-new-when, .auto-templates) legend { padding: 0 4px; color: #ddd; font-weight: 600; }
+.automations-page .auto-templates { margin: 0; padding: 8px 12px 10px; border: 1px solid #3a3a3a; border-radius: 6px; }
+.automations-page .auto-templates .btn-base { margin: 0 !important; }
+.automations-page .auto-template-note { margin: 0; }
+/* The form hides boxes a template does not use; display rules above would otherwise win over [hidden]. */
+.automations-page .auto-new [hidden] { display: none !important; }
+.automations-page .auto-new-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.automations-page .auto-new-fields:empty { display: none; }
+.automations-page .auto-field { display: grid; gap: 4px; min-width: 0; margin: 0; color: #ccc; font-size: .9em; }
+.automations-page .auto-field :is(input, select, textarea) { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; font-size: 1rem; font-weight: 400; }
+.automations-page .auto-field textarea { resize: vertical; }
+.automations-page .auto-new-options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
+.automations-page .auto-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #ddd; }
+.automations-page .auto-check input { width: 18px; height: 18px; margin: 0; }
+.automations-page .auto-rest-input { display: inline-flex; align-items: center; gap: 6px; color: #aaa; }
+.automations-page .auto-rest-input input { width: 90px; }
+.automations-page .auto-new-preview { margin: 0; padding: 10px 12px; border-left: 3px solid var(--chim-accent, #f27c11); border-radius: 4px; background: #141414; color: #eee; font-style: italic; overflow-wrap: anywhere; }
+
+/* A step list: numbered sentences, blocks indented under a small label. */
+.automations-page .auto-steps { margin: 0; padding-left: 1.6em; }
+.automations-page .auto-steps li { margin: 4px 0; padding-left: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+.automations-page .auto-steps li::marker { color: #888; }
+.automations-page .auto-steps b { color: #fff; }
+.automations-page .auto-steps code { color: #ddd; }
+.automations-page .auto-branch { margin: 4px 0 6px; padding-left: 10px; border-left: 2px solid #3a3a3a; }
+.automations-page .auto-branch-label { display: block; color: #d5a56f; font-size: 12px; }
+.automations-page .auto-raw-toggle { margin-top: 14px; }
+.automations-page .auto-raw { max-height: 40vh; margin: 8px 0 0; padding: 10px; overflow: auto; border-radius: 6px; background: #141414; color: #ddd; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Run now, Edit and Recent runs: tools that need no chat. */
+.automations-page .auto-script-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.automations-page .auto-history { margin-top: 6px; font-size: .85em; }
+.automations-page .auto-history summary { color: #bbb; cursor: pointer; }
+.automations-page .auto-history summary:hover { color: #eee; }
+.automations-page .auto-history ul { display: grid; gap: 3px; margin: 6px 0 0; padding: 0; list-style: none; }
+.automations-page .auto-history li { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 3px 8px; border-left: 3px solid #4a7d55; border-radius: 3px; background: #1b1b1b; }
+.automations-page .auto-history li[data-started=no] { border-left-color: #d8a54c; }
+.automations-page .auto-history-when { flex: none; color: #999; }
+.automations-page .auto-history-what { min-width: 0; color: #ddd; overflow-wrap: anywhere; }
+.automations-page .auto-form { padding: 18px 20px; }
+.automations-page .auto-dialog:has(.auto-form) { width: min(520px, 94vw); }
+.automations-page .auto-form > p { margin: 8px 0 0; color: #ddd; overflow-wrap: anywhere; }
+.automations-page .auto-field { display: grid; gap: 3px; margin: 10px 0 0; font-size: .9em; }
+.automations-page .auto-field > span { color: #ddd; }
+.automations-page .auto-field input { width: 100%; box-sizing: border-box; }
+.automations-page .auto-check { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: .9em; }
+
+/* Phones: a card's switch and buttons move under its text, so nothing scrolls sideways. */
+@media (max-width: 560px) {
+    .automations-page .auto-card, .automations-page .auto-run { flex-direction: column; align-items: stretch; }
+    .automations-page .auto-card-side { flex-direction: row; align-items: center; justify-content: space-between; }
+    .automations-page .auto-stop { width: 100%; }
+    .automations-page .auto-search { max-width: none; }
+}

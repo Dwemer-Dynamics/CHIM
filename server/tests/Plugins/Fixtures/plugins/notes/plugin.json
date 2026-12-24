@@ -1,0 +1,16 @@
+{
+  "id": "notes",
+  "name": "Test notes",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\Notes\\NotesPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Notes\\": "src/"
+    }
+  },
+  "hooks": [
+    "dialogue.context.sections",
+    "dialogue.response.schema"
+  ]
+}

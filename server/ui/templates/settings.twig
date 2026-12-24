@@ -1,0 +1,45 @@
+{#
+  Settings (global categories) and Profiles in the HerikaServer pilot shell (herika-shell.twig).
+  Sources, HerikaServer 47eaae92: ui/global_settings.php (.page-header with .page-header-row, h1.gs-title,
+  .page-header-actions; .settings-tabs) and ui/core/core_profiles.php (.page-header.chim-page-head
+  with "CHIM Profiles"). settings.js renders the editor below and fills the header actions: Save All on Global
+  (settings-page.js adds Test Global Connectors before it; settings-transfer.js adds Export and Import; Global has no presets);
+  on Profiles Save All sits in the editor toolbar, as in the donor. The generic editor stays separate.
+#}
+{% extends 'herika-shell.twig' %}
+{% block title %}{{ settings_page == 'profiles' ? 'Profiles' : 'Settings' }} · CHIM{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings-controls.css">
+
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/settings.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/music-icons.css">
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/context-preview.css">
+{% endblock %}
+{% block content %}
+<div class="herika-embed-main chim-settings" data-api-base="{{ api_base_path|e }}" data-api-root="{{ api_root_path|e }}" data-ui-base="{{ ui_base_path|e }}"
+     data-settings-page="{{ settings_page|e }}">
+    {% import 'components/ui.twig' as ui %}
+    {# The seven global categories, Profiles, Narrators and Player are pages of the shell's menus; the page opens with
+       its header bar (page-shell.css). #}
+    {% set actions %}<div class="chim-page-head-actions"><div class="settings-toolbar-actions" data-settings-toolbar></div></div>{% endset %}
+    {% if settings_page == 'profiles' %}
+    {{ ui.page_head('Profiles', 'Group NPCs under shared behaviour settings, a profile prompt and a diary connector', {class: 'settings-toolbar', actions_html: actions}) }}
+    {% else %}
+    {{ ui.page_head('Settings', 'Global defaults for every NPC. Profiles and NPCs can change some of them', {class: 'settings-toolbar', actions_html: actions}) }}
+    {% endif %}
+    <div data-settings-editor><p role="status">Loading settings…</p></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ ui_base_path|e }}/assets/settings-controls.js"></script>
+
+<script src="{{ ui_base_path|e }}/assets/settings-transfer.js"></script>
+<script src="{{ ui_base_path|e }}/assets/profile-rules.js"></script>
+<script src="{{ ui_base_path|e }}/assets/profile-starters.js"></script>
+<script src="{{ ui_base_path|e }}/assets/settings-connectors.js"></script>
+<script src="{{ ui_base_path|e }}/assets/settings.js"></script>
+<script src="{{ ui_base_path|e }}/assets/connector-health.js"></script>
+<script src="{{ ui_base_path|e }}/assets/global-connector-test.js"></script>
+<script src="{{ ui_base_path|e }}/assets/settings-page.js"></script>
+<script src="{{ ui_base_path|e }}/assets/context-preview.js"></script>
+{% endblock %}

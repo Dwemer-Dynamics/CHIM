@@ -1,0 +1,16 @@
+{
+  "id": "lazy",
+  "name": "Test lazy",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "php": ">=8.3",
+  "entry": "ExtFixtures\\Lazy\\LazyPlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\Lazy\\": "src/"
+    }
+  },
+  "hooks": [
+    "save.loaded"
+  ]
+}

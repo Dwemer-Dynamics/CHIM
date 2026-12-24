@@ -1,0 +1,17 @@
+/* Layout of the NPC voice preview panel (voice-preview.js); everything else comes from app.css. */
+.voice-preview { margin-bottom: 1rem; }
+.voice-preview h2 { margin: 0; font-size: 1.15rem; }
+.voice-preview p { margin: .35rem 0; }
+.voice-preview p[role="status"]:empty { margin: 0; }
+.voice-preview label { margin: .75rem 0 0; }
+.voice-preview .form-actions { margin: .75rem 0; }
+.voice-preview .error { margin: .75rem 0; }
+.voice-preview-help summary { width: fit-content; cursor: pointer; }
+.voice-preview dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1rem; margin: .75rem 0; }
+.voice-preview dt { font-weight: 600; }
+.voice-preview dd { margin: 0; overflow-wrap: anywhere; }
+.voice-preview [data-role="filter-row"] p { margin: .25rem 0 0; }
+.voice-preview .voice-preview-unsaved { color: #ffc28b; font-weight: 600; }
+.voice-preview textarea { min-height: 0; font-family: inherit; }
+.voice-preview audio { display: block; width: 100%; max-width: 700px; }
+@media (max-width: 760px) { .voice-preview dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .voice-preview dd { margin-bottom: .5rem; } }

@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "title": "CHIM plugin manifest (plugin.json)",
+  "description": "The manifest of a CHIM server plugin, plugin API 1. See docs/plugins/layout.md. chim's ManifestReader is the final judge: it also checks the files the manifest names, that id equals the folder name, that entry is inside an autoload namespace and is present when hooks, actions or workers are, and that a declared include_<event> setting is a boolean.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "api"],
+  "dependentRequired": {"entry": ["autoload"], "hooks": ["entry"], "actions": ["entry"], "workers": ["entry"]},
+  "properties": {
+    "$schema": {"description": "Lets editors find this schema. chim ignores its value."},
+    "id": {
+      "description": "Lowercase words joined by hyphens. Equals the plugin's folder name. Never changes.",
+      "allOf": [
+        {"$ref": "#/$defs/id"},
+        {"not": {"enum": ["skse", "sync", "upload", "scan", "catalog", "releases", "drafts"]}}
+      ]
+    },
+    "name": {"$ref": "#/$defs/requiredText", "maxLength": 100},
+    "version": {
+      "description": "SemVer, such as 1.2.0. Raise it for every release.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "description": {"type": "string", "maxLength": 500},
+    "authors": {
+      "description": "A list. Each entry is {\"name\", \"email\", \"url\"} by convention; chim does not read them.",
+      "type": "array"
+    },
+    "license": {"type": "string", "maxLength": 100},
+    "homepage": {
+      "description": "Your GitHub repository, exactly https://github.com/<owner>/<repo>: gives Server Plugins a Download button, the latest release and an Update available badge.",
+      "type": "string",
+      "maxLength": 500
+    },
+    "image": {
+      "description": "A picture shown on Server Plugins: a .png, .jpg, .jpeg, .webp or .gif file under assets/, at most 1 MiB.",
+      "type": "string",
+      "pattern": "^assets/([A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\\.([pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][eE][bB][pP]|[gG][iI][fF])$",
+      "not": {"pattern": "\\.\\."}
+    },
+    "api": {
+      "description": "The plugin API versions this plugin works with, such as ^1.0. Keep the range the scaffold wrote.",
+      "allOf": [{"$ref": "#/$defs/requiredText"}, {"$ref": "#/$defs/range"}]
+    },
+    "php": {"description": "The server PHP versions this plugin works with.", "$ref": "#/$defs/range"},
+    "requires": {
+      "description": "Other plugins by id and version range, plus game_files, script_extender and game_api_level, which the game checks.",
+      "type": "object",
+      "properties": {
+        "game_files": {
+          "description": "Game files (.esp, .esm, .esl) that must be loaded. Matched without case.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {"type": "string", "minLength": 1, "maxLength": 255, "pattern": "\\.([eE][sS][pP]|[eE][sS][mM]|[eE][sS][lL])$"}
+        },
+        "script_extender": {
+          "description": "Script extender plugins that must be loaded, by the names the script extender reports (not DLL file names). For Skyrim these are SKSE plugins.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {"type": "string", "minLength": 1, "maxLength": 255}
+        },
+        "game_api_level": {
+          "description": "The lowest CHIM_API.GetApiLevel() the game must have.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "propertyNames": {
+        "anyOf": [
+          {"enum": ["game_files", "script_extender", "game_api_level"]},
+          {"allOf": [{"$ref": "#/$defs/id"}, {"not": {"const": "skse"}}]}
+        ]
+      },
+      "additionalProperties": {"$ref": "#/$defs/range"}
+    },
+    "suggests": {
+      "description": "Optional plugins by id and version range. One that is missing never blocks this one. An id may not also be in requires.",
+      "$ref": "#/$defs/pluginRanges"
+    },
+    "conflicts": {
+      "description": "Plugins by id and version range that cannot be enabled with this one.",
+      "$ref": "#/$defs/pluginRanges"
+    },
+    "entry": {
+      "description": "The fully qualified class that implements PluginInterface, inside an autoload namespace. A plugin that ships only content (no PHP) leaves it out.",
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+    },
+    "autoload": {
+      "description": "Exactly {\"psr-4\": {\"Vendor\\\\Name\\\\\": \"src/\"}}. Each folder must exist inside the plugin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["psr-4"],
+      "properties": {
+        "psr-4": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^([A-Za-z_][A-Za-z0-9_]*\\\\)+$",
+            "not": {"pattern": "^Chim\\\\"}
+          },
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "hooks": {
+      "description": "Every hook the entry class uses. promptSection() and action() use dialogue.context.sections.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "game.event.received",
+          "game.event.recorded",
+          "dialogue.request.received",
+          "dialogue.context.sections",
+          "dialogue.prompt.messages",
+          "dialogue.response.schema",
+          "dialogue.reply.completed",
+          "dialogue.line.spoken",
+          "dialogue.unprompted.decide",
+          "tts.text",
+          "plugin.turn.requested",
+          "plugin.turn.completed",
+          "plugin.action.completed",
+          "core.action.completed",
+          "save.created",
+          "save.loaded",
+          "playthrough.started",
+          "playthrough.copied",
+          "playthrough.deleted",
+          "memory.recorded",
+          "diary.published",
+          "npc.plan.finished",
+          "speech.transcript",
+          "dialogue.reply.checked",
+          "tts.voice",
+          "dialogue.reply.text",
+          "npc.saved"
+        ]
+      }
+    },
+    "settings": {
+      "description": "Settings the user changes in the Plugins window in game and on Server Plugins: one declaration draws both forms, in declaration order. Secrets are write-only in both. chim adds include_<name> for each event type unless you declare it.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {"$ref": "#/$defs/setting"}
+    },
+    "event_types": {
+      "description": "Context event types the game may send as plugin.<id>.<name>.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,31}$"},
+      "additionalProperties": {"$ref": "#/$defs/eventType"}
+    },
+    "actions": {
+      "description": "Every action registered with action(), by wire name. {} keeps every default.",
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"},
+      "additionalProperties": {"$ref": "#/$defs/action"}
+    },
+    "workers": {
+      "description": "Every worker registered with worker(), by name. {} keeps the defaults.",
+      "type": "object",
+      "propertyNames": {"maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "interval_seconds": {"type": "integer", "minimum": 5, "maximum": 86400},
+          "kind": {"description": "scheduled (the default: bounded runs) or persistent (one long process; no interval_seconds).", "enum": ["scheduled", "persistent"]}
+        },
+        "if": {"required": ["kind"], "properties": {"kind": {"const": "persistent"}}},
+        "then": {"not": {"required": ["interval_seconds"]}}
+      }
+    },
+    "load_script": {
+      "description": "A Papyrus script of the plugin's game half. Once per game load, while the plugin is enabled, the game calls its global Function OnChimGameLoaded() with no arguments.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+    },
+    "games": {
+      "description": "The games this plugin is made for. Default [\"skyrim\"]. A chim that serves another game refuses the plugin (reason wrong_game).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["skyrim", "fallout4"]},
+      "default": ["skyrim"]
+    },
+    "game_events": {
+      "description": "chim's own happenings sent to the game as mod events while the plugin is enabled: memory (CHIM_MemoryAdded), diary (CHIM_DiaryWritten), plan (CHIM_PlanFinished).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["memory", "diary", "plan"]}
+    },
+    "page": {
+      "description": "The plugin's one page, opened from Server Plugins and served from its web/ folder. It is for the plugin's own UI; chim draws the settings form itself.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": {"$ref": "#/$defs/requiredText", "maxLength": 60},
+        "url": {
+          "description": "A file or folder in web/, such as web/index.php. Default web/ (its index file).",
+          "type": "string",
+          "pattern": "^web(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/*$"
+        },
+        "icon": {
+          "description": "One emoji. Default 🧩.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "not": {"pattern": "[A-Za-z0-9\\s]"}
+        },
+        "frame": {
+          "description": "shell (the default: inside chim's page shell) or none (the page is the whole document).",
+          "enum": ["shell", "none"]
+        }
+      }
+    },
+    "ingame_page": {
+      "description": "An .html page in the plugin's ingame/ folder that the in-game Plugins window shows for the plugin instead of its settings form. The game loads it from the plugin's mod folder; it reaches CHIM through window.chimPlugin from plugin_bridge.js.",
+      "type": "string",
+      "pattern": "^ingame/([A-Za-z0-9_-][A-Za-z0-9._-]*/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\\.html?$"
+    },
+    "npc_tab": {
+      "description": "The plugin's own tab in the core NPC editor: a page from its web/ folder, shown for the open NPC with ?character_id=<id>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url"],
+      "properties": {
+        "title": {"$ref": "#/$defs/requiredText", "maxLength": 30},
+        "url": {
+          "description": "A file or folder in web/, such as web/npc.php.",
+          "type": "string",
+          "pattern": "^web(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/*$"
+        },
+        "icon": {
+          "description": "One emoji. Default 🧩.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "not": {"pattern": "[A-Za-z0-9\\s]"}
+        }
+      }
+    },
+    "content": {
+      "description": "Files under assets/ chim uses while the plugin is enabled: Oghma lore articles, NPC biographies, World Oghma rules, content actions, prompt fragments, private narrators, saved NPC scripts with the triggers that start them, and model asks.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lore": {"$ref": "#/$defs/contentFile"},
+        "bios": {"$ref": "#/$defs/contentFile"},
+        "world_rules": {"$ref": "#/$defs/contentFile"},
+        "actions": {"$ref": "#/$defs/contentFile"},
+        "prompt_fragments": {"$ref": "#/$defs/contentFile"},
+        "narrators": {"$ref": "#/$defs/contentFile"},
+        "scripts": {"$ref": "#/$defs/contentFile"},
+        "triggers": {"$ref": "#/$defs/contentFile"},
+        "asks": {"$ref": "#/$defs/contentFile"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "maxLength": 56, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
+    "requiredText": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "range": {
+      "description": "A version range such as ^1.0, ~1.0, >=1.0 <2, 1.0.0 || ^2.0 or *.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[\\s,]*(\\*|(\\^|~|>=|<=|>|<|=)?[0-9]+(\\.[0-9]+)?(\\.[0-9]+)?(-[0-9A-Za-z.-]+)?)([\\s,]+(\\*|(\\^|~|>=|<=|>|<|=)?[0-9]+(\\.[0-9]+)?(\\.[0-9]+)?(-[0-9A-Za-z.-]+)?))*[\\s,]*(\\|\\|[\\s,]*(\\*|(\\^|~|>=|<=|>|<|=)?[0-9]+(\\.[0-9]+)?(\\.[0-9]+)?(-[0-9A-Za-z.-]+)?)([\\s,]+(\\*|(\\^|~|>=|<=|>|<|=)?[0-9]+(\\.[0-9]+)?(\\.[0-9]+)?(-[0-9A-Za-z.-]+)?))*[\\s,]*)*$"
+    },
+    "pluginRanges": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/range"}
+    },
+    "contentFile": {
+      "type": "string",
+      "pattern": "^assets/([A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\\.json$",
+      "not": {"pattern": "\\.\\."}
+    },
+    "setting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "default"],
+      "properties": {
+        "type": {"enum": ["string", "text", "integer", "number", "boolean", "enum", "llm_connector", "decision_connector", "tts_connector", "stt_connector", "vision_connector", "secret"]},
+        "default": {"description": "A value of the setting's type. A connector setting takes a connector id, 0 for none. A secret takes \"\"."},
+        "label": {"description": "Shown in the settings form, in Title Case. Default: the name in Title Case.", "type": "string", "minLength": 1, "maxLength": 60},
+        "description": {"description": "Help shown beside the setting, as a sentence.", "type": "string", "minLength": 1, "maxLength": 300},
+        "group": {"description": "The section of the settings form, in Title Case. Sections follow the order their first setting is declared. Default General.", "type": "string", "minLength": 1, "maxLength": 40},
+        "ingame": {"description": "false leaves the setting out of the in-game form only (for long text best edited in a browser). Default true.", "type": "boolean"},
+        "options": {
+          "description": "For enum: the allowed values. default must be one of them.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 40}
+        },
+        "option_labels": {
+          "description": "For enum: the label shown for an option, by option. Options without one show as they are.",
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 60}
+        },
+        "min": {"description": "For integer and number: the lowest value. default must be in range.", "type": "number"},
+        "max": {"description": "For integer and number: the highest value, at least min.", "type": "number"},
+        "step": {"description": "For integer and number: the step of the form's control, above 0. Not enforced on save.", "type": "number", "exclusiveMinimum": 0},
+        "max_length": {"description": "For string, text and secret: the longest value in characters. Default 500, 8000 and 4096.", "type": "integer", "minimum": 1, "maximum": 8000},
+        "visible_if": {
+          "description": "Show the setting only while another boolean or enum setting, which has no visible_if itself, equals a value or is one of the values in \"in\". A hidden setting keeps its value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["setting"],
+          "properties": {
+            "setting": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+            "equals": {},
+            "in": {"type": "array", "minItems": 1}
+          },
+          "oneOf": [{"required": ["equals"]}, {"required": ["in"]}]
+        },
+        "renamed_from": {
+          "description": "Old names of this setting. A value saved under an old name moves to this one once, when it fits.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "enum"}}}, "then": {"required": ["options"]}, "else": {"not": {"anyOf": [{"required": ["options"]}, {"required": ["option_labels"]}]}}},
+        {"if": {"properties": {"type": {"not": {"enum": ["integer", "number"]}}}}, "then": {"not": {"required": ["step"]}}},
+        {"if": {"properties": {"type": {"not": {"enum": ["string", "text", "secret"]}}}}, "then": {"not": {"required": ["max_length"]}}},
+        {"if": {"properties": {"type": {"not": {"enum": ["integer", "number"]}}}}, "then": {"not": {"anyOf": [{"required": ["min"]}, {"required": ["max"]}]}}},
+        {"if": {"properties": {"type": {"const": "integer"}}}, "then": {"properties": {"min": {"type": "integer"}, "max": {"type": "integer"}, "step": {"type": "integer"}}}},
+        {"if": {"properties": {"type": {"const": "boolean"}}}, "then": {"properties": {"default": {"type": "boolean"}}}},
+        {"if": {"properties": {"type": {"const": "integer"}}}, "then": {"properties": {"default": {"type": "integer"}}}},
+        {"if": {"properties": {"type": {"const": "number"}}}, "then": {"properties": {"default": {"type": "number"}}}},
+        {"if": {"properties": {"type": {"enum": ["string", "text"]}}}, "then": {"properties": {"default": {"type": "string"}}}},
+        {"if": {"properties": {"type": {"enum": ["llm_connector", "decision_connector", "tts_connector", "stt_connector", "vision_connector"]}}}, "then": {"properties": {"default": {"type": "integer", "minimum": 0}}}},
+        {"if": {"properties": {"type": {"const": "secret"}}}, "then": {"properties": {"default": {"const": ""}}}}
+      ]
+    },
+    "eventType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": {"$ref": "#/$defs/requiredText", "maxLength": 500},
+        "fields": {
+          "description": "Payload fields besides text, which every event has.",
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,31}$", "not": {"const": "text"}},
+          "additionalProperties": {"$ref": "#/$defs/eventField"}
+        },
+        "roles": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {"type": "string", "pattern": "^[a-z][a-z_]{0,31}$"}
+        },
+        "visible_to_npcs": {"type": "boolean"},
+        "lifetime_hours": {"type": "number", "exclusiveMinimum": 0, "maximum": 744},
+        "text_template": {
+          "description": "Markdown the server writes as the event's text when the game sends none. Placeholders: {{<field>}}, {{<role>}} and {{player}}.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "eventField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["string", "integer", "number", "boolean", "enum"]},
+        "required": {"type": "boolean"},
+        "description": {"type": "string", "maxLength": 300},
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {"type": "string", "minLength": 1, "maxLength": 64}
+        }
+      },
+      "if": {"properties": {"type": {"const": "enum"}}},
+      "then": {"required": ["options"]},
+      "else": {"not": {"required": ["options"]}}
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cooldown_seconds": {"type": "integer", "minimum": 0, "maximum": 86400},
+        "cooldown_scope": {"description": "actor (the default: per acting NPC) or all (across every NPC).", "enum": ["actor", "all"]},
+        "available_to": {
+          "description": "Default [\"npc\", \"follower\"].",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["npc", "follower", "narrator"]}
+        },
+        "confirmation": {"description": "none (the default) or ask: the player sees Allow and Cancel first, as for content actions.", "enum": ["none", "ask"]},
+        "game": {
+          "description": "The Papyrus script whose global OnChimAction runs the action in game.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["script"],
+          "properties": {
+            "script": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+Write the "Occupation" of {{npc}} as it is today: the work, duties and standing of {{npc}}, as a dry entry of a register.
+- One to three short, plain sentences, such as "Steward of a small estate near Whiterun. Keeps the stores, buys supplies in town and receives visitors." No feelings, possessions, anecdotes, jokes or images.
+- Answer with the whole occupation text only, at most 100 words, no headings and no quotation marks.

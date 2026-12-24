@@ -1,0 +1,114 @@
+/*
+  chim design tokens: the one place each shared value is defined.
+  Both shells load this file before chim's own CSS (herika-shell.twig after the donor files, shell.twig first).
+  The 26 --chim-* values are the HerikaServer values, identical to ui/assets/herika/chim-theme.css:13-40.
+  That donor copy stays untouched; because the values match, load order between the two does not matter.
+  Every other token names a value already in use in chim CSS, except the button palette below, which the owner chose
+  as one set. Add no other new colours here: replace a literal with a token only when the value is identical.
+*/
+:root {
+    /* Surfaces, text and accent (HerikaServer chim-theme.css). */
+    --chim-bg: #171717;
+    --chim-surface-1: #232323;
+    --chim-surface-2: #2b2b2b;
+    --chim-surface-3: #1d1d1d;
+    --chim-border: #404040;
+    --chim-border-soft: #343434;
+    --chim-text: #f5f1e8;
+    --chim-text-muted: #aaa69e;
+    --chim-accent: #f27c11;
+    --chim-accent-bright: #ff9738;
+    --chim-accent-dark: #a95109;
+    --chim-accent-soft: rgba(242, 124, 17, 0.13);
+    --chim-gold: #ddb574;
+    --chim-success: #42a36d;
+    --chim-success-dark: #176529;
+    --chim-danger: #c65353;
+    --chim-danger-dark: #8f3939;
+    --chim-warning: #d5a849;
+    --chim-info: #5d91bd;
+    --chim-radius-sm: 6px;
+    --chim-radius-md: 10px;
+    --chim-radius-lg: 14px;
+    --chim-control-sm: 30px;
+    --chim-control: 36px;
+    --chim-control-lg: 44px;
+    --chim-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+
+    /* Names for the most repeated colour literals in chim CSS (same values, no new colours). */
+    --chim-line: #3a3a3a;
+    --chim-line-strong: #4a4a4a;
+    --chim-text-cool: #9fb1c9;
+    --chim-text-bright: #e9efff;
+
+    /* Spacing: the six most used gap, padding and margin steps. */
+    --chim-space-1: 4px;
+    --chim-space-2: 6px;
+    --chim-space-3: 8px;
+    --chim-space-4: 10px;
+    --chim-space-5: 12px;
+    --chim-space-6: 16px;
+
+    /* Radius steps in use alongside --chim-radius-sm/md/lg. */
+    --chim-radius-xs: 4px;
+    --chim-radius: 8px;
+    --chim-radius-pill: 999px;
+
+    /* Fonts. */
+    --chim-font-title: 'MagicCards', serif;
+    --chim-font-body: 'Futura CondensedLight', Arial, sans-serif;
+    --chim-font-mono: Consolas, 'Courier New', monospace;
+
+    /* Buttons (ui/assets/buttons.css): one family, owner-chosen palette A. Green commits, grey does everything else,
+       red destroys, and the accent only marks a selected filter or the keyboard focus. The hover shades and the
+       selected text colour are the only values not used elsewhere. */
+    --chim-btn-height-sm: var(--chim-control-sm);
+    --chim-btn-height: var(--chim-control);
+    --chim-btn-height-lg: var(--chim-control-lg);
+    --chim-btn-radius: 6px;
+    --chim-btn-font-size: 13px;
+    --chim-btn-font-size-sm: 12px;
+    --chim-btn-font-weight: 600;
+    --chim-btn-bg: #3b3b3b;
+    --chim-btn-bg-hover: #464646;
+    --chim-btn-border: #565656;
+    --chim-btn-text: var(--chim-text);
+    --chim-btn-primary-bg: #2f714b;
+    --chim-btn-primary-bg-hover: #37825a;
+    --chim-btn-primary-border: #4c996b;
+    --chim-btn-primary-text: #ffffff;
+    --chim-btn-danger-bg: var(--chim-danger-dark);
+    --chim-btn-danger-bg-hover: #a04242;
+    --chim-btn-danger-border: #bd5858;
+    --chim-btn-danger-text: #ffffff;
+    --chim-btn-ghost-bg-hover: var(--chim-surface-2);
+    --chim-btn-ghost-text: #d7d2c8;
+    --chim-btn-selected-bg: #3a2d23;
+    --chim-btn-selected-border: var(--chim-accent);
+    --chim-btn-selected-text: #ffb067;
+    --chim-btn-focus: var(--chim-accent-bright);
+}
+
+/* Shared UI labels. Leave prose, entered values and character names as written. */
+:is(h1, h2, h3, h4, h5, h6, legend, summary, th, [role="tab"], [role="heading"]),
+:is(.chim-btn, .chim-page-head-title, .tab-button, .tab-group-label, .chim-top-item, .chim-top-section-head, .hd-btn, .hd-link, .home-textbutton, .setting-action,
+    .setting-label, .settings-find-label, .npc-library-label, .npc-meta-tags, .npc-row-text,
+    .npc-context-label, .npc-advanced-list, .oghma-map-legend, .oghma-map-toggle, .npc-editor-tab-label, .npc-line .npc-muted, .npc-sec-title,
+    .npc-row-name, .npc-context-title, .npc-saved dt, .npc-tab-section-head, .profile-preset-label),
+label, a.button, .sc-reset, .sc-segments button, .player-character-field label,
+:is(.chim-settings, .player-page, .player-profile-content) :is(.setting-label, .provider-title strong, a[href*="configuration?"]),
+button:not(:has(*)):not([data-id], [data-key], [data-value], [role="option"], .btn-linklike) {
+    text-transform: capitalize;
+}
+
+:is(label, summary, button, legend, th, h1, h2, h3, h4) :where(input, textarea, select, code, kbd, small, p, .muted, .hint, .help, [contenteditable]),
+:is(.npc-name, .npc-editor-name, .npc-card-name, .hd-npc-diary-name, .npc-context-desc, .npc-save-state, .save-scope-chip, .setting-desc, .sg-name,
+    .prompt-context-desc, .filler-line-text, .cw-wiz-name) {
+    text-transform: none;
+}
+
+/* Opt-out for things that are not titles: stored values, user content, ids, counts, questions and sentence-style
+   checkbox or confirm labels. Add `chim-keep-case` to the element; row headers and monospace ids never capitalize. */
+.chim-keep-case, .chim-keep-case *, th[scope="row"], .mono {
+    text-transform: none !important;
+}

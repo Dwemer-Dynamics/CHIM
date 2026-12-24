@@ -1,0 +1,21 @@
+{#
+  The row under the top bar: the pages of the menu this page belongs to (nav_menu, chosen by the router), with their
+  icons, one box per section of that menu (nav.chim sections whose `menu` matches, or Control Panel's three). Roleplay
+  shows all three of its boxes (Playthrough, Characters, Places & Lore) on every Roleplay page.
+  /entity/* pages belong to no menu and show no row. Drawn by section_tabs in the hub style, so page scripts that read
+  .config-navigation [data-entity] and settings.js ([data-settings-section]) keep working.
+  Included by both shells; roleplay.twig sets scope_query, so the selected playthrough travels with Playthrough tabs only.
+#}
+{% import 'components/ui.twig' as ui %}
+{% set nav_menu = nav_menu|default(null) %}
+{% set row_groups = [] %}
+{% if nav_menu == 'control' %}
+    {% set row_groups = nav.control %}
+{% elseif nav_menu is not null %}
+    {% set row_groups = nav.chim|filter(group => group.menu == nav_menu) %}
+{% endif %}
+{% if row_groups|length > 0 %}
+{{ ui.section_tabs(row_groups, nav_current|default(null), {base: ui_base_path, suffix: scope_query|default(''), suffix_scoped: true,
+    label: 'Pages in this section', class: 'chim-navigation chim-subnav', group_attrs: ['category', 'label'],
+    link_attrs: ['current', 'tab', 'entity', 'href'], label_class: 'tab-label'}) }}
+{% endif %}

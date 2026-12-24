@@ -1,0 +1,10 @@
+{"scripts": [
+  {"name": "welcome", "description": "A villager greets the player at the edge of Riverwood.",
+   "params": [{"name": "who", "type": "actor", "default": "Gerdur"}],
+   "program": [{"type": "say", "actor": {"param": "who"}, "text": "Welcome to Riverwood. Mind the wolves on the road."}]},
+  {"name": "home again", "description": "The player's follower walks up and says a word about Riverwood.",
+   "params": [{"name": "who", "type": "actor", "default": {"role": "follower"}}],
+   "program": [
+     {"type": "approach", "actor": {"param": "who"}, "target": "player", "on_fail": "skip", "retries": 0},
+     {"type": "say", "actor": {"param": "who"}, "mode": "improvise", "text": "Say one thing about being back in Riverwood."}]}
+]}

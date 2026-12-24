@@ -1,0 +1,15 @@
+{#
+  Voice Management tab strip, shared by the Voice Samples page (tts-studio.twig) and Pronunciations
+  (pronunciations.twig) and Filler Lines. The tabs are nav.studio in ui/nav.php.
+  Providers follow the TTS connector order with the server-local Voice
+  Samples library first. Provider and Fallback tabs are ?tab= links on /tts-studio; on that page
+  tts-studio-providers.js switches them in place without reloading. The provider badges start as "Not checked":
+  nothing asks a provider about its status until Check Status is pressed.
+
+  Inputs:
+    studio_tab  the active tab key (samples, pockettts, chatterbox, xtts, higgs, omnivoice, cartesia, inworld,
+                fallbacks, fillers, pronunciations); anything else is samples.
+#}
+{% set active_tab = studio_tab|default('samples') in nav.studio|map(t => t.key) ? studio_tab|default('samples') : 'samples' %}
+{% import 'components/ui.twig' as ui %}
+{{ ui.section_tabs(nav.studio, active_tab, {style: 'studio', base: ui_base_path, label: 'Voice Management'}) }}

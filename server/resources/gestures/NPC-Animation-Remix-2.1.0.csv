@@ -1,0 +1,20 @@
+id,name,category,mod,animation,gender,enabled
+NPCAR_StretchF,Stretch both arms,stretch,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\540armsstr\female\mt_idle_a_sway_fast.hkx,female,true
+NPCAR_StretchM,Stretch both arms,stretch,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\540armsstr\male\mt_idle_a_sway_fast.hkx,male,true
+NPCAR_SleeveF,Check sleeve,check_sleeve,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\510chsleeve\female\_variants_mt_idlelookingd\check R arm F 1 180.hkx,female,false
+NPCAR_SleeveM,Check sleeve,check_sleeve,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\510chsleeve\male\_variants_mt_idlelookingd\check R arm M 1 180.hkx,male,false
+NPCAR_RubRightF,Rub right shoulder,rub_shoulder,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\520Rsrub\female\mt_idle_a_sway_fast.hkx,female,false
+NPCAR_RubRightM,Rub right shoulder,rub_shoulder,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\520Rsrub\male\mt_idle_a_sway_fast.hkx,male,false
+NPCAR_RubLeftF,Rub left shoulder,rub_shoulder,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\530Lshrub\female\_variants_mt_idlelookingd\mt_idlelookinga.hkx,female,false
+NPCAR_RubLeftM,Rub left shoulder,rub_shoulder,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\530Lshrub\male\_variants_mt_idlelookingd\mt_idlelookinga.hkx,male,false
+NPCAR_BackF,Scratch back,scratch_back,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\610scrback\female\mt_idlelookinga.hkx,female,true
+NPCAR_BackM,Scratch back,scratch_back,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\610scrback\male\mt_idlelookinga.hkx,male,true
+NPCAR_SleepyF,Sleepy nod,sleepy,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\710sleepy\female\_variants_mt_idlelookingd\mt_idlelookinga.hkx,female,true
+NPCAR_WarmF,Warm arms,warm_arms,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\730warmarms\female\_variants_mt_idlelookingd\idlewarmarms.hkx,female,true
+NPCAR_LookF,Look into the distance,look_far,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\770lookfar\female\_variants_mt_idlelookingd\look far F 2 147.hkx,female,true
+NPCAR_LookM,Look into the distance,look_far,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\770lookfar\male\_variants_mt_idlelookingd\look far M 2 147.hkx,male,true
+NPCAR_StartleF,Startled reaction,startled,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\830startled\female\_variants_mt_idlelookingd\reacting F 1 112.hkx,female,true
+NPCAR_StartleM,Startled reaction,startled,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\830startled\male\_variants_mt_idlelookingd\reacting M 1 112.hkx,male,true
+NPCAR_SighF,Tired sigh,sigh,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\865tiredsighs\female\_variants_mt_idlelookingd\tired sigh F 1 180.hkx,female,false
+NPCAR_SighM,Tired sigh,sigh,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\865tiredsighs\male\_variants_mt_idlelookingd\tired sigh M 1 150.hkx,male,true
+NPCAR_CoughF,Cough,cough,NPC Animation Remix,Animations\OpenAnimationReplacer\NPCAR\966ncoughHp\female\_variants_mt_idle\Ncough.hkx,female,false

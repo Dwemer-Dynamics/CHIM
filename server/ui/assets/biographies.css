@@ -1,0 +1,315 @@
+/*
+ * NPC Biographies: the inline <style> of HerikaServer 47eaae92 ui/npc_upload.php, scoped to .biographies-page (the
+ * donor's own <main> inside the hub embed) and to its dialogs. The pilot shell already loads the donor main.css and
+ * chim-theme.css, so buttons, alphabet links, panels and the modal chrome keep their donor classes. chim additions
+ * are marked: dialogs open as native modals, row metadata, paging, the store disclosure and automatic matching.
+ */
+
+/* chim: the page head, the Batch Upload / Database Management cards and the database heading are the shared library
+   shell (library-page.twig, .chim-library-page in herika/shell-pilot.css); this file styles what is inside them. */
+.biographies-page .content-section h3 { text-align: center; margin-bottom: 15px; }
+.biographies-page .content-section h4 { text-align: center; margin-bottom: 25px; }
+
+.biographies-page .button-group { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+/* Donor inline colour of "Export Custom NPCs". */
+.biographies-page .bio-export { background: rgba(242, 124, 17, 0.8); }
+/* chim: the recoverable store reset sits where the donor's Factory Reset form was. */
+.biographies-page .bio-store-reset { margin-top: 10px; }
+.biographies-page .bio-transfer-status:empty { display: none; }
+
+/* The letter filter, Add New Entry and search share the library toolbar in herika/shell-pilot.css. */
+/* chim: the biography lists live in the Database Management card, which opens while My templates or Recently deleted is in use. */
+.biographies-page .bio-manage-label { margin: 0 0 6px; color: rgb(242, 124, 17); font-weight: bold; }
+.biographies-page .bio-stores { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.biographies-page .bio-stores a { font-size: 0.95rem; }
+.biographies-page .bio-stores [aria-current="page"] { color: rgb(242, 124, 17) !important; font-weight: 600; text-decoration: none !important; }
+/* chim: count above the table and paging below it, as on the donor's Oghma pane. */
+.biographies-page .bio-pager { align-items: center; justify-content: center; margin: 10px 0; gap: 12px; }
+.biographies-page .bio-pager .bio-refresh { font-size: 0.9em; }
+
+/* Donor table geometry: fixed layout, five columns now that registration lives in the editor. */
+.biographies-page .table-container table {
+    overflow: visible;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: linear-gradient(180deg, rgba(42, 42, 42, 0.95), rgba(34, 34, 34, 0.98));
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.biographies-page .table-container th:nth-child(1) { width: 14%; min-width: 100px; }
+.biographies-page .table-container th:nth-child(2) { width: 33%; min-width: 200px; }
+.biographies-page .table-container th:nth-child(3) { width: 15%; min-width: 120px; }
+.biographies-page .table-container th:nth-child(4) { width: 18%; min-width: 150px; }
+.biographies-page .table-container th:nth-child(5) { width: 8%; min-width: 80px; }
+.biographies-page .table-container th:nth-child(6) { width: 12%; min-width: 100px; }
+.biographies-page .table-container td {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    vertical-align: top;
+    padding: 8px;
+    line-height: 1.4;
+}
+.biographies-page .table-container th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 8px;
+    font-weight: bold;
+    text-align: left;
+    vertical-align: top;
+    background: linear-gradient(135deg, rgba(58, 58, 58, 0.9), rgba(48, 48, 48, 0.9));
+    color: rgb(242, 124, 17);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.biographies-page .table-container tbody tr { border-bottom: 1px solid #3a3a3a; transition: background 0.2s ease; }
+.biographies-page .table-container tbody tr:hover { background: rgba(58, 58, 58, 0.5); }
+
+/* Donor cell styling, from the PHP's inline styles. */
+.biographies-page .bio-name { display: block; }
+.biographies-page .bio-meta { display: block; margin-top: 4px; color: #888; font-size: 0.8em; }
+.biographies-page .bio-summary { max-width: 250px; }
+.biographies-page .bio-profile-link {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: #4a9eff;
+    cursor: pointer;
+    min-height: 0;
+}
+.biographies-page .bio-profile-link .bio-count { color: #888; font-size: 0.9em; }
+.biographies-page .bio-profile-link small { display: block; color: #4a9eff; font-size: 0.8em; }
+.biographies-page .bio-profile-link:hover small { text-decoration: underline; }
+.bio-modal .bio-profile-extra .profile-field > div { font-size: 0.9em; line-height: 1.4; }
+.biographies-page .bio-auto { color: #888; font-style: italic; }
+.biographies-page .bio-tags { font-size: 1.5em; line-height: 1.4; }
+.biographies-page .bio-tag,
+.bio-modal .bio-tag {
+    display: inline-block;
+    background: rgba(242, 124, 17, 0.2);
+    color: rgb(242, 124, 17);
+    padding: 3px 8px;
+    margin: 2px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+.biographies-page .bio-row-actions { flex-direction: column; gap: 5px; margin-top: 0; }
+.biographies-page .bio-row-actions .action-button { font-size: 0.8em; padding: 4px 8px !important; }
+.biographies-page .bio-error,
+.bio-modal .bio-error { color: #ff6464; }
+
+/* Donor modals, opened as native modal dialogs: the dialog is the scrolling backdrop and the container sits 80px down. */
+.biographies-page dialog.bio-modal[open] {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 20px 0;
+    border: 0;
+    overflow-y: auto;
+    color: var(--chim-text, #f8f9fa);
+}
+.biographies-page dialog.bio-modal::backdrop { background: transparent; }
+/* The dialog element is a see-through layer over the page; the shared orange frame (page-shell.css) belongs on the visible box. */
+body .biographies-page dialog.bio-modal[open] { border: 0 !important; }
+body .bio-modal .modal-container { border: 1px solid var(--chim-accent, #f27c11) !important; }
+.bio-modal .modal-container {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 80px auto 40px auto !important;
+    max-width: 800px !important;
+    width: 90% !important;
+}
+.bio-modal.bio-modal-wide .modal-container { max-width: 1000px !important; }
+@media (max-width: 600px) { .bio-modal .modal-container { width: auto !important; margin: 12px !important; padding: 14px; } }
+/* The title row and its close button are the shared .chim-dialog-head (page-shell.css). */
+.bio-modal .modal-header { padding-bottom: 10px; margin-bottom: 10px; background: transparent !important; }
+.bio-modal .chim-dialog-head .modal-title { color: var(--chim-accent, #f27c11) !important; }
+.bio-modal .modal-body { max-height: calc(100vh - 300px); overflow-y: auto; padding-right: 15px; }
+.bio-modal .modal-body label { display: block; margin-top: 15px; color: rgb(242, 124, 17); font-weight: bold; }
+.bio-modal .modal-body small { display: block; color: #888; margin-bottom: 5px; }
+.bio-modal .modal-body input[type="text"],
+.bio-modal .modal-body textarea,
+.bio-modal .modal-body select { width: 100%; max-width: 100%; margin-bottom: 15px; }
+.bio-modal .modal-body h3 {
+    color: rgb(242, 124, 17);
+    margin-top: 25px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #444;
+}
+.bio-modal .modal-footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+    /* The shared .chim-dialog-foot: the dialog's own surface, no band, only the rule above it. */
+    background: var(--chim-surface-1, #232323) !important;
+    padding: 12px 0 0;
+    margin-top: 14px;
+    border-top: 1px solid var(--chim-border-soft, #343434);
+    /* Paint over the few pixels the scroll area can show below the stuck footer. */
+    box-shadow: 0 16px 0 var(--chim-surface-1, #232323);
+}
+/* chim: Delete stays apart from Save and Cancel. */
+.bio-modal .modal-footer .bio-delete { margin-left: auto; }
+.bio-modal .bio-status:empty { display: none; }
+.bio-modal .bio-callout { color: #bbb; }
+.bio-modal .bio-check { display: flex !important; gap: 8px; align-items: center; color: inherit !important; font-weight: normal !important; text-transform: none !important; }
+.bio-modal .bio-check input { width: auto; margin: 0; }
+.bio-modal pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* chim: structured goals, and the stable registration binding folded under Automatic matching. */
+.bio-modal .bio-goals { margin: 15px 0 0; padding: 0; border: 0; }
+.bio-modal .bio-goals legend { color: rgb(242, 124, 17); font-weight: bold; font-size: 1em; margin: 0; }
+.bio-modal .bio-goal { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 10px; align-items: end; margin: 8px 0; }
+.bio-modal .bio-goal label { margin-top: 0; font-weight: normal; }
+.bio-modal .bio-goal textarea,
+.bio-modal .bio-goal select { margin-bottom: 0; }
+.bio-modal .bio-matching { margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 10px; }
+.bio-modal .bio-matching > summary { cursor: pointer; color: rgb(242, 124, 17); font-weight: bold; font-size: 1.17em; padding: 4px 0; }
+.bio-modal .bio-matching > summary:focus-visible { outline: 2px solid rgb(242, 124, 17); outline-offset: 2px; }
+.bio-modal .bio-matching[open] > summary { margin-bottom: 10px; }
+.bio-modal .bio-binding { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+
+/* Donor Extended Profiles dialog. */
+.bio-modal .extended-profile-grid { display: grid; gap: 20px; }
+.bio-modal .bio-profile-extra { margin-top: 20px; }
+.bio-modal .profile-field h4 {
+    color: rgb(242, 124, 17);
+    margin: 0 0 8px 0;
+    border-bottom: 1px solid #444;
+    padding-bottom: 4px;
+}
+.bio-modal .bio-profile-text {
+    background: #2a2a2a;
+    padding: 12px;
+    border-radius: 4px;
+    min-height: 40px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #d4d4d4;
+}
+.bio-modal .bio-profile-text.bio-empty { color: #888; font-style: italic; }
+.bio-modal .bio-voice-lines { font-size: 0.9em; }
+/* chim: formatted read-only profile. Summary Bio and tags lead; groups, lists and seed notes read as prose. */
+.bio-modal .bio-profile { display: grid; gap: 18px; }
+.bio-modal .bio-profile-group { display: grid; gap: 12px; }
+/* Section headings match the other dialogs' sections: small gold headings with a rule, not large white page headings. */
+.bio-modal .bio-profile-group > h3 { margin: 0; padding: 0 0 4px; border-bottom: 1px solid var(--chim-border-soft, #343434); color: var(--chim-gold, #ddb574) !important; font-family: inherit !important; font-size: 1rem !important; font-weight: 700 !important; }
+.bio-modal .bio-profile-group .profile-field > h4 { margin: 0 0 6px; color: var(--chim-text, #e9e3d6) !important; font-family: inherit !important; font-size: 0.92rem !important; font-weight: 700 !important; border: 0 !important; }
+.bio-modal .bio-profile-lead .bio-profile-text { font-size: 1.05em; border-left: 3px solid rgb(242, 124, 17); }
+.bio-modal .bio-profile-tags { line-height: 1.6; }
+.bio-modal .bio-profile-hint { margin: -6px 0 0 !important; }
+.bio-modal .bio-profile-list { margin: 0; padding: 12px 12px 12px 32px; background: #2a2a2a; border-radius: 4px; color: #d4d4d4; overflow-wrap: anywhere; }
+.bio-modal .bio-profile-list li + li { margin-top: 6px; }
+.bio-modal .bio-goal-list .bio-goal-completed > span:first-child,
+.bio-modal .bio-goal-list .bio-goal-abandoned > span:first-child { color: #999; }
+.bio-modal .bio-goal-list .bio-goal-abandoned > span:first-child { text-decoration: line-through; }
+.bio-modal .bio-chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.8em; background: rgba(242, 124, 17, 0.15); color: rgb(242, 124, 17); vertical-align: 1px; }
+.bio-modal .bio-chip-muted { background: rgba(255, 255, 255, 0.08); color: #bbb; }
+.bio-modal .bio-chip-completed { background: rgba(74, 200, 120, 0.15); color: #6fd39a; }
+.bio-modal .bio-chip-abandoned { background: rgba(255, 255, 255, 0.08); color: #aaa; }
+.bio-modal .bio-relations { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bio-modal .bio-relation { background: #2a2a2a; border-radius: 4px; padding: 10px 12px; color: #d4d4d4; overflow-wrap: anywhere; }
+.bio-modal .bio-relation-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.bio-modal .bio-relation-name { color: #f0f0f0; }
+.bio-modal .bio-aff { margin-left: auto; font-size: 0.8em; color: #bbb; font-variant-numeric: tabular-nums; }
+.bio-modal .bio-aff-high { color: #6fd39a; }
+.bio-modal .bio-aff-low { color: #ff8a8a; }
+.bio-modal .bio-relation-note { margin: 6px 0 0; }
+.bio-modal .bio-relation-extra,
+.bio-modal .bio-meta-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 0; font-size: 0.9em; }
+.bio-modal .bio-relation-extra dt,
+.bio-modal .bio-meta-list dt { color: #999; }
+.bio-modal .bio-relation-extra dd,
+.bio-modal .bio-meta-list dd { margin: 0; overflow-wrap: anywhere; }
+.bio-modal .bio-meta-list { background: #2a2a2a; border-radius: 4px; padding: 10px 12px; margin: 0; }
+.bio-modal .bio-profile-missing { margin: 0; font-size: 0.85em; color: #888; font-style: italic; }
+.bio-modal .bio-profile .bio-matching { margin-top: 0; }
+.bio-modal .bio-profile .bio-matching .bio-callout { margin: 4px 0; }
+/* chim: bounded tag badges on list rows; the profile lists every tag. */
+.biographies-page .bio-tags .bio-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.biographies-page .bio-tag-more { display: inline-block; margin: 2px; font-size: 0.6em; color: #999; vertical-align: middle; }
+
+
+/* Donor Oghma Knowledge dialog. */
+.bio-modal .oghma-filters { background: #2a2a2a; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #4a4a4a; }
+.bio-modal .bio-oghma-form { display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap; }
+.bio-modal .bio-oghma-search { flex: 1; min-width: 200px; }
+.bio-modal .bio-oghma-category { min-width: 150px; }
+.bio-modal .bio-oghma-form label { margin: 0 0 5px; font-size: 0.9em; }
+.bio-modal .bio-oghma-form input,
+.bio-modal .bio-oghma-form select {
+    margin-bottom: 0 !important;
+    padding: 8px 12px;
+    border: 1px solid #555;
+    background: #1a1a1a;
+    color: #f8f9fa;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+.bio-modal .bio-oghma-buttons { display: flex; gap: 10px; }
+.bio-modal .bio-oghma-apply { background: rgb(242, 124, 17) !important; }
+.bio-modal .bio-oghma-tags { margin: 10px 0 0; font-size: 0.9em; color: #bbb; }
+.bio-modal .oghma-table-container { max-height: 50vh; overflow-y: auto; }
+.bio-modal .oghma-table-container table { width: 100%; border-collapse: collapse; }
+.bio-modal .oghma-table-container thead { position: sticky; top: 0; background: #3a3a3a; z-index: 1; }
+.bio-modal .oghma-table-container thead tr { border-bottom: 2px solid rgb(242, 124, 17); }
+.bio-modal .oghma-table-container th { padding: 12px 8px; text-align: left; color: rgb(242, 124, 17); }
+.bio-modal .oghma-table-container th:nth-child(1) { width: 25%; }
+.bio-modal .oghma-table-container th:nth-child(2) { width: 15%; }
+.bio-modal .oghma-table-container td { padding: 12px 8px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.4; border-bottom: 1px solid #4a4a4a; }
+.bio-modal .bio-oghma-description { white-space: pre-wrap; }
+.bio-modal .bio-oghma-extra { margin: 8px 0 4px; font-size: 0.8em; color: #888; }
+.bio-modal .bio-badge { display: inline-block; background: rgba(242, 124, 17, 0.15); color: rgb(242, 124, 17); padding: 2px 6px; border-radius: 3px; margin: 0 5px 3px 0; }
+.bio-modal .bio-badge-blue { background: rgba(74, 158, 255, 0.15); color: #4a9eff; }
+.bio-modal .bio-level { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 500; background: rgba(74, 158, 255, 0.2); color: #4a9eff; }
+.bio-modal .bio-level-advanced { background: rgba(242, 124, 17, 0.2); color: rgb(242, 124, 17); }
+.bio-modal .bio-oghma-empty { text-align: center; padding: 40px; color: #888; }
+.bio-modal .bio-note { font-size: 0.85em; color: #888; }
+
+/* Transfer review dialogs. */
+.bio-modal .bio-review-row { padding: 10px 0; border-bottom: 1px solid #4a4a4a; }
+.bio-modal .bio-review-list { padding-left: 20px; }
+
+/* Donor responsive steps. */
+@media (max-width: 1200px) {
+    .biographies-page .table-container { font-size: 0.9em; }
+    .biographies-page .table-container th:nth-child(2) { width: 31%; }
+    .biographies-page .table-container th:nth-child(3) { width: 16%; }
+}
+@media (max-width: 900px) {
+    .biographies-page .table-container { font-size: 0.8em; }
+    .biographies-page .table-container th,
+    .biographies-page .table-container td { padding: 6px 4px; }
+}
+@media (max-width: 768px) {
+    .bio-modal .bio-goal,
+    .bio-modal .bio-binding,
+    .bio-modal .bio-meta-list,
+    .bio-modal .bio-relation-extra { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .biographies-page .button-group { flex-direction: column; }
+}
+.biographies-page .bio-refresh-line { margin: 15px 0 0; }
+.biographies-page .bio-refresh { color: var(--chim-accent, #f27c11); }
+
+/* Library cards (Batch Upload, Database Management): a tighter gap than the shell's 30px, most of all on a phone. */
+body.herika-pilot .content-grid.chim-library-cards { row-gap: 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { body.herika-pilot .content-grid.chim-library-cards { gap: 12px; } }
+/* The Source filter is hidden in Recently Deleted (biographies.js). */
+.biographies-page .chim-library-filter[hidden] { display: none !important; }

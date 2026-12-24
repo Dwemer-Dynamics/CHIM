@@ -1,0 +1,15 @@
+id,name,category,mod,animation,gender,enabled
+FSC_NodF,Thoughtful head nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneutr\_variants_idlesalute\Thoughtful Head Nod F.hkx,female,false
+FSC_ShakeF,Thoughtful head shake,negative_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneg\_variants_idlesalute\Thoughtful Head Shake F.hkx,female,false
+FSC_NodM,Thoughtful head nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneutr\_variants_idlesalute\Thoughtful Head Nod M.hkx,male,false
+FSC_ShakeM,Thoughtful head shake,negative_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneg\_variants_idlesalute\Thoughtful Head Shake M.hkx,male,false
+FSC_AckF,Acknowledging,acknowledge,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneutr\_variants_idlesalute\Acknowledging F.hkx,female,false
+FSC_AckM,Acknowledging,acknowledge,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneutr\_variants_idlesalute\Acknowledging M.hkx,male,false
+FSC_HardNodF,Hard Head Nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneutr\_variants_idlesalute\Hard Head Nod F.hkx,female,false
+FSC_HardNodM,Hard Head Nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneutr\_variants_idlesalute\Hard Head Nod M.hkx,male,false
+FSC_LongNodF,Lengthy Head Nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneutr\_variants_idlesalute\Lengthy Head Nod F.hkx,female,false
+FSC_LongNodM,Lengthy Head Nod,positive_response,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneutr\_variants_idlesalute\Lengthy Head Nod M.hkx,male,false
+FSC_SarcasmF,Sarcastic Head Nod,sarcastic_move,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneutr\_variants_idlesalute\Sarcastic Head Nod F.hkx,female,false
+FSC_SarcasmM,Sarcastic Head Nod,sarcastic_move,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneutr\_variants_idlesalute\Sarcastic Head Nod M.hkx,male,false
+FSC_PoutF,Pouting,pout,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Fneg\_variants_idlesalute\Pouting F.hkx,female,false
+FSC_PoutM,Pouting,pout,Followers Salute Casually,Animations\OpenAnimationReplacer\FSC\Mneg\_variants_idlesalute\Pouting M.hkx,male,false

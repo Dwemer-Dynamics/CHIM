@@ -1,0 +1,417 @@
+/* Home in the released donor shell (herika-shell.twig); no external assets. Everything on one page: the hero (active
+   playthrough and one overall status), alerts, service status as one ribbon, the Chronicle of counts, the Background
+   Life board, the tale beside the player diary, the world cards, then Skyrim Stats beside the most used words.
+   Flat surfaces, the chim tokens and brand orange for emphasis.
+   The donor theme styles every button, table and nav with !important or element rules, so Home's own controls restate
+   their look here. Widget internals (stats tiles, dialogs, word cloud, Skyrim Stats) keep the donor home.php look. */
+
+/* Donor home.php is a standalone page, not a hub frame: the CHIM row sits above it, but it has no framed tab box. Only Home's own frame is flattened; the shell's scroller (.herika-embed) is unchanged. */
+body.herika-pilot .tab-content.active:has(.home-page),
+body.herika-pilot .tab-content.active:has(.home-page) .embed-wrap { border: 0; border-radius: 0; background: var(--chim-bg); box-shadow: none; }
+.home-page { box-sizing: border-box; min-height: 100%; padding: 6px 22px 28px; background: var(--chim-bg); color: var(--chim-text); font: 15px/1.5 'Futura CondensedLight', Arial, sans-serif; }
+/* main.css gives every <nav> a 20px bold face; Home's link rows and dialog pagers keep their own type. */
+.home-page nav, .home-catalog-dialog nav { font-size: inherit; font-weight: inherit; }
+.home-page > * { max-width: 1296px; margin-left: auto; margin-right: auto; }
+.home-page *, .home-page *::before, .home-page *::after { box-sizing: border-box; }
+.home-page a:not(.button) { color: var(--chim-gold); }
+.home-page a:not(.button):hover { color: var(--chim-accent-bright); }
+.home-muted { margin: 0; color: var(--chim-text-muted); }
+.home-page code { color: #f2bd7f; font: 13.5px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+.home-page .home-textbutton { display: inline; min-height: 0 !important; margin: 0 0 0 6px !important; padding: 0 2px !important; border: 0 !important; border-bottom: 1px dotted #8a8f96 !important; border-radius: 0 !important; background: none !important; color: #9aa0a6 !important; font: inherit; font-size: inherit !important; font-weight: 400; }
+.home-page .home-textbutton:hover:not(:disabled) { color: var(--chim-gold) !important; border-bottom-color: var(--chim-gold) !important; filter: none; }
+.home-social { display: flex; align-items: center; gap: 12px; }
+.home-social a:not(.button) { display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; color: #9aa0a6; text-decoration: none; }
+.home-social-icon { display: block; width: 20px; height: 20px; background: center / 20px 20px no-repeat; }
+.home-social a:hover .home-social-icon { filter: brightness(1.15); }
+.home-page :focus-visible, .home-saves-dialog :focus-visible { outline-offset: 3px; }
+
+/* Shared dashboard pieces. */
+.home-page { --hd-card: #1f1f1f; --hd-line: #2f2f2f; --hd-ok: var(--chim-success); --hd-set: var(--chim-gold); --hd-warn: var(--chim-accent); --hd-error: var(--chim-danger); --hd-off: #5a5a5a; padding-top: 14px; }
+.home-page > * + * { margin-top: 14px; }
+.home-page .hd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--chim-btn-height) !important; margin: 0 !important; padding: 0 14px !important; border: 1px solid var(--chim-btn-border) !important; border-radius: var(--chim-btn-radius) !important; background: var(--chim-btn-bg) !important; color: var(--chim-btn-text) !important; font: var(--chim-btn-font-weight) var(--chim-btn-font-size)/1 Arial, sans-serif !important; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .12s, background .12s; }
+.home-page .hd-btn:hover:not(:disabled) { background: var(--chim-btn-bg-hover) !important; color: var(--chim-btn-text) !important; filter: none; }
+.home-page .hd-btn-small { min-height: var(--chim-btn-height-sm) !important; padding: 0 10px !important; font-size: var(--chim-btn-font-size-sm) !important; }
+.home-page .hd-btn:disabled { opacity: .55 !important; cursor: default !important; }
+.home-page a.hd-link { color: var(--chim-gold); font-size: .85rem; text-decoration: none; white-space: nowrap; }
+.home-page a.hd-link:hover { color: var(--chim-accent-bright); text-decoration: underline; }
+.hd-card { min-width: 0; border: 1px solid var(--hd-line); border-radius: 10px; background: var(--hd-card); }
+.hd-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 12px 16px 0; }
+.hd-card-head h2 { margin: 0; color: var(--chim-text); font: 700 15px/1.3 Arial, sans-serif; }
+.hd-card-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: .85rem; }
+.hd-card-body { padding: 12px 16px 16px; color: #d4d4d4; overflow-wrap: anywhere; }
+
+/* Hero: who you are playing, when, and whether everything works. Brand orange top rule; no gradient. */
+.hd-hero { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 24px; padding: 22px 24px; border: 1px solid var(--hd-line); border-top: 3px solid var(--chim-accent); border-radius: 12px; background: var(--hd-card); }
+.hd-hero-main { flex: 1 1 420px; min-width: 0; }
+.hd-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; color: var(--chim-text-muted); font: 700 11px/1.4 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.hd-eyebrow .home-playthrough-current { color: var(--chim-text-muted); font: 400 12px/1.4 Arial, sans-serif; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.hd-eyebrow .home-playthrough-current code { padding: 0; background: none; color: inherit; font: inherit; }
+.hd-eyebrow .home-playthrough-current[data-state=error] { flex-basis: 100%; }
+.hd-name { margin: 6px 0 2px; color: var(--chim-text); font: 400 46px/1.05 MagicCards, serif; word-spacing: .14em; overflow-wrap: anywhere; }
+.hd-name[data-source=none] { color: var(--chim-text-muted); font: 400 22px/1.3 Arial, sans-serif; }
+.hd-welcome { margin: 6px 0 0; color: var(--chim-text); font: 400 26px/1.3 MagicCards, serif; word-spacing: .12em; }
+.hd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 6px 0 0; color: var(--chim-gold); font-size: 1rem; }
+.hd-activity:empty { display: none; }
+.hd-activity { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #2a2a2a; color: #bdbdbd; font: 700 12px/1.6 Arial, sans-serif; }
+.hd-activity::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #777; }
+.hd-activity[data-state=ok] { background: rgba(66, 163, 109, .16); color: #8fdcae; }
+.hd-activity[data-state=ok]::before { background: var(--hd-ok); }
+.hd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 18px; }
+.hd-hero-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.hd-overall { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 10px 18px; border: 1px solid #333; border-radius: 999px; background: #262626; color: var(--chim-text); font: 700 16px/1.2 Arial, sans-serif; white-space: nowrap; }
+.hd-overall-dot { width: 12px; height: 12px; border-radius: 50%; background: #666; }
+.hd-overall[data-state=ok] { border-color: rgba(66, 163, 109, .5); background: rgba(66, 163, 109, .14); color: #a5e8c0; }
+.hd-overall[data-state=ok] .hd-overall-dot { background: var(--hd-ok); box-shadow: 0 0 0 4px rgba(66, 163, 109, .22); }
+.hd-overall[data-state=warn] { border-color: rgba(242, 124, 17, .55); background: rgba(242, 124, 17, .14); color: #ffc58f; }
+.hd-overall[data-state=warn] .hd-overall-dot { background: var(--hd-warn); box-shadow: 0 0 0 4px rgba(242, 124, 17, .22); }
+.hd-overall[data-state=error] { border-color: rgba(198, 83, 83, .6); background: rgba(198, 83, 83, .16); color: #ffb3b3; }
+.hd-overall[data-state=error] .hd-overall-dot { background: var(--hd-error); box-shadow: 0 0 0 4px rgba(198, 83, 83, .24); }
+.hd-test { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 14px; }
+/* Server and plugin versions, a small grey line as CHIM 3 showed it. */
+.hd-version { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; margin: 0; color: #8a8a8a; font: 13px/1.4 Arial, sans-serif; }
+.home-page .home-test-result[hidden] { display: none; }
+.home-models ul { list-style: none; padding: 0; margin: 12px 0; }
+.home-models li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--chim-border); }
+.home-models li div { grid-column: 1 / -1; color: #ccc; font-size: .9rem; }
+.home-models [data-outcome=pass] { color: #8de2a4; }
+.home-models [data-outcome=fail] { color: #ffab9c; }
+.home-models [data-outcome=skip] { color: #ccc; }
+
+/* Alerts: only what needs doing, each with the button that goes there. */
+.hd-alerts { display: grid; gap: 8px; margin-bottom: 0; padding: 0; list-style: none; }
+.hd-alerts[hidden] { display: none; }
+.hd-alerts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; border: 1px solid var(--hd-line); border-left: 4px solid var(--chim-info); border-radius: 8px; background: var(--hd-card); }
+.hd-alerts li[data-state=warn] { border-left-color: var(--hd-warn); background: rgba(242, 124, 17, .07); }
+.hd-alerts li[data-state=error] { border-left-color: var(--hd-error); background: rgba(198, 83, 83, .09); }
+.hd-alerts li > div { display: grid; gap: 2px; min-width: 0; flex: 1 1 280px; }
+.hd-alerts strong { color: var(--chim-text); font-size: .95rem; }
+.hd-alerts span { color: var(--chim-text-muted); font-size: .85rem; }
+
+/* Service status: one ribbon of compact items, each with a state dot; the detail line shows on hover (title-free, so
+   it stays in the accessible name). Each item still opens the page that changes it. */
+.hd-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 8px; list-style: none; border: 1px solid var(--hd-line); border-radius: 10px; background: #1b1b1b; }
+.home-health-tile { min-width: 0; }
+.home-page .home-health-tile > a { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+.home-page .home-health-tile > a:hover { border-color: #3a3a3a; background: #242424; color: inherit; }
+.home-health-tile > a::before { content: ""; flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--hd-off); }
+.home-health-tile[data-state=ok] > a::before { background: var(--hd-ok); }
+.home-health-tile[data-state=set] > a::before { background: var(--hd-set); }
+.home-health-tile[data-state=warn] > a::before { background: var(--hd-warn); }
+.home-health-tile[data-state=error] > a::before { background: var(--hd-error); box-shadow: 0 0 0 3px rgba(198, 83, 83, .25); }
+.hd-status-icon { display: none; }
+.home-health-name { color: var(--chim-text-muted); font: 700 10.5px/1.3 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.home-health-value { max-width: 220px; overflow: hidden; color: var(--chim-text); font: 700 13px/1.3 Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+/* The detail wraps instead of being cut off, so the Turbo note after the request count stays readable. */
+.home-health-sub { max-width: 340px; color: #8c9096; font-size: .76rem; white-space: normal; overflow-wrap: anywhere; }
+.home-health-sub:empty { display: none; }
+.home-health-tile[data-state=off] .home-health-value { color: #9a9a9a; font-weight: 400; }
+.home-health-tile[data-state=pending] .home-health-value { color: #777; font-weight: 400; }
+
+/* The theme's body-link rule (four :not()s) would otherwise turn these labels gold. */
+.home-page .home-health-tile > a { color: var(--chim-text) !important; }
+
+
+/* The Background Life board (home-world.js): the Background Life page's own map and panel (roleplay.css), shorter on
+   Home so the rest of the page shows below it. */
+body.herika-pilot .home-page .hd-bgl .bgl-map,
+body.herika-pilot .home-page .hd-bgl .bgl-panel { height: 460px; min-height: 0; }
+.home-page .hd-bgl .bgl-panel h2 { font-size: 15px; }
+/* An empty roster with nothing written: the map alone, with one line under it instead of an empty panel. */
+body.herika-pilot .home-page .hd-bgl .bgl-board.hd-bgl-solo { grid-template-columns: minmax(0, 1fr); }
+body.herika-pilot .home-page .hd-bgl .hd-bgl-solo .bgl-map { height: 400px; }
+.home-page .hd-bgl .hd-bgl-note { margin: 8px 2px 0; font-size: .85rem; }
+/* Narrow: the panel stacks under the map (as on the Background Life page) and takes its own height. */
+@media (max-width: 900px) { body.herika-pilot .home-page .hd-bgl .bgl-map { height: 56vh; min-height: 320px; } body.herika-pilot .home-page .hd-bgl .bgl-panel { height: auto; } }
+
+/* The tale so far: the Adventure subtab's journal page (roleplay.css), capped so a long day scrolls inside it. */
+body.herika-pilot .home-page .hd-journal { height: 268px; max-height: none; overflow-y: auto; padding: 10px 16px 12px; font-size: .9em; }
+body.herika-pilot .home-page .hd-journal .journal-head { margin-bottom: 6px; }
+body.herika-pilot .home-page .hd-journal .journal-title { font-size: 1.1rem; }
+body.herika-pilot .home-page .hd-journal .journal-body > p { margin-bottom: .45em; font-size: .95rem; line-height: 1.5; }
+body.herika-pilot .home-page .hd-journal .journal-body > p.journal-small { font-size: .85rem; }
+body.herika-pilot .home-page .hd-journal .journal-body > p:empty { display: none; }
+
+/* Chronicle: this playthrough in numbers. Gold title-face figures over small caps labels, each opening its page or
+   detail; the four detail counts (.hd-number) take the same figures and labels. */
+.hd-chronicle-value { color: var(--chim-gold); font: 400 28px/1.05 MagicCards, serif; word-spacing: 6px; }
+.hd-chronicle-label { color: var(--chim-text-muted); font: 700 10.5px/1.3 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Two even columns: Skyrim stats beside the most used words. */
+.hd-grid-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Chronicle: wide, short tiles that fill each row edge to edge. The figure sits on the left; the label and one line of
+   detail sit beside it, so a tile carries no empty space. The four detail counts (buttons) and CHIM's counts (links)
+   share the layout. */
+.home-page .hd-numbers.hd-chronicle { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; }
+.home-page .hd-chronicle > * { flex: 1 1 170px; }
+/* The four detail counts take a wider first row; the playthrough's own counts fill the next. */
+.home-page .hd-chronicle > .hd-number { flex-basis: 240px; }
+/* Phones: two playthrough counts per row, each with its label under the figure. */
+@media (max-width: 600px) {
+    .home-page .hd-chronicle > .hd-chronicle-tile { flex-basis: 130px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "value" "label"; row-gap: 3px; padding-right: 12px !important; }
+    .home-page .hd-chronicle .hd-chronicle-tile .hd-chronicle-value { grid-area: auto; grid-row: 1; grid-column: 1; }
+    .home-page .hd-chronicle .hd-chronicle-tile .hd-chronicle-label { grid-area: auto; grid-row: 2; grid-column: 1; align-self: start; white-space: normal; }
+}
+.home-page .hd-chronicle .hd-number, .home-page .hd-chronicle-tile { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "value label" "value note";
+    align-items: center; column-gap: 10px; row-gap: 1px; min-height: 54px !important; padding: 8px 26px 8px 12px !important; border: 1px solid var(--hd-line) !important; border-radius: 8px !important;
+    background: #191919 !important; color: var(--chim-text) !important; text-align: left; text-decoration: none; }
+.home-page .hd-chronicle :is(.hd-number-value, .hd-chronicle-value) { grid-area: value; min-width: 1.4em; font-size: 26px; line-height: 1; }
+.home-page .hd-chronicle :is(.hd-number-label, .hd-chronicle-label) { grid-area: label; align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Tiles show only the figure and its label; the detail line stays in the markup for scripts but is not drawn. */
+.home-page .hd-chronicle .hd-number-note { display: none; }
+/* Every tile centres its label beside the figure. */
+.home-page .hd-chronicle .hd-number-label, .home-page .hd-chronicle-tile .hd-chronicle-label { grid-row: 1 / span 2; align-self: center; }
+/* The AI request count still cycles 24 hours, 72 hours, 7 days and lifetime when pressed; a corner mark says so. */
+.home-page .hd-chronicle .home-stat-cycle { display: none; }
+.home-page .hd-chronicle [data-home-llm]::before { content: "⟳"; content: "⟳" / ""; position: absolute; top: 6px; right: 8px; color: var(--chim-gold); font-size: .85em; opacity: .6; }
+.home-page .hd-chronicle :is(.home-stat-pick, .home-stat-open)::before { top: 6px; right: 8px; }
+.home-page .hd-chronicle-tile:hover { border-color: var(--chim-accent); background: #252019; }
+
+/* World cards: rumors, the war, a letter, Soulgaze, the last song and active quests. Each hides when empty; the rest share the row. */
+.hd-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: stretch; }
+/* A card fills its row's height; its body takes the space under the head. */
+.home-page :is(.hd-world, .hd-grid) > .hd-card { display: flex; flex-direction: column; }
+.home-page :is(.hd-world, .hd-grid) > .hd-card > .hd-card-body { flex: 1 1 auto; min-height: 0; }
+.hd-world:not(:has(> :not([hidden]))) { display: none; }
+.hd-rumors { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hd-rumors li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid var(--chim-accent); }
+.hd-rumor-text { color: #e8dfcf; font: 15px/1.45 Georgia, 'Times New Roman', serif; }
+.hd-rumor-meta { color: var(--chim-text-muted); font-size: .78rem; }
+.home-page .oghma-dynamic-rules-page .oghma-ws-holds { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; margin-top: 6px; }
+/* The war: each hold on two short lines (name, jarl); its side shows in the colour bar and the count above. */
+.home-page .oghma-dynamic-rules-page .oghma-ws-hold { padding: 5px 8px; }
+.home-page .oghma-dynamic-rules-page .oghma-ws-hold-side { display: none; }
+.home-page .oghma-dynamic-rules-page .oghma-ws-hold-jarl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-war-count { margin: 0; font-size: .85rem; font-weight: 700; }
+.hd-letter { padding: 12px 14px; border-left: 3px solid var(--chim-gold); border-radius: 0 8px 8px 0; background: #1e1c19; color: #e8dfcf; font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+.hd-letter p { margin: 0; }
+.hd-letter-title { margin-bottom: 6px !important; color: var(--chim-gold); font-weight: 600; }
+.hd-letter-text { white-space: pre-line; }
+.hd-letter-sign { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 8px !important; color: #cbbfa8; font-style: italic; }
+.hd-letter-sign span { color: var(--chim-text-muted); font: .78rem Arial, sans-serif; }
+.hd-soulgaze { margin: 0; }
+.hd-soulgaze img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #3b362e; border-radius: 8px; background: #111; }
+.hd-soulgaze figcaption { display: grid; gap: 2px; margin-top: 8px; color: #e8dfcf; font-size: .9rem; }
+.hd-soulgaze figcaption span { display: -webkit-box; overflow: hidden; color: #cbbfa8; font: italic 14px/1.4 Georgia, 'Times New Roman', serif; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.hd-song p { margin: 0; }
+.hd-song-title { color: var(--chim-text); font: 400 20px/1.2 MagicCards, serif; word-spacing: .12em; }
+.hd-song-meta { margin-top: 2px !important; color: var(--chim-gold); font-size: .85rem; }
+.hd-song-lyrics { margin-top: 8px !important; color: #e8dfcf; font: italic 14px/1.5 Georgia, 'Times New Roman', serif; }
+.hd-song audio { display: block; width: 100%; margin-top: 10px; color-scheme: dark; }
+
+/* Recent dialogue beside the key numbers. */
+.hd-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+/* The right column of the grid: Active Quests above At a Glance. */
+.hd-stack { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.hd-chat { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hd-chat-line { display: flex; align-items: flex-start; gap: 10px; }
+.hd-chat-line.is-player { flex-direction: row-reverse; }
+.hd-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #2c2c2c; color: var(--chim-gold); font: 700 14px/1 Arial, sans-serif; text-transform: uppercase; }
+.home-player-photo { border-radius: 6px; }
+.is-player .hd-avatar { background: var(--chim-accent); color: #1a1205; }
+.hd-bubble { min-width: 0; max-width: 82%; padding: 8px 12px; border-radius: 4px 12px 12px 12px; background: #282828; }
+.is-player .hd-bubble { border-radius: 12px 4px 12px 12px; background: rgba(242, 124, 17, .13); }
+.hd-bubble-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: .8rem; }
+.hd-bubble-head b { color: var(--chim-gold); }
+.is-player .hd-bubble-head { justify-content: flex-end; }
+.hd-bubble-head time { color: #808080; font-size: .74rem; }
+.hd-bubble-text { margin: 2px 0 0; color: #ececec; font-size: .92rem; line-height: 1.4; }
+.hd-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 16px; }
+.home-page .hd-number { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 0 !important; margin: 0 !important; padding: 12px 14px !important; border: 1px solid var(--hd-line) !important; border-radius: 8px !important; background: #191919 !important; color: #d4d4d4 !important; font: 400 13px/1.35 Arial, sans-serif !important; text-align: left; }
+.home-page button.hd-number:hover:not(:disabled) { border-color: var(--chim-accent) !important; background: #1d1a16 !important; filter: none; }
+.home-page button.hd-number:disabled { cursor: default !important; opacity: 1 !important; filter: none; }
+.hd-number-value { color: var(--chim-gold); font: 400 28px/1.05 MagicCards, serif; word-spacing: 6px; overflow-wrap: anywhere; }
+.hd-number-label { color: var(--chim-text-muted); font: 700 10.5px/1.3 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.hd-number-note { display: -webkit-box; overflow: hidden; color: #858585; font-size: 11px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hd-number[data-state=error] .hd-number-value { color: #ffb8aa; }
+[data-stats-status] { margin: 0; padding: 0 16px 12px; }
+
+/* More: secondary detail behind one bar. */
+.home-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; margin: 0; }
+.home-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--chim-border-soft); font-size: .84rem; }
+.home-facts dt { color: var(--chim-text-muted); }
+.home-facts dd { margin: 0; color: var(--chim-text); text-align: right; overflow-wrap: anywhere; }
+
+/* Footer: version record, help and channels, quiet. */
+.hd-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 6px 2px 0; color: #8a8f96; font: 13px/1.5 Arial, sans-serif; }
+.home-page .hd-egg { color: #969696; opacity: 0; font-size: .9em; text-decoration: none; transition: opacity .5s; user-select: none; }
+.home-page .hd-egg:hover, .home-page .hd-egg:focus-visible { opacity: .35; }
+
+/* Saved Playthroughs: donor .pth-picker (1060px, #242424 panel, text Close, sticky #303030 header, ruled rows,
+   active row raised). The theme's table rules are !important, so the picker restates its own. */
+.home-catalog-dialog.home-saves-dialog { width: min(1060px, calc(100vw - 32px)); padding: 18px; background: #242424; color: #eee; }
+.home-saves-dialog #home-saves-help { margin: 10px 0 12px; color: #ccc; }
+.home-saves-dialog .home-saves-table { max-height: min(60vh, calc(100dvh - 300px)); min-height: 160px; overflow: auto; }
+.home-saves-dialog table { table-layout: fixed; border: 0 !important; border-radius: 0; border-collapse: collapse; background: transparent !important; }
+.home-saves-dialog th, .home-saves-dialog td { padding: 10px !important; border: 0 !important; border-bottom: 1px solid #555 !important; text-align: left; vertical-align: top; font-size: .85rem; }
+.home-saves-dialog tbody tr, .home-saves-dialog tbody tr:nth-child(even), .home-saves-dialog tbody tr:hover, .home-saves-dialog tbody tr > * { background: transparent !important; color: #eee !important; }
+.home-saves-dialog thead th { position: sticky; top: 0; z-index: 1; background: #303030 !important; color: var(--chim-gold) !important; }
+.home-saves-dialog tbody tr.home-saves-active > *, .home-saves-dialog tbody tr.home-saves-origin > * { background: #333 !important; }
+.home-saves-dialog tbody tr.home-saves-origin > td:first-child { box-shadow: inset 3px 0 0 #f7cf88; }
+.home-saves-dialog th:nth-child(1) { width: 34%; }
+.home-saves-dialog th:nth-child(2) { width: 12%; }
+.home-saves-dialog th:nth-child(3), .home-saves-dialog th:nth-child(4) { width: 20%; }
+.home-saves-dialog th:nth-child(5) { width: 14%; }
+.home-saves-dialog td code { font-size: .78rem; }
+.home-saves-dialog td a { color: #f7cf88; }
+.home-saves-dialog [data-status][data-state=error] { flex-basis: 100%; }
+
+/* Tables: chim-theme frame, gold headers and zebra rows. */
+.home-page table, .home-catalog-dialog table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--chim-border); border-radius: 10px; background: var(--chim-surface-1); overflow: hidden; }
+.home-page th, .home-page td, .home-catalog-dialog th, .home-catalog-dialog td { padding: 9px 10px; border-bottom: 1px solid var(--chim-border-soft); vertical-align: middle; font-size: .8rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.home-page thead th, .home-catalog-dialog thead th { font-weight: 700; }
+.home-page td, .home-catalog-dialog td { color: #e0e0e0; }
+.home-page tbody tr:nth-child(even) > *, .home-catalog-dialog tbody tr:nth-child(even) > * { background: #202020; }
+.home-page tbody tr:last-child > *, .home-catalog-dialog tbody tr:last-child > * { border-bottom: 0; }
+.home-chip { display: inline-block; padding: 0 6px; border: 1px dashed #f2bd7f; border-radius: 999px; color: #f2bd7f; font-size: .72rem; line-height: 1.5; white-space: nowrap; }
+.home-footnote { margin: 8px 0 0; color: var(--chim-text-muted); font-size: .78rem; }
+
+/* CHIM Stats cards (donor .widget-stats / .stat-card); openers are buttons with the donor's 👆 and 🔍 cues. */
+.home-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.home-page .home-stat { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; min-height: 0 !important; margin: 0 !important; padding: 15px !important; border: 1px solid var(--chim-border) !important; border-radius: 10px !important; background: var(--chim-surface-1) !important; color: #d4d4d4 !important; font: 400 15px/1.5 Arial, sans-serif; font-size: 15px !important; text-align: center; }
+.home-page button.home-stat:hover:not(:disabled) { border-color: #555 !important; background: var(--chim-surface-2) !important; filter: none; }
+.home-page button.home-stat:disabled { cursor: default !important; opacity: 1 !important; filter: none; }
+.home-stat-wide { grid-column: span 2; }
+.home-stat-value { color: rgba(212, 94, 0, .9); font-size: 22.5px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.home-stat-wide .home-stat-value { font-size: 27px; }
+.home-stat-label { margin-top: 5px; color: #8c9399; font-size: 13.5px; font-weight: 400; }
+.home-stat-note { margin-top: 2px; color: #8c9096; font-size: 12px; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
+.home-stat-pick::before, .home-stat-open::before { position: absolute; top: 5px; right: 6px; font-size: .7em; opacity: .5; }
+/* The cues are decorative: the "/ ''" alternative keeps them out of each tile's accessible name where supported. */
+.home-stat-pick::before { content: "👆"; content: "👆" / ""; }
+.home-stat-open::before { content: "🔍"; content: "🔍" / ""; top: 8px; right: 8px; font-size: .8em; opacity: .6; }
+/* LLM period cycling: a visible next-period cue in the tile itself. */
+.home-stat-cycle { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 1px 10px; border: 1px solid #4a4a4a; border-radius: 999px; color: var(--chim-gold); font-size: 12px; line-height: 1.5; }
+.home-stat-cycle::after { content: "›"; content: "›" / ""; font-size: 14px; line-height: 1; }
+.home-stat-cycle[hidden] { display: none; }
+.home-page button.home-stat:hover:not(:disabled) .home-stat-cycle { border-color: var(--chim-gold); }
+button.home-stat:disabled::before { display: none; }
+button.home-stat:hover:not(:disabled)::before { opacity: 1; }
+.home-stat[data-state=error] .home-stat-value { color: #ffb8aa; }
+.home-stat[data-state=error] .home-stat-note { color: #ffd8cf; }
+[data-stats-status]:empty { display: none; }
+[data-stats-status] { margin: 10px 0 0; }
+
+/* Word cloud (donor .word-cloud-container): read-out above the cloud. The script sizes the plot from this box. */
+.home-cloud-box { padding: 10px 14px; border-radius: 6px; background: #1a1a1a; }
+.home-cloud-readout { min-height: 24px; margin: 0 0 6px; color: rgba(212, 94, 0, .9); font: 700 18px/24px Arial, sans-serif; text-align: center; overflow-wrap: anywhere; }
+.home-word-cloud { display: block; width: 100%; height: 260px; font-family: Arial, sans-serif; }
+.home-word-cloud text { cursor: pointer; }
+.home-word-cloud text:hover, .home-word-cloud text:focus { opacity: .7; }
+.home-word-cloud text:focus { outline: none; }
+.home-word-cloud text:focus-visible { opacity: 1; text-decoration: underline; paint-order: stroke; stroke: #f7cf88; stroke-width: 1px; }
+[data-home-words] [data-status], [data-home-words] [data-layout-status] { margin: 0 0 8px; }
+[data-home-words] [data-status]:empty, [data-home-words] [data-layout-status]:empty, .home-sample:empty { display: none; }
+.home-sample { margin: 10px 0 0; color: var(--chim-text-muted); font-size: .82rem; }
+.home-word-table { margin-top: 8px; font-size: .85rem; }
+.home-word-table table { max-width: 420px; margin-top: 8px; }
+.home-page summary { width: fit-content; max-width: 100%; color: var(--chim-gold); cursor: pointer; }
+
+/* Skyrim Stats (donor .skyrim-stats-grid / .stats-category / .sub-category / .stat-item) in Home's card frame. All
+   90 donor rows are listed, so categories (4 to 24 rows) flow as balanced columns instead of the donor's
+   equal-height grid; labels wrap instead of the donor's ellipsis so no counter name is hidden. */
+.home-skyrim-captured { margin: 0 0 10px; color: var(--chim-text-muted); font-size: .85rem; }
+[data-home-skyrim] [data-skyrim-status] { margin: 0 0 10px; }
+[data-home-skyrim] [data-skyrim-status]:empty { display: none; }
+.home-skyrim-grid { column-width: 210px; column-gap: 12px; }
+/* Counters at zero or not recorded, and groups or categories with nothing else, wait behind "Show all". */
+.home-skyrim-grid:not(.is-all) :is(.home-skyrim-item[data-quiet], .home-skyrim-group[data-empty], .home-skyrim-category[data-empty]) { display: none; }
+.home-skyrim-grid[hidden] { display: none; }
+.home-skyrim-grid[aria-busy=true] { opacity: .6; }
+.home-skyrim-category { display: block; min-width: 0; margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--chim-border); border-radius: 10px; background: var(--chim-surface-1); break-inside: avoid; }
+.home-skyrim-category h3 { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #3a3a3a; color: var(--chim-text); font: 400 15px/1.3 Arial, sans-serif; }
+.home-skyrim-group { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: rgba(255, 255, 255, .03); }
+.home-skyrim-group:first-of-type { margin-top: 0; }
+.home-skyrim-group h4 { margin: 0 0 4px; padding-bottom: 3px; border-bottom: 1px solid #3a3a3a; color: var(--chim-text); font: 400 13px/1.3 Arial, sans-serif; }
+.home-skyrim-category dl { display: grid; gap: 2px; margin: 0; }
+.home-skyrim-item { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--chim-border-soft); font-size: .85rem; }
+.home-skyrim-item:last-child { border-bottom: 0; }
+.home-skyrim-item dt { min-width: 0; color: #8c9399; }
+.home-skyrim-item dd { flex: none; margin: 0; color: rgba(212, 94, 0, .9); font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-skyrim-item dd[data-kind=text] { flex: 0 1 auto; max-width: 60%; white-space: normal; overflow-wrap: anywhere; }
+.home-skyrim-item dd[data-state=missing] { color: var(--chim-text-muted); font-weight: 400; font-style: italic; }
+.home-skyrim-grid + .home-footnote { margin-top: 0; }
+
+/* Legacy gaps stay quiet and collapsed. */
+.home-unavailable { background: transparent; border: 1px dashed #4a4a4a; box-shadow: none; color: var(--chim-text-muted); font-size: .9rem; }
+.home-unavailable summary { padding: 10px 15px; }
+.home-unavailable ul { margin: 0; padding: 0 15px 12px 34px; columns: 2; column-gap: 30px; }
+.home-unavailable li { break-inside: avoid; padding: 2px 0; }
+
+/* Failures: boxed, ruled and tinted so they never read as ordinary copy. */
+.home-page [data-state=error]:not(.home-stat), .home-catalog-dialog [data-state=error] { margin: 0; padding: 6px 10px; border-left: 3px solid #e0705c; border-radius: 0 4px 4px 0; background: #452622; color: #ffd8cf; font-size: .9rem; overflow-wrap: anywhere; }
+.home-playthrough-current[data-state=error] { flex-basis: 100%; }
+
+/* Read-only dialogs (Event Types, Locations, Detected Mods, Recorded Server): donor 600px modal with × close.
+   They open in the top layer, so the donor shell's sticky navbar never covers their heading or close control. */
+.home-catalog-dialog { box-sizing: border-box; width: min(640px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); max-height: calc(100dvh - 120px); margin: 10vh auto auto; padding: 20px; overflow: auto; border-radius: 12px; background: #2d2d2d; color: var(--chim-text); box-shadow: 0 18px 48px rgba(0, 0, 0, .42); font: 15px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
+.home-catalog-dialog::backdrop { background: rgba(0, 0, 0, .72); }
+.home-catalog-dialog p { margin: 0 0 8px; color: var(--chim-text-muted); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.home-catalog-dialog [data-counts] { color: #e0e0e0; }
+.home-catalog-dialog [data-counts]:empty { display: none; }
+.home-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.home-pager [data-status] { flex: 1 1 12em; margin: 0; color: #e0e0e0; font-size: .85rem; }
+.home-catalog-dialog .home-mods-table { max-height: calc(100dvh - 420px); min-height: 160px; overflow: auto; border-radius: 10px; }
+.home-kv { margin: 0 0 12px; }
+.home-kv > div { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--chim-border-soft); }
+.home-kv dt { color: var(--chim-text-muted); }
+.home-kv dd { margin: 0; color: var(--chim-text); overflow-wrap: anywhere; }
+
+
+/* Narrower desktops: paired cards stack. */
+@media (max-width: 1099px) {
+    .hd-grid, .hd-grid-even { grid-template-columns: minmax(0, 1fr); }
+    .hd-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Donor picker below 700px: each saved playthrough becomes a labelled two-column card, ID on its own row. */
+@media (max-width: 700px) {
+    .home-saves-dialog table, .home-saves-dialog tbody { display: block; }
+    .home-saves-dialog thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .home-saves-dialog tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid #666; }
+    .home-saves-dialog tbody td { display: block; min-width: 0; padding: 6px; border: 0; }
+    .home-saves-dialog tbody td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: #bbb; font-size: .8rem; }
+    .home-saves-dialog tbody td:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+    .home-page { padding: 10px 12px 20px; }
+    .hd-hero { padding: 18px 16px; }
+    .hd-name { font-size: 36px; }
+    .hd-hero-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .hd-test { flex-direction: row; align-items: center; }
+    .hd-version { flex: 1 1 100%; justify-content: flex-start; }
+    .hd-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Long connector names wrap to two lines instead of being cut off. */
+    .home-health-value { display: -webkit-box; overflow: hidden; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .home-page .hd-btn { min-height: 44px !important; }
+    .hd-actions a.hd-link, .hd-refresh, .hd-card-head a.hd-link { display: inline-flex; align-items: center; min-height: 44px; }
+    .hd-bubble { max-width: 88%; }
+    .home-saves-dialog td a { display: inline-flex; align-items: center; min-height: 44px; }
+    .home-catalog-dialog button:not(.home-close) { min-height: 44px !important; }
+    .home-social a:not(.button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+    .home-page summary { padding: 10px 0; }
+    .home-word-cloud { height: 240px; }
+    .home-skyrim-grid { column-width: 200px; column-gap: 10px; }
+    .home-skyrim-category { margin-bottom: 10px; }
+    .home-kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 380px) {
+    .home-stats { grid-template-columns: minmax(0, 1fr); }
+    .home-stat-wide { grid-column: auto; }
+}
+
+/* Donor channel artwork: HerikaServer 47eaae92 ui/images/{youtube,discord,patreon}.png (MIT, see herika/LICENSE-HerikaServer),
+   inlined unchanged so no extra asset route is needed; drawn at the donor 20px size. */
+.home-social-youtube { background-image: url("data:image/png;base64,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"); }
+.home-social-discord { background-image: url("data:image/png;base64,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"); }
+.home-social-patreon { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAYHSURBVGhD1ZpfaBxVFMbPzGyy+d/UxlorraAQqoXWkkitRKwgVCGpD41RFO2DSvIgROiLDwaE+iBIH2x9SMGKthJTjFYTrSZUCqLWojGIDabVCrZEa9U0Nm3aTXdn/L4717j/d2Z3kmx+cDIzd7Oz55t77r3n3juGBECkY5slYqzB6UZYI6wethK2HFYLI//A/oD9BjsJG4YdF8cZC+99L4bzgihISKSj9TYcHoVtha2FlcD8cA02CuuH9Ya7+35kYT7kJQQC7sJhB6wFFmZZAERgA7BdEPS1KvGBLyEQsBqHnbAnYIGEZRoc2AFYFwSdUSUe8OwMRDyJwy5YnSqYe/6C7YCY/e5ldnIKibRvKxHD2I3TDrdk3ulGh9CJDmFGX6clqxDUwhIcDsK2qIKFYwjWhtphz5eWjEK0iI9gTapg4fkC1pxJjKmPCahwcmuiWEQQ+nJQ+5ZCWiG6TSx0OKVji/YthZTQ0r3TW+5V0bI9uTdLEKLHCaYO89XF5gu75ob4cSY5tF6CeRMxjTY3NSFyCcZjLKo/yICNdOrqZfz/Bfc7l/H9masY/jj++YY+cmCeZbZGUBtMO76CZe2S1Q+HQmJubhapqHKvDUOc746J8ytywVBSW6RAir5+lRj168RYcRMyslKImRLnzGlxfvoegq6IlNeo+/iAT+Bu1IpKZ+KFvItDq3uVBT7Z8iop2fmaGNX4cU20902xD/eIVLLX1ly5hGd3o1gtj4m5vkGMJUiE452NRsX+fVzsz4+IfaQPAstErJD+0BN9EPIwT1RoQQSzWCaA3oklZd62nViXqAXjjiYpef5lse69X4zapalPnDW76mYJPf6UWM8hqkshJMqE2DMt2vfZNsJUPKgsVrUFY12ThJ7pFKOOU5LcWKix0LMvwCO4xIfiDfpM38XEAINJkZpPBANDr3opnvLTYlSiDfnAXLNWrEfaUZuTusQTW6nBRHVzZsdJUTAgpMwH2tCoOUH0j7XpHjFuXY8Qy5ojxrOWGhhanJ76ndmlhyFRsUSsDXfqgjworxBj031uR+EN+r6RQjjHDoZoRIzV9WIsK2w8NW/BlN9ixHumkUK4UBAMDIe6G9D7YJwoAKMGXXh5tZ/Bsp5C8gvmtOCH/T3J9Jjopg265lnISv43HmFAmAjXi+hxkscYnzhXMNJHpnGWNO5kZjmFxA3FBVISFucs0o6pi7ogP5xx5IIzEOI9ZamlkOBgevHnWbFP5b08pXo+e/gY2lmFLvAGhWScB+dFWZXYQx+i+0R45IF9clScb49izC7XJZ6YpBAuYwYHw+vksEQ/hRifOJMTEntnH3Iw9nqew4qcpxCuxQZL1VKxD+2T6CcQ4zFvcib+lujru5Haj6mH4ZNxCuGCcvBghLd79si1fXvQeM/qwjTMzEhs5Bu59kqXOCeOu/MS/5yyuhpvX4GTh9xrD3CQwsTI2vygGGX/x7H9w4g4p0/gM6TihD1OKT7/ZVTsLz8T+9w5t91MTyOELihxFBB7/22xBw64s0V/7SKebgP5PBPGEZi3fOu/idWLr7pzDE205w2xB3tVTaTgILw4LtBZEwMmU3U1NYbYssp8QikeTmA2mBg8EZRqaX/u4CiN3kxqkIOh/Six1ctg1xUqgqCbkzEzvLePwzD3JxYr/dTAxk4QE2p/YrFBn+m7O9XFBJ5DMTdZvJOcHDLuPed4gTGgfU9Y1+LeR25XGO9I12OD/RI9/IFEPz6kjs7PuF/YX1pRIPSVPisShk/0YFwq5ZJpbrhWxSyXd+AtK9D/+1vKKZT9qI3t+jyhRkgXjMuRuVE9D3qdKhiP8yuCPtLXWRKEQCHXUrnJWexwSy5hfzG5RiiGq9zd7lVR0q19TCBFiMJxOvGX213FxpD2LYW0QvTGYxuM213FAn1py7Qpmr5GAKqPE65m2KAqWFgYHRn3D0lGIUR90XG4uL2QbYbb0y3ZRBDP0zCMMUX9wkDWGolH37ABxuNcJiO8t/otryKI5xqJB7WzuF+qSUZvsize15ySibS3WrhTrhfPuOlxHpb04pmM6TlRAYj8C++/6nR0UUfAAAAAAElFTkSuQmCC"); }
+
+/* The newest NPC diary entry (home-world.js): a small parchment page in Skyrim's journal hand (fonts: journal-book.css). */
+.home-page .hd-npc-diary { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: 100%; }
+.home-page .hd-npc-diary-page { padding: 16px 20px 14px; border-radius: 3px; box-shadow: inset 0 0 0 2px #1c1009, 0 8px 22px rgba(0, 0, 0, 0.45);
+    background: radial-gradient(ellipse at center, rgba(255, 245, 220, 0) 55%, rgba(110, 70, 30, 0.22) 100%), #efe2c4 url(diary-paper.jpg) center / cover no-repeat; }
+body.herika-pilot .home-page .hd-npc-diary-page p { margin: 0; color: #2b1d10 !important; font-family: DiaryHand, 'Segoe Print', cursive !important; font-size: 1.05rem !important; line-height: 1.35 !important; letter-spacing: 0 !important; }
+body.herika-pilot .home-page .hd-npc-diary-page p.hd-npc-diary-name { color: #3a210d !important; font: 1.35rem/1.2 DiaryTitle, Georgia, serif !important; word-spacing: 0.3em !important; }
+body.herika-pilot .home-page .hd-npc-diary-page p.hd-npc-diary-date { margin: 2px 0 8px; padding-bottom: 4px; border-bottom: 1px solid rgba(58, 33, 13, 0.35); color: #6d5434 !important; font-size: 0.9rem !important; }
+.home-page .hd-npc-diary-page { display: flex; flex-direction: column; min-height: 0; }
+.home-page .hd-npc-diary-text { flex: 1 1 auto; display: grid; align-content: start; gap: 6px; min-height: 0; max-height: 15em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+.home-page .hd-npc-diary-nav { display: flex; align-items: center; justify-content: center; gap: 12px; color: #aaa; font-size: 0.85rem; }

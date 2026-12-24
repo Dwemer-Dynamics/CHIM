@@ -1,0 +1,4 @@
+{"triggers": [
+  {"script": "welcome", "event": "enter", "filter": {"place": "Riverwood"}, "cooldown_minutes": 1440},
+  {"script": "home again", "event": "enter", "filter": {"place": "Riverwood"}, "cooldown_minutes": 1440}
+]}

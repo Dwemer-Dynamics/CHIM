@@ -1,0 +1,221 @@
+/* The top bar of both page shells (components/top-nav.twig: assistant title, logo, group menus) and the one-line row of the
+   current menu's pages under it (components/chim-nav.twig). The wrapper (.chim-navbar-wrapper: fixed) and
+   its 64px height (--hub-navbar-offset) stay the shells'. Both shells load this file after their navbar styles, so the
+   donor's global nav, link and .chim-navbar rules are restated here. Menu titles use the CHIM title face (MagicCards,
+   as the old brand menu did); everything inside the menus and the row uses the body face. */
+/* The bar's background, for both shells and plugin pages: a painted panorama of ten landscapes that pans slowly and
+   loops without a seam. It shows no people (see "UI conventions" in ui/README.md). The file is 128px tall for sharp
+   HiDPI screens and drawn at the bar's 64px, so one loop is half its pixel width. */
+.chim-navbar-wrapper { background: #111 url('navbar-panorama.jpg') repeat-x 0 center / auto 64px; animation: chim-panorama 240s linear infinite; }
+@keyframes chim-panorama { to { background-position-x: -4645px; } }
+@media (prefers-reduced-motion: reduce) { .chim-navbar-wrapper { animation: none; } }
+/* A dark glow round the words and a soft black blur behind each clickable keep the bar readable over bright scenes. */
+.chim-navbar-wrapper .chim-top-nav > * { text-shadow: 0 0 4px #000, 0 0 8px #000, 0 0 12px #000; }
+.chim-navbar-wrapper .chim-top-link,
+.chim-navbar-wrapper .chim-top-brand,
+.chim-navbar-wrapper .chim-top-assistant .da-bubble { position: relative; isolation: isolate; }
+.chim-navbar-wrapper .chim-top-link::before,
+.chim-navbar-wrapper .chim-top-brand::before,
+.chim-navbar-wrapper .chim-top-assistant .da-bubble::before {
+    content: '';
+    position: absolute;
+    inset: 14px 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    filter: blur(8px);
+    pointer-events: none;
+}
+.chim-navbar-wrapper .chim-top-panel { text-shadow: none; }
+@font-face { font-family: MagicCards; src: url('MagicCardsNormal.ttf') format('truetype'); font-display: swap; }
+/* The assistant's title, the logo and the menus sit together in the middle of the bar (the title's look is in
+   distro-assistant.css). */
+.chim-navbar-wrapper .chim-top-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 64px;
+    margin: 0;
+    padding: 0 18px;
+    background: transparent !important;
+    font: 400 16px/1 'Futura CondensedLight', Arial, sans-serif;
+}
+.chim-top-brand { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; border-radius: 6px; text-decoration: none; }
+/* The donor logo sizes and its hover: a slight zoom and an orange glow (HerikaServer navbar.css .navbar-brand img). */
+.chim-top-brand img {
+    display: block;
+    width: auto;
+    max-height: 44px;
+    background: none !important;
+    box-shadow: none !important;
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+    transition: transform 0.3s ease-in-out, filter 0.3s ease-in-out;
+}
+.chim-top-brand img.chim-top-mark { height: 50px; max-height: 50px; }
+.chim-top-brand:hover img,
+.chim-top-brand:focus-visible img { transform: scale(1.05); filter: brightness(1.1) drop-shadow(0 0 8px rgba(242, 124, 17, 0.6)); }
+.chim-top-brand:active img { transform: scale(0.98); filter: brightness(1.2) drop-shadow(0 0 12px rgba(242, 124, 17, 0.8)); }
+@media (prefers-reduced-motion: reduce) { .chim-top-brand img { transition: none; } .chim-top-brand:hover img, .chim-top-brand:active img { transform: none; } }
+.chim-top-menus { display: flex; flex: 0 1 auto; align-items: stretch; gap: 2px; min-width: 0; height: 100%; margin: 0; padding: 0; list-style: none; }
+.chim-top-menus > li { display: flex; }
+
+/* A menu: its summary is the bar entry; its panel drops below the bar. */
+.chim-top-menu { position: relative; display: flex; }
+.chim-top-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 64px;
+    padding: 0 12px;
+    color: var(--chim-text, #f5f1e8) !important;
+    /* The body face in both shells: the donor theme sets its own face on links, so it is restated here. */
+    font-family: 'Futura CondensedLight', Arial, sans-serif !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    list-style: none;
+}
+.chim-top-link::-webkit-details-marker { display: none; }
+summary.chim-top-link::after { content: '▾'; color: var(--chim-text-muted, #aaa69e); font: 12px/1 Arial, sans-serif; }
+/* Menu titles: the CHIM title face with the menu's icon, as the brand menu set its entries. */
+.chim-top-title { gap: 8px; padding: 0 14px; }
+.chim-top-title .chim-top-label {
+    font-family: MagicCards, serif !important;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 1.4px;
+    word-spacing: 5px;
+    line-height: 1;
+}
+.chim-top-title .chim-top-icon { width: auto; font-size: 17px; line-height: 1; filter: saturate(0.9); }
+.chim-top-link:hover,
+.chim-top-menu[open] > .chim-top-link { color: var(--chim-accent-bright, #ff9738) !important; }
+/* The menu that holds this page: an orange bar on the bar's bottom edge, drawn inside the entry so nothing moves. */
+.chim-top-link[aria-current] { color: #ffc28b !important; box-shadow: inset 0 -3px 0 var(--chim-accent, #f27c11); }
+.chim-top-brand:focus-visible,
+.chim-top-link:focus-visible,
+.chim-top-item:focus-visible { outline: 2px solid var(--chim-accent-bright, #ff9738); outline-offset: -2px; }
+
+.chim-top-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(var(--chim-panel-columns, 1), minmax(210px, auto));
+    gap: 8px 14px;
+    min-width: 230px;
+    padding: 10px;
+    border: 1px solid var(--chim-border, #404040);
+    border-top: 2px solid var(--chim-accent, #f27c11);
+    border-radius: 0 0 8px 8px;
+    background: #1a1a1a;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+/* A bar menu's panel is as wide as its widest page: positioned from a narrow title, it would otherwise keep each column
+   at its minimum and long names (Playthrough Management) would run past the edge. The Pages menu keeps its own width. */
+.chim-top-menus .chim-top-panel { width: max-content; max-width: calc(100vw - 24px); gap: 10px 20px; padding: 12px; }
+/* A closed menu's panel takes no room: Chrome still lays out closed <details> content that sets its own display. */
+.chim-top-menu:not([open]) > .chim-top-panel { display: none; }
+/* A menu's sections sit side by side (--chim-panel-columns); later menus open leftwards from their right edge. */
+.chim-top-panel-end { left: auto; right: 0; }
+.chim-top-section ul { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.chim-top-section-head {
+    margin: 0 6px 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(242, 124, 17, 0.25);
+    color: var(--chim-gold, #ddb574);
+    font: 600 12px/1.2 'Futura CondensedLight', Arial, sans-serif;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+.chim-top-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px 7px 10px;
+    border-radius: 6px;
+    color: var(--chim-text, #f5f1e8) !important;
+    font: 400 15px/1.25 'Futura CondensedLight', Arial, sans-serif !important;
+    letter-spacing: 0.3px;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+.chim-top-item:hover { background: #38332f; color: var(--chim-accent-bright, #ff9738) !important; }
+.chim-top-item.active { background: #3a2d23; color: var(--chim-accent, #f27c11) !important; box-shadow: inset 3px 0 0 var(--chim-accent, #f27c11); }
+.chim-top-icon { flex: 0 0 auto; width: 1.3em; text-align: center; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.chim-top-item.is-soon:not(.active) { opacity: .55; pointer-events: none; cursor: default; }
+.chim-top-soon { margin-left: auto; padding-left: 10px; color: var(--chim-warning, #d5a849); font-size: 12px; }
+@media (forced-colors: active) { .chim-top-link[aria-current], .chim-top-item.active { text-decoration: underline !important; } }
+
+/* "Pages": every group in one menu, for screens too narrow for the separate menus. */
+.chim-top-all { display: none; }
+.chim-top-panel-all { left: auto; right: 0; --chim-panel-columns: 2; max-height: calc(100vh - 80px); overflow: auto; }
+@media (max-width: 1200px) {
+    .chim-top-brand img.chim-top-mark { display: none; }
+    .chim-top-link, .chim-top-title { padding: 0 10px; letter-spacing: 0.4px; }
+    .chim-top-title .chim-top-label { font-size: 17px; letter-spacing: 1px; }
+}
+@media (max-width: 1000px) {
+    /* Assistant title and logo left, Pages right. */
+    .chim-navbar-wrapper .chim-top-nav { justify-content: flex-start; }
+    .chim-top-menus { display: none; }
+    .chim-top-all { display: flex; margin-left: auto; }
+}
+@media (max-width: 560px) {
+    .chim-navbar-wrapper .chim-top-nav { gap: 4px; padding: 0 8px; }
+    .chim-top-brand img { height: 28px; }
+    /* The panel spans the screen under the bar. */
+    .chim-top-all { position: static; }
+    .chim-top-panel-all { position: fixed; top: 64px; left: 0; right: 0; --chim-panel-columns: 1; border-radius: 0; max-height: calc(100vh - 64px); }
+}
+
+/* The row of the current menu's pages: one box per section, its label beside its buttons, icons kept. The buttons use
+   the body face (the hub rows' MagicCards is kept for the menu titles), so page names read as plain words. */
+.hub-container > .chim-navigation { flex-shrink: 0; }
+body.hub-page .chim-subnav { margin: 6px 0 4px; padding: 4px; }
+.chim-subnav .tab-groups { flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chim-subnav .tab-group { flex: 0 1 auto; flex-direction: row; align-items: center; gap: 10px; min-width: 0; padding: 4px 8px; }
+.chim-subnav .tab-group-label {
+    flex: 0 0 auto;
+    padding: 0 10px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid rgba(242, 124, 17, 0.25);
+    color: var(--chim-gold, #ddb574);
+    font: 600 11px/1.2 'Futura CondensedLight', Arial, sans-serif;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+body .chim-subnav .tab-button {
+    gap: 7px;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 4px 11px !important;
+    font-family: 'Futura CondensedLight', Arial, sans-serif !important;
+    font-size: 14px !important;
+    letter-spacing: 0.3px;
+    word-spacing: 0;
+}
+/* Desktops wrap a long section onto a second line; at 900px and below it scrolls sideways instead (see below). */
+.chim-subnav .tab-buttons { flex-wrap: wrap; justify-content: center; min-width: 0; }
+@media (max-width: 900px) {
+    .chim-subnav .tab-buttons { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: thin; }
+}
+/* position: relative keeps a button's visually hidden text (Soulgaze's "unavailable") inside the scrolling line. */
+body .chim-subnav .tab-button { position: relative; flex: 0 0 auto; }
+/* hub-navigation.css stacks groups and stretches buttons at 900px and below; this row stays one scrolling line. */
+@media (max-width: 900px) {
+    .chim-subnav .tab-groups .tab-group { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 3px 6px; }
+    .chim-subnav .tab-group-label { padding: 0 8px 0 0; border-bottom: 0; white-space: nowrap; }
+    body .chim-subnav .tab-button { flex: 0 0 auto; height: 34px !important; min-height: 34px !important; }
+}
+@media (max-width: 560px) {
+    .chim-subnav .tab-groups { justify-content: flex-start; }
+    .chim-subnav .tab-group-label { display: none; }
+}

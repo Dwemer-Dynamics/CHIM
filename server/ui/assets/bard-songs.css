@@ -1,0 +1,52 @@
+/* Roleplay recording list and player. Keep playback in reach while scrolling the list. */
+.bard-library { --gold:#ffb46a; --muted:#b2b7c3; color:#eee; font-size:14px; line-height:1.45; padding:0 0 20px; }
+.bard-library [hidden], .bard-library [data-notice]:empty { display:none!important; }
+.bard-library .bard-tools { display:grid; grid-template-columns:2fr 1fr 1.5fr auto; gap:10px; margin:0 0 16px; }
+.bard-library :is(input,select,button), .bard-library a[data-download] { margin:0; padding:9px 12px; height:auto; min-width:0; width:auto; font:inherit; text-transform:none; letter-spacing:normal; color:#f0eee9; background:#232428; border:1px solid #45454a; border-radius:7px; box-shadow:none; text-decoration:none; }
+.bard-library :is(select,input) { width:100%; }
+.bard-library :is(button,a):hover,.bard-library button[aria-pressed=true] { color:var(--gold); border-color:#b4763e; cursor:pointer; }
+.bard-layout { display:grid; grid-template-columns:minmax(0, 1.36fr) minmax(370px,1fr); gap:18px; align-items:start; }
+.bard-catalogue,.bard-player { background:#212225; border:1px solid #414145; border-radius:10px; overflow:hidden; }
+.bard-library .bard-columns,.bard-library .bard-row { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 150px 52px; text-align:left; gap:10px; padding:13px 17px; }
+.bard-columns, .bard-library .bard-player h3 { color:var(--muted); font:600 11px/1.5 system-ui,sans-serif!important; letter-spacing:1.4px; text-transform:uppercase; margin:0; }
+.bard-library .bard-row { width:100%; background:transparent; border:0; border-radius:0; border-top:1px solid #37383c; color:var(--muted); font-size:13px; }
+.bard-row strong { display:block; color:#f3f1eb; font-size:15px; margin-bottom:3px; }
+.bard-row[aria-current=true] strong { color:var(--gold); }
+/* Favourite stars use the shared favorite gold, not the page accent. */
+.bard-row b,.bard-library [data-star][aria-pressed=true],.bard-library [data-stars][aria-pressed=true] { color:#ffd700!important; }
+.bard-row span { overflow-wrap:anywhere; }
+.bard-row span:last-child,.bard-columns span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.bard-pages,.bard-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.bard-pages { justify-content:space-between; padding:10px; }
+.bard-player { position:sticky; top:12px; }
+.bard-art { background:linear-gradient(#392c2c,#bc7447); position:relative; isolation:isolate; display:flex; align-items:flex-end; min-height:142px; padding:24px 20px 16px; }
+.bard-art svg,.bard-art::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.bard-art::after { content:''; background:linear-gradient(90deg,#191615c4,transparent 85%),linear-gradient(transparent 22%,#211c19d9); }
+.bard-library .bard-art h2 { font:600 26px/1.15 Georgia,serif; color:#fff3d9; overflow-wrap:anywhere; margin:0 0 6px; text-shadow:0 2px 4px #191310; }
+.bard-art span { color:#f6c998; overflow-wrap:anywhere; }
+.bard-content { padding:16px 20px 20px; }
+.bard-library audio { display:block; width:100%; height:42px; color-scheme:dark; margin-bottom:14px; }
+.bard-actions { margin-bottom:22px; }
+.bard-library .bard-actions :is(button,a) { padding:7px 10px; font-size:13px; }
+.bard-content [data-lyrics] { white-space:pre-line; font:italic 17px/1.7 Georgia,serif; color:#f3e6d2; margin:8px 0 16px; overflow-wrap:anywhere; }
+.bard-content dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:7px 15px; font-size:13px; margin:0; padding-top:14px; border-top:1px solid #424246; }
+.bard-content dt { color:var(--muted); font-weight:400; }
+.bard-content dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+@media(max-width:960px) {
+    .bard-layout { grid-template-columns:1fr; }
+    .bard-player { position:static; grid-row:1; }
+    .bard-library .bard-tools { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:530px) {
+    .bard-library .bard-columns,.bard-library .bard-row { grid-template-columns:1fr 50px; }
+    .bard-columns span:nth-child(2),.bard-row span:nth-child(2) { display:none; }
+}
+/* Override the shared shell's button treatment only for the track selector and player state. */
+.bard-library button.bard-row {
+    margin:0!important; padding:14px 17px!important; border:0!important; border-top:1px solid #37383c!important;
+    border-radius:0!important; color:var(--muted)!important; background:transparent!important; line-height:1.45;
+}
+.bard-library button.bard-row:hover { background:#302d29!important; }
+.bard-library button.bard-row[aria-current=true] { background:#3a2d23!important; box-shadow:inset 3px 0 #f18a32!important; }
+.bard-library button[aria-pressed=true] { color:var(--gold)!important; border-color:#b4763e!important; }
+.bard-library button[data-delete] { margin-left:auto!important; color:#f2a59d!important; }

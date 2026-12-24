@@ -1,0 +1,1 @@
+- Answer exactly {{unchanged}} only if the last text (the original when there is no other) is true today and follows all the rules above. A text that tells changes or scenes, or that lost the form of the original, must be written again.

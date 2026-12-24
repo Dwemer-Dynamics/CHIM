@@ -1,0 +1,10 @@
+{#
+  The distro assistant: a button at the right end of the top bar (components/top-nav.twig's slot; the bottom-right corner
+  on a page without the bar) and its chat panel under it (ui/assets/distro-assistant.js). It sits outside the page frame, so the page shell's gutters and page_head are untouched. The script draws everything
+  after GET {assistant_api_path}/status; with JavaScript off or the API refusing (not local), nothing shows.
+#}
+<div id="chim-assistant" class="chim-assistant"
+     data-api="{{ assistant_api_path|default('')|e }}"
+     data-page="{{ (config_tab|default(current_section|default('')))|e }}"
+     hidden></div>
+<script src="{{ ui_base_path|e }}/assets/distro-assistant.js" defer></script>

@@ -1,0 +1,78 @@
+{# CHIM Diaries: each NPC's diary as a book, newest first under its game date. Entries come from three places: those the
+   player asks one NPC to write from that NPC's own played replies (api/v1/diary, managers/Diary/RequestedDiaries.php),
+   automatic after-wait/after-sleep entries when enabled, and, read-only, those the NPC wrote in Background Life.
+   The diarist and the source filter are toolbar selects, as on Background Life History. The diary shows as a book
+   with page turns (default) or as a list, and Export PDF prints the open diary through the browser's print dialog.
+   The NPC book only reads entries. Narrator Diary has separate controls for manual requests.
+   Included by roleplay.twig for tab=diaries in place of the gap panel.
+
+   Inputs (front controller):
+     requested_diary.local           bool. Always true now (LocalAccess); kept for the template inputs.
+     requested_diary.playthrough_id  canonical lowercase UUID of the active playthrough, or null when none is active.
+     requested_diary.session_id      its current load (core_playthrough.companion_comment_session), or null.
+     requested_diary.unavailable     optional. True when the database could not be read for this page.
+     requested_diary.include_automatic optional. True only from ServerBuild::TIME_SKIP_NEARBY: the entry list also asks
+                                     for automatic after_wait/after_sleep entries (data-include-automatic="1").
+     requested_diary.author_source   optional. Bounded NPC list URL answering GET ?limit=&offset=&q= with {items, total}
+                                     and GET /{character_id}; defaults to the edit API's npc list (api_base_path ~ '/npc').
+   Existing shell values used: ui_base_path, api_root_path, api_base_path, roleplay_scope_present.
+   roleplay-diaries.js renders into the mount only in the last state (active and not an earlier playthrough).
+   Styles: roleplay-diaries.css, linked here and scoped to [data-requested-diary]. #}
+{% set rd = requested_diary|default({}) %}
+{% set bgl_diaries = ui_base_path ~ '/?section=roleplay&tab=backgroundlife&bgl_tab=history&kind=diary' %}
+<div id="roleplay-content">
+{% if roleplay_scope_present %}
+<div class="table-container roleplay-table-empty"><p>Diaries are read in the active playthrough only, so an earlier playthrough has no diary page. <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=diaries">Open the diaries of the active playthrough</a></p></div>
+{% elseif rd.unavailable|default(false) %}
+<section class="roleplay-gap" aria-labelledby="rd-refused"><h2 id="rd-refused">Diaries cannot be read now</h2><p>CHIM could not open its database for this page. Check that the CHIM server is running, then reload this page. No diary can be shown until then.</p></section>
+{% elseif not rd.playthrough_id|default(null) or not rd.session_id|default(null) %}
+<section class="roleplay-gap" aria-labelledby="rd-refused"><h2 id="rd-refused">No active playthrough</h2><p>Load a save in Skyrim, then reload this page. Diary entries belong to the playthrough that is loaded.</p></section>
+{% else %}
+<section class="requested-diary bgl-history" aria-labelledby="rd-title" data-requested-diary
+    data-ui-base="{{ ui_base_path|e }}" data-api-root="{{ api_root_path|e }}"
+    data-author-source="{{ rd.author_source|default(api_base_path ~ '/npc')|e }}"
+    data-playthrough-id="{{ rd.playthrough_id|e }}" data-session-id="{{ rd.session_id|e }}"{% if rd.include_automatic|default(false) is same as(true) %} data-include-automatic="1"{% endif %}>
+<link rel="stylesheet" href="{{ ui_base_path|e }}/assets/journal-book.css"><link rel="stylesheet" href="{{ ui_base_path|e }}/assets/roleplay-diaries.css">
+<details id="narrator-diary">
+<summary>Narrator Diary</summary>
+<div class="bgl-history-toolbar rd-toolbar">
+<select aria-label="Narrator" data-nd="author" disabled></select>
+<label hidden><input type="checkbox" data-nd="enabled"> Allow diary requests</label>
+<button class="secondary-button" type="button" data-nd="preview" hidden>Preview events</button>
+<button class="secondary-button" type="button" data-nd="refresh">Refresh</button>
+</div>
+<p role="status" data-nd="status"></p>
+<div data-nd="review" hidden>
+<details><summary>Review narrator and events</summary><p data-nd="sources"></p></details>
+<p data-nd="destination"></p>
+<button class="secondary-button" type="button" data-nd="write">Write diary entry</button>
+<button class="secondary-button" type="button" data-nd="cancel">Cancel</button>
+</div>
+<div data-nd="entries"></div>
+<button class="secondary-button" type="button" data-nd="newer" hidden>Newer entries</button>
+<button class="secondary-button" type="button" data-nd="older" hidden>Older entries</button>
+</details>
+<script defer src="{{ ui_base_path|e }}/assets/narrator-diary.js"></script>
+<p class="visually-hidden" role="status" aria-live="polite" data-rd-status></p>
+<div role="alert" data-rd-alert></div>
+<div class="rd-book" data-rd-book>
+<h2 id="rd-title" class="visually-hidden" data-rd-title>Diaries</h2>
+<div class="bgl-history-toolbar rd-toolbar">
+<select aria-label="Whose diary" data-rd-pick disabled><option value="">Loading diarists…</option></select>
+<select aria-label="Show entries" data-rd-filter hidden></select>
+<div class="rd-views" role="group" aria-label="View">
+<button type="button" class="btn-secondary" data-rd-view="book" aria-pressed="true">Book</button>
+<button type="button" class="btn-secondary" data-rd-view="list" aria-pressed="false">List</button>
+</div>
+<p class="rd-count" data-rd-sub></p>
+<span class="rd-spacer"></span>
+<button type="button" class="secondary-button" data-rd-refresh disabled>Refresh</button>
+<button type="button" class="secondary-button" data-rd-export disabled title="Opens the print dialog; choose Save as PDF">Export PDF</button>
+</div>
+<div data-rd-entries aria-live="polite"><p class="activity-empty" role="status">Loading diaries…</p></div>
+<p class="rd-foot muted">Entries written in Background Life are also in <a href="{{ bgl_diaries|e }}" data-rd-bgl-link>Background Life history</a>.</p>
+</div>
+<noscript><p class="error">Diaries need JavaScript.</p></noscript>
+</section>
+{% endif %}
+</div>

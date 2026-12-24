@@ -1,0 +1,971 @@
+{
+    "note": "Donor rows not shipped in descriptions.json. Spell and faction rows are not crosshair objects; review rows could not be shipped safely and keep their full text and provenance.",
+    "spells": [
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00012FCC",
+            "name": "Healing",
+            "description": "Heals the caster over time.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 105
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00012FCD",
+            "name": "Flames",
+            "description": "A gout of fire that burns targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 50
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00012FD0",
+            "name": "Firebolt",
+            "description": "A bolt of fire that ignites enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 51
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00012FD2",
+            "name": "Heal Other",
+            "description": "Heals another target.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 109
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00013018",
+            "name": "Lesser Ward",
+            "description": "Creates a protective barrier against magic.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 113
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0001A4CC",
+            "name": "Telekinesis",
+            "description": "Allows you to move distant objects with your mind.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 12
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0001C789",
+            "name": "Fireball",
+            "description": "A fiery explosion that damages nearby enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 53
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000204C3",
+            "name": "Conjure Flame Atronach",
+            "description": "Summons a fiery elemental creature.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 27
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000204C4",
+            "name": "Conjure Frost Atronach",
+            "description": "Summons an icy elemental creature.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 33
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000204C5",
+            "name": "Conjure Storm Atronach",
+            "description": "Summons a crackling lightning elemental.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 38
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00021143",
+            "name": "Clairvoyance",
+            "description": "Shows the path to your current objective.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 87
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211EB",
+            "name": "Bound Sword",
+            "description": "Conjures a magical sword from Oblivion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 23
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211EC",
+            "name": "Bound Battleaxe",
+            "description": "Conjures a magical battleaxe from Oblivion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 26
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211ED",
+            "name": "Bound Bow",
+            "description": "Conjures a magical bow and arrows from Oblivion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 32
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211EE",
+            "name": "Detect Life",
+            "description": "Reveals the presence of living beings nearby.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 10
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211EF",
+            "name": "Detect Dead",
+            "description": "Reveals the presence of undead creatures nearby.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 15
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211F0",
+            "name": "Greater Ward",
+            "description": "Creates a powerful magical barrier.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 115
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000211F1",
+            "name": "Steadfast Ward",
+            "description": "Creates a stronger magical barrier.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 114
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00027EB6",
+            "name": "Invisibility",
+            "description": "Renders you invisible.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 95
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002B96B",
+            "name": "Frostbite",
+            "description": "A blast of cold that freezes targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 60
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002B96C",
+            "name": "Ice Spike",
+            "description": "A spike of ice that pierces and slows enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 61
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002DD29",
+            "name": "Lightning Bolt",
+            "description": "A bolt of lightning that strikes enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 71
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002DD2A",
+            "name": "Sparks",
+            "description": "Lightning that shocks targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 70
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002F3B8",
+            "name": "Fast Healing",
+            "description": "Quickly heals the caster.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 106
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00035D7F",
+            "name": "Wall of Flames",
+            "description": "Creates a wall of fire on the ground.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 56
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00035D80",
+            "name": "Wall of Frost",
+            "description": "Creates a wall of frost on the ground.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 66
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00035D81",
+            "name": "Wall of Storms",
+            "description": "Creates a wall of lightning on the ground.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 76
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0003AE9F",
+            "name": "Flame Cloak",
+            "description": "Surrounds you with flames that burn nearby enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 54
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0003AEA2",
+            "name": "Frost Cloak",
+            "description": "Surrounds you with frost that freezes nearby enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 63
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0003AEA3",
+            "name": "Lightning Cloak",
+            "description": "Surrounds you with lightning that shocks nearby enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 73
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00043324",
+            "name": "Candlelight",
+            "description": "Creates a hovering ball of light that follows you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 6
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00045F9C",
+            "name": "Ice Storm",
+            "description": "A freezing whirlwind of ice and snow.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 64
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00045F9D",
+            "name": "Chain Lightning",
+            "description": "Lightning that leaps between multiple targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 74
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004B146",
+            "name": "Turn Lesser Undead",
+            "description": "Causes weak undead to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 118
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004D3F2",
+            "name": "Healing Hands",
+            "description": "Heals another target over time.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 108
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004D3F8",
+            "name": "Repel Lesser Undead",
+            "description": "Causes all nearby weak undead to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 121
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DBA4",
+            "name": "Soul Trap",
+            "description": "Captures the soul of a dying creature.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 30
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEE8",
+            "name": "Courage",
+            "description": "Emboldens a target, making them braver in combat.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 88
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEE9",
+            "name": "Calm",
+            "description": "Calms aggressive creatures and people.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 90
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEEA",
+            "name": "Fear",
+            "description": "Causes creatures and people to flee in terror.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 91
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEEB",
+            "name": "Fury",
+            "description": "Enrages a target to attack anyone nearby.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 89
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEEC",
+            "name": "Rally",
+            "description": "Emboldens multiple targets for battle.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 94
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEED",
+            "name": "Pacify",
+            "description": "Calms aggressive creatures and people in an area.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 96
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEEE",
+            "name": "Frenzy",
+            "description": "Causes multiple targets to attack anyone nearby.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 93
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004DEEF",
+            "name": "Rout",
+            "description": "Causes multiple targets to flee in terror.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 97
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00051B16",
+            "name": "Ironflesh",
+            "description": "Transforms your skin into iron-like armor.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 11
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005312D",
+            "name": "Circle of Protection",
+            "description": "Creates a circle that repels undead.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 123
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005AD5C",
+            "name": "Oakflesh",
+            "description": "Hardens your skin to protect against physical attacks.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 7
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005AD5D",
+            "name": "Stoneflesh",
+            "description": "Turns your skin hard as stone for protection.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 9
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005AD5E",
+            "name": "Ebonyflesh",
+            "description": "Transforms your skin into a powerful ebony-like armor.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 16
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005AD5F",
+            "name": "Paralyze",
+            "description": "Freezes a target in place, rendering them immobile.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 17
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005D175",
+            "name": "Waterbreathing",
+            "description": "Allows you to breathe underwater.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 14
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005DB90",
+            "name": "Fire Rune",
+            "description": "A magical fire trap that explodes when enemies approach.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 52
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005DD5D",
+            "name": "Turn Undead",
+            "description": "Causes undead to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 119
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005DD5E",
+            "name": "Turn Greater Undead",
+            "description": "Causes powerful undead to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 120
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0005DD60",
+            "name": "Repel Undead",
+            "description": "Causes all nearby undead to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 122
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000640B6",
+            "name": "Conjure Familiar",
+            "description": "Summons a ghostly wolf to fight for you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 24
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00065BD7",
+            "name": "Reanimate Corpse",
+            "description": "Reanimates a more powerful corpse to serve you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 29
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006796F",
+            "name": "Frost Rune",
+            "description": "A magical frost trap that explodes when enemies approach.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 62
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00067970",
+            "name": "Lightning Rune",
+            "description": "A magical lightning trap that explodes when enemies approach.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 72
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006A104",
+            "name": "Arniel''s Convection",
+            "description": "A minor flame used for heating objects.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 80
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006A153",
+            "name": "Summon Arniel''s Shade",
+            "description": "Summons the ghostly shade of Arniel Gane.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 46
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006D22C",
+            "name": "Banish Daedra",
+            "description": "Sends summoned daedra back to Oblivion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 31
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006F952",
+            "name": "Expel Daedra",
+            "description": "Forcefully sends powerful summoned daedra back to Oblivion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 40
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0006F953",
+            "name": "Command Daedra",
+            "description": "Takes control of summoned or conjured creatures.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 35
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007A82B",
+            "name": "Fire Storm",
+            "description": "A massive fiery explosion centered on you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 57
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E5D5",
+            "name": "Flame Thrall",
+            "description": "Summons a permanent flame atronach companion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 41
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E5D6",
+            "name": "Frost Thrall",
+            "description": "Summons a permanent frost atronach companion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 43
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E5D7",
+            "name": "Storm Thrall",
+            "description": "Summons a permanent storm atronach companion.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 44
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8DA",
+            "name": "Mayhem",
+            "description": "Causes all nearby targets to attack each other.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 101
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8DB",
+            "name": "Harmony",
+            "description": "Calms all nearby creatures and people.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 99
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8DD",
+            "name": "Call to Arms",
+            "description": "Strengthens allies for combat.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 98
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8DE",
+            "name": "Hysteria",
+            "description": "Causes all nearby targets to flee in terror.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 100
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8DF",
+            "name": "Dead Thrall",
+            "description": "Reanimates a corpse to serve you indefinitely.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 42
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8E1",
+            "name": "Raise Zombie",
+            "description": "Reanimates a weak corpse to serve you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 25
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8E4",
+            "name": "Blizzard",
+            "description": "A massive blizzard centered on you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 67
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0007E8E5",
+            "name": "Lightning Storm",
+            "description": "A continuous stream of devastating lightning.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 77
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008C1AB",
+            "name": "Bane of the Undead",
+            "description": "Sets undead on fire and causes them to flee.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 124
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008D5BF",
+            "name": "Vampiric Drain",
+            "description": "Absorbs health from living targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 81
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008D5C0",
+            "name": "Vampiric Drain",
+            "description": "Absorbs health from living targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 82
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008D5C1",
+            "name": "Vampiric Drain",
+            "description": "Absorbs health from living targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 83
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008D5C2",
+            "name": "Vampiric Drain",
+            "description": "Absorbs health from living targets.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 84
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0008F3EB",
+            "name": "Muffle",
+            "description": "Muffles the sound of your movements.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 92
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00096D94",
+            "name": "Revenant",
+            "description": "Reanimates a powerful corpse to serve you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 34
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00096D95",
+            "name": "Dread Zombie",
+            "description": "Reanimates a very powerful corpse to serve you.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 39
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00099F39",
+            "name": "Summon Unbound Dremora",
+            "description": "Summons an unbound dremora to perform a task.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 47
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0009CE26",
+            "name": "Flaming Familiar",
+            "description": "Summons a flaming spirit that charges enemies and explodes.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 28
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000A26E2",
+            "name": "Magelight",
+            "description": "A ball of light that sticks to surfaces and illuminates the area.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 8
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000AB23D",
+            "name": "Spectral Arrow",
+            "description": "Fires a ghostly arrow at your target.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 45
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000B323E",
+            "name": "Vision of the Tenth Eye",
+            "description": "Reveals hidden things.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 102
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000B62E6",
+            "name": "Mass Paralysis",
+            "description": "Paralyzes multiple targets in the area.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 19
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000B62EE",
+            "name": "Grand Healing",
+            "description": "Heals everyone near the caster.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 110
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000B62EF",
+            "name": "Close Wounds",
+            "description": "Heals the caster significantly.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 107
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000CDB70",
+            "name": "Dragonhide",
+            "description": "Transforms your skin into near-impenetrable dragonhide.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 18
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000DA746",
+            "name": "Equilibrium",
+            "description": "Converts your life force into magical energy.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 20
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000E0CCF",
+            "name": "Guardian Circle",
+            "description": "Creates a circle that heals and repels undead.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 125
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00109111",
+            "name": "Transmute",
+            "description": "Transmutes base metals into more valuable ores.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 13
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0010DDEC",
+            "name": "Conjure Dremora Lord",
+            "description": "Summons a mighty daedric warrior.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 37
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0010F7EC",
+            "name": "Icy Spear",
+            "description": "A spear of ice that impales enemies.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 65
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0010F7ED",
+            "name": "Incinerate",
+            "description": "A powerful blast of searing fire.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 55
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0010F7EE",
+            "name": "Thunderbolt",
+            "description": "A powerful bolt of thunder and lightning.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 75
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0010FC16",
+            "name": "Conjure Dragon Priest",
+            "description": "Summons a powerful undead dragon priest.",
+            "source_file": "data/spell_descriptions.sql",
+            "source_line": 36
+        }
+    ],
+    "factions": [
+        {
+            "plugin": "Dawnguard.esm",
+            "baseid": "00010EC1",
+            "name": "Dawnguard",
+            "description": "An order of vampire hunters dedicated to protecting Skyrim from the undead threat, operating from Fort Dawnguard with specialized weapons and tactics.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 17
+        },
+        {
+            "plugin": "Dragonborn.esm",
+            "baseid": "0002929A",
+            "name": "Morag Tong Faction",
+            "description": "An ancient assassins'' guild from Morrowind, following the traditions of the Dark Elves and operating with legal sanction in their homeland.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 19
+        },
+        {
+            "plugin": "Dragonborn.esm",
+            "baseid": "00034FBC",
+            "name": "Cultist Faction",
+            "description": "Followers of various Daedric Princes and dark powers, often found in remote locations performing rituals and spreading their influence across Skyrim.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 18
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0001F259",
+            "name": "College of Winterhold",
+            "description": "The premier institution for magical study in Skyrim, where mages learn and practice various schools of magic, despite the general Nord distrust of magic.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 16
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00029DA9",
+            "name": "Thieves Guild",
+            "description": "A secretive organization of skilled thieves and rogues operating throughout Skyrim, known for their expertise in stealth, lockpicking, and acquiring valuable items through illicit means.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 5
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002BE39",
+            "name": "Whiterun Guard",
+            "description": "The city guard of Whiterun, responsible for maintaining order and protecting the citizens of this central trading hub in Skyrim.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 6
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002BF9A",
+            "name": "Imperial Legion",
+            "description": "The military force of the Empire, fighting to maintain Imperial control over Skyrim during the civil war against the Stormcloak rebellion.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 7
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002BF9B",
+            "name": "Stormcloaks",
+            "description": "The rebel army led by Ulfric Stormcloak, fighting for Skyrim''s independence from the Empire and the right to worship Talos freely.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 8
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0002C6C8",
+            "name": "Greybeards",
+            "description": "Ancient masters of the Thu''um who live in seclusion at High Hrothgar, serving as mentors to those who can use the power of the Voice.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 9
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00039F26",
+            "name": "Thalmor",
+            "description": "The ruling faction of the Aldmeri Dominion, an elven supremacist organization that enforces the White-Gold Concordat and hunts down Talos worshippers.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 10
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "0004135B",
+            "name": "Dark Brotherhood",
+            "description": "A secretive assassins'' guild that worships Sithis and carries out contracts to eliminate targets for gold, operating from hidden sanctuaries.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 11
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00043599",
+            "name": "Forsworn",
+            "description": "A group of Reachmen rebels who seek to reclaim the Reach from Nord control, using guerrilla tactics and ancient magic in their fight for independence.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 12
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00046D6C",
+            "name": "Penitus Oculatus",
+            "description": "The elite intelligence and security force of the Empire, responsible for protecting the Emperor and conducting covert operations throughout Tamriel.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 14
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "00048362",
+            "name": "The Companions",
+            "description": "A prestigious warrior guild based in Whiterun, following the traditions of Ysgramor and his Five Hundred Companions, known for their honor and combat prowess.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 13
+        },
+        {
+            "plugin": "Skyrim.esm",
+            "baseid": "000D6AC5",
+            "name": "East Empire Company",
+            "description": "A powerful trading company that controls much of Skyrim''s commerce, operating warehouses and shipping routes throughout the province.",
+            "source_file": "data/faction_descriptions.sql",
+            "source_line": 15
+        }
+    ],
+    "review": [
+        {
+            "plugin": "",
+            "baseid": "FEXXX9E5",
+            "name": "Hot Horker and Ash Yam Stew",
+            "description": "A steaming bowl of thick stew containing chunks of pink horker meat and purple ash yam pieces in a savory broth.",
+            "source_file": "data/descriptions_20241114001.sql",
+            "source_line": 452,
+            "category": "items",
+            "reasons": [
+                "invalid_plugin",
+                "invalid_baseid"
+            ]
+        },
+        {
+            "plugin": "",
+            "baseid": "XX0012CA",
+            "name": "Space Core",
+            "description": "A small metallic sphere with a glowing yellow eye, featuring white paneled armor and an erratic hovering movement pattern.",
+            "source_file": "data/descriptions_20241114001.sql",
+            "source_line": 553,
+            "category": "items",
+            "reasons": [
+                "invalid_plugin",
+                "invalid_baseid"
+            ]
+        }
+    ]
+}

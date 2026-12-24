@@ -1,0 +1,89 @@
+/* Prompt preview card and token chips on Global Settings → Context (context-preview.js). */
+.chim-settings .context-preview-chip,
+.chim-settings .context-preview-tile {
+    font: 500 12px/1.4 ui-monospace, Consolas, monospace;
+    letter-spacing: 0;
+    word-spacing: 0;
+    text-shadow: none;
+    color: #d8d2c6;
+    white-space: nowrap;
+}
+.chim-settings .context-preview-chip {
+    float: right;
+    margin-top: 2px;
+    padding: 1px 9px;
+    border: 1px solid #484848;
+    border-radius: 999px;
+    background: #1b1b1b;
+}
+.chim-settings .context-preview-tile {
+    margin-left: 8px;
+    color: #9b968c;
+}
+.chim-settings .context-preview-body { display: grid; gap: 10px; }
+.chim-settings .context-preview-body .settings-note { margin: 0; }
+.chim-settings .context-preview-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.chim-settings .context-preview-controls label { display: inline-flex; gap: 8px; align-items: center; width: auto; margin: 0; }
+.chim-settings .context-preview-status { color: #9b968c; font-size: 13px; }
+.chim-settings .context-preview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .chim-settings .context-preview-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.chim-settings .context-preview-summary { display: grid; gap: 8px; min-width: 0; }
+.chim-settings .context-preview-total { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.chim-settings .context-preview-total span { flex-basis: 100%; color: #9b968c; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.chim-settings .context-preview-total b { font: 600 28px/1 Georgia, serif; color: #fff; }
+.chim-settings .context-preview-split { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #9b968c; font-size: 13px; }
+.chim-settings .context-preview-split b { color: #e4e0d8; font-family: ui-monospace, Consolas, monospace; font-weight: 500; }
+.chim-settings .context-preview-bar { display: flex; height: 12px; overflow: hidden; border: 1px solid #3a3a3a; border-radius: 4px; background: #111; }
+.chim-settings .context-preview-bar span { display: block; height: 100%; transition: width .25s; }
+.chim-settings .context-preview-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.chim-settings .context-preview-legend li { display: inline-flex; gap: 6px; align-items: center; }
+.chim-settings .context-preview-legend b { font-family: ui-monospace, Consolas, monospace; font-weight: 500; }
+.chim-settings .context-preview-legend i,
+.chim-settings .context-preview-parts i { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 2px; }
+.chim-settings .context-preview-parts { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 360px; overflow: auto; }
+.chim-settings .context-preview-parts li { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid #2d2d2d; }
+/* The part names are links into the prompt text, not buttons: undo buttons.css's !important look. */
+body .chim-settings .context-preview-parts button.context-preview-jump {
+    display: inline-flex; gap: 7px; align-items: center; min-width: 0; min-height: 0 !important; padding: 4px 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: none !important; color: #e4e0d8 !important;
+    font: inherit; font-size: inherit !important; text-align: left; cursor: pointer;
+}
+body .chim-settings .context-preview-parts button.context-preview-jump:hover { color: rgb(242, 124, 17) !important; filter: none; }
+.chim-settings .context-preview-parts small { color: #9b968c; }
+.chim-settings .context-preview-parts span { font: 12px ui-monospace, Consolas, monospace; color: #d8d2c6; }
+.chim-settings .context-preview-text {
+    max-height: 640px; overflow: auto; padding: 8px;
+    border: 1px solid #3a3a3a; border-radius: 6px; background: #101010;
+}
+.chim-settings .context-preview-block { margin: 0 0 6px; padding: 2px 0 2px 8px; border-left: 3px solid #3a3a3a; border-radius: 2px; transition: background .2s; }
+.chim-settings .context-preview-block.is-highlighted { background: rgba(242, 124, 17, .12); }
+.chim-settings .context-preview-block.is-excluded { opacity: .45; }
+.chim-settings .context-preview-block-head {
+    display: flex; justify-content: space-between; gap: 8px;
+    color: #9b968c; font: 600 11px/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .6px;
+}
+.chim-settings .context-preview-block pre {
+    margin: 2px 0 0; white-space: pre-wrap; word-break: break-word;
+    color: #ddd; font: 12px/1.5 ui-monospace, Consolas, monospace; background: none; border: 0; padding: 0;
+}
+.chim-settings .context-preview-cacheline {
+    margin: 8px 0; padding-top: 3px; border-top: 1px dashed #3fb6a8;
+    color: #3fb6a8; font: 600 11px/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .6px;
+}
+.chim-settings .cp-instr { background: #8f8a80; }
+.chim-settings .cp-id { background: rgb(242, 124, 17); }
+.chim-settings .cp-scene { background: #3fb6a8; }
+.chim-settings .cp-know { background: #a98be0; }
+.chim-settings .cp-hist { background: #5b9bd5; }
+.chim-settings .cp-border-instr { border-left-color: #8f8a80; }
+.chim-settings .cp-border-id { border-left-color: rgb(242, 124, 17); }
+.chim-settings .cp-border-scene { border-left-color: #3fb6a8; }
+.chim-settings .cp-border-know { border-left-color: #a98be0; }
+.chim-settings .cp-border-hist { border-left-color: #5b9bd5; }

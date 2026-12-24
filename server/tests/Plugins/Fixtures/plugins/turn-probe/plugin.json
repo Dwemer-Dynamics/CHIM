@@ -1,0 +1,18 @@
+{
+  "id": "turn-probe",
+  "name": "Test turn probe",
+  "version": "1.0.0",
+  "api": "^1.0",
+  "entry": "ExtFixtures\\TurnProbe\\TurnProbePlugin",
+  "autoload": {
+    "psr-4": {
+      "ExtFixtures\\TurnProbe\\": "src/"
+    }
+  },
+  "hooks": [
+    "dialogue.context.sections",
+    "dialogue.prompt.messages",
+    "dialogue.reply.completed",
+    "dialogue.reply.text"
+  ]
+}

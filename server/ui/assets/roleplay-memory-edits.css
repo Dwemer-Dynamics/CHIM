@@ -1,0 +1,28 @@
+/* Memories page edits (roleplay-memory-edits.js): row selection, the toolbars, the dialogs and the undo toasts.
+   The dialog and toast rules match those on the Events page, so both pages look the same. */
+body.herika-pilot .roleplay-page .memory-rows li { display: flex; align-items: stretch; }
+body.herika-pilot .roleplay-page .memory-rows li > .memory-select { flex: 0 0 auto; width: auto; min-height: 0; margin: 0 4px 0 8px; align-self: center; }
+body.herika-pilot .roleplay-page .memory-rows li > button.memory-row { flex: 1 1 auto; min-width: 0; }
+body.herika-pilot .roleplay-page .memory-rows li.is-forgotten .memory-row-text { color: #8d8d8d; text-decoration: line-through; text-decoration-color: rgba(141, 141, 141, 0.6); }
+body.herika-pilot .roleplay-page .memory-forgotten { display: inline-block; padding: 0 6px; border: 1px solid #6a5a45; border-radius: 4px; color: #d5a56f; font-size: 0.8em; }
+body.herika-pilot .roleplay-page .memory-forgotten-note { flex-basis: 100%; margin: 0 0 6px; color: #c9c9c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page :is(.memory-edit-bar, .memory-edit-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 8px; }
+body.herika-pilot .roleplay-page .memory-edit-bar button[data-forget-all], body.herika-pilot .roleplay-page .memory-edit-bar button[data-clear-npc] { border-color: #a04a3a; color: #f0b3a6; }
+body.herika-pilot .roleplay-page .memory-edit-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .memory-edit-field :is(textarea, input) { width: 100%; box-sizing: border-box; color: var(--chim-text); font-size: 0.95rem; }
+body.herika-pilot .roleplay-page .memory-edit-row { display: flex; flex-wrap: wrap; gap: 10px; }
+body.herika-pilot .roleplay-page .memory-edit-row label { display: flex; flex-direction: column; gap: 4px; color: #9fb1c9; font-size: 0.85em; }
+body.herika-pilot .roleplay-page .memory-edit-row :is(select, input) { width: auto; min-width: 8rem; }
+body.herika-pilot .roleplay-page .event-edit-dialog { width: min(640px, 94vw); }
+body.herika-pilot .roleplay-page .event-edit-dialog .btn-danger { background: #8b2f22; border-color: #a04a3a; color: #fff; }
+body.herika-pilot .roleplay-page .event-edit-dialog .btn-danger:disabled { opacity: 0.5; }
+body.herika-pilot .roleplay-page .event-edit-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+body.herika-pilot .roleplay-page .event-edit-check input[type=text] { width: 12rem; }
+body.herika-pilot .roleplay-page .event-edit-recent { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
+body.herika-pilot .roleplay-page .event-edit-recent li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #3a3a3a; font-size: 0.88em; }
+body.herika-pilot .roleplay-page .event-edit-recent small { color: #9fb1c9; }
+.event-edit-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.event-edit-toast { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #505050; border-radius: 6px; background: #262626; color: #eee; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+.event-edit-toast span { flex: 1; }
+.event-edit-toast button { min-height: 28px; padding: 2px 10px; }
+.event-edit-toast .event-edit-toast-close { padding: 0 6px; background: transparent; border: 0; color: #aaa; }

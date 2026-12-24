@@ -1,0 +1,55 @@
+NPC biographies are adapted in part from The Unofficial Elder Scrolls Pages (https://en.uesp.net), licensed CC BY-SA 2.5.
+
+Donor: Dwemer-Dynamics/HerikaServer commit 5fe38b770ac5f0c989d24ae2e2e24ac758e35351
+Donor table: public.bio_templates as a fresh install leaves it (no user rows;
+bio_templates_custom is not included). Sources, applied in this order:
+  1. debug/db_updates.php (blob 5eadb34ee161979cea1955490d1f462855747eb9)
+     3698-3721 CREATE TABLE bio_templates; 3748-3820 shape repair; 3822-3841 seed (once)
+  2. data/bio_templates_20250913.sql (blob e278bde2180a7ad6412e8666736f8c47a056a09f)
+     one INSERT of 1293 rows, 15 columns
+  3. debug/db_updates.php (blob 5eadb34ee161979cea1955490d1f462855747eb9)
+     3843-3892 ADD COLUMN tts_filter_preset (left NULL), combined_bio_templates view
+  4. debug/db_updates.php (blob 5eadb34ee161979cea1955490d1f462855747eb9)
+     7042-7132 split 'ice_mage ice_wizard' (no-op), relationship refresh, non-JSON cleanup (no-op)
+  5. data/relationship_metadata.sql (blob a89839ba3d352cf63b8928d12895a9ef854210d1)
+     1293 upserts of relationships
+  6. data/default_npc_tag_audit_20260805.sql (blob 55e1c85c2210bef693790093e616dc5745d02d61)
+     db_updates.php 8405-8418: oghma_knowledge_tags audit (overwritten by 7)
+  7. data/canonical_npc_knowledge_tags_20260814.sql (blob ef7c472da024bf381e60177c748721dd7d5eb992)
+     db_updates.php 8482-8490: canonical tags for every row, then marker strip
+Rows: 1293, ordered by the UTF-8 bytes of npc_name.
+Data digest (original donor SQL rows, SHA-256): 295e04418476322bf5c4114c8a09ead3982d6b0764cd93e72a184ba41f43a118
+
+Translation table: public.npc_templates_trl as a fresh install leaves it. Sources:
+  8. data/database_default.sql (blob 01df9598fa89c3c1bb44f7b700b390ede1c69103), imported by
+     ui/cmd/install-db.php (blob 50619b7392b009d0db3febcfbe4b3c1bc4ade9ff): 1413-1420 CREATE TABLE,
+     31978-42589 1158 INSERTs, 49164-49165 PRIMARY KEY (npc_name, lang),
+     1876 database_versioning npc_templates_trl = 20250302003
+  9. debug/db_updates.php (blob 5eadb34ee161979cea1955490d1f462855747eb9)
+     2234-2276 skip npc_templates_trl_v1.sql, _es_v1.sql and _es_v2.sql (npc_misc exists,
+     20250302003 is not below 20250117001 or 20250120001)
+Translation rows: 1158 (lang es), ordered by the UTF-8 bytes of npc_name, then lang.
+Translation digest (original donor SQL rows, SHA-256): 1301bf72ad84738d192af0d1ca629f3249c4e99be3244234ca5703e411630697
+
+Donor license (MIT-LICENSE, blob d3928961d533c66b824895cf78efb5a3501fa7ec), reproduced in full:
+
+Copyright (c) 2023-2024 Augusto Beiro and others
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

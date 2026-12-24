@@ -1,0 +1,33 @@
+/*
+  STT connector page additions, loaded only on tab=sttcfg after connectors.css. The test dialog takes the donor
+  #stt_test_modal frame of ui/stt_connectors.php and the page styles of ui/tests/stt-test.php (HerikaServer, MIT,
+  see assets/herika/LICENSE-HerikaServer). "chim:" marks the additions.
+*/
+/* chim: advisory checks that match what speech input would refuse or change; the form still saves. */
+.connectors-sttcfg .stt-check { color: #ffb862; }
+.connectors-sttcfg .stt-provider-note { margin: -2px 0 6px; }
+.connectors-sttcfg .stt-test-note { color: #97a6ba; }
+
+/* Donor #stt_test_modal (.inner: min(1100px, 94vw) x min(820px, 92vh), Close at top right). */
+.connectors-sttcfg .stt-test-dialog { width: min(1100px, 94vw); max-width: none; height: min(820px, 92vh); padding: 0; border: 1px solid #3a3a3a; border-radius: 10px; background: #171717; color: #f8f9fa; overflow: hidden; }
+.connectors-sttcfg .stt-test-dialog::backdrop { background: rgba(0,0,0,.66); }
+.connectors-sttcfg .stt-test-inner { position: relative; height: 100%; box-sizing: border-box; overflow: auto; padding: 20px 30px 30px; font-family: Arial, sans-serif; }
+.connectors-sttcfg .stt-test-close { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; }
+.connectors-sttcfg .stt-test-dialog h2 { margin: 25px 0 20px; color: #fff; font-family: 'MagicCards', serif; font-size: 2em; font-weight: 500; word-spacing: 6px; }
+/* stt-test.php .status, .message, .response, .accuracy, .divider */
+.connectors-sttcfg .stt-test-body .status { margin-bottom: 15px; padding: 10px; border: 1px solid #555; border-radius: 5px; background: #3a3a3a; }
+.connectors-sttcfg .stt-test-body .status .label { font-weight: bold; color: #f8f9fa; }
+.connectors-sttcfg .stt-test-body .status .ok { color: #28a745; }
+.connectors-sttcfg .stt-test-body .status .error { color: #dc3545; }
+.connectors-sttcfg .stt-test-body .message { max-width: 800px; margin-bottom: 20px; padding: 10px; border: 1px solid #555; border-radius: 5px; background: #444; color: #f8f9fa; overflow-wrap: anywhere; }
+.connectors-sttcfg .stt-test-body .response { margin: 10px 0 20px; padding: 15px; border: 1px solid #555; border-radius: 5px; background: #3a3a3a; color: #f8f9fa; font-weight: bold; overflow-wrap: anywhere; }
+.connectors-sttcfg .stt-test-body .accuracy { color: #ffc107; font-weight: bold; }
+.connectors-sttcfg .stt-test-body .error-message { margin-bottom: 20px; color: #dc3545; font-weight: bold; overflow-wrap: anywhere; }
+.connectors-sttcfg .stt-test-body .divider { margin: 20px 0; border-bottom: 1px solid #555; }
+.connectors-sttcfg .stt-test-body .stt-test-advice { font-size: 16px; line-height: 1.5; }
+.connectors-sttcfg .stt-test-body .stt-test-headline { color: #ff0; font-size: 18px; text-transform: uppercase; }
+.connectors-sttcfg .stt-test-body .btn-row { margin-bottom: 20px; }
+/* Donor inline play button (no box, green triangle). */
+.connectors-sttcfg .stt-test-body button.stt-test-play { margin: 0 0 0 10px; padding: 0 4px; border: 0 !important; background: none !important; box-shadow: none !important; color: #4caf50 !important; font-size: 20px; line-height: 1; cursor: pointer; }
+.connectors-sttcfg .stt-test-body button.stt-test-play[hidden] { display: none; }
+@media (max-width: 640px) { .connectors-sttcfg .stt-test-inner { padding: 16px; } .connectors-sttcfg .stt-test-dialog h2 { margin-top: 36px; font-size: 1.5em; } }

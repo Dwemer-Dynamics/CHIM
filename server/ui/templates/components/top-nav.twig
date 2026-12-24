@@ -1,0 +1,69 @@
+{#
+  The top bar of both page shells (herika-shell.twig, shell.twig): the logo (CHIM Home), the menus of nav.menus in
+  ui/nav.php in bar order (Roleplay, Settings, Control Panel; titles in the CHIM title face with their icons,
+  a menu of several sections shows them side by side), and left of the logo the assistant's title button (an empty
+  slot that distro-assistant.js fills; it stays hidden on pages without the assistant). Each menu is a <details> that lists its pages with their icons; top-nav.js keeps one open at a
+  time and closes it on Escape or an outside click. Below 1000px the menus fold into one "Pages" menu of every group.
+  The router names the page's tab (nav_current) and its menu (nav_menu); both are marked. The wrapper is the shell's.
+  Playthrough tabs carry the selected playthrough (scope_query), as in the row below. Global Settings categories carry
+  data-settings-section, so on the Settings page settings.js switches them in place.
+#}
+{% set nav_current = nav_current|default(null) %}
+{% set nav_menu = nav_menu|default(null) %}
+{% set scope = scope_query|default('') %}
+{% import _self as top %}
+<nav class="chim-navbar chim-top-nav" aria-label="Main navigation">
+    <div class="chim-top-assistant" data-chim-assistant-slot hidden></div>
+    <a class="chim-top-brand" href="{{ ui_base_path|e }}/?section=home" title="CHIM Home"><img src="{{ ui_base_path|e }}/assets/DwemerDynamics.png" alt="" class="chim-top-mark"><img src="{{ ui_base_path|e }}/assets/serverlogo.png" alt="CHIM Home"></a>
+    <ul class="chim-top-menus">
+{% for menu in nav.menus %}
+{# Menus from the second on open leftwards from their right edge, so wide panels stay on screen. #}
+        <li>{{ top.menu(menu, nav_current, nav_menu, ui_base_path, scope, loop.index > 1 ? 'chim-top-panel-end' : '') }}</li>
+{% endfor %}
+    </ul>
+    <details class="chim-top-menu chim-top-all" data-chim-menu>
+        <summary class="chim-top-link"><span aria-hidden="true">☰</span> Pages</summary>
+        <div class="chim-top-panel chim-top-panel-all">
+{% for group in nav.menus|map(menu => menu.sections)|reduce((all, sections) => all|merge(sections), []) %}
+            <section class="chim-top-section">
+                <p class="chim-top-section-head">{{ group.label }}</p>
+                <ul>
+{% for item in group.items %}
+                    <li>{{ top.item(item, nav_current, ui_base_path, scope) }}</li>
+{% endfor %}
+                </ul>
+            </section>
+{% endfor %}
+        </div>
+    </details>
+</nav>
+
+{% macro menu(menu, nav_current, nav_menu, base, scope, panel_class) %}
+{% import _self as top %}
+{% set on = menu.key == nav_menu %}
+{% set sections = menu.sections %}
+<details class="chim-top-menu{{ on ? ' is-current' : '' }}" data-chim-menu data-menu="{{ menu.key|e }}">
+            <summary class="chim-top-link chim-top-title"{% if on %} aria-current="true"{% endif %}><span class="chim-top-icon" aria-hidden="true">{{ menu.icon }}</span><span class="chim-top-label">{{ menu.label }}</span></summary>
+            <div class="chim-top-panel{{ panel_class ? ' ' ~ panel_class : '' }}" style="--chim-panel-columns: {{ sections|length }}">
+{% for section in sections %}
+                <section class="chim-top-section">
+{% if sections|length > 1 %}
+                    <p class="chim-top-section-head">{{ section.label }}</p>
+{% endif %}
+                    <ul>
+{% for item in section.items %}
+                        <li>{{ top.item(item, nav_current, base, scope) }}</li>
+{% endfor %}
+                    </ul>
+                </section>
+{% endfor %}
+            </div>
+        </details>
+{%- endmacro %}
+
+{% macro item(item, nav_current, base, scope) %}
+{%- set on = item.key == nav_current -%}
+<a class="chim-top-item{{ on ? ' active' : '' }}{{ item.gap is defined ? ' is-soon' : '' }}" {% if item.gap is defined %}aria-disabled="true"{% else %}href="{{ (base ~ item.href ~ (item.scoped|default(false) ? scope : ''))|e }}"{% endif %}
+   {%- if item.settings_section|default(false) %} data-settings-section="{{ item.key|e }}"{% endif %}
+   {%- if on %} aria-current="page"{% endif %}><span class="chim-top-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>{% if item.gap is defined %}<span class="chim-top-soon">Soon</span>{% endif %}</a>
+{%- endmacro %}
