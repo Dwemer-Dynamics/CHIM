@@ -88,10 +88,19 @@ final class ActionResolver
         CompanionOrders::FOLLOW_ACTION => 0.9,
         CompanionOrders::WAIT_ACTION => 0.9,
         CompanionOrders::SLEEP_ACTION => 0.9,
+        // "Here's to..." replies to a toast the player proposed. On 87 logged drink and toast lines (2026-12-24, asked
+        // twice) every toast at 0.68 or more was a real toast, and the highest wrong one was 0.52.
+        ToastAction::ACTION => 0.7,
     ];
 
     /** The least weight at which going through one entrance is taken as agreed. */
     private const AGREED_ENTRANCE_FLOOR = 0.9;
+
+    /**
+     * The least weight at which eating or drinking one carried item is taken as agreed. On the same lines no item was
+     * chosen for a line that asked for none; "drink the wine" / "I'm drinking" got 0.78 and 0.87, "pick a mead" 0.54.
+     */
+    private const AGREED_CONSUME_FLOOR = 0.75;
 
     /** What each of those orders means in the chat prompt. */
     private const AGREED_ORDER_TEXTS = [
@@ -99,6 +108,7 @@ final class ActionResolver
         CompanionOrders::FOLLOW_ACTION => 'the NPC goes somewhere together with the player now. Not when the player sends the NPC somewhere on its own.',
         CompanionOrders::WAIT_ACTION => 'the player told the NPC to stay or wait where it is now.',
         CompanionOrders::SLEEP_ACTION => 'the player told the NPC to sleep or lie down in a bed now.',
+        ToastAction::ACTION => 'the NPC raises a glass in a toast now.',
     ];
 
     /** The most inventory entries the chat prompt shows. */
@@ -278,38 +288,48 @@ final class ActionResolver
     }
 
     /**
-     * Returns the companion order the player asked for and the NPC agreed to in words only, or '' when there is none.
+     * Returns the order the player asked for and the NPC agreed to in words only, or '' when there is none.
      *
-     * A dialogue model often answers "I'll sit" and names no action, so nothing happened in the game. This asks only
-     * for the orders offered on the line that take no argument, on the same connectors as resolve(): The decision model, then the chat
+     * A dialogue model often answers "I'll sit" or "Here's to you" and names no action, so nothing happened in the game.
+     * This asks only for the offered orders that take no argument (the companion orders and toast), one order per
+     * entrance and one per carried consumable, on the same connectors as resolve(): The decision model, then the chat
      * connector when the decision model is not set or cannot answer. A failed, late or unsure answer gives ''.
      *
      * @param list<array<string, mixed>> $actions The resolvable actions offered on the line.
      * @param (Closure(): bool) $cancelWhen True abandons the call.
      * @param array<string, string> $entrances GoThroughAction::agreedOrders(): each is asked as an order of its own
      *     while go_through is offered, and returned by its id.
+     * @param array<string, string> $consumables ConsumeAction::agreedOrders(): each carried food, drink or potion is asked
+     *     as an order of its own while consume is offered ("let's drink" answered with "I'll have the mead"), and
+     *     returned by its id. toast, an order with no argument, is asked like the companion orders.
      */
-    public function agreedOrder(array $actions, string $playerText, string $reply, Closure $cancelWhen, array $entrances = []): string
+    public function agreedOrder(array $actions, string $playerText, string $reply, Closure $cancelWhen, array $entrances = [],
+        array $consumables = []): string
     {
         $options = [];
         if (!in_array(GoThroughAction::ACTION, array_column($actions, 'name'), true)) {
             $entrances = [];
         }
+        if (!in_array(ConsumeAction::ACTION, array_column($actions, 'name'), true)) {
+            $consumables = [];
+        }
+        // Each extra order id belongs to one kind, so an entrance and a carried item never share a text or a floor.
+        $extraTexts = array_map(self::entranceText(...), $entrances) + array_map(self::consumeText(...), $consumables);
         foreach ($actions as $action) {
             $name = $action['name'] ?? null;
             if (is_string($name) && isset(self::AGREED_ORDERS[$name])) {
                 $options[] = ['id' => $name, 'description' => self::oneLine(DialogueActions::summaryOf($action), 200)];
             }
         }
-        foreach ($entrances as $id => $name) {
-            $options[] = ['id' => $id, 'description' => self::entranceText($name)];
+        foreach ($extraTexts as $id => $text) {
+            $options[] = ['id' => $id, 'description' => $text];
         }
         if ($options === [] || trim($playerText) === '' || trim($reply) === '' || $cancelWhen()) {
             return '';
         }
         $deadline = hrtime(true) + self::AGREED_ORDER_TIMEOUT_MS * 1_000_000;
         if ($this->choices === null) {
-            return $this->chatAgreedOrder(array_column($options, 'id'), $playerText, $reply, $cancelWhen, $deadline, $entrances);
+            return $this->chatAgreedOrder(array_column($options, 'id'), $playerText, $reply, $cancelWhen, $deadline, $extraTexts);
         }
         try {
             $result = $this->choices->choose(new ChoiceQuestion(
@@ -325,9 +345,13 @@ final class ActionResolver
                 noneDescription: 'The player asked for none of these orders, only talked, asked a question or spoke of later or of someone else, or the NPC did not agree.',
             ), $deadline, reserveBackup: $this->chatComplete !== null);
             if (in_array($result->reason, self::RETRY_REASONS, true)) {
-                return $this->chatAgreedOrder(array_column($options, 'id'), $playerText, $reply, $cancelWhen, $deadline, $entrances);
+                return $this->chatAgreedOrder(array_column($options, 'id'), $playerText, $reply, $cancelWhen, $deadline, $extraTexts);
             }
-            $floor = self::AGREED_ORDERS[$result->chosen] ?? (isset($entrances[$result->chosen]) ? self::AGREED_ENTRANCE_FLOOR : null);
+            $floor = self::AGREED_ORDERS[$result->chosen] ?? match (true) {
+                isset($entrances[$result->chosen]) => self::AGREED_ENTRANCE_FLOOR,
+                isset($consumables[$result->chosen]) => self::AGREED_CONSUME_FLOOR,
+                default => null,
+            };
 
             return $floor !== null && $result->isFromModel() && $result->probabilityOf($result->chosen) >= $floor && !$cancelWhen()
                 ? $result->chosen : '';
@@ -346,15 +370,16 @@ final class ActionResolver
      *
      * @param list<string> $orders
      * @param (Closure(): bool) $cancelWhen
+     * @param array<string, string> $extraTexts The text of each order id that is an entrance or a carried item.
      */
-    private function chatAgreedOrder(array $orders, string $playerText, string $reply, Closure $cancelWhen, int $deadline, array $entrances = []): string
+    private function chatAgreedOrder(array $orders, string $playerText, string $reply, Closure $cancelWhen, int $deadline, array $extraTexts = []): string
     {
         $seconds = ($deadline - hrtime(true)) / 1e9;
         if ($this->chatComplete === null || $cancelWhen() || $seconds < ChoiceQuestion::MIN_TIMEOUT_MS / 1000) {
             return '';
         }
         $definitions = implode("\n", array_map(static fn (string $order): string => "- {$order}: "
-            . (self::AGREED_ORDER_TEXTS[$order] ?? self::entranceText($entrances[$order])), $orders));
+            . (self::AGREED_ORDER_TEXTS[$order] ?? $extraTexts[$order]), $orders));
         try {
             $parser = new AgreedOrderParser($orders);
             $answer = ($this->chatComplete)(new LLMRequest(
@@ -406,6 +431,12 @@ final class ActionResolver
     private static function entranceText(string $name): string
     {
         return 'the NPC goes on its own through this way in or out now: ' . $name . '.';
+    }
+
+    /** What eating or drinking one carried item means as an agreed order. */
+    private static function consumeText(string $name): string
+    {
+        return 'the NPC eats or drinks its own ' . self::oneLine($name, 80) . ' now.';
     }
 
     /** Returns the words of a text in lowercase with single spaces, so a copied phrase matches whatever its punctuation. */

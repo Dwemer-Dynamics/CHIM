@@ -590,12 +590,20 @@ was near although its reply said yes. A Rechat continuation (`dialogue.rechat`, 
 follow-up turn) is not the player's words and resolves no action this way
 (`DialogueActions::resolverRuns()`).
 
-When a two-step reply names no action but orders were offered, `ActionResolver::agreedOrder()` asks one
-short question: which order (sit, follow, wait or sleep) the player's line asks for and the reply agrees
-to in words, such as "I'll sit". This uses the dedicated model or Small background.
+When a two-step reply names no action but orders, toast or consume were offered, `ActionResolver::agreedOrder()`
+asks one short question: which order (sit, follow, wait, sleep, a way in or out, toast, or eating or
+drinking one carried item) the player's line asks for and the reply agrees to in words, such as "I'll sit",
+"Aye, to the Naked Dragon!" or "I'll have the mead". Each carried food, drink or potion whose name no other
+offered form shares is one option (`ConsumeAction::agreedOrders()`, at most 8), and the chosen one is sent with
+its base id as `action_item`, checked like a named consume. This uses the dedicated model or Small background.
 The explicit two-step Actions backup only applies to named actions here.
-A clear answer is sent like a named action. No answer within 2.5 seconds or an unsure
+A clear answer is sent like a named action: sit at 0.65, follow, wait, sleep and an entrance at 0.9, toast at
+0.7 and a carried item at 0.75. The toast and consume floors were set on 87 logged drink and toast lines
+(2026-12-24): no line that asked for neither reached them. No answer within 2.5 seconds or an unsure
 answer sends nothing.
+
+A Cheat Mode line (`dialogue.compliance: obey`) whose reply names no action takes the direction itself as the
+intent ("toast", "consume wine"), so the full action question runs as for a named intent and may still answer none.
 
 In Single Model Mode, an ordinary two-step reply can finish speaking before a named action is
 resolved on the shared model. The action has its own cancellable queue entry. Turns where

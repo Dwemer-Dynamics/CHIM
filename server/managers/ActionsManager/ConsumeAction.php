@@ -71,6 +71,9 @@ final class ConsumeAction
     /** Ends the unfulfilled intent of a missing item, after "consume: <item>". */
     private const MISSING_INTENT_SUFFIX = ' (not carried)';
 
+    /** The most carried items ActionResolver::agreedOrder() asks about. */
+    private const MAX_AGREED = 8;
+
     /** The consume clause when this direct line offers a consumable form. */
     /** Two-step first call: it sees no base FormIDs, so it names the item; the second call maps the name. */
     public const TWO_STEP_ACTION_ITEM = 'consume: the exact item name from your inventory.';
@@ -422,6 +425,59 @@ final class ConsumeAction
     public static function providerChoices(array $forms): string
     {
         return '<consume_choices>' . self::choiceList($forms) . '</consume_choices>';
+    }
+
+    /**
+     * The orders ActionResolver::agreedOrder() may pick when the reply agreed to eat or drink in words only: one per
+     * offered form whose name no other offered form shares, in inventory order, at most MAX_AGREED.
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     * @return array<string, string> Order id => the item's name.
+     */
+    public static function agreedOrders(array $forms): array
+    {
+        $counts = array_count_values(array_map(static fn (array $form): string => mb_strtolower($form['name']), $forms));
+        $orders = [];
+        foreach ($forms as $form) {
+            if (count($orders) < self::MAX_AGREED && $counts[mb_strtolower($form['name'])] === 1) {
+                $orders[self::ACTION . '_' . (count($orders) + 1)] = $form['name'];
+            }
+        }
+
+        return $orders;
+    }
+
+    /**
+     * The reply fields of an agreed order from agreedOrders(): consume with the form's base id as action_item, or null
+     * when the order is not one of them. dialogueActionFields() still checks the item with match().
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     * @return array{action: string, action_item: string}|null
+     */
+    public static function agreedReply(string $order, array $forms): ?array
+    {
+        $name = self::agreedOrders($forms)[$order] ?? null;
+        if ($name === null) {
+            return null;
+        }
+        foreach ($forms as $form) {
+            if ($form['name'] === $name) {
+                return ['action' => self::ACTION, self::ITEM_FIELD => '0x' . $form['base_rid']];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The item name of an action_item that names one offered form by its base id, or the value itself otherwise.
+     * The history shows the name the NPC saw in its inventory, not the id the game was sent.
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     */
+    public static function itemName(string $item, array $forms): string
+    {
+        return self::match($item, $forms)['name'] ?? $item;
     }
 
     /**

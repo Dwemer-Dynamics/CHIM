@@ -554,6 +554,30 @@ final class PromptManagerTest extends TestCase
     }
 
     /**
+     * A compact line of the NPC's own that sent an action says so; an older consume line keeps no base id in either mode.
+     */
+    public function testCompactHistoryShowsTheActionAnOwnLineSent(): void
+    {
+        $history = ['history' => [
+            ['event_type' => 'dialogue', 'speaker' => 'Varek', 'listener' => 'Janich', 'text' => 'To the Dragon!', 'own' => false],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'To the Dragon!', 'own' => true, 'action' => 'toast'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'A sip, then.', 'own' => true,
+                'action' => 'consume', 'action_item' => 'Wine'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'Another.', 'own' => true,
+                'action' => 'consume', 'action_item' => '0x0003133C'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'Aye.', 'own' => true],
+        ]];
+        $messages = (new PromptManager())->render($this->context($history), 'Janich', historyMode: 'compact');
+        $this->assertSame(['role' => 'user', 'content' => "<conversation_history>\n- Varek: To the Dragon! (talking to Janich)\n"
+            . "- Janich: To the Dragon! (action: toast)\n- Janich: A sip, then. (action: consume Wine)\n"
+            . "- Janich: Another. (action: consume)\n- Janich: Aye.\n</conversation_history>"], $messages[1]);
+
+        $standard = json_encode((new PromptManager())->render($this->context($history), 'Janich', historyMode: 'standard'), JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString('\"action\":\"consume\",\"action_item\":\"Wine\"', $standard);
+        $this->assertStringNotContainsString('0x0003133C', $standard);
+    }
+
+    /**
      * Text from the game cannot open or close prompt sections.
      */
     public function testEscapesGameText(): void

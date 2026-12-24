@@ -21,6 +21,7 @@ use Chim\Managers\ActionsManager\AddBountyAction;
 use Chim\Managers\ActionsManager\ArrestPlayerAction;
 use Chim\Managers\ActionsManager\CheckInventoryAction;
 use Chim\Managers\ActionsManager\ComeCloserAction;
+use Chim\Managers\ActionsManager\ConsumeAction;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\ConfirmedTrading;
 use Chim\Managers\ActionsManager\DialogueActions;
@@ -122,6 +123,41 @@ final class DecisionActionResolverTest extends TestCase
         $asked = false;
         $this->assertSame('', $choosing('Sit down on', 1.0)->agreedOrder(DialogueActions::resolvable(ConfirmedTrading::actions()), 'Take a seat.', "I'll sit.", $live));
         $this->assertFalse($asked, 'Nothing is asked when the line offers no order.');
+    }
+
+    /**
+     * "Here's to the Dragon!" gives toast, and "I'll have the mead" one carried consumable, each above its floor;
+     * a consumable is asked only while consume is offered.
+     */
+    public function testAgreedOrderAlsoCoversToastAndOneCarriedConsumable(): void
+    {
+        $asked = false;
+        $live = static fn (): bool => false;
+        $choosing = fn (string $word, float $weight): ActionResolver => $this->resolver(static function (array $criteria) use ($word, $weight): array {
+            return array_map(static fn (string $text): float => str_contains($text, $word) ? $weight : (1.0 - $weight) / (count($criteria) - 1), $criteria);
+        }, $asked);
+        $offered = DialogueActions::resolvable([...CompanionOrders::actions(true), ...ToastAction::actions(), ...ConsumeAction::actions()]);
+        $forms = [
+            ['base_rid' => '0003133C', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Wine'],
+            ['base_rid' => '0002C35A', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Nord Mead'],
+        ];
+        $carried = ConsumeAction::agreedOrders($forms);
+        $this->assertSame(['consume_1' => 'Wine', 'consume_2' => 'Nord Mead'], $carried);
+
+        $line = "Let's toast for the Naked Dragon!";
+        $this->assertSame('toast', $choosing('Raise a glass', 0.75)->agreedOrder($offered, $line, 'Aye, to the Naked Dragon!', $live, [], $carried));
+        $this->assertSame('', $choosing('Raise a glass', 0.6)->agreedOrder($offered, $line, 'Aye, to the Naked Dragon!', $live, [], $carried));
+        $this->assertSame('consume_2', $choosing('Nord Mead', 0.8)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried));
+        $this->assertSame('', $choosing('Nord Mead', 0.7)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried));
+        $this->assertSame(['action' => 'consume', 'action_item' => '0x0002C35A'], ConsumeAction::agreedReply('consume_2', $forms));
+        $this->assertNull(ConsumeAction::agreedReply('take_seat', $forms));
+        $this->assertSame('Nord Mead', ConsumeAction::itemName('0x0002C35A', $forms));
+
+        // Without consume on the line, no carried item is asked about.
+        $companion = DialogueActions::resolvable(CompanionOrders::actions(true));
+        $this->assertSame('', $choosing('Nord Mead', 1.0)->agreedOrder($companion, 'Drink the mead.', 'Aye.', $live, [], $carried));
+        // Two forms that share a name cannot be told apart, so neither is asked about.
+        $this->assertSame([], ConsumeAction::agreedOrders([$forms[0], ['base_rid' => '00012345'] + $forms[0]]));
     }
 
     /**

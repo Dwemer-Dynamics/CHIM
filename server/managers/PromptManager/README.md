@@ -75,13 +75,18 @@ lines are written:
   route keeps on the reply's last line (`context_metadata.reply_action`) once
   the action message is out, and removes again when the game's receipt says it
   was refused, cancelled, expired or failed. A line that sent no action, or an
-  older line, has both empty.
+  older line, has both empty. A consumed item is stored by the name the
+  inventory shows; an older consume line that stored the base id
+  (`0x0003133C`) is written with an empty `action_item`.
   Game-authored lines of the NPC (`menu_dialogue`, `ambient_dialogue`) stay
   user messages as the game wrote them.
 - `compact` (the default): the whole history is one user message, one `- `
   line per event as above, under `## Conversation history` (inside
   `<conversation_history>` without Markdown); no assistant messages. Its time
-  headers are one level deeper (`### <date>`, `#### <time>`).
+  headers are one level deeper (`### <date>`, `#### <time>`). A line of the
+  answering NPC that sent an action ends with it, as in
+  `- Janich: To the Dragon! (action: toast)` or `(action: consume Wine)`, so
+  the NPC sees that its replies act through the action field.
 
 In Compact Chat, **Short-Term Memory (Compact)**
 (`memory.compact_scene_history`, on by default) adds up to

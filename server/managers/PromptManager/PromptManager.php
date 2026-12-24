@@ -783,7 +783,9 @@ final class PromptManager
      * inside <conversation_history>. Spoken lines are "Speaker: text (talking
      * to Listener)", other events their own narrative text, in both modes. The
      * listener is left out when the line before was spoken between the same two,
-     * either way round, so a back-and-forth names it once.
+     * either way round, so a back-and-forth names it once. A written line of the
+     * NPC's own that sent an action ends with "(action: consume Wine)", as the
+     * standard history's JSON answer carries it in its action fields.
      *
      * @param mixed $history The history lines of the context.
      * @param array{0: int, 1: int}|null $now With exact timestamps, the gamets and gametm of the line being answered;
@@ -824,7 +826,7 @@ final class PromptManager
             if ($spoken) {
                 $listener = is_string($line['listener'] ?? null) && !$samePair ? " (talking to {$line['listener']})" : '';
                 $speaker = is_string($line['speaker'] ?? null) ? $line['speaker'] : 'Unknown';
-                $text = "{$speaker}: {$text}{$listener}";
+                $text = "{$speaker}: {$text}{$listener}" . self::spokenActionNote($line);
             }
             if ($historyMode === 'compact') {
                 $lines[] = '- ' . $text;
@@ -1119,10 +1121,40 @@ final class PromptManager
         // The action the reply sent to the game, when ContextManager kept one on the line; else empty. Both fields are
         // always written, so the earlier answer shows the same shape as the reply the NPC must give.
         $answer['action'] = $value('action', '');
-        $answer['action_item'] = $answer['action'] === '' ? '' : $value('action_item', '');
+        $answer['action_item'] = $answer['action'] === '' ? '' : self::historyItem($line);
         $answer['message'] = $line['text'];
 
         return json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * The action an earlier spoken line of the NPC sent to the game, as " (action: consume Wine)", or '' when it sent none.
+     * The compact history has no JSON answers, so this is how it shows that a reply acted.
+     *
+     * @param array<string, mixed> $line
+     */
+    private static function spokenActionNote(array $line): string
+    {
+        $action = is_string($line['action'] ?? null) ? trim($line['action']) : '';
+        if ($action === '') {
+            return '';
+        }
+        $item = self::historyItem($line);
+
+        return ' (action: ' . $action . ($item === '' ? '' : ' ' . $item) . ')';
+    }
+
+    /**
+     * The item of an earlier line's action. Older consume lines stored the base id the game was sent ("0x0003133C"),
+     * while the inventory the NPC sees and its consume field use names, so that id is left out rather than taught as a value.
+     *
+     * @param array<string, mixed> $line
+     */
+    private static function historyItem(array $line): string
+    {
+        $item = is_string($line['action_item'] ?? null) ? trim($line['action_item']) : '';
+
+        return ($line['action'] ?? null) === ConsumeAction::ACTION && preg_match('/\A0x[0-9a-f]{8}\z/i', $item) === 1 ? '' : $item;
     }
 
     /**
