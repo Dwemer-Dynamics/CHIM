@@ -4,6 +4,15 @@ The plugin API version is chim's `PluginApi::VERSION`, which `plugin.json` `"api
 The version changes once per planned release, never per change. The game API level is
 `CHIM_API.GetApiLevel()` and changes the same way.
 
+## Unreleased
+
+### Server half (PHP)
+
+- Deferred hook `bgl.event.recorded` (`GameEventRecordedEvent`): Background Life stored a thought,
+  diary entry, conversation, trip or trade.
+- Background turn kind `bgl_thought`: a Background Life run's prompt, for `promptSection()`, prompt
+  fragments, `dialogue.context.sections` and `dialogue.prompt.messages` that name it.
+
 ## 1.0.0
 
 The first release: plugin API 1.0.0 with game API level 1. A plugin is one Skyrim mod with a server half

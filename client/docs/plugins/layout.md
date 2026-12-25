@@ -665,8 +665,8 @@ Automations** (filter **From plugins**), where they can switch a trigger on or o
 - The text may use `{{npc}}` (the answering NPC), `{{player}}` and `{{location}}`. Any other
   placeholder refuses the manifest.
 - Fragments go into the prompts of the turn kinds in `kinds`, when their `when` rules pass for the
-  answering NPC on that line. Background prompts (`bgl_conversation`, `memory_summary`,
-  `profile_update`) get a fragment only when `kinds` names them. They know no place or NPC state,
+  answering NPC on that line. Background prompts (`bgl_conversation`, `bgl_thought`,
+  `memory_summary`, `profile_update`) get a fragment only when `kinds` names them. They know no place or NPC state,
   so a `when` rule that needs one leaves the fragment out there.
 - At most 1,200 characters of one plugin's fragments go into one prompt. Fragments are taken in file
   order; one that would pass the limit is left out.

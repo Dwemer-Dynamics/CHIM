@@ -27,6 +27,7 @@ use Chim\Core\Entities\System\Npc;
 use Chim\Core\Entities\System\NpcActor;
 use Chim\Managers\ContextManager\ContextEventType;
 use Chim\Managers\GameRpc\GameRpcClient;
+use Chim\Managers\PluginManager\CoreEvents;
 use Chim\Managers\ReferenceResolver\ActorReferenceResolver;
 use Chim\Managers\ReferenceResolver\RuntimeReferenceResolver;
 use Chim\Managers\WorldManager\WorldManager;
@@ -296,7 +297,7 @@ final class BglConversation
                 $present[] = ['character_id' => $person['character_id'], 'role' => 'speaker'];
             }
         }
-        ContextEvent::record(
+        CoreEvents::bglRecorded(ContextEvent::record(
             $playthroughId,
             ContextEventType::BglConversation->value,
             $scene['gamets'],
@@ -311,7 +312,7 @@ final class BglConversation
             null,
             null,
             new DateTimeImmutable('now', new DateTimeZone('UTC'))
-        );
+        ));
 
         return $id;
     }
