@@ -2,7 +2,8 @@
 
 /**
  * Tells plugins and game mods about core's own happenings: memories stored, diary entries written,
- * NPC plans that ended and NPC records saved (npc.saved, plugins only).
+ * NPC plans that ended, NPC records saved (npc.saved, plugins only) and Background Life events stored
+ * (bgl.event.recorded, plugins only).
  *
  * Each happening is one deferred hook for the plugins that declared it, and, when at least one enabled plugin
  * listed its name in the manifest's "game_events", one plugin.core_event push: the game sends a fixed mod event
@@ -18,11 +19,13 @@ declare(strict_types=1);
 namespace Chim\Managers\PluginManager;
 
 use Chim\Core\DbManager\Dao\MemoryDAO;
+use Chim\Core\Entities\System\ContextEvent;
 use Chim\Lib\Logger;
 use Chim\Managers\NpcPlanManager\NpcScriptTriggers;
 use Chim\Managers\PluginManager\Api\DeferredEvent;
 use Chim\Managers\PluginManager\Api\Hooks;
 use Chim\Managers\PluginManager\Api\Payload\DiaryPublishedEvent;
+use Chim\Managers\PluginManager\Api\Payload\GameEventRecordedEvent;
 use Chim\Managers\PluginManager\Api\Payload\MemoryRecordedEvent;
 use Chim\Managers\PluginManager\Api\Payload\NpcPlanFinishedEvent;
 use Chim\Managers\PluginManager\Api\Payload\NpcSavedEvent;
@@ -251,6 +254,32 @@ final class CoreEvents
             );
         } catch (Throwable $exception) {
             Logger::log(Logger::ERROR, 'Plugins', 'Could not publish ' . Hooks::NPC_SAVED . ': ' . $exception->getMessage());
+        }
+    }
+
+    /**
+     * Queues bgl.event.recorded for a context event Background Life just stored (bgl.thought, bgl.diary,
+     * bgl.conversation, bgl.travel or bgl.trade). Callers store these themselves, so game.event.recorded never sees
+     * them. Only plugins hear it; there is no game event.
+     */
+    public static function bglRecorded(ContextEvent $event): void
+    {
+        try {
+            $host = PluginHost::shared();
+            if (!$host->isUsed(Hooks::BGL_EVENT_RECORDED)) {
+                return;
+            }
+            $host->defer(Hooks::BGL_EVENT_RECORDED, new GameEventRecordedEvent(
+                (int) $event->getId(),
+                $event->getPlaythroughId(),
+                $event->getEventType(),
+                $event->getGamets(),
+                array_values($event->getCharactersPresent()),
+                $event->getLocationId(),
+                $event->getPayload()
+            ));
+        } catch (Throwable $exception) {
+            Logger::log(Logger::ERROR, 'Plugins', 'Could not publish ' . Hooks::BGL_EVENT_RECORDED . ': ' . $exception->getMessage());
         }
     }
 
