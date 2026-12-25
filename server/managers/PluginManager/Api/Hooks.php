@@ -76,6 +76,8 @@ final class Hooks
     public const NPC_SAVED = 'npc.saved';
     // Some of the plugin's own settings were saved with new values; only the plugin that owns them hears it.
     public const PLUGIN_SETTINGS_CHANGED = 'plugin.settings.changed';
+    // Background Life stored a thought, diary entry, talk, trip or trade as a context event.
+    public const BGL_EVENT_RECORDED = 'bgl.event.recorded';
 
     // The kind of every hook. A hook missing here does not exist.
     public const KINDS = [
@@ -107,6 +109,7 @@ final class Hooks
         self::DIALOGUE_REPLY_TEXT => self::FILTER,
         self::NPC_SAVED => self::DEFERRED_EVENT,
         self::PLUGIN_SETTINGS_CHANGED => self::EVENT,
+        self::BGL_EVENT_RECORDED => self::DEFERRED_EVENT,
     ];
 
     // The filters whose payload carries a turn kind; filter() and promptSection() may name the kinds they run for.
@@ -126,6 +129,7 @@ final class Hooks
         self::DIARY_PUBLISHED => DiaryPublishedEvent::class,
         self::NPC_PLAN_FINISHED => NpcPlanFinishedEvent::class,
         self::NPC_SAVED => NpcSavedEvent::class,
+        self::BGL_EVENT_RECORDED => GameEventRecordedEvent::class,
     ];
 
     /**

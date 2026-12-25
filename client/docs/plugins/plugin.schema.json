@@ -138,7 +138,8 @@
           "dialogue.reply.checked",
           "tts.voice",
           "dialogue.reply.text",
-          "npc.saved"
+          "npc.saved",
+          "bgl.event.recorded"
         ]
       }
     },

@@ -59,6 +59,7 @@ use Chim\Managers\ContextManager\ContextEventType;
 use Chim\Managers\GameRpc\GameCallFailedException;
 use Chim\Managers\GameRpc\GameRpcClient;
 use Chim\Managers\GameRpc\GameRpcException;
+use Chim\Managers\PluginManager\CoreEvents;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -856,7 +857,7 @@ final class BglEconomy
             return;
         }
         $selling = $row['action'] === 'sell';
-        ContextEvent::record(
+        CoreEvents::bglRecorded(ContextEvent::record(
             (string) $row['playthrough_id'],
             ContextEventType::BglTrade->value,
             $gamets,
@@ -880,7 +881,7 @@ final class BglEconomy
             null,
             null,
             new DateTimeImmutable('now', new DateTimeZone('UTC'))
-        );
+        ));
     }
 
     /**

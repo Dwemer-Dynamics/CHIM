@@ -82,6 +82,7 @@ use Chim\Managers\GameRpc\GameCallFailedException;
 use Chim\Managers\GameRpc\GameRpcClient;
 use Chim\Managers\GameRpc\GameRpcException;
 use Chim\Managers\LocationManager\LocationTags;
+use Chim\Managers\PluginManager\CoreEvents;
 use Chim\Managers\ReferenceResolver\ActorReferenceResolver;
 use Chim\Managers\ReferenceResolver\RuntimeReferenceResolver;
 use Closure;
@@ -1370,7 +1371,7 @@ final class BglDrive
         }
         $reason = $departed && is_string($trip['reason'] ?? null) ? rtrim(trim($trip['reason']), '.') : '';
         $there = in_array($phase, ['arrived', 'home'], true);
-        ContextEvent::record(
+        CoreEvents::bglRecorded(ContextEvent::record(
             $playthroughId,
             ContextEventType::BglTravel->value,
             $moment['gamets'],
@@ -1384,7 +1385,7 @@ final class BglDrive
             null,
             null,
             new DateTimeImmutable('now', new DateTimeZone('UTC'))
-        );
+        ));
     }
 
     /**
