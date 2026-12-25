@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>AI Framework for Skyrim.</b></p>
+<p align="center"><b>AI Frame for Skyrim.</b></p>
 
 <p align="center">
   <a href="https://github.com/Dwemer-Dynamics/CHIM/releases"><img src="https://img.shields.io/github/v/release/Dwemer-Dynamics/CHIM?include_prereleases&style=for-the-badge&label=Download%20CHIM&color=d98f40" alt="Download CHIM"></a>
@@ -53,7 +53,7 @@ This repository holds both halves of CHIM: the Skyrim game plugin in `client/` a
 
 For AI assistants and coding agents, start with [AGENTS.md](AGENTS.md).
 
-CHIM is an AI companion mod for Skyrim. This repository holds both halves:
+CHIM is an AI Frame for Skyrim. This repository holds both halves:
 
 | Folder | Holds |
 | --- | --- |
