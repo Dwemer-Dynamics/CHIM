@@ -70,6 +70,15 @@ Beta notes are in [BETA.md](BETA.md).
 
 </details>
 
+## Shout-Out: SKQE
+
+CHIM is built on [SKQE, the Skyrim Query Engine](https://github.com/cecell/skyrim-query-engine) by cecell, and it is awesome.
+
+- **Inside CHIM:** SKQE reads your load order's navmeshes and load doors, so Background Life NPCs can find their way around Skyrim.
+- **Behind every release:** its checker, `skqe-w`, inspects `CHIM.esp` and the Papyrus scripts before we ship, so problems are caught before they reach your game.
+
+If you make Skyrim mods, give it a look.
+
 ## License
 
 CHIM, both `client/` and `server/`, is licensed under the GNU General Public License, version 3. See [LICENSE](LICENSE).
