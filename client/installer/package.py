@@ -81,7 +81,10 @@ def package(core: Path, archive: Path, version: str) -> None:
         f"CHIM is a new mod, not an update of CHIM (Legacy). {LEGACY_NOTE} {SETTINGS_NOTE} "
         "Licensed under GPL-3.0. See LICENSE."
     )
-    config = ET.Element("config")
+    # Mod managers read the FOMOD version from this attribute. Without it they validate against 1.0 and reject installSteps.
+    config = ET.Element("config", {
+        "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "http://qconsulting.ca/fo3/ModConfig5.0.xsd",
+    })
     ET.SubElement(config, "moduleName").text = "CHIM"
     files = ET.SubElement(config, "requiredInstallFiles")
     ET.SubElement(files, "folder", source="Core", destination="")
