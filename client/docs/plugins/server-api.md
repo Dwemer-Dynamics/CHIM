@@ -17,7 +17,7 @@ Each job has one supported way. Start here.
 | Shape the reply | Filter `dialogue.context.sections`: `withForcedEmotion()`, `withForcedListener($characterId)`, `withoutActions()`, `withEmotions()`, `withEnforcedActions()` |
 | Quick changes to what an NPC or the narrator says (a word list, censoring, a speech style) | Filter `dialogue.reply.text`: `$line->withText($text)` ([below](#rewrite-reply-lines)) |
 | NPCs answer in another language | A prompt fragment or `promptSection()` that asks the model to answer in that language. `dialogue.reply.text` cannot call a model. |
-| Add text to background prompts (Background Life talk, memory summaries, profile updates) | `promptSection()` or a prompt fragment that names the [turn kind](#turn-kinds) |
+| Add text to background prompts (Background Life talk and runs, memory summaries, profile updates) | `promptSection()` or a prompt fragment that names the [turn kind](#turn-kinds) |
 | Speak a fixed line (no AI) | `$context->game()->say($speaker, $text)` |
 | Speak an AI line, started by the server | `$context->game()->startTurn($speaker, $instruction, ['length' => 'short'])` or `'full'`; returns a turn id |
 | Speak an AI line, asked for by the game | Papyrus `CHIM_API.RequestTurn`; answer in `plugin.turn.requested` |
@@ -35,6 +35,7 @@ Each job has one supported way. Start here.
 | A page | Manifest `page`, served from `web/` |
 | A tab in the NPC editor | Manifest `npc_tab`, a `web/` page for the open NPC ([below](#npc-editor-tab)) |
 | Know when an NPC was saved | `npc.saved` (deferred), with the fields that changed |
+| Know what Background Life NPCs did | `bgl.event.recorded` (deferred): thoughts, diary entries, talks, trips and trades |
 | HTTP routes | `$registrar->route('GET', 'notes/{id}', $handler)` |
 | Background work | Manifest `workers.<name>` + `$registrar->worker()` |
 | NPC scripts and triggers | Manifest `content.scripts` and `content.triggers`; from PHP while it runs, `$context->core()->automations()` ([below](#automations), [automations.md](automations.md)) |
@@ -69,7 +70,7 @@ final class MyModPlugin implements PluginInterface {
   stopped counts once, not twice. 5 failures in 10 minutes switch
   the plugin off (`auto_disabled`) until the user turns it on again. Handlers slower than 50 ms are
   logged.
-- Dialogue hooks on a background turn kind (`bgl_conversation`, `memory_summary`, `profile_update`) run
+- Dialogue hooks on a background turn kind (`bgl_conversation`, `bgl_thought`, `memory_summary`, `profile_update`) run
   in a worker: they get the worker's 30 s SQL timeout, and their time is logged, never counted.
 
 ## Registrar
@@ -121,6 +122,7 @@ final class MyModPlugin implements PluginInterface {
 | `playthrough.copied`, `playthrough.deleted` | deferred | `PlaythroughCopiedEvent`, `PlaythroughDeletedEvent` | A playthrough copy was stored or restored, or a playthrough was deleted |
 | `memory.recorded` | deferred | `MemoryRecordedEvent` | NPC memories were stored: a summarized context window, an individual memory, copied entries or an NPC script's `remember` (source `script`). Texts are cut to 1,000 characters. |
 | `diary.published` | deferred | `DiaryPublishedEvent` | A diary entry was written: `requested`, `wait` or the `player`'s own |
+| `bgl.event.recorded` | deferred | `GameEventRecordedEvent` | Background Life stored an event: `bgl.thought`, `bgl.diary`, `bgl.conversation`, `bgl.travel` or `bgl.trade` (`eventType`). `payload` holds its `text` and the event's own fields. Thoughts, diaries and trips are private to their NPC in core's prompts; a plugin sees them all. `game.event.recorded` never gets these. |
 | `npc.plan.finished` | deferred | `NpcPlanFinishedEvent` | An NPC plan or script ended (`kind` `plan` or `script`): `completed`, `failed`, `cancelled` or `rewound`, with its `reason` |
 | `speech.transcript` | filter | `SpeechTranscriptPayload` | Speech-to-text heard the player. `withText()` or `drop()`. Private narrator speech never reaches it. |
 | `dialogue.reply.checked` | filter | `ReplyCheckedPayload` | The model's validated reply. Read every field; change only your `dialogue.response.schema` fields with `withField()`. |
@@ -169,10 +171,11 @@ background prompt. `ContextSectionsPayload` has no request id.
 | `plugin_turn` | A turn a plugin or the game asked for |
 | `narrator`, `director`, `bark`, `greeting` | A narrator line, a Director turn, a combat shout, a greeting |
 | `bgl_conversation` | Background Life: two NPCs talk while the player is elsewhere |
+| `bgl_thought` | Background Life: one NPC's run decides its thought, diary entry, letter and next action |
 | `memory_summary` | An NPC's recent events become a memory, or its memories a longer summary |
 | `profile_update` | The dynamic biography rewrites an NPC's profile, one call per field |
 
-The last three are **background** kinds (`TurnKind::BACKGROUND`). A handler, section or fragment gets
+The last four are **background** kinds (`TurnKind::BACKGROUND`). A handler, section or fragment gets
 them only when it names them:
 
 ```php
@@ -187,11 +190,15 @@ $registrar->filter(Hooks::DIALOGUE_PROMPT_MESSAGES, $handler, turnKinds: [TurnKi
 
 - `$turnKinds = []` (the default) means every kind but the background ones. A list means exactly
   those kinds, background or not. `TurnKind::ALL` lists every kind, background ones included, and
-  `TurnKind::BACKGROUND` the three background ones. An unknown kind refuses the plugin at load.
+  `TurnKind::BACKGROUND` the four background ones. An unknown kind refuses the plugin at load.
 - A `bgl_conversation` prompt is about the Background Life NPC whose talk it is: `npcCharacterId` and
   `npcName` are that NPC, and `speakerCharacterId` and `speakerName` are null. The partner (another NPC
   or a merchant) is not in the payload. `dialogue.reply.text` then runs once per line, with the NPC who
   says it as `npcCharacterId` (null for a partner CHIM has not registered).
+- A `bgl_thought` prompt is about the NPC whose run it is (`npcCharacterId`, `npcName`). The model
+  answers in JSON, so `dialogue.reply.text` and `dialogue.reply.completed` do not run for it.
+  `dialogue.prompt.messages` has the `requestId` `npc:<id>`. What the run stores reaches
+  `bgl.event.recorded`.
 - Background prompts have no core sections. Your sections and fragments go in as one message before
   the prompt's last message, headed as notes for the task. `dialogue.prompt.messages` sees the
   finished messages and may change them.

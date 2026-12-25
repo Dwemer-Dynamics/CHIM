@@ -7,10 +7,11 @@
  * fire on every AI turn and say which kind it is. A minor API version may add a
  * kind; a plugin treats an unknown kind like the closest known one, or skips it.
  *
- * The BACKGROUND kinds are prompts no player hears at once: Background Life talk between two NPCs, a memory
- * summary and a profile update. A diary entry is no turn kind: the player consented to that call as previewed, so
- * plugins neither read nor change it. A handler, prompt section or prompt fragment gets them only when it
- * names them in its turn kinds; one that names no kinds gets every other kind.
+ * The BACKGROUND kinds are prompts no player hears at once: Background Life talk between two NPCs, a Background
+ * Life run, a memory summary and a profile update. A diary entry the player asks for or waits for is no turn
+ * kind: the player consented to that call as previewed, so plugins neither read nor change it. A handler, prompt
+ * section or prompt fragment gets them only when it names them in its turn kinds; one that names no kinds gets
+ * every other kind.
  *
  * @api
  */
@@ -45,6 +46,8 @@ final class TurnKind
     public const GREETING = 'greeting';
     // A Background Life conversation between two NPCs, written whole while the player is elsewhere.
     public const BGL_CONVERSATION = 'bgl_conversation';
+    // A Background Life run: one NPC's thought, diary entry, letter and next action, decided while the player is elsewhere.
+    public const BGL_THOUGHT = 'bgl_thought';
     // A memory summary: one memory of an NPC's recent events, or the longer summary of its memories.
     public const MEMORY_SUMMARY = 'memory_summary';
     // A profile update: the dynamic biography rewriting an NPC's profile fields.
@@ -53,11 +56,11 @@ final class TurnKind
     public const ALL = [
         self::PLAYER, self::RECHAT, self::COMPANION, self::BORED, self::EVENT_COMMENT, self::QUEST_COMMENT,
         self::PLUGIN_TURN, self::NARRATOR, self::DIRECTOR, self::BARK, self::GREETING,
-        self::BGL_CONVERSATION, self::MEMORY_SUMMARY, self::PROFILE_UPDATE,
+        self::BGL_CONVERSATION, self::BGL_THOUGHT, self::MEMORY_SUMMARY, self::PROFILE_UPDATE,
     ];
 
     // The kinds a handler, section or fragment gets only when it names them.
-    public const BACKGROUND = [self::BGL_CONVERSATION, self::MEMORY_SUMMARY, self::PROFILE_UPDATE];
+    public const BACKGROUND = [self::BGL_CONVERSATION, self::BGL_THOUGHT, self::MEMORY_SUMMARY, self::PROFILE_UPDATE];
 
     /**
      * Returns whether a handler that names $kinds runs for a turn of $kind: [] means every kind but the BACKGROUND ones.
