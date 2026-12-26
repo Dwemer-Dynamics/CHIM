@@ -890,11 +890,11 @@ if ($route === 'dialogue/request' && $method === 'POST') {
                 'responder_rid', 'responder_character_id', 'gamets', 'gametm', 'load_generation', 'client_load_id',
                 ActorVoiceState::RESPONDER_FIELD,
                 CompanionOrders::SLEEP_CAPABILITY, ToastAction::CAPABILITY, ActionReceipt::CAPABILITY,
-                ...array_values(RechatActions::FLAGS),
+                ...array_values(RechatActions::FLAGS), ...RechatActions::LISTS,
             ]));
             $body = json_encode($decoded, JSON_THROW_ON_ERROR);
             // The direct-line bindings below remove these flags; the continuation keeps them for acceptRechat.
-            $rechatFlags = array_intersect_key((array) $decoded, array_flip(array_values(RechatActions::FLAGS)));
+            $rechatFlags = array_intersect_key((array) $decoded, array_flip([...array_values(RechatActions::FLAGS), ...RechatActions::LISTS]));
         }
         // A quest step may count only on the game's own original player line, bound before any plugin sees the body.
         // So may a diary reading: it needs the same original line's routing, whether or not any observation came with it.

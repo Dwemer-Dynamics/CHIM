@@ -14,12 +14,30 @@ declare(strict_types=1);
 
 namespace Chim\Managers\ActionsManager;
 
+use Chim\Managers\CharacterManager\InventoryObservation;
+
 final class RechatActions
 {
     /** The request flag of each action, by action name. Each one is the action's own direct-line flag. */
     public const FLAGS = [
         EndConversationAction::ACTION => EndConversationAction::CAPABILITY,
         CompanionOrders::SEAT_ACTION => CompanionOrders::SEAT_CAPABILITY,
+        EquipGearAction::ACTION => EquipGearAction::CAPABILITY,
+        RemoveGearAction::ACTION => RemoveGearAction::CAPABILITY,
+        ConsumeAction::ACTION => ConsumeAction::CAPABILITY,
+        GiveItemToAction::ACTION => GiveItemToAction::CAPABILITY,
+        PickUpItemAction::ACTION => PickUpItemAction::CAPABILITY,
+    ];
+
+    /**
+     * The lists the game freezes for those actions on the continuation, read from its private body. Their rows are the
+     * actions' own: the line lists them from these lists, as a direct line does.
+     */
+    public const LISTS = ['listener_inventory', GiveItemToAction::RECIPIENTS, GiveItemToAction::STACKS, PickUpItemAction::TARGETS];
+
+    /** Actions whose prompt row and choices come from a frozen list rather than from rows(). */
+    public const LISTED = [
+        EquipGearAction::ACTION, RemoveGearAction::ACTION, ConsumeAction::ACTION, GiveItemToAction::ACTION, PickUpItemAction::ACTION,
     ];
 
     /** Sit on a continuation: the responder sits down because the conversation leads there, not on the player's word. */
@@ -77,6 +95,52 @@ final class RechatActions
     }
 
     /**
+     * Freezes the lists of the negotiated actions for the continuation's responder, from its private body.
+     *
+     * An action whose list is missing or empty gets nothing, so it is not listed. The inventory follows the same
+     * rules as on a direct line (InventoryObservation::canonical, then each action's own freeze).
+     *
+     * @param array<string, mixed> $wire The continuation's private body.
+     * @param list<string> $names What offered() returned.
+     * @return array{equip?: array<string, mixed>, remove?: array<string, mixed>, consume?: array<string, mixed>,
+     *     give_recipients?: list<array<string, mixed>>, give_stacks?: list<array<string, mixed>>, pick_up?: list<array<string, mixed>>}
+     */
+    public static function freeze(array $wire, array $names, string $responderRid): array
+    {
+        $frozen = [];
+        $inventory = null;
+        if (array_intersect($names, [EquipGearAction::ACTION, RemoveGearAction::ACTION, ConsumeAction::ACTION]) !== []
+            && is_array($wire['listener_inventory'] ?? null)) {
+            try {
+                $inventory = InventoryObservation::canonical($wire['listener_inventory'], 'listener_inventory');
+            } catch (\InvalidArgumentException) {
+                $inventory = null;
+            }
+            if (is_array($inventory) && ($inventory['owner_rid'] ?? null) !== $responderRid) {
+                $inventory = null;
+            }
+        }
+        if ($inventory !== null && in_array(EquipGearAction::ACTION, $names, true)) {
+            $frozen['equip'] = EquipGearAction::freezeInventory($inventory);
+        }
+        if ($inventory !== null && in_array(RemoveGearAction::ACTION, $names, true)) {
+            $frozen['remove'] = RemoveGearAction::freezeInventory($inventory, true);
+        }
+        if ($inventory !== null && in_array(ConsumeAction::ACTION, $names, true)) {
+            $frozen['consume'] = ConsumeAction::freezeInventory($inventory);
+        }
+        if (in_array(GiveItemToAction::ACTION, $names, true)) {
+            $frozen['give_recipients'] = GiveItemToAction::candidates($wire, $responderRid);
+            $frozen['give_stacks'] = GiveItemToAction::stacks($wire);
+        }
+        if (in_array(PickUpItemAction::ACTION, $names, true)) {
+            $frozen['pick_up'] = PickUpItemAction::candidates($wire, $responderRid);
+        }
+
+        return $frozen;
+    }
+
+    /**
      * Returns the prompt rows of the named actions, in FLAGS order.
      *
      * @param list<string> $names
@@ -92,6 +156,7 @@ final class RechatActions
             array_push($rows, ...match ($name) {
                 EndConversationAction::ACTION => EndConversationAction::actions(),
                 CompanionOrders::SEAT_ACTION => self::SEAT_ROWS,
+                default => [],
             });
         }
 
@@ -108,6 +173,9 @@ final class RechatActions
         return match ($name) {
             EndConversationAction::ACTION => !ToastAction::replyHasArguments($reply),
             CompanionOrders::SEAT_ACTION => !CompanionOrders::seatReplyHasArguments($reply),
+            // The item, recipient or object is checked against the frozen lists when the action fields are built.
+            EquipGearAction::ACTION, RemoveGearAction::ACTION, ConsumeAction::ACTION, GiveItemToAction::ACTION,
+            PickUpItemAction::ACTION => true,
             default => false,
         };
     }

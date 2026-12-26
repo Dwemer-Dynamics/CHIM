@@ -10,7 +10,12 @@ namespace Chim\Tests\ActionsManager;
 
 use Chim\Managers\ActionsManager\ActionEligibility;
 use Chim\Managers\ActionsManager\ActionReceipt;
+use Chim\Managers\ActionsManager\CompanionOrders;
+use Chim\Managers\ActionsManager\ConsumeAction;
 use Chim\Managers\ActionsManager\EndConversationAction;
+use Chim\Managers\ActionsManager\EquipGearAction;
+use Chim\Managers\ActionsManager\GiveItemToAction;
+use Chim\Managers\ActionsManager\PickUpItemAction;
 use Chim\Managers\ActionsManager\RechatActions;
 use Chim\Managers\ActionsManager\SceneMoodActions;
 use PHPUnit\Framework\TestCase;
@@ -59,5 +64,51 @@ final class RechatActionsTest extends TestCase
     public function testEndConversationTakesSceneMoods(): void
     {
         $this->assertContains(SceneMoodActions::FIELD, ActionEligibility::fields(EndConversationAction::ACTION) ?? []);
+    }
+
+    /** Take a seat lists its own Rechat row, takes no argument, and publishes only a sit order. */
+    public function testTakeSeatPublishesOnlyASit(): void
+    {
+        $this->assertSame([CompanionOrders::SEAT_ACTION], RechatActions::offered([CompanionOrders::SEAT_CAPABILITY => 1, ActionReceipt::CAPABILITY => 1]));
+        $rows = RechatActions::rows([CompanionOrders::SEAT_ACTION]);
+        $this->assertSame([CompanionOrders::SEAT_ACTION], array_column($rows, 'name'));
+        $this->assertTrue(RechatActions::replyFits(CompanionOrders::SEAT_ACTION, ['action' => CompanionOrders::SEAT_ACTION]));
+        $this->assertFalse(RechatActions::replyFits(CompanionOrders::SEAT_ACTION, ['action_target' => 'the bench']));
+        $sit = ['result' => ['action' => CompanionOrders::SEAT_ACTION, 'companion_order' => ['verb' => 'sit']]];
+        $this->assertSame('parent-1', RechatActions::finish($sit, 'parent-1', true)['result']['rechat_parent_request_id'] ?? null);
+        $sleep = ['result' => ['action' => CompanionOrders::SEAT_ACTION, 'companion_order' => ['verb' => 'sleep']]];
+        $this->assertNull(RechatActions::finish($sleep, 'parent-1', true));
+    }
+
+    /** The inventory, recipient and object lists are frozen for the responder only; another owner's inventory lists nothing. */
+    public function testFreezeKeepsOnlyTheResponderLists(): void
+    {
+        $owner = '0001A694';
+        $wire = [
+            'listener_inventory' => ['owner_rid' => $owner, 'gold' => 0, 'truncated' => false, 'items' => [
+                ['name' => 'Iron Sword', 'count' => 1, 'equipped' => false, 'base_rid' => '00012EB6', 'base_plugin' => 'skyrim.esm'],
+                ['name' => 'Ale', 'count' => 2, 'equipped' => false, 'base_rid' => '00034C5E', 'base_plugin' => 'skyrim.esm',
+                    'consume_kind' => 'drink'],
+            ]],
+            GiveItemToAction::RECIPIENTS => [['rid' => '00000014', 'name' => 'Varek', 'player' => true, 'distance' => 25]],
+            GiveItemToAction::STACKS => [['base_rid' => '00034C5E', 'name' => 'Ale', 'count' => 2]],
+        ];
+        $all = [EquipGearAction::ACTION, ConsumeAction::ACTION, GiveItemToAction::ACTION, PickUpItemAction::ACTION];
+        $frozen = RechatActions::freeze($wire, $all, $owner);
+        $this->assertSame(['00012EB6'], array_column(EquipGearAction::offeredForms($frozen['equip'] ?? null), 'base_rid'));
+        $this->assertSame(GiveItemToAction::candidates($wire, $owner), $frozen['give_recipients'] ?? null);
+        $this->assertSame(GiveItemToAction::stacks($wire), $frozen['give_stacks'] ?? null);
+        $this->assertSame([], $frozen['pick_up'] ?? null);
+        $this->assertArrayNotHasKey('remove', $frozen);
+
+        $other = RechatActions::freeze($wire, $all, '00013480');
+        $this->assertArrayNotHasKey('equip', $other);
+        $this->assertArrayNotHasKey('consume', $other);
+        $this->assertSame([], RechatActions::freeze(['listener_inventory' => ['owner_rid' => 'x']], $all, $owner)['pick_up'] ?? []);
+        $this->assertSame([], RechatActions::freeze($wire, [], $owner));
+        foreach (RechatActions::LISTED as $name) {
+            $this->assertTrue(RechatActions::replyFits($name, ['action' => $name, 'action_item' => 'x']));
+            $this->assertSame([], RechatActions::rows([$name]));
+        }
     }
 }
