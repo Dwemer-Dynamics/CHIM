@@ -318,7 +318,7 @@ final class ActionMetadataTest extends TestCase
         );
         $this->assertArrayNotHasKey('sale_blocked_by_invalid_override', $action);
         $this->assertSame(['id', 'protocol_name'], $action['immutable']);
-        $this->assertSame(['enabled', 'label', 'description', 'summary', 'return_message', 'category'], array_keys($action['fields']));
+        $this->assertSame(['enabled', 'label', 'description', 'summary', 'return_message', 'category', 'follow_up', 'follow_up_instruction'], array_keys($action['fields']));
         $this->assertSame('Wait here', $action['fields']['label']['default']);
         $this->assertSame($builtin['description'], $action['fields']['description']['effective']);
         $this->assertSame($builtin['summary'], $action['fields']['summary']['effective']);
@@ -395,7 +395,7 @@ final class ActionMetadataTest extends TestCase
         $this->assertArrayNotHasKey('sale_blocked_by_invalid_override', $action);
         $this->assertArrayNotHasKey('blocked_by_invalid_override', $action);
         $this->assertSame(['id', 'protocol_name'], $action['immutable']);
-        $this->assertSame(['enabled', 'label', 'description', 'summary', 'return_message', 'category'], array_keys($action['fields']));
+        $this->assertSame(['enabled', 'label', 'description', 'summary', 'return_message', 'category', 'follow_up', 'follow_up_instruction'], array_keys($action['fields']));
         $this->assertTrue($action['fields']['enabled']['default']);
         $this->assertSame('Go to sleep', $action['fields']['label']['default']);
         $this->assertSame($builtin['description'], $action['fields']['description']['effective']);

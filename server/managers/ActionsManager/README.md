@@ -477,6 +477,25 @@ every plugin content action, takes `cooldown_seconds` in real seconds:
 - a content action counts from its last `core_plugin_request` push in this playthrough that `succeeded` or `failed`, so
   a question the player cancelled starts no cooldown.
 
+<a id="follow-up-turn"></a>
+**Follow-up turn.** `ActionFollowUp` adds two fields to every built-in that reports a receipt, except those with a
+follow-up of their own (`inspect`, `inspect_surroundings`, `check_inventory`, `use_soulgaze`, `add_bounty`, `pay_bounty`),
+the terminal ones (`end_conversation`, `arrest_player`), `attack`, `brawl`, `vampire_feed` and the narrator actions:
+- `follow_up` (boolean, default off): the UI's **Follow-Up Turn**;
+- `follow_up_instruction` (text up to 1000 characters, empty = `ActionFollowUp::DEFAULT_INSTRUCTION`): the direction the
+  NPC gets. Tokens: `{{npc}}`, `{{player}}`, `{{action}}` (the label and the game's reason) and `{{result}}` (the reason).
+
+Both are stored like the other fields (`settings` in `core_action`, sparse overrides in `core_action_custom`). When
+`ActionReceipt::record()` stores the first `applied` receipt of such an action, outside the playthrough lock, and
+`ActionFollowUp::grants()` holds (switch on, action enabled, a known character, and the action was published for the
+NPC's answer to the player's own typed or spoken line to that same NPC), it starts one full turn with
+`GameBridge::startTurn()` under plugin id `chim-core`, source `follow_up`, no `as_player` and `rechat` false. The game
+asks for that turn once the floor is free and sends it as a player-shaped line, with the NPC's inventory read again and
+every action offer it sends on a typed line, so the ordinary pipeline offers the actions and the model may pick one
+more (eat the food it was just given, equip the weapon). An action chosen on that turn is a `chim-core` plugin turn, so
+its receipt grants nothing: at most one follow-up per player line. The receipt answer is unchanged. A failed start
+(no game connected) is logged and changes nothing else. Not verified with a live model or in game.
+
 **Plugin content actions.** A plugin ships data-only actions in a JSON file named by `content.actions` in its
 `plugin.json`; a plugin with only content needs no `entry`. `ContentActionFile` checks the file whole when the manifest
 is read, and the registry keeps it (`PluginRegistry::contentActions()`), so the actions follow the plugin's state and
