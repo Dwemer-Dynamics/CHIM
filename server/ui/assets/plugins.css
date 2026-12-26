@@ -47,7 +47,10 @@
 .plugins-page .plugin-download:hover, .plugins-page .plugin-download:focus-visible { border-color: #3fbf75 !important; background: #258f53 !important; }
 .plugins-page .plugins-browser-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
 .plugins-page .plugins-browser-head .plugins-lead { margin: 0; }
-.plugins-page .plugins-topics { display: inline-flex; gap: 4px; }
+.plugins-page .plugins-topics { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+/* The list toggle grows with its label so the long Legacy label does not spill over its neighbours; on a phone the
+   two buttons stack. */
+.plugins-page .plugins-topics .btn-base { width: auto; min-width: 108px; padding: 0 12px; }
 /* The advanced folder scan: a small secondary button under the installed cards, not a main action. */
 .plugins-page .plugins-advanced { margin: 8px 0 0; text-align: right; }
 .plugins-page .btn-base:disabled { opacity: 0.6; cursor: not-allowed; }
