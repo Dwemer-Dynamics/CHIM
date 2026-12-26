@@ -85,7 +85,7 @@ final class InspectSurroundingsActionTest extends TestCase
             $this->assertSame(['action' => ''], ActionResolver::fieldsFor($answer, $offered, [], []));
         }
         $this->assertSame(
-            ['action' => ''],
+            ['action' => InspectSurroundingsAction::ACTION],
             ActionResolver::fieldsFor(
                 ['action' => InspectSurroundingsAction::ACTION, 'target' => '', 'item' => '', 'amount' => 1],
                 $offered,

@@ -101,6 +101,19 @@ final class AgreedActionResolverTest extends TestCase
         $this->assertSame('decision.dialogue.agreed_order', $sent->meta['purpose'] ?? null);
     }
 
+    /** Log 16619: a right chat answer with "amount": 1, or the item by its exact name, still drinks the one item. */
+    public function testChatConsumeIgnoresAmountAndTakesTheExactName(): void
+    {
+        foreach (['0x0002C35A', 'nord mead'] as $item) {
+            $resolver = new ActionResolver(chatComplete: static fn (): array => ['request' => 'wet my throat',
+                'action' => ConsumeAction::ACTION, 'item' => $item, 'target' => '', 'amount' => 1]);
+            $resolved = $resolver->resolve($this->offered(), 'Might as well wet my throat.', $this->input('...'),
+                ['message' => 'Might as well wet my throat.'], self::NPC, consumeInventory: $this->inventory(),
+                agreed: 'You have just done this: Take held item: Nord Mead.');
+            $this->assertSame(['action' => ConsumeAction::ACTION, 'action_item' => '0x0002C35A'], $resolved, $item);
+        }
+    }
+
     /** A chat answer whose request words are not in the line is none: the model picked it from nothing it read. */
     public function testChatAnswerWithoutCopiedWordsIsNone(): void
     {

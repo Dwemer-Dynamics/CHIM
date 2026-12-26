@@ -634,6 +634,23 @@ final class ActionResolver
         return false;
     }
 
+    /**
+     * The one offered consumable whose name is $name, case and spacing aside, or null when none or several have it.
+     *
+     * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $forms
+     * @return array{base_rid: string, base_plugin: string, consume_kind: string, name: string}|null
+     */
+    private static function consumeByName(string $name, array $forms): ?array
+    {
+        $wanted = self::plainWords($name);
+        if ($wanted === '') {
+            return null;
+        }
+        $hits = array_values(array_filter($forms, static fn (array $form): bool => self::plainWords((string) ($form['name'] ?? '')) === $wanted));
+
+        return count($hits) === 1 ? ConsumeAction::match('0x' . $hits[0]['base_rid'], $forms) : null;
+    }
+
     private static function plainWords(string $text): string
     {
         return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($text)));
@@ -2400,12 +2417,10 @@ final class ActionResolver
             return $selected === null ? ['action' => ''] : ['action' => $name];
         }
         if ($declaration?->forbidsModelArguments() === true) {
-            // The schema still has target, item and amount. A look around, an inventory read, ending the exchange, sheathing, coming closer, Soul Gaze, a toast, forgiving a bounty, paying a bounty, opening an inventory, accepting a gift, training and arresting the player use none of them. Consume uses item only.
-            $rawAmount = $answer['amount'] ?? 0;
-
-            return ($target !== '' || $item !== '' || ($rawAmount !== 0 && $rawAmount !== 0.0))
-                ? ['action' => '']
-                : ['action' => $name];
+            // The schema still has target, item and amount. A look around, an inventory read, ending the exchange, sheathing, coming closer, Soul Gaze, a toast, forgiving a bounty, paying a bounty, opening an inventory, accepting a gift, training and arresting the player use none of them.
+            // A target or an item may mean another action (someone else's inventory, one skill), so it still publishes
+            // nothing. An amount never does: chat models write "amount": 1 for a bare action, so it is ignored.
+            return $target !== '' || $item !== '' ? ['action' => ''] : ['action' => $name];
         }
         if ($declaration?->resolution === 'actor') {
             $found = InspectAction::match($target, $candidates);
@@ -2478,11 +2493,9 @@ final class ActionResolver
                 ];
         }
         if (in_array($declaration?->resolution, ['gear', 'ungear'], true)) {
-            // The item must be one offered base FormID, or several of one outfit. A name, a target or an amount publishes nothing.
-            $rawAmount = $answer['amount'] ?? 0;
-            $pieces = $target !== '' || ($rawAmount !== 0 && $rawAmount !== 0.0)
-                ? []
-                : EquipGearAction::matchSet($item, $declaration->resolution === 'ungear' ? $removeForms : $equipForms);
+            // The item must be one offered base FormID, or several of one outfit. A target or an amount is not used and is
+            // ignored: chat models often write "amount": 1 or the wearer's name.
+            $pieces = EquipGearAction::matchSet($item, $declaration->resolution === 'ungear' ? $removeForms : $equipForms);
 
             return $pieces === []
                 ? ['action' => '']
@@ -2492,11 +2505,10 @@ final class ActionResolver
                 ))];
         }
         if ($declaration?->resolution === 'consume') {
-            // The item must be one offered consumable base FormID. A name, a count, a target or an amount publishes nothing.
-            $rawAmount = $answer['amount'] ?? 0;
-            $matched = $target !== '' || ($rawAmount !== 0 && $rawAmount !== 0.0)
-                ? null
-                : ConsumeAction::match($item, $consumeForms);
+            // The item is one offered consumable base FormID, or the exact name of one offered form no other shares. One
+            // item is always consumed: a count, a target or an amount is not used and is ignored (log 16619: a right
+            // "amount": 1 answer was dropped).
+            $matched = ConsumeAction::match($item, $consumeForms) ?? self::consumeByName($item, $consumeForms);
 
             return $matched === null
                 ? ['action' => '']
@@ -2519,11 +2531,8 @@ final class ActionResolver
                 ];
         }
         if ($declaration?->resolution === 'follow_actor') {
-            // Target is one frozen actor. An item or an amount publishes nothing.
-            $rawAmount = $answer['amount'] ?? 0;
-            $selected = $item !== '' || ($rawAmount !== 0 && $rawAmount !== 0.0)
-                ? null
-                : FollowActorAction::selection(['target' => $target], $followActors);
+            // Target is one frozen actor. An item or an amount is not used and is ignored.
+            $selected = FollowActorAction::selection(['target' => $target], $followActors);
 
             return $selected === null
                 ? ['action' => '']
@@ -2546,8 +2555,7 @@ final class ActionResolver
                 : ['action' => $name, VampireFeedAction::TARGET_FIELD => $selected['target_rid']];
         }
         if ($declaration?->resolution === CastKnownSpellAction::ACTION) {
-            // Item is one frozen spell. Target is empty, self, or one frozen actor. An amount publishes nothing.
-            $rawAmount = $answer['amount'] ?? 0;
+            // Item is one frozen spell. Target is empty, self, or one frozen actor. An amount is not used and is ignored.
             $origin = CastKnownSpellAction::origin($input);
             $turn = is_array($origin) && is_string($origin['owner_rid'] ?? null)
                 ? CastKnownSpellAction::turn($input, $origin['owner_rid'])
@@ -2556,9 +2564,7 @@ final class ActionResolver
             if ($target !== '') {
                 $reply[CastKnownSpellAction::TARGET_FIELD] = $target;
             }
-            $selected = $turn === null || ($rawAmount !== 0 && $rawAmount !== 0.0)
-                ? null
-                : CastKnownSpellAction::selection($reply, $castOffer, $turn, true);
+            $selected = $turn === null ? null : CastKnownSpellAction::selection($reply, $castOffer, $turn, true);
 
             return $selected === null
                 ? ['action' => '']

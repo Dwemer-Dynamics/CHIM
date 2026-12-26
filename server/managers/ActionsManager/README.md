@@ -633,7 +633,13 @@ the same actions in its ordinary action prompt, with an agreed system prompt (`A
 answer whose request quotes no two words in a row of the player's line or the reply (on a follow-up, the NPC's line; one
 word for a one-word request) is none and is logged. The rest of the request is not checked: phi-4 joined words of both
 lines ("pick up a piece", log 16492) and wrapped the quote in an explanation ("Drascua will 'take a piece' of food, which
-can be interpreted as...", log 16497), and stricter checks dropped right answers. The question runs
+can be interpreted as...", log 16497), and stricter checks dropped right answers.
+
+Arguments an action does not use are ignored rather than refused (`ActionResolver::fieldsFor()`, 2026-12-26): an amount
+on consume, equip, remove gear, follow an actor, cast a known spell and the bare actions (check inventory, toast, pay
+bounty...), and a target on consume, equip and remove gear. Chat models write `"amount": 1` for "drink one" (log 16619
+dropped a right Alto Wine that way). Consume also takes the exact name of one offered item that no other shares. A
+target or an item on a bare action still publishes nothing, as it may mean another action. The question runs
 before the lines are sent, as for a named action: its answer feeds the same checks and fields. The first line is voiced
 ahead meanwhile, and on the shared model the lines go out first and the action follows in its reserved message. On a follow-up turn after an action the same question reads the
 NPC's own line against what it just did (`agreed` = the turn's direction, context `just_done` and `npc_line`).

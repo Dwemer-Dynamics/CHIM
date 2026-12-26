@@ -93,7 +93,7 @@ final class TrainingActionTest extends TestCase
             [],
             []
         ));
-        $this->assertSame(['action' => ''], ActionResolver::fieldsFor(
+        $this->assertSame(['action' => $name], ActionResolver::fieldsFor(
             ['action' => $name, 'target' => '', 'item' => '', 'amount' => 2],
             $offered,
             [],
