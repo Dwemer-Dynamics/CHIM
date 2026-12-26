@@ -458,7 +458,9 @@ the catalog does not know and nobody tagged counts when its name holds a word
 such as mead or wine. The
 answering NPC then gets a `<drunk>` block in its character section (the
 `npc_drunk` wording, editable in the Prompts Manager; its default is
-`DrunkState::DEFAULT_DESCRIPTION`), its reply
+`DrunkState::DEFAULT_DESCRIPTION`), written twice: under its own identity row
+and again right after its speech style, so it wins over the usual way of
+speaking. Its reply
 audio is slowed and slurred in front of its own voice filter, and each reply
 line carries `result.drunk_game_hours` so the game makes it stumble now and
 then; a reply without it stops the stumbling at once. Nothing is stored, so a

@@ -1935,6 +1935,9 @@ final class PromptManager
             // How the NPC looked in a game frame described earlier, or as an author wrote it; apart from the profile text.
             'observed_appearance' => self::storedLook($profile['observed_appearance'] ?? null),
             'speech_style' => (string) ($profile['speech_style'] ?? ''),
+            // Repeated right after the speech style while the NPC is drunk, so the slurred, loose talk wins over the
+            // usual way of speaking; the same text also stays near the top of the character section (DrunkState).
+            'drunk' => (string) ($profile['drunk'] ?? ''),
             'equipment' => implode("\n", $equipment),
             'spells' => implode(', ', array_map('strval', $profile['spells'] ?? [])),
             'occupation' => (string) ($profile['occupation'] ?? ''),

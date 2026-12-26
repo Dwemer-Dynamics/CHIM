@@ -292,6 +292,26 @@ final class PromptManagerTest extends TestCase
     }
 
     /**
+     * A drunk NPC is told so near the top of its character section and again right after its speech style.
+     */
+    public function testDrunkTextFollowsTheSpeechStyle(): void
+    {
+        $character = ['name' => 'Rebecca', 'prompt_head' => null, 'personality' => 'Pragmatic.', 'speech_style' => 'SPEECH-TOKEN',
+            'occupation' => 'Steward', 'equipment' => [], 'condition' => [], 'spells' => []];
+        $joined = fn (array $character): string => implode("\n", array_column(
+            (new PromptManager())->render($this->context(['character' => $character]), 'Rebecca'),
+            'content'
+        ));
+
+        $drunk = $joined([...$character, 'drunk' => 'DRUNK-TOKEN']);
+        $this->assertSame(2, substr_count($drunk, 'DRUNK-TOKEN'));
+        $this->assertStringContainsString("<speech_style>SPEECH-TOKEN</speech_style>\n<drunk>DRUNK-TOKEN</drunk>", $drunk);
+        $this->assertLessThan(strpos($drunk, 'SPEECH-TOKEN'), strpos($drunk, 'DRUNK-TOKEN'));
+
+        $this->assertStringNotContainsString('<drunk>', $joined($character));
+    }
+
+    /**
      * After the history the turn repeats the present time, so an old time skip there does not set the time of day.
      */
     public function testTurnRepeatsThePresentTimeAfterTheHistory(): void
