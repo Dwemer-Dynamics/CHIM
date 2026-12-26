@@ -495,6 +495,7 @@ namespace chim {
             // Actor::Update relocates 0xAD to 0xAF), and the VR Address Library gives SE ID 39375 the VR
             // function. Both VR values were read from SkyrimVR.exe 1.4.15.0 offline: slot 0xAF of the
             // PlayerCharacter table holds 0x1406BEC10, the VR address of ID 39375.
+            // Desktop 1.5.97 uses slot 0xAD too, with SE ID 39375.
             const std::size_t UPDATE_SLOT = vr ? 0xAF : 0xAD;
             const REL::Relocation<std::uintptr_t> expectedUpdate{REL::ID{vr || se ? 39375u : 40447u}};
             const auto* slots = reinterpret_cast<const std::uintptr_t*>(table.address());
