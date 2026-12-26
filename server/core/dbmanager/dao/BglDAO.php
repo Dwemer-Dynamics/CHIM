@@ -1131,6 +1131,43 @@ final class BglDAO
         return $value === null || $value === false ? null : (int) $value;
     }
 
+    /**
+     * Returns the character IDs of the people an NPC has met or dealt with in the playthrough, itself left out.
+     *
+     * A person counts when they were in characters_present of a context event
+     * the NPC was in too (a line, an action or a talk near both), when the two
+     * had a Background Life conversation or exchanged a letter, or when either
+     * has a relationship toward the other (core_npc_sentiment_snapshot). One
+     * statement, read only.
+     *
+     * @return list<int>
+     */
+    public static function findAcquaintances(string $playthroughId, int $characterId): array
+    {
+        $rows = self::getInstance()->connection()->fetchFirstColumn(
+            'SELECT DISTINCT other FROM ('
+            . "SELECT CAST(p.value ->> 'character_id' AS INT) AS other FROM core_context_event e "
+            . "CROSS JOIN LATERAL jsonb_array_elements(e.characters_present) p "
+            . "WHERE e.playthrough_id = :playthrough AND jsonb_typeof(e.characters_present) = 'array' "
+            . 'AND e.characters_present @> CAST(:present AS jsonb) '
+            . "AND jsonb_typeof(p.value) = 'object' AND (p.value ->> 'character_id') ~ '^[0-9]+$' "
+            . 'UNION SELECT partner_character_id FROM core_bgl_conversation WHERE playthrough_id = :playthrough AND character_id = :character '
+            . 'UNION SELECT character_id FROM core_bgl_conversation WHERE playthrough_id = :playthrough AND partner_character_id = :character '
+            . 'UNION SELECT recipient_character_id FROM core_bgl_letter WHERE playthrough_id = :playthrough AND author_character_id = :character '
+            . 'UNION SELECT author_character_id FROM core_bgl_letter WHERE playthrough_id = :playthrough AND recipient_character_id = :character '
+            . "UNION SELECT target_character_id FROM core_npc_sentiment_snapshot WHERE playthrough_id = :playthrough AND target_kind = 'npc' "
+            . 'AND source_character_id = :character '
+            . "UNION SELECT source_character_id FROM core_npc_sentiment_snapshot WHERE playthrough_id = :playthrough AND target_kind = 'npc' "
+            . 'AND target_character_id = :character'
+            . ') known WHERE other IS NOT NULL AND other <> :character ORDER BY other',
+            ['playthrough' => $playthroughId, 'character' => $characterId,
+                'present' => json_encode([['character_id' => $characterId]], JSON_THROW_ON_ERROR)],
+            ['character' => ParameterType::INTEGER]
+        );
+
+        return array_map('intval', $rows);
+    }
+
     public static function findJournal(string $playthroughId, ?int $characterId, int $limit): array
     {
         $connection = self::getInstance()->connection();

@@ -1047,7 +1047,22 @@ period. A return home does not queue one.
 **Find.** `{"name": "find", "npc": "Name"}` sends a driven NPC to the place
 where another NPC of the roster was last seen (its newest position). It is
 stored as a travel with `args.find` and then stays there like any travel. The
-prompt lists the others as `Where others were last seen`. When the other NPC
+prompt lists the others as `Where others were last seen`, but only people the
+NPC has a reason to know (`BglDrive::seen()`): those it met or dealt with
+(`BglConversation::findAcquaintances()`: in `characters_present` of a context
+event together, a Background Life conversation, a letter between them, or a
+relationship in `core_npc_sentiment_snapshot` either way), those last seen at
+its home (neighbours) or in the place it is in now (strangers it can see), and
+those its open orders, goals, planted thought or the player's recent letters
+name (the name without its `[title]`, as a whole word). Nobody else's
+whereabouts reach the prompt, so an NPC never sets out after someone it never
+heard of. When several people share the name a find gives (a shopkeeper in
+town and a follower of the same name far away), the one meant is, in order:
+the one in the NPC's place (or one holding it, or held by it), one it knows,
+one at its home, then the nearest on the map; a tie keeps recorded positions
+before catalog shops. A catalog merchant whose actor CHIM registered counts as
+that NPC (its `core_npc_actor` link is read when `character_id` is empty).
+When the other NPC
 was last seen in the place the NPC is already in (or one that holds it), the
 find is a stay beside that person instead: a `stay` row with `args.find`,
 `args.near` (the person's first actor, `{plugin, refid}`) and intent

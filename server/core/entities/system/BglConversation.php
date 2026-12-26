@@ -34,4 +34,14 @@ class BglConversation extends AbstractBglConversation
     {
         return BglDAO::findLastConversationBetween($playthroughId, $characterId, $partnerCharacterId, $partnerPlugin, $partnerRefid);
     }
+
+    /**
+     * Returns the character IDs of the people an NPC has met or dealt with: seen together, talked, wrote or has a relationship with.
+     *
+     * @return list<int>
+     */
+    public static function findAcquaintances(string $playthroughId, int $characterId): array
+    {
+        return BglDAO::findAcquaintances($playthroughId, $characterId);
+    }
 }

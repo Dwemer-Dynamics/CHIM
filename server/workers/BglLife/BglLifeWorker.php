@@ -1077,7 +1077,8 @@ final class BglLifeWorker implements WorkerInterface
                 'destinations' => $drive && !$this->drive()->isGoingHome($driveState) ? $this->drive()->destinations($locationId, $mentions,
                     array_column($elsewhere, 'location_id'), $playthroughId, $this->drive()->home($playthroughId, $characterId, $driveState, $locationId)) : [],
                 'needs' => $drive ? BglNeeds::forNpc($playthroughId, $characterId, (int) $moment['gamets']) : null,
-                'seen' => $drive ? $this->drive()->seen($playthroughId, $characterId) : [],
+                // Only people it met, its neighbours, those in the same place and those its plans name.
+                'seen' => $drive ? $this->drive()->seen($playthroughId, $characterId, $locationId, array_column($mentions, 'text')) : [],
                 'moves' => $drive ? array_slice(array_values(array_filter(
                     BglHistory::findRecent($playthroughId, $characterId, 4 * self::RECENT_MOVES),
                     // Refused proposals changed nothing, so they are left out of what the NPC remembers doing.
