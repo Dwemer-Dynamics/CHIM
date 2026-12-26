@@ -495,7 +495,7 @@ final class SceneClassifierTest extends TestCase
      */
     private function answering(array $weights, ?LLMRequest &$sent): TypedChoice
     {
-        $keys = [...array_map(static fn (int $index): string => 'o' . $index, range(1, 8)), 'none'];
+        $keys = [...array_map(static fn (int $index): string => 'o' . $index, range(1, count(SceneClassifier::genres()))), 'none'];
 
         return new TypedChoice(static function (LLMRequest $request) use ($weights, $keys, &$sent): array {
             $sent = $request;
