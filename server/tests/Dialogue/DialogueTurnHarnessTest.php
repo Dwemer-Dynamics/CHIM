@@ -156,8 +156,8 @@ final class DialogueTurnHarnessTest extends TestCase
      */
     public function testOrderAgreedInWordsOnlyIsSent(): void
     {
-        // The third order the line offers is the seat.
-        $turn = $this->harness->run(['llm' => self::reply(), 'decision' => ['q1' => 'o3']], [
+        // The orders are offered as follow, wait, release and seat: the seat is the fourth.
+        $turn = $this->harness->run(['llm' => self::reply(), 'decision' => ['q1' => 'o4']], [
             DialogueActions::CAPABILITY => 1,
             CompanionOrders::CAPABILITY => 1,
             CompanionOrders::SEAT_CAPABILITY => 1,
