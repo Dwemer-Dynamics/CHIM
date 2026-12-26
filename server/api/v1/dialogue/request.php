@@ -6046,9 +6046,9 @@ function processDialogue(
         $replyVoiceFilterId = ActorVoiceState::filterFor(
             $actorVoiceState, $listener !== null && characterId($listener) !== null ? $listener->rid : null, $voiceFilterId
         );
-        // A drunk NPC speaks slower and slurred, in front of its own filter; a werewolf or vampire lord keeps its beast voice.
+        // A drunk NPC speaks slower and slurred, in front of its own filter; a werewolf, vampire lord or dragon keeps its beast voice.
         $drunkHours = npcDrunkHours($input, $listener, $playthroughId, $request->requestId);
-        if ($drunkHours !== null && !in_array($replyVoiceFilterId, ['werewolf', 'vampire_lord'], true)) {
+        if ($drunkHours !== null && !in_array($replyVoiceFilterId, ['werewolf', 'vampire_lord', 'dragon'], true)) {
             $replyVoiceFilterId = VoiceFilterCatalog::drunk($replyVoiceFilterId);
         }
         // Read once per reply, from the same NPC as the voice; every line of the reply gets the same filter.

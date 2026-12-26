@@ -4,7 +4,8 @@
  * The server-owned list of NPC voice filters: fixed ffmpeg filter graphs chosen by ID, never by text.
  *
  * The 19 selectable filters and "none" come from catalogue version 3
- * (`lib/core/tts_filter_presets.php`, commit 5fe38b7). CHIM tunes combat and sneaking.
+ * (`lib/core/tts_filter_presets.php`, commit 5fe38b7). CHIM tunes combat and sneaking
+ * and adds dragon, which a newly registered dragon gets by default (see NpcDAO).
  *
  * An NPC stores its choice as the ID in its core_npc.voicefilter column.
  * A missing or unknown stored value means "none", as in the original. Filter
@@ -265,6 +266,15 @@ final class VoiceFilterCatalog
                 'loudnorm=I=-17:TP=-2:LRA=7',
                 'aresample=24000',
                 'alimiter=limit=0.89:level=false',
+            ],
+        ],
+        // One graph: the voice lowered with a quiet undertone an octave below, then a rumble and a breathing growl
+        // made from noise that follow the voice's loudness, so they swell with each word and fall silent in pauses.
+        'dragon' => [
+            'label' => 'Dragon',
+            'description' => 'Lowers the voice with a doubled undertone and adds a rumble and breathing growl that follow the words.',
+            'filters' => [
+                'aresample=44100,aformat=channel_layouts=mono,apad=pad_dur=0.30,asplit=2[dry][low];[dry]rubberband=pitch=0.79370:formant=shifted:pitchq=quality[main];[low]rubberband=pitch=0.39685:formant=shifted:pitchq=quality,lowpass=f=170,volume=0.30[under];[main][under]amix=inputs=2:normalize=0,equalizer=f=3500:width_type=o:w=1.6:g=6,bass=g=3:f=90,asplit=3[voice][key1][key2];[key1]aeval=\'st(0,ld(0)+(abs(val(0))-ld(0))*if(gt(abs(val(0)),ld(0)),0.000906618,0.000103066));st(1,ld(1)+(ld(0)-ld(1))*if(gt(ld(0),ld(1)),0.000377858,0.000005669));28.000*ld(1)*pow(min(ld(0)/max(ld(1),0.0001),1.25),1.3)\':c=same[gain1];[key2]aeval=\'st(0,ld(0)+(abs(val(0))-ld(0))*if(gt(abs(val(0)),ld(0)),0.000906618,0.000103066));st(1,ld(1)+(ld(0)-ld(1))*if(gt(ld(0),ld(1)),0.000377858,0.000005669));6.000*ld(1)*pow(min(ld(0)/max(ld(1),0.0001),1.25),1.1)\':c=same[gain2];anoisesrc=color=brown:sample_rate=44100:amplitude=1:seed=7,highpass=f=22,lowpass=f=95,lowpass=f=95,tremolo=f=5.6:d=0.30,tremolo=f=0.3:d=0.30[bed1];anoisesrc=color=brown:sample_rate=44100:amplitude=1:seed=11,highpass=f=38,highpass=f=38,equalizer=f=50:width_type=o:w=0.8:g=8,lowpass=f=6500,tremolo=f=1.4:d=0.35,tremolo=f=2.2:d=0.20[bed2];[bed1][gain1]amultiply[rumble];[bed2][gain2]amultiply[growl];[voice][rumble][growl]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.95:level=false,aresample=24000',
             ],
         ],
         'combat' => [

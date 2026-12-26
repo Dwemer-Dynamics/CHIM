@@ -171,6 +171,7 @@ final class ActorVoiceState
      * follows beast form, then resting (the saved filter), then combat, then
      * sneaking, else the saved filter. An absent state, or one that belongs to
      * another NPC, keeps the saved filter, including when that filter is dry.
+     * A saved dragon filter is always kept: a dragon keeps its voice in a fight.
      * The caller passes the same result to every line.
      *
      * @param array{owner_rid: string, form: ?string, in_combat: bool, sneaking: bool, resting: bool}|null $state
@@ -179,7 +180,7 @@ final class ActorVoiceState
      */
     public static function filterFor(?array $state, ?string $speakerRid, string $saved): string
     {
-        if ($state === null || $speakerRid === null || $state['owner_rid'] !== $speakerRid) {
+        if ($state === null || $speakerRid === null || $state['owner_rid'] !== $speakerRid || $saved === 'dragon') {
             return $saved;
         }
 

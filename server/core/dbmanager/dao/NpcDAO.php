@@ -306,6 +306,9 @@ class NpcDAO
 
     /**
      * Sets the initial profile only as part of the new NPC row, inside the actor transaction.
+     *
+     * A dragon (a race whose editor ID names a dragon, or Alduin's; not a dragon
+     * priest) starts with the dragon voice filter, which its editor can change.
      */
     private static function insertRegisteredNpc(
         Connection $connection,
@@ -321,11 +324,13 @@ class NpcDAO
         [$profile, $parameters, $types] = NpcProfileRuleDAO::selection(
             $connection, $race, $gender, $actorClass, $plugin, $formid, $factionKeys
         );
+        $raceId = strtolower($race ?? '');
+        $dragon = (str_contains($raceId, 'dragon') && !str_contains($raceId, 'dragonpriest')) || $raceId === 'alduinrace';
 
         return (int) $connection->fetchOne(
-            'INSERT INTO core_npc (canonical_name, created_gamets, profile_id) '
-            . 'VALUES (:name, :createdGamets, ' . $profile . ') RETURNING character_id',
-            ['name' => $name, 'createdGamets' => $createdGamets] + $parameters,
+            'INSERT INTO core_npc (canonical_name, created_gamets, profile_id, voicefilter) '
+            . 'VALUES (:name, :createdGamets, ' . $profile . ', :voiceFilter) RETURNING character_id',
+            ['name' => $name, 'createdGamets' => $createdGamets, 'voiceFilter' => $dragon ? 'dragon' : null] + $parameters,
             $types
         );
     }
