@@ -5,7 +5,7 @@
  *
  * The 19 selectable filters and "none" come from catalogue version 3
  * (`lib/core/tts_filter_presets.php`, commit 5fe38b7). CHIM tunes combat and sneaking
- * and adds dragon, which a newly registered dragon gets by default (see NpcDAO).
+ * and adds dragon.
  *
  * An NPC stores its choice as the ID in its core_npc.voicefilter column.
  * A missing or unknown stored value means "none", as in the original. Filter
