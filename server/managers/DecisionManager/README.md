@@ -268,14 +268,22 @@ message before the answer format, after every plugin hook:
 Scene tone for this reply, a hint and not story data: The mood is urgent and physical: keep the reply brief, alert and decisive.
 ```
 
+The user's own instructions for the genre, `scene.mood.instructions.<genre>`
+(Settings → NPC conversations → Scene mood), follow the sentence on a new line
+as `Instructions for this scene: …`. Blank adds nothing. `chill` ships with one:
+NPCs tend to pick up and enjoy the food and drink around them.
+
 **When it runs.** An ordinary reply never waits for it. Once the NPC's lines and
 action are with the game, `SceneClassifier::genreAfterReply()` reads the
 player's line, the delivered lines and the reply just given. The genre, or
 `none` when no genre is sure, is kept as `scene_genre` in the
-`context_metadata` of the reply's first event. The next turn of the same
-conversation takes its cue from the newest spoken line that has one
-(`storedCue()`), without another query, so the first reply of a conversation
-has no cue. A failed or cancelled call stores nothing and the earlier genre
+`context_metadata` of the reply's first event. The mood belongs to the place, not to
+the conversation: the next reply, to any NPC, takes its cue from the newest
+genre of the playthrough (`ContextEvent::latestSceneGenre()`, one indexed
+query) while the player is at the same `location_id` as that reply and for
+`scene.mood.expiry_minutes` game minutes after it (`storedCue()`). Another
+place, an expired mood or a mood from a later game time (an older save) gives
+no cue, and so does the first reply of a playthrough. A failed or cancelled call stores nothing and the earlier genre
 stays in use. A Multichat follow-up is the exception: it still asks before the
 reply, because the same decision says whether the NPC cuts in or overlaps.
 

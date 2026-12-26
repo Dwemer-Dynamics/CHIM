@@ -10388,7 +10388,15 @@ function buildPromptMessages(
     $sceneToneLines = [];
     $sceneCue = null;
     if ($sceneRequestId !== null) {
-        $sceneCue = SceneClassifier::storedCue($loadedContext->recentEvents, $input['conversation_id'] ?? null);
+        // The newest mood of the playthrough, from any conversation, while the player stays where it was read.
+        $sceneRequest = $loadedContext->request;
+        $sceneConfig = new ConfigManager();
+        $sceneCue = SceneClassifier::storedCue(
+            ContextEvent::latestSceneGenre($sceneRequest->playthroughId, $sceneRequest->gamets - SceneClassifier::expiryGamets($sceneConfig)),
+            $sceneRequest->locationId,
+            $sceneRequest->gamets,
+            $sceneConfig
+        );
         $shownHistory = is_array($context->sections['history'] ?? null) ? $context->sections['history'] : [];
         $loadedHistory = is_array($loadedContext->sections['history'] ?? null) ? $loadedContext->sections['history'] : [];
         $visibleHistory = array_values(array_filter($loadedHistory, static fn (mixed $line): bool => in_array($line, $shownHistory, true)));

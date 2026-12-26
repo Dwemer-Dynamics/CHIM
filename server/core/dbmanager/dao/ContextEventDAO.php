@@ -286,6 +286,31 @@ final class ContextEventDAO
         ) === 1;
     }
 
+    /**
+     * The newest genre kept on a spoken dialogue event of the playthrough at or after $sinceGamets, or null.
+     *
+     * @return array{genre: string, location_id: int|null, gamets: int}|null
+     */
+    public static function latestSceneGenre(string $playthrough, int $sinceGamets): ?array
+    {
+        $row = self::getInstance()->entityManager->getConnection()->fetchAssociative(
+            "SELECT context_metadata->>'scene_genre' AS genre, location_id, gamets FROM core_context_event "
+            . "WHERE playthrough_id = :playthrough AND event_type = :dialogue AND gamets >= :since "
+            . "AND dialogue_status = 'spoken' AND jsonb_typeof(context_metadata) = 'object' AND context_metadata->>'scene_genre' IS NOT NULL "
+            . 'ORDER BY gamets DESC, id DESC LIMIT 1',
+            ['playthrough' => $playthrough, 'dialogue' => self::DIALOGUE, 'since' => $sinceGamets]
+        );
+        if ($row === false || !is_string($row['genre'])) {
+            return null;
+        }
+
+        return [
+            'genre' => $row['genre'],
+            'location_id' => $row['location_id'] === null ? null : (int) $row['location_id'],
+            'gamets' => (int) $row['gamets'],
+        ];
+    }
+
     /** Records the first presentation outcome without changing the original input event. */
     public static function recordPlayerPresentation(
         int $id, string $playthrough, string $request, string $chain, array $presentation

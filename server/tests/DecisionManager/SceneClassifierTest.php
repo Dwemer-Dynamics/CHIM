@@ -410,6 +410,37 @@ final class SceneClassifierTest extends TestCase
     }
 
     /**
+     * A stored mood holds for any NPC while the player stays in its place and until it expires; the user's instructions follow the cue.
+     */
+    public function testStoredMoodHoldsInThePlaceUntilItExpires(): void
+    {
+        $config = new ConfigManager();
+        $hour = \Chim\Managers\WorldManager\WorldManager::GAMETS_PER_HOUR;
+        $this->assertSame(2 * $hour, SceneClassifier::expiryGamets($config));
+        $chill = ['genre' => 'chill', 'location_id' => 7, 'gamets' => 10 * $hour];
+        $cue = SceneClassifier::storedCue($chill, 7, 11 * $hour, $config);
+        $this->assertStringStartsWith('The mood is relaxed and easygoing', (string) $cue);
+        $this->assertStringContainsString("\nInstructions for this scene: " . ConfigManager::SCENE_MOOD_CHILL_DEFAULT, (string) $cue);
+        // Another place, an expired mood, a later save's mood, nothing stored and "none" give no cue.
+        $this->assertNull(SceneClassifier::storedCue($chill, 8, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, null, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 12 * $hour + 1, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 9 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue(null, 7, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue(['genre' => 'none'] + $chill, 7, 11 * $hour, $config));
+
+        // A genre without instructions keeps its fixed cue; blank instructions add nothing.
+        $this->assertSame('The mood is urgent and physical: keep the reply brief, alert and decisive.', SceneClassifier::cueFor('action', $config));
+        $this->entityManager->persist(new AbstractConfigSetting('scene.mood.instructions.chill', '  ', new DateTimeImmutable()));
+        $this->entityManager->persist(new AbstractConfigSetting('scene.mood.expiry_minutes', 30, new DateTimeImmutable()));
+        $this->entityManager->flush();
+        $config = new ConfigManager();
+        $this->assertSame('The mood is relaxed and easygoing: speak at an unhurried pace, comfortable and at ease, open to small talk.',
+            SceneClassifier::cueFor('chill', $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 11 * $hour, $config));
+    }
+
+    /**
      * The seeded decision alias is a scene connector. A chat connector is refused on write, and a missing decision connector adds no cue.
      */
     public function testSceneUsesTheSeededDecisionAliasAndRefusesChat(): void

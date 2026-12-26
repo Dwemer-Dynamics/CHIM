@@ -10,7 +10,7 @@
  * any conversation, taken from the context the prompt already loaded (toneLines()), so no extra query is made. It
  * picks one of a fixed list of genres or none; a genre becomes a fixed, server-written cue, never
  * provider text. An ordinary reply never waits for it: genreAfterReply() asks once the reply is out, the genre is kept on
- * that reply's event, and storedCue() gives the next turn of the conversation its cue. Only a Multichat follow-up asks
+ * that reply's event, and storedCue() gives the next turn its cue while the player stays in that place. Only a Multichat follow-up asks
  * before the reply (cue()), because the same decision picks its timing. Each call writes TypedChoice's usual INFO line. On the
  * dedicated decision connector the request and reply are also kept in the LLM request log under the purpose
  * "decision.scene.classifier" ("decision.dialogue.rechat.turn" for a Multichat timing request), without recent_dialogue.
@@ -26,6 +26,7 @@ use Chim\Managers\ContextManager\ContextManager;
 use Chim\Managers\ContextManager\ContextEventType;
 use Chim\Managers\ContextManager\DialogueContext;
 use Chim\Managers\PromptManager\PromptWording;
+use Chim\Managers\WorldManager\WorldManager;
 use Chim\Managers\ContextManager\DialogueStatus;
 use Closure;
 
@@ -208,7 +209,7 @@ final class SceneClassifier
         }
         $result = $service->choose($question);
 
-        return $result->isFromModel() ? (self::GENRES[$result->chosen][1] ?? null) : null;
+        return $result->isFromModel() ? self::cueFor($result->chosen) : null;
     }
 
     /**
@@ -236,21 +237,46 @@ final class SceneClassifier
     }
 
     /**
-     * Returns the cue of the genre kept on the newest delivered line of the conversation that has one, or null.
+     * Returns the cue of the newest stored genre of the playthrough, or null, whatever the conversation or the NPC.
      *
-     * @param array<int, ContextEvent> $events The loaded events, oldest first. No line is read from the database here.
+     * The genre holds while the player is in the place where it was read (the same location_id; unknown counts
+     * only as unknown) and for scene.mood.expiry_minutes game minutes after that reply. A genre stored at a later
+     * game time than now, as after loading an older save, is not used.
+     *
+     * @param array{genre: string, location_id: int|null, gamets: int}|null $latest What ContextEvent::latestSceneGenre() returned.
      */
-    public static function storedCue(array $events, ?string $conversationId): ?string
+    public static function storedCue(?array $latest, ?int $locationId, int $gamets, ?ConfigManager $config = null): ?string
     {
-        foreach ($conversationId === null ? [] : array_reverse($events) as $event) {
-            $metadata = $event->getContextMetadata();
-            if ($event->getDialogueStatus() === DialogueStatus::Spoken->value && is_string($metadata[self::GENRE_METADATA] ?? null)
-                && ($metadata[ContextManager::CONVERSATION_ID] ?? null) === $conversationId) {
-                return self::GENRES[$metadata[self::GENRE_METADATA]][1] ?? null;
-            }
+        if ($latest === null || $latest['location_id'] !== $locationId) {
+            return null;
+        }
+        $config ??= new ConfigManager();
+        $age = $gamets - $latest['gamets'];
+        if ($age < 0 || $age > self::expiryGamets($config)) {
+            return null;
         }
 
-        return null;
+        return self::cueFor($latest['genre'], $config);
+    }
+
+    /** The game time a stored genre lasts, in gamets. */
+    public static function expiryGamets(ConfigManager $config): int
+    {
+        return intdiv((int) $config->get(ConfigManager::SCENE_MOOD_EXPIRY_MINUTES) * WorldManager::GAMETS_PER_HOUR, 60);
+    }
+
+    /**
+     * Returns the fixed cue of a genre followed by the user's instructions for it, or null for "none" or an unknown genre.
+     */
+    public static function cueFor(string $genre, ?ConfigManager $config = null): ?string
+    {
+        $cue = self::GENRES[$genre][1] ?? null;
+        if ($cue === null) {
+            return null;
+        }
+        $instructions = trim((string) ($config ?? new ConfigManager())->get(ConfigManager::SCENE_MOOD_INSTRUCTIONS_PREFIX . $genre));
+
+        return $instructions === '' ? $cue : $cue . "\nInstructions for this scene: " . $instructions;
     }
 
     /** Keep the genre question intact and ask about the delivered parent speech in the same decision request. */

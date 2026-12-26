@@ -137,6 +137,16 @@ class ContextEvent extends AbstractContextEvent
         return ContextEventDAO::dropReplyAction($requestId, $actionMessageId);
     }
 
+    /**
+     * The newest scene genre of the playthrough kept at or after $sinceGamets, with the place and game time of its reply.
+     *
+     * @return array{genre: string, location_id: int|null, gamets: int}|null
+     */
+    public static function latestSceneGenre(string $playthroughId, int $sinceGamets): ?array
+    {
+        return ContextEventDAO::latestSceneGenre($playthroughId, $sinceGamets);
+    }
+
     /** Keeps the genre read after a reply on that reply's event; returns whether the event was found. */
     public static function noteSceneGenre(int $id, string $playthroughId, string $requestId, string $genre): bool
     {
