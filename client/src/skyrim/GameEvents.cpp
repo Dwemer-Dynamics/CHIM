@@ -481,20 +481,22 @@ namespace chim {
             }
             const auto version = REL::Module::get().version();
             const bool vr = REL::Module::IsVR();
-            if (vr ? version != REL::Version{1, 4, 15, 0} : version != REL::Version{1, 6, 1170, 0}) {
-                spdlog::warn("player_update_hook_refused reason=unsupported_runtime version={} vr={} supported=1.6.1170.0,vr-1.4.15.0",
+            const bool se = !vr && version == REL::Version{1, 5, 97, 0};
+            if (vr ? version != REL::Version{1, 4, 15, 0} : !se && version != REL::Version{1, 6, 1170, 0}) {
+                spdlog::warn("player_update_hook_refused reason=unsupported_runtime version={} vr={} supported=1.5.97.0,1.6.1170.0,vr-1.4.15.0",
                     version.string("."), vr);
                 return false;
             }
 
             REL::Relocation<std::uintptr_t> table{RE::VTABLE_PlayerCharacter[0]};
             // PlayerCharacter::Update. On 1.6.1170 it is slot 0xAD and Address Library ID 40447 (RVA 0x732660).
+            // SE 1.5.97 uses the same slot 0xAD and ID 39375.
             // VR's Actor table has two more entries before it, so it is slot 0xAF there (CommonLib's own
             // Actor::Update relocates 0xAD to 0xAF), and the VR Address Library gives SE ID 39375 the VR
             // function. Both VR values were read from SkyrimVR.exe 1.4.15.0 offline: slot 0xAF of the
             // PlayerCharacter table holds 0x1406BEC10, the VR address of ID 39375.
             const std::size_t UPDATE_SLOT = vr ? 0xAF : 0xAD;
-            const REL::Relocation<std::uintptr_t> expectedUpdate{REL::ID{vr ? 39375u : 40447u}};
+            const REL::Relocation<std::uintptr_t> expectedUpdate{REL::ID{vr || se ? 39375u : 40447u}};
             const auto* slots = reinterpret_cast<const std::uintptr_t*>(table.address());
             const auto current = slots[UPDATE_SLOT];
             const auto expected = expectedUpdate.address();
