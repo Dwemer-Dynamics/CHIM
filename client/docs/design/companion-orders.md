@@ -226,8 +226,8 @@ At `kDataLoaded`, once, `OrderQuest::qualify()` requires:
   inputs the pinned SDK does not describe, so they are checked by the build only;
 - exactly two aliases, each a reference alias owned by the quest, with its exact ID and flags
   (their authored package lists are checked by the build only);
-- Skyrim SE 1.6.1170 (the rest of the executable file may differ, for example a copy unpacked
-  with Steamless for debugging; only the two helpers below are called and checked);
+- Skyrim SE 1.6.1170 or 1.5.97 (the rest of the executable file may differ, for example a copy
+  unpacked with Steamless for debugging; only the two helpers below are called and checked);
 - the alias fill and clear helpers at their known offsets, each matching its unwind entry,
   size and byte hash. No other runtime is supported by these qualified helpers.
 
@@ -237,7 +237,7 @@ packages' FormIDs (Follow and Wait for a set without Sit, plus FollowActor when 
 exists) once each, all owned by the quest; the marker's (or seat's, or follow target's) entry
 must hold none. A save from before FollowActor still scrubs the shorter list.
 
-The player update hook (the qualified 1.6.1170 or VR 1.4.15 `PlayerCharacter::Update` slot) must
+The player update hook (the qualified 1.6.1170, 1.5.97 or VR 1.4.15 `PlayerCharacter::Update` slot) must
 also install. It is installed at data load in any case; only push-to-talk and open mic polling
 need push-to-talk to have started. Journal, companion and post-combat comment, combat bark and
 game call polling run whenever the hook is installed.
