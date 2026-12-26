@@ -130,10 +130,10 @@ namespace chim {
         }
         // A hostile actor past the follow range can still be attacked (log 16677: a wolf 2824 units away).
         // The server takes at most FollowActor::MAX_NPC_TARGETS rows, so the far ones fill what is left.
-        std::vector<FollowActor::SceneRow> far;
+        std::vector<FollowActor::SceneRow> hostiles;
         const auto room = rows.size() < FollowActor::MAX_NPC_TARGETS ? FollowActor::MAX_NPC_TARGETS - rows.size() : 0;
-        FollowActor::get().hostileRows(argActor, HOSTILE_RANGE, room, far);
-        for (const auto& row : far) {
+        FollowActor::get().hostileRows(argActor, HOSTILE_RANGE, room, hostiles);
+        for (const auto& row : hostiles) {
             if (exposure.size() >= FollowActor::MAX_NPC_TARGETS) {
                 break;
             }
