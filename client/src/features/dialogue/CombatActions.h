@@ -1,7 +1,8 @@
 // Combat dialogue actions: attack, brawl and surrender. A direct player line may offer each one with its own
 // integer flag beside dialogue_actions and action_receipts, while this connection's health answer has
 // server.capabilities.combat_actions as JSON true. Attack also sends combat_targets: the player and nearby
-// actors within FollowActor::RANGE, as exact {rid, name, player, distance} rows. A later dialogue.action names
+// actors within FollowActor::RANGE, then actors hostile to the NPC or the player up to HOSTILE_RANGE, as exact
+// {rid, name, player, distance} rows. A later dialogue.action names
 // one action with result.<action> = {target_rid}; brawl and surrender always name the player.
 //
 // Nothing happens until the player confirms in the Prisma confirmation view (Confirm/Cancel). Cancel, Escape,
@@ -38,6 +39,8 @@ namespace chim {
         static constexpr auto SURRENDER = "surrender";
         // Frozen attack targets on the request.
         static constexpr auto TARGETS = "combat_targets";
+        // Farthest hostile attack target, in game units. The server's CombatAction::HOSTILE_RANGE matches it.
+        static constexpr float HOSTILE_RANGE = 4096.0f;
         // Request flag: decide combat actions before the reply. The server marks such an attack or surrender combat_direct.
         static constexpr auto DECIDE_FIRST = "combat_decide_first";
         static constexpr auto DIRECT = "combat_direct";

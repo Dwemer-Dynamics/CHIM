@@ -1404,7 +1404,10 @@ carries `dialogue_actions: 1` and `action_receipts: 1` from the same generation,
 not a child. The game decides what is on offer:
 
 - `attack: 1` with `combat_targets`: the player and nearby actors from `FollowActor::sceneRows()` (1024
-  units, no children, not the NPC), as exact `{rid, name, player, distance}` rows.
+  units, no children, not the NPC), then `FollowActor::hostileRows()`: adults hostile to the NPC or to the
+  player, past 1024 and within `CombatActions::HOSTILE_RANGE` (4096) units, nearest first, while the list
+  stays at 32 rows. All are exact `{rid, name, player, distance}` rows. The server accepts a combat row up to
+  `CombatAction::HOSTILE_RANGE` (4096); follow_actor and move_to rows stay at 1024.
 - `brawl: 1` while the player is in range and neither side is in combat.
 - `surrender: 1` while the NPC is in combat.
 

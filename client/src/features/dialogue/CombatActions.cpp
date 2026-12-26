@@ -128,6 +128,22 @@ namespace chim {
             exposure.push_back({{"rid", row.rid}, {"name", row.name}, {"player", row.player}, {"distance", std::round(row.distance * 100.0f) / 100.0f}});
             targets.push_back(Target{row.formId, row.nativeHandle, row.rid, row.name, row.player});
         }
+        // A hostile actor past the follow range can still be attacked (log 16677: a wolf 2824 units away).
+        // The server takes at most FollowActor::MAX_NPC_TARGETS rows, so the far ones fill what is left.
+        std::vector<FollowActor::SceneRow> far;
+        const auto room = rows.size() < FollowActor::MAX_NPC_TARGETS ? FollowActor::MAX_NPC_TARGETS - rows.size() : 0;
+        FollowActor::get().hostileRows(argActor, HOSTILE_RANGE, room, far);
+        for (const auto& row : far) {
+            if (exposure.size() >= FollowActor::MAX_NPC_TARGETS) {
+                break;
+            }
+            auto actor = liveActor(row.nativeHandle, row.formId);
+            if (!actor) {
+                continue;
+            }
+            exposure.push_back({{"rid", row.rid}, {"name", row.name}, {"player", false}, {"distance", std::round(row.distance * 100.0f) / 100.0f}});
+            targets.push_back(Target{row.formId, row.nativeHandle, row.rid, row.name, false});
+        }
         const bool fighting = argActor.IsInCombat();
         std::vector<std::string> actions;
         if (!targets.empty()) {

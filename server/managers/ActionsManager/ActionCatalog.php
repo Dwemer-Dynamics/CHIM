@@ -1175,7 +1175,7 @@ final class ActionCatalog
                 ]
                 : [],
             'inputs_note' => $isAttack
-                ? 'The target must be one frozen ' . CombatAction::TARGETS . ' row within ' . CombatAction::CANDIDATE_RANGE . ' units of the NPC. The NPC itself, a repeated runtime id, an ambiguous name, an item and a nonzero amount drop the action.'
+                ? 'The target must be one frozen ' . CombatAction::TARGETS . ' row within ' . CombatAction::CANDIDATE_RANGE . ' units of the NPC, or within ' . CombatAction::HOSTILE_RANGE . ' units for an actor hostile to the NPC or the player. The NPC itself, a repeated runtime id, an ambiguous name, an item and a nonzero amount drop the action.'
                 : 'Nothing beyond the action name. The opponent is always the player. A target, item or amount drops the action.',
             'two_step' => 'Resolver lines only. The reply names an intent and the closed choice picks one option built from the frozen offer.',
             'gates' => [

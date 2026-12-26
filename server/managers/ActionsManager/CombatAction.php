@@ -8,7 +8,8 @@
  * direct player line, beside integer dialogue_actions: 1 and action_receipts: 1:
  *
  * - attack: 1 with combat_targets, a frozen list of exact {rid, name, player, distance} rows within
- *   1024 units of the answering NPC (the player and nearby actors the game allows). The model names one.
+ *   1024 units of the answering NPC (the player and nearby actors the game allows), plus actors hostile to the
+ *   NPC or the player up to 4096 units. The model names one.
  * - brawl: 1. A non-lethal fist fight with the player. It takes no argument.
  * - surrender: 1. The NPC yields to the player and stops fighting. It takes no argument.
  *
@@ -56,8 +57,15 @@ final class CombatAction
     /** Most rows one line may freeze. A longer list offers no attack. */
     public const MAX_TARGETS = FollowActorAction::MAX_TARGETS;
 
-    /** Candidate radius, in game units, measured from the answering NPC. */
+    /** Radius, in game units, for the player and for actors that are not hostile, measured from the answering NPC. */
     public const CANDIDATE_RANGE = FollowActorAction::CANDIDATE_RANGE;
+
+    /**
+     * Farthest row the game may send. Beyond CANDIDATE_RANGE the game lists only actors hostile to the NPC or to
+     * the player, so a wolf a few hundred steps away can still be attacked (log 16677). Shared with CHIM
+     * CombatActions::HOSTILE_RANGE.
+     */
+    public const HOSTILE_RANGE = 4096;
 
     /** Resolver kind for attack: one frozen actor. */
     public const RESOLUTION_TARGET = 'combat_target';
@@ -167,7 +175,7 @@ final class CombatAction
      *
      * Attack is kept only with at least one eligible target. A target row must be exactly
      * {rid, name, player, distance}, the same rows follow_actor reads: never the answering NPC, a player
-     * flag that matches 00000014, and a distance from 0 to 1024. A repeated runtime id drops every copy.
+     * flag that matches 00000014, and a distance from 0 to HOSTILE_RANGE (4096). A repeated runtime id drops every copy.
      * Null when no combat action is flagged.
      *
      * @param array<string, mixed> $input
@@ -177,7 +185,7 @@ final class CombatAction
     {
         $rows = $input[self::TARGETS] ?? null;
         $targets = is_array($rows) && array_is_list($rows) && count($rows) <= self::MAX_TARGETS
-            ? FollowActorAction::candidates([FollowActorAction::TARGETS => $rows], $ownerRid)
+            ? FollowActorAction::candidates([FollowActorAction::TARGETS => $rows], $ownerRid, self::HOSTILE_RANGE)
             : [];
         $actions = [];
         foreach (self::ACTIONS as $name) {

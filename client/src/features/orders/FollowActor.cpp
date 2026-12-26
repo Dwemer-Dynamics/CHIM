@@ -45,7 +45,7 @@ namespace chim {
         }
 
         // Uses the shared interior-cell or exterior-worldspace distance check for loaded actors.
-        bool inReach(const RE::Actor& argGiver, const RE::Actor& argActor, float& argDistance) {
+        bool inReach(const RE::Actor& argGiver, const RE::Actor& argActor, float& argDistance, float argRange = FollowActor::RANGE) {
             const auto* giverCell = argGiver.GetParentCell();
             const auto* targetCell = argActor.GetParentCell();
             if (!giverCell || !targetCell || !giverCell->IsAttached() || !targetCell->IsAttached() ||
@@ -54,7 +54,7 @@ namespace chim {
                 return false;
             }
             const float gap = ActorApproach::distance(&argGiver, &argActor);
-            if (!std::isfinite(gap) || gap < 0.0f || gap > FollowActor::RANGE) {
+            if (!std::isfinite(gap) || gap < 0.0f || gap > argRange) {
                 return false;
             }
             argDistance = gap;
@@ -191,6 +191,50 @@ namespace chim {
             if (argRows.size() == MAX_NPC_TARGETS) {
                 break;
             }
+        }
+    }
+
+    void FollowActor::hostileRows(RE::Actor& argActor, float argRange, std::size_t argLimit, std::vector<SceneRow>& argRows) {
+        // Only actors past RANGE: sceneRows() already lists the nearer ones. Hostile means hostile to the NPC or
+        // to the player, so a far neighbour or a guard is never listed.
+        argRows.clear();
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        auto* processLists = RE::ProcessLists::GetSingleton();
+        if (argLimit == 0 || !processLists) {
+            return;
+        }
+        for (auto& actorHandle : processLists->highActorHandles) {
+            const auto actor = actorHandle.get();
+            if (!actor || actor->GetFormID() == argActor.GetFormID() || actor->IsPlayerRef() || actor->IsDead() || actor->IsChild() ||
+                !actor->GetActorRuntimeData().currentProcess) {
+                continue;
+            }
+            if (!actor->IsHostileToActor(&argActor) && !(player && actor->IsHostileToActor(player))) {
+                continue;
+            }
+            float gap = 0.0f;
+            if (!inReach(argActor, *actor, gap, argRange) || gap <= RANGE) {
+                continue;
+            }
+            SceneRow row;
+            row.formId = actor->GetFormID();
+            row.nativeHandle = RE::ObjectRefHandle(static_cast<RE::TESObjectREFR*>(actor.get())).native_handle();
+            row.rid = ReferenceResolver::toRid(row.formId);
+            row.name = actorName(*actor);
+            row.distance = gap;
+            if (row.name.empty() || row.rid.empty() || row.nativeHandle == 0) {
+                continue;
+            }
+            argRows.push_back(std::move(row));
+        }
+        std::sort(argRows.begin(), argRows.end(), [](const SceneRow& argLeft, const SceneRow& argRight) {
+            if (argLeft.distance != argRight.distance) {
+                return argLeft.distance < argRight.distance;
+            }
+            return argLeft.formId < argRight.formId;
+        });
+        if (argRows.size() > argLimit) {
+            argRows.resize(argLimit);
         }
     }
 
