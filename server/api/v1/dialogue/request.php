@@ -5882,7 +5882,7 @@ function processDialogue(
         } elseif ($sceneLane !== null && $prompt !== [] && ($input['type'] ?? null) !== 'dialogue.background') {
             $classifyAfterReply = $rechat === null || !isset($input['multichat']);
             $sceneCue = $classifyAfterReply ? $rendered['sceneCue'] : sceneToneCue(
-                $sceneLane, $input, $messages, $request, $playthroughId, $dialogueId, $playerText, $rendered['sceneLines'], $playerSpeechPoll,
+                $sceneLane, $input, $messages, $request, $playthroughId, $dialogueId, $playerText, $rendered['sceneToneLines'], $playerSpeechPoll,
                 implode(' ', $rechat['lines']), $timing
             );
             if ($sceneCue !== null) {
@@ -8203,7 +8203,7 @@ function processDialogue(
         ): void {
             if ($classifyAfterReply && $thoughtEventId !== null) {
                 storeSceneGenre($sceneLane, $input, $messages, $request, $playthroughId, $thoughtEventId, $playerText,
-                    $rendered['sceneLines'], $npcId, $spokenText);
+                    $rendered['sceneToneLines'], $npcId, $spokenText);
                 DialogueStageTiming::mark('scene_classified');
             }
         };
@@ -10025,7 +10025,7 @@ function rememberActionOffer(
  *     carries no player_held_object of its own.
  * @return array{messages: array<int, array{role: string, content: string}>, nearbyFact: string, dialogueNearbyFact: string,
  *     actions: list<mixed>, inventoryKeys: array<int, array{string, int, string, string}>|null,
- *     selection: PromptContextSelection|null, sceneLines: list<string>,
+ *     selection: PromptContextSelection|null, sceneLines: list<string>, sceneToneLines: list<string>,
  *     sceneEntries: list<array{line: string, speaker: string, listener: string, text: string}>, sceneCue: string|null,
  *     equipment: array{role: string, anchor: string, text: string}|null, ownLines: array<int, string>} inventoryKeys gives
  *     the catalog keys when the private inventory was left out. The private inventory uses the same selection as the main
@@ -10120,7 +10120,7 @@ function buildPromptMessages(
 ): array {
     if ($playthroughId === null) {
         return ['messages' => buildLlmMessages($input, $speaker, $extraFields), 'nearbyFact' => '', 'dialogueNearbyFact' => '', 'actions' => [],
-            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneEntries' => [], 'sceneCue' => null, 'equipment' => null,
+            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneToneLines' => [], 'sceneEntries' => [], 'sceneCue' => null, 'equipment' => null,
             'ownLines' => []];
     }
 
@@ -10385,6 +10385,7 @@ function buildPromptMessages(
 
     // Only loaded history lines the prompt still shows unchanged; no other query is made for these lines.
     $sceneEntries = [];
+    $sceneToneLines = [];
     $sceneCue = null;
     if ($sceneRequestId !== null) {
         $sceneCue = SceneClassifier::storedCue($loadedContext->recentEvents, $input['conversation_id'] ?? null);
@@ -10393,11 +10394,10 @@ function buildPromptMessages(
         $visibleHistory = array_values(array_filter($loadedHistory, static fn (mixed $line): bool => in_array($line, $shownHistory, true)));
         $sceneSections = $loadedContext->sections;
         $sceneSections['history'] = $visibleHistory;
-        $sceneEntries = SceneClassifier::dialogueEntries(
-            new DialogueContext($loadedContext->request, $loadedContext->recentEvents, $loadedContext->pendingDialogue, $loadedContext->estimatedTokens, $sceneSections),
-            $input['conversation_id'] ?? null,
-            $sceneRequestId
-        );
+        $sceneContext = new DialogueContext($loadedContext->request, $loadedContext->recentEvents, $loadedContext->pendingDialogue, $loadedContext->estimatedTokens, $sceneSections);
+        $sceneEntries = SceneClassifier::dialogueEntries($sceneContext, $input['conversation_id'] ?? null, $sceneRequestId);
+        // The scene tone reads the last lines of every conversation shown, not only this one.
+        $sceneToneLines = SceneClassifier::toneLines($sceneContext, $sceneRequestId);
     }
 
     // The answering NPC's own dialogue lines the prompt still shows unchanged, by event ID, for its private thoughts. A
@@ -10748,6 +10748,7 @@ function buildPromptMessages(
         'admitted_action_offers' => $admittedActionOffers,
         'policy_withheld' => $policyWithheld,
         'inventoryKeys' => $inventoryKeys, 'selection' => $selection, 'sceneLines' => array_column($sceneEntries, 'line'),
+        'sceneToneLines' => $sceneToneLines,
         'sceneEntries' => $sceneEntries, 'sceneCue' => $sceneCue, 'equipment' => $equipment,
         'ownLines' => $ownHistory, 'forcedReplyFields' => DialogueTurnHooks::replyFields($contextPayload?->forcedReplyFields() ?? [])];
 }

@@ -6,8 +6,8 @@
  * Both decisions.enabled and scene.classifier.enabled must be on. A scene override takes priority
  * over the dedicated model. Small background handles missing or failed calls. Uncertainty adds no cue.
  *
- * The model reads only the player's current line and a few delivered lines of the same conversation,
- * taken from the context the prompt already loaded (dialogueLines()), so no extra query is made. It
+ * The model reads only the player's current line and the last MAX_LINES delivered lines of the shown history, from
+ * any conversation, taken from the context the prompt already loaded (toneLines()), so no extra query is made. It
  * picks one of a fixed list of genres or none; a genre becomes a fixed, server-written cue, never
  * provider text. An ordinary reply never waits for it: genreAfterReply() asks once the reply is out, the genre is kept on
  * that reply's event, and storedCue() gives the next turn of the conversation its cue. Only a Multichat follow-up asks
@@ -37,10 +37,10 @@ final class SceneClassifier
     public const GENRE_METADATA = 'scene_genre';
 
     /** The most delivered lines the model reads, newest kept, and the longest each may be. */
-    public const MAX_LINES = 8;
+    public const MAX_LINES = 10;
     public const MAX_LINE_CHARS = 300;
     /** The most bytes of dialogue text, the player's line included, the model reads. */
-    public const MAX_DIALOGUE_BYTES = 3072;
+    public const MAX_DIALOGUE_BYTES = 4096;
     /** The longest the classification may delay the reply. Shorter than the built-in choice limit. */
     public const MAX_TIMEOUT_MS = 1000;
 
@@ -108,22 +108,35 @@ final class SceneClassifier
     }
 
     /**
+     * The lines the scene tone question reads: like dialogueLines(), but from any conversation, so a tavern or a
+     * campfire where the player has just turned to another NPC still gives the model the last MAX_LINES lines.
+     *
+     * @return list<string> Lines written as "Speaker: text".
+     */
+    public static function toneLines(DialogueContext $context, string $requestId): array
+    {
+        return array_column(self::dialogueEntries($context, null, $requestId, anyConversation: true), 'line');
+    }
+
+    /**
      * The same lines as dialogueLines(), oldest first, each with its speaker, its listener and its full text.
      *
-     * The listener is the name the history line stored, or an empty string when it has none.
+     * The listener is the name the history line stored, or an empty string when it has none. With $anyConversation
+     * the lines of every conversation count, and $conversationId is not read.
      *
      * @return list<array{line: string, speaker: string, listener: string, text: string}>
      */
-    public static function dialogueEntries(DialogueContext $context, ?string $conversationId, string $requestId): array
-    {
-        if ($conversationId === null) {
+    public static function dialogueEntries(
+        DialogueContext $context, ?string $conversationId, string $requestId, bool $anyConversation = false
+    ): array {
+        if ($conversationId === null && !$anyConversation) {
             return [];
         }
         $delivered = [];
         foreach ($context->recentEvents as $event) {
             if ($event->getEventType() === ContextEventType::Dialogue->value
                 && $event->getDialogueStatus() === DialogueStatus::Spoken->value
-                && ($event->getContextMetadata()[ContextManager::CONVERSATION_ID] ?? null) === $conversationId
+                && ($anyConversation || ($event->getContextMetadata()[ContextManager::CONVERSATION_ID] ?? null) === $conversationId)
                 && ($event->getPayload()['source'] ?? null) !== 'companion_comment'
                 && $event->getRequestId() !== $requestId) {
                 $delivered[(int) $event->getId()] = true;

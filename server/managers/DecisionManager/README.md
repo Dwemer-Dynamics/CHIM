@@ -232,16 +232,19 @@ action readings, companion comments and unresolved listeners get no cue, and
 side-by-side replays (`ReplyReview`) never run it. The model reads:
 
 - the player's current line (none for a Rechat follow-up);
-- the newest 8 delivered lines of the same conversation from the history the
-  prompt already loaded (`SceneClassifier::dialogueLines()`): spoken
-  `dialogue` events with the same `conversation_id`, not companion comments,
+- the newest 10 delivered lines of the history the prompt already loaded,
+  from any conversation (`SceneClassifier::toneLines()`), so a tavern or a
+  campfire where the player just turned to another NPC still has context:
+  spoken `dialogue` events, not companion comments,
   not the current request, with a known speaker, and only those the NPC's
   history shows, so `context.history_excluded_event_types` and the presence
   rules apply. Pending lines, observations, books and other events are never
   read, and no extra query is made.
 
 Each line is cut to 300 characters and everything, the player's line
-included, to 3 KB (the oldest lines give way). With nothing to read, nothing
+included, to 4 KB (the oldest lines give way). Direct action resolution keeps
+reading only the same conversation (`SceneClassifier::dialogueLines()`, also up
+to 10 lines). With nothing to read, nothing
 is asked.
 
 **The choice.** One `ChoiceQuestion` with purpose `scene.classifier`: the

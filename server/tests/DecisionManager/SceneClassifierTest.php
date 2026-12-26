@@ -241,7 +241,7 @@ final class SceneClassifierTest extends TestCase
     }
 
     /**
-     * Only delivered dialogue lines of the same conversation that the loaded history shows are read, the newest eight.
+     * Only delivered dialogue lines of the same conversation that the loaded history shows are read, the newest ten; the scene tone reads every conversation.
      */
     public function testDialogueLinesComeFromTheLoadedDeliveredConversationOnly(): void
     {
@@ -277,7 +277,7 @@ final class SceneClassifierTest extends TestCase
                     'listener' => 'Lydia', 'text' => $text, 'request_id' => $overrides['request'] ?? "req-{$id}"];
             }
         };
-        for ($line = 1; $line <= 9; $line++) {
+        for ($line = 1; $line <= 11; $line++) {
             $add('Player', "Line {$line}");
         }
         $add('Lydia', 'Another conversation', ['conversation' => self::OTHER_CONVERSATION]);
@@ -291,13 +291,17 @@ final class SceneClassifierTest extends TestCase
 
         $lines = SceneClassifier::dialogueLines($context, self::CONVERSATION, 'req-now');
 
-        $this->assertSame(['Player: Line 2', 'Player: Line 3', 'Player: Line 4', 'Player: Line 5',
-            'Player: Line 6', 'Player: Line 7', 'Player: Line 8', 'Player: Line 9'], $lines);
+        $this->assertSame(['Player: Line 2', 'Player: Line 3', 'Player: Line 4', 'Player: Line 5', 'Player: Line 6',
+            'Player: Line 7', 'Player: Line 8', 'Player: Line 9', 'Player: Line 10', 'Player: Line 11'], $lines);
         $this->assertSame([], SceneClassifier::dialogueLines($context, null, 'req-now'));
+        // The scene tone reads the newest delivered lines of every conversation; the other filters still apply.
+        $this->assertSame(['Player: Line 4', 'Player: Line 5', 'Player: Line 6', 'Player: Line 7', 'Player: Line 8',
+            'Player: Line 9', 'Player: Line 10', 'Player: Line 11', 'Lydia: Another conversation', 'Lydia: No conversation'],
+            SceneClassifier::toneLines($context, 'req-now'));
     }
 
     /**
-     * Every line is cut to 300 characters and all lines together, the player's included, stay within 3 KB.
+     * Every line is cut to 300 characters and all lines together, the player's included, stay within 4 KB.
      */
     public function testDialogueIsBoundedPerLineAndInTotal(): void
     {
