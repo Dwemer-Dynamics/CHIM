@@ -449,6 +449,54 @@ final class DecisionActionResolverTest extends TestCase
         }
     }
 
+    /**
+     * The Cheat Mode order "take gold from player" names no amount: it takes the newest figure said
+     * between the player and the NPC in the last five lines (log #15569), the player's lines included.
+     */
+    public function testCheatModeTakeGoldUsesTheNewestFigureBetweenPlayerAndNpc(): void
+    {
+        $name = TakeGoldFromPlayerAction::ACTION;
+        $resolve = function (array $history, bool $order = true): array {
+            $asked = false;
+            $resolver = $this->resolver($this->weights(static fn (string $key, string $text): bool => str_contains($text, 'gold_amount')), $asked);
+
+            return $resolver->resolve(
+                DialogueActions::resolvable(TakeGoldFromPlayerAction::actions()),
+                TakeGoldFromPlayerAction::ACTION,
+                $this->input('take gold from player'),
+                ['message' => 'Alright, let\'s settle the coin.'],
+                self::NPC,
+                order: $order,
+                amountHistory: $history
+            );
+        };
+        $line = static fn (string $speaker, string $listener, string $text): array => ['speaker' => $speaker, 'listener' => $listener, 'text' => $text];
+        $log15569 = [
+            $line('Varek', 'Camilla Valerius', 'well, your half is another 500 gold'),
+            $line('Camilla Valerius', 'Varek', 'Five hundred? That\'s a good day\'s work.'),
+            $line('Varek', 'Camilla Valerius', 'take it'),
+            $line('Camilla Valerius', 'Varek', 'Right. Paid in full, no debts hangin\' between us.'),
+        ];
+        $this->assertSame(['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '500'], $resolve($log15569));
+        // The newest figure wins, the NPC's own included.
+        $this->assertSame(
+            ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '80'],
+            $resolve([...$log15569, $line('Camilla Valerius', 'Varek', 'Make it 80 gold for the trouble.')])
+        );
+
+        // Not an amount: no order, a figure said to someone else or by someone else, an ambiguous newer
+        // figure, or a figure older than the last five lines.
+        foreach ([
+            'no order' => [$log15569, false],
+            'to someone else' => [[$line('Varek', 'Lodunn', 'your half is 500 gold')], true],
+            'someone else' => [[$line('Lodunn', 'Varek', 'I want 500 gold.')], true],
+            'ambiguous' => [[...$log15569, $line('Varek', 'Camilla Valerius', 'maybe 100 or 200 gold')], true],
+            'too old' => [[...$log15569, ...array_fill(0, 5, $line('Varek', 'Camilla Valerius', 'go on'))], true],
+        ] as $case => [$history, $order]) {
+            $this->assertSame(['action' => ''], $resolve($history, $order), $case);
+        }
+    }
+
     public function testUnrelatedOrMalformedNumbersCannotBecomePrices(): void
     {
         foreach (['Sell for -50 gold.', 'Sell for 0.5 gold.', 'Sell for 1,000 gold.', 'I am 30, sell me the apple.', 'Sell it in 5 minutes.'] as $line) {

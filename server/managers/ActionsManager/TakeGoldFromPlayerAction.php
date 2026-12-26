@@ -8,7 +8,9 @@
  * use that parameter. The resolver picks one amount the player stated, and no item, person, or
  * other target. The dialogue reply carries no amount field in single-step or two-step mode. The
  * amount is the player's number, or the NPC's own spoken price when the player named none
- * (ActionResolver::amountFor()). The game asks the player before any gold moves. This server does not move
+ * (ActionResolver::amountFor()). A Cheat Mode order with no number takes the newest amount said
+ * between the player and the NPC in the last five history lines (ActionResolver::orderAmount()).
+ * The game asks the player before any gold moves. This server does not move
  * gold or open that prompt.
  *
  * The sealed quote is gold_request and has exactly chain_id, owner_rid, character_id and amount.

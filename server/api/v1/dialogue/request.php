@@ -7283,7 +7283,8 @@ function processDialogue(
                     $decisionFailure,
                     $offersRemove ? $removeGearInventory : null,
                     order: PlayerLineDelivery::isCheatLine($input),
-                    toastAsDrink: $seatedToast
+                    toastAsDrink: $seatedToast,
+                    amountHistory: $rendered['sceneEntries'] ?? []
                 );
                 $actionFeedback = match ($decisionFailure) {
                     ChoiceResult::REASON_LOW_CONFIDENCE => 'unclear',
@@ -10001,7 +10002,8 @@ function rememberActionOffer(
  *     carries no player_held_object of its own.
  * @return array{messages: array<int, array{role: string, content: string}>, nearbyFact: string, dialogueNearbyFact: string,
  *     actions: list<mixed>, inventoryKeys: array<int, array{string, int, string, string}>|null,
- *     selection: PromptContextSelection|null, sceneLines: list<string>, sceneCue: string|null,
+ *     selection: PromptContextSelection|null, sceneLines: list<string>,
+ *     sceneEntries: list<array{line: string, speaker: string, listener: string, text: string}>, sceneCue: string|null,
  *     equipment: array{role: string, anchor: string, text: string}|null, ownLines: array<int, string>} inventoryKeys gives
  *     the catalog keys when the private inventory was left out. The private inventory uses the same selection as the main
  *     prompt. equipment is the block of messages that the provider-only rendering with equipped items changes, and its
@@ -10095,7 +10097,8 @@ function buildPromptMessages(
 ): array {
     if ($playthroughId === null) {
         return ['messages' => buildLlmMessages($input, $speaker, $extraFields), 'nearbyFact' => '', 'dialogueNearbyFact' => '', 'actions' => [],
-            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneCue' => null, 'equipment' => null, 'ownLines' => []];
+            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneEntries' => [], 'sceneCue' => null, 'equipment' => null,
+            'ownLines' => []];
     }
 
     $routing = $input['routing'];
@@ -10354,7 +10357,7 @@ function buildPromptMessages(
     }
 
     // Only loaded history lines the prompt still shows unchanged; no other query is made for these lines.
-    $sceneLines = [];
+    $sceneEntries = [];
     $sceneCue = null;
     if ($sceneRequestId !== null) {
         $sceneCue = SceneClassifier::storedCue($loadedContext->recentEvents, $input['conversation_id'] ?? null);
@@ -10363,7 +10366,7 @@ function buildPromptMessages(
         $visibleHistory = array_values(array_filter($loadedHistory, static fn (mixed $line): bool => in_array($line, $shownHistory, true)));
         $sceneSections = $loadedContext->sections;
         $sceneSections['history'] = $visibleHistory;
-        $sceneLines = SceneClassifier::dialogueLines(
+        $sceneEntries = SceneClassifier::dialogueEntries(
             new DialogueContext($loadedContext->request, $loadedContext->recentEvents, $loadedContext->pendingDialogue, $loadedContext->estimatedTokens, $sceneSections),
             $input['conversation_id'] ?? null,
             $sceneRequestId
@@ -10717,7 +10720,8 @@ function buildPromptMessages(
     return ['messages' => $messages, 'historyMode' => $historyMode, 'nearbyFact' => $nearbyFact, 'dialogueNearbyFact' => $dialogueNearbyFact, 'actions' => $offeredActions,
         'admitted_action_offers' => $admittedActionOffers,
         'policy_withheld' => $policyWithheld,
-        'inventoryKeys' => $inventoryKeys, 'selection' => $selection, 'sceneLines' => $sceneLines, 'sceneCue' => $sceneCue, 'equipment' => $equipment,
+        'inventoryKeys' => $inventoryKeys, 'selection' => $selection, 'sceneLines' => array_column($sceneEntries, 'line'),
+        'sceneEntries' => $sceneEntries, 'sceneCue' => $sceneCue, 'equipment' => $equipment,
         'ownLines' => $ownHistory, 'forcedReplyFields' => DialogueTurnHooks::replyFields($contextPayload?->forcedReplyFields() ?? [])];
 }
 

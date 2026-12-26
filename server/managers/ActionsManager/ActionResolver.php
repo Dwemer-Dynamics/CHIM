@@ -136,6 +136,9 @@ final class ActionResolver
     /** Resolutions whose amount may come from the NPC's own reply when the player named none. See amountFor(). */
     private const REPLY_AMOUNT_RESOLUTIONS = ['sale', 'take_gold', 'give_gold_to'];
 
+    /** The newest history lines a Cheat Mode order with no gold amount reads. See orderAmount(). */
+    private const ORDER_AMOUNT_LINES = 5;
+
     /** Gold actions whose amount may be a bare number in the player's line when the NPC named them. See amountFor(). */
     private const GOLD_AMOUNT_RESOLUTIONS = ['take_gold', 'give_gold_to'];
 
@@ -547,6 +550,8 @@ final class ActionResolver
      * @param list<string> $recentDialogue Visible spoken lines, oldest first.
      * @param string|null $failure Final decision failure, null for a deliberate no-action answer.
      * @param array<string, mixed> $castOffer Frozen cast_spell_offer for cast_known_spell. Empty offers no cast.
+     * @param list<array{speaker: string, listener: string, text: string}> $amountHistory The same visible lines with
+     *     their speaker and listener, oldest first. A Cheat Mode order with no gold amount reads the newest one here.
      * @return array<string, mixed>
      */
     public function resolve(
@@ -570,7 +575,8 @@ final class ActionResolver
         ?string &$failure = null,
         ?array $removeGearInventory = null,
         bool $order = false,
-        bool $toastAsDrink = false
+        bool $toastAsDrink = false,
+        array $amountHistory = []
     ): array {
         $inspectCandidates = InspectAction::candidates($input, $ownerRid);
         $names = [];
@@ -602,7 +608,8 @@ final class ActionResolver
         $result = $this->resolveAction(
             $actions, $intent, $input, $reply, $inspectCandidates, $nearbyFact, $meta, $cancelWhen, $identifiedInventory,
             $consumeInventory, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer,
-            array_slice($recentDialogue, -4), $speech['hints'], $removeGearInventory, $order, $toastAsDrink
+            array_slice($recentDialogue, -4), $speech['hints'], $removeGearInventory, $order, $toastAsDrink,
+            $order ? array_slice($amountHistory, -self::ORDER_AMOUNT_LINES) : []
         );
 
         // Keep diagnostics out of the validated action fields.
@@ -786,6 +793,8 @@ final class ActionResolver
      * @param list<array{rid: string, name: string}> $followActors
      * @param list<string> $recentDialogue Visible spoken lines, oldest first.
      * @param array<string, mixed> $castOffer
+     * @param list<array{speaker: string, listener: string, text: string}> $amountHistory Lines a Cheat Mode order may
+     *     take a gold amount from, oldest first; empty on any other turn.
      * @return array<string, mixed>
      */
     private function resolveAction(
@@ -809,7 +818,8 @@ final class ActionResolver
         array $nameHints = [],
         ?array $removeGearInventory = null,
         bool $order = false,
-        bool $toastAsDrink = false
+        bool $toastAsDrink = false,
+        array $amountHistory = []
     ): array {
         $deadline = hrtime(true) + self::DEADLINE_MS * 1_000_000;
         $byName = [];
@@ -872,6 +882,15 @@ final class ActionResolver
             is_string($input['routing']['listener_name'] ?? null) ? $input['routing']['listener_name'] : '',
             $recentDialogue
         );
+        // A Cheat Mode order with no amount of its own ("take gold from player") takes the newest amount said
+        // between the player and this NPC. The game still asks the player before any gold moves.
+        if ($order && $amounts['gold_action'] === 'take_gold' && $amounts['player'] === null && $amounts['player_bare'] === null) {
+            $amounts['history'] = self::orderAmount(
+                $amountHistory,
+                is_string($input['routing']['listener_name'] ?? null) ? $input['routing']['listener_name'] : '',
+                is_string($input['dialogue']['speaker_name'] ?? null) ? $input['dialogue']['speaker_name'] : ''
+            );
+        }
         $actorNames = array_column(array_merge($inspectCandidates, $giveGoldRecipients, $giveItemRecipients, $followActors), 'name', 'rid');
         $itemNames = array_column(array_merge($giveItemStacks, $consumeForms, $identifiedInventory['items'] ?? [], $removeGearInventory['items'] ?? []), 'name', 'base_rid');
         $castSpellNames = [];
@@ -1501,6 +1520,47 @@ final class ActionResolver
                 return $amount;
             }
             if (preg_match(self::GOLD_AMOUNT_PATTERN, self::wordNumbersAsDigits($text)) === 1) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The newest amount of gold said between the player and the NPC in the given lines, or null.
+     *
+     * Read only for a Cheat Mode order to take gold that names no amount. The NPC's own lines count,
+     * and so do the player's lines spoken to the NPC (its name is the listener, or one of a list of
+     * listeners). Lines of anyone else, and player lines to someone else, are skipped. A counted line
+     * whose amount is ambiguous ("100 or 200 gold") ends the search, so an older figure cannot stand in for it.
+     *
+     * @param list<array{speaker: string, listener: string, text: string}> $lines Oldest first.
+     */
+    private static function orderAmount(array $lines, string $npcName, string $playerName): ?int
+    {
+        $npc = mb_strtolower(trim($npcName), 'UTF-8');
+        $player = mb_strtolower(trim($playerName), 'UTF-8');
+        if ($npc === '') {
+            return null;
+        }
+        foreach (array_reverse($lines) as $line) {
+            if (!is_array($line) || !is_string($line['speaker'] ?? null) || !is_string($line['text'] ?? null)) {
+                continue;
+            }
+            $speaker = mb_strtolower(trim($line['speaker']), 'UTF-8');
+            $listeners = array_map(
+                static fn (string $name): string => mb_strtolower(trim($name), 'UTF-8'),
+                explode(',', is_string($line['listener'] ?? null) ? $line['listener'] : '')
+            );
+            if ($speaker !== $npc && ($player === '' || $speaker !== $player || !in_array($npc, $listeners, true))) {
+                continue;
+            }
+            $amount = self::explicitAmount($line['text']);
+            if ($amount !== null) {
+                return $amount;
+            }
+            if (preg_match(self::GOLD_AMOUNT_PATTERN, self::wordNumbersAsDigits($line['text'])) === 1) {
                 return null;
             }
         }
