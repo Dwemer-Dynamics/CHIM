@@ -44,8 +44,8 @@ namespace chim {
         static constexpr auto INPUT_SOURCE = "open_mic";
         // NPC audio counts as playing for this long after its line stops (room echo, speaker latency).
         static constexpr auto NPC_TAIL = std::chrono::milliseconds(300);
-        // A take waits at most this long for its utterance to end; the segmenter ends one at 15 s.
-        static constexpr auto UTTERANCE_WAIT = std::chrono::seconds(20);
+        // A take waits at most this long for its utterance to end; the segmenter ends one at 30 s.
+        static constexpr auto UTTERANCE_WAIT = std::chrono::seconds(35);
         // An onset or finished utterance the game thread has not taken by then is dropped.
         static constexpr auto ONSET_TIMEOUT = std::chrono::seconds(2);
         // After the microphone fails, it is opened again no sooner than this.

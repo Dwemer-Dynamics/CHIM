@@ -318,7 +318,8 @@ namespace chim {
             openMicTake = argUtterance;
             auto* player = RE::PlayerCharacter::GetSingleton();
             const auto* cell = player ? player->GetParentCell() : nullptr;
-            pending = Take{takeId, *target, std::nullopt, std::chrono::milliseconds(15000),
+            pending = Take{takeId, *target, std::nullopt,
+                std::chrono::milliseconds(static_cast<long long>(Config::MAX_VOICE_SECONDS * 1000.0f)),
                 ServerSocket::get().connectionEpoch(), cell ? cell->GetFormID() : 0, argUtterance};
             listenerLabel = target->listenerLabel();
             transcript.reset();

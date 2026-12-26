@@ -47,7 +47,7 @@ namespace chim {
         static constexpr float DEFAULT_NPC_NAME_SETTLE_SECONDS = 10.0f;
         static constexpr float DEFAULT_LOCATION_SETTLE_SECONDS = 5.0f;
         // Longest push-to-talk recording, in seconds; the server's speech route accepts up to the same.
-        static constexpr float MAX_VOICE_SECONDS = 15.0f;
+        static constexpr float MAX_VOICE_SECONDS = 30.0f;
 
         // [Log] Level: lowest level written to chim.log (trace, debug, info, warn, error). Every
         // written line is flushed at once, so a crash keeps it.
@@ -242,7 +242,7 @@ namespace chim {
         struct Voice {
             float pushToTalkKey = 0.0f;              // PushToTalkKey: DirectInput code held while speaking; 0 = off. Must differ from the chat, Utilities and activate keys
             bool streamPushToTalk = false;  // Opt in to sending NPC speech before key release.
-            float maxSeconds = MAX_VOICE_SECONDS;    // MaxSeconds: a recording still held at this length is discarded (1 to 15)
+            float maxSeconds = MAX_VOICE_SECONDS;    // MaxSeconds: a recording still held at this length is discarded (1 to 30)
             // MicrophoneDeviceId: Windows endpoint ID of the microphone to record from, trimmed but
             // otherwise kept exactly as written (never parsed or changed). Empty uses the Windows default
             // recording device, looked up again for every take.

@@ -813,7 +813,7 @@ if ($answer['chosen'] === 'bless' && $answer['source'] === 'model') { /* ... */ 
   `tts()->synthesizeWith($setting, $voice, $text)` uses the connector you choose and its voice id `$voice`
   (`''` for the connector's default voice). Both return `{file, path, bytes}`, or null. `tts()->speak()`
   is `game()->say()`.
-- `stt()->transcribe($wav, $setting)` returns the words of a 16 kHz mono 16-bit PCM WAV of 0.3 to 15
+- `stt()->transcribe($wav, $setting)` returns the words of a 16 kHz mono 16-bit PCM WAV of 0.3 to 30
   seconds, or `''` when none were heard.
 - `vision()->describe($jpeg, $instruction, $setting)` returns the model's short text about a JPEG of at
   most 512 KiB and 1280 pixels per side, following your instruction of 1 to 2,000 characters.

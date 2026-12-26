@@ -19,7 +19,7 @@ final class SpeechWav
     public const HEADER_BYTES = 44;
     public const BYTES_PER_SECOND = 32000;
     public const MIN_SECONDS = 0.3;
-    public const MAX_SECONDS = 15;
+    public const MAX_SECONDS = 30;
     // The largest body the speech route reads: the header plus MAX_SECONDS of samples.
     public const MAX_BYTES = self::HEADER_BYTES + self::MAX_SECONDS * self::BYTES_PER_SECOND;
     // A recording whose loudest sample stays below this (about -44 dBFS) is silence; the DLL uses the same value.

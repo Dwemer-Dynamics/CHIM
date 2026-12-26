@@ -33,8 +33,8 @@ namespace chim {
         // Stricter onset used while an NPC is speaking and barge-in is allowed: more speech and a higher margin.
         int                  strictOnsetMs = 400;
         int                  strictExtraMarginDb = 6;
-        // An utterance is ended (and kept) at this length; the server takes at most 15 s.
-        int                  maxUtteranceMs = 15000;
+        // An utterance is ended (and kept) at this length; the server takes at most 30 s.
+        int                  maxUtteranceMs = 30000;
         // Audio kept from before the onset.
         int                  prerollMs = 400;
     };

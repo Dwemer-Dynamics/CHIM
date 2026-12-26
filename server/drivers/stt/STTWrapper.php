@@ -322,7 +322,7 @@ final class STTWrapper
      */
     private function localStream($input, STTDriverInterface $driver): string
     {
-        $deadline = microtime(true) + 20;
+        $deadline = microtime(true) + SpeechWav::MAX_SECONDS + 5;
         $pcm = '';
         $scanned = 0;
         $lastSound = 0;
