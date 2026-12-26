@@ -40,7 +40,7 @@ settings shape how it lives; they resolve global, then profile, then NPC:
 | `bgl.enabled` | boolean | `false` | NPC scope only. Puts the NPC on the roster. |
 | `bgl.schedule` | `standard`, `daily` | `standard` | Every 8 game hours with follow-ups, or once a game day. |
 | `bgl.control` | `observe`, `drive` | `observe` | Vanilla packages, observed only; or AI-driven packages. |
-| `bgl.relation` | `detached`, `companion` | `detached` | A companion's prompt carries the recent conversation with the player, and only a companion may write letters to the player. |
+| `bgl.relation` | `detached`, `companion` | `detached` | Only a companion reads standing orders from its recent history (every roster NPC's prompt carries that history). |
 | `bgl.letters` | boolean | `true` | NPC scope only. Send Letters. On when unset. Any roster NPC may write, whatever its schedule and relation (a standard NPC is offered one letter a game day at most), except while the player is close (see "No letters while the player is close"). Off stops scheduled letters and new letter requests, and cancels a waiting letter without cancelling a Run now. |
 | `bgl.courier.fee` | 0 to 10000 | `10` | Global. Gold the courier takes for each letter from the player. 0 is free. |
 | `bgl.courier.delay_hours` | 1 to 168 | `6` | Global. Game hours a letter from the player travels after the courier took it. |
@@ -426,17 +426,18 @@ as private memories of their author (`npc_diary`) and letters as memories shared
 involved (`bgl_letter`). Thoughts are not copied: they are context events,
 and `memory-context` leaves them out of its windows.
 
-### Companions: recent history and standing orders
+### Recent history, and standing orders for companions
 
-A `companion` NPC's prompt also has what it lived through lately, with the
-player and alone: the same history its dialogue prompt would show
+Every roster NPC's prompt has what it lived through lately, with the
+player and alone (only the events it was present for, so a detached NPC
+remembers its last talk with the player too): the same history its dialogue prompt would show
 (`ContextManager::recentHistory`), cut by the NPC's own `context.max_events`
 and `context.max_tokens`. Its own `bgl.thought` events count in that window,
 so after much Background Life activity the last talk with the player drops out
 of it, just as it would in a dialogue. With a history the separate list of
 last thoughts is left out, since the history already has them.
 
-From that history the model also lists standing orders: lasting orders the
+From that history a `companion`'s model also lists standing orders: lasting orders the
 player gave (`"new_orders": ["Sell the gems at the Whiterun market."]`, at most
 3 per run, 300 characters each; follow, wait and sit are left out) and the
 numbers of open orders that are done or called off (`"done_orders": [12]`).
