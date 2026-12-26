@@ -460,7 +460,9 @@ answering NPC then gets a `<drunk>` block in its character section (the
 `npc_drunk` wording, editable in the Prompts Manager; its default is
 `DrunkState::DEFAULT_DESCRIPTION`), written twice: under its own identity row
 and again right after its speech style, so it wins over the usual way of
-speaking. Its reply
+speaking. Its dialogue turn also ends with a short reminder that it is
+drunk (the `npc_drunk_turn` wording, default
+`DrunkState::DEFAULT_TURN_REMINDER`). Its reply
 audio is slowed and slurred in front of its own voice filter, and each reply
 line carries `result.drunk_game_hours` so the game makes it stumble now and
 then; a reply without it stops the stumbling at once. Nothing is stored, so a

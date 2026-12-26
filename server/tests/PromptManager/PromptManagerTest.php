@@ -312,6 +312,25 @@ final class PromptManagerTest extends TestCase
     }
 
     /**
+     * The dialogue turn of a drunk NPC ends with a reminder that it is drunk; a sober NPC's turn has none.
+     */
+    public function testDrunkNpcTurnEndsWithAReminder(): void
+    {
+        $character = ['name' => 'Rebecca', 'prompt_head' => null, 'speech_style' => 'SPEECH-TOKEN', 'equipment' => [], 'condition' => [], 'spells' => []];
+        $turn = function (array $character): string {
+            $manager = new PromptManager();
+            $manager->render($this->context(['character' => $character]), 'Rebecca', answering: ['speaker' => 'Varek', 'text' => 'I have no more drinks.']);
+
+            return $manager->lastRenderParts()['turn'];
+        };
+
+        $drunk = $turn([...$character, 'drunk' => 'DRUNK-TOKEN']);
+        $this->assertStringContainsString('Answer this line from Varek', $drunk);
+        $this->assertStringEndsWith("\nRebecca is drunk right now: write the line the way a drunk Rebecca would say it.", $drunk);
+        $this->assertStringNotContainsString(' is drunk right now', $turn($character));
+    }
+
+    /**
      * After the history the turn repeats the present time, so an old time skip there does not set the time of day.
      */
     public function testTurnRepeatsThePresentTimeAfterTheHistory(): void
