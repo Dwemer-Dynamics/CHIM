@@ -132,6 +132,12 @@ namespace chim {
         // Sent as the feeder's vampire_feed npc.action with the victim as target, so nearby NPCs have it in context.
         static void onVampireFeed(RE::Actor* argFeeder, RE::Actor* argVictim, const std::string& argVictimName);
 
+        // Game thread. The loaded living allowed actors within ListenDistance, nearest first, as a
+        // diary_nearby (or Perform mode) array of {"rid"} only. Nothing when the actor list cannot be read. An empty
+        // array means the street was read and nobody qualified. argSleep also keeps an active follower
+        // who is not explicitly excluded. Reads only: nobody is registered or granted.
+        static std::optional<nlohmann::json> scanDiaryNearby(bool argSleep);
+
     private:
         // Small gameplay events are sent through the same tracking, repeat and send helpers.
         friend class DetailEvents;
@@ -162,12 +168,6 @@ namespace chim {
         // the root. diary_nearby is added only when that identity is actually written and time_skip_nearby
         // is current. The worker drops the list if that generation or session is stale before the send.
         static void endSkip(SkipStart& argStart, const char* argCause, bool argInterrupted);
-
-        // Game thread. The loaded living allowed actors within ListenDistance, nearest first, as a
-        // diary_nearby array of {"rid"} only. Nothing when the actor list cannot be read. An empty
-        // array means the street was read and nobody qualified. argSleep also keeps an active follower
-        // who is not explicitly excluded. Reads only: nobody is registered or granted.
-        static std::optional<nlohmann::json> scanDiaryNearby(bool argSleep);
 
         // True for the player and for NPCs the plugin manages within [Context] ListenDistance of the
         // player: actions of NPCs the player cannot see are not worth the server's context.

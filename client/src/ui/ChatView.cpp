@@ -15,6 +15,7 @@
 #include "features/context/ContextEvents.h"
 #include "features/saves/SaveState.h"
 #include "features/context/SmartWait.h"
+#include "features/songs/PlayerSong.h"
 #include "features/context/VanillaDialogue.h"
 #include "features/dialogue/ConversationManners.h"
 #include "features/dialogue/DialogueRequests.h"
@@ -981,6 +982,28 @@ namespace chim {
         RE::SendHUDMessage::ShowHUDMessage("CHIM: Smart Wait. Choose how long to wait.", nullptr, false);
     }
 
+    void ChatView::onPerform(const std::string& argPage, std::uint64_t argRequest, const std::string& argText, std::uint64_t argToken,
+        std::uint64_t argOriginEpoch) {
+        // Like a typed line, it belongs to the game the opening was made in.
+        const auto session = LoadEpoch::sessionOf(argOriginEpoch);
+        if (!LoadEpoch::isReady(argOriginEpoch) || argToken != argOriginEpoch || !session) {
+            spdlog::info("chat_command_refused action=perform reason=other_game");
+            reportOutcome(argPage, argRequest, "other_game");
+            setStatus("The game changed. Open the chat again to perform.");
+            return;
+        }
+        std::string problem;
+        if (!PlayerSong::begin(*session, argText, problem)) {
+            spdlog::info("chat_command_refused action=perform reason=refused");
+            reportOutcome(argPage, argRequest, "not_sent");
+            setStatus(problem);
+            return;
+        }
+        // The song takes a while to compose; the player waits in the game, where the notices and the song arrive.
+        reportOutcome(argPage, argRequest, "accepted");
+        close();
+    }
+
     void ChatView::onLineDeliveryCommand(const std::string& argSpeech, const std::string& argMood, const std::string& argCustomMood) {
         if (!argSpeech.empty() && !PlayerLineDelivery::setSpeechMode(argSpeech)) {
             spdlog::warn("chat_command_ignored action=lineDelivery reason=unknown_speech_mode");
@@ -1334,6 +1357,9 @@ namespace chim {
         // Smart Wait is offered only by a server that takes the scene, and only where the game would let the player wait.
         const auto smartWaitProblem = readySession ? SmartWait::problem() : std::string("Load a game before using Smart Wait.");
         target["smartWait"] = {{"offered", smartWaitProblem.empty()}, {"reason", smartWaitProblem}};
+        // Perform is offered only by a server that composes player songs, and only where the player could play.
+        const auto performProblem = readySession ? PlayerSong::problem() : std::string("Load a game before using Perform.");
+        target["perform"] = {{"offered", performProblem.empty()}, {"reason", performProblem}};
         bool narratorAddressed = false;
         if (const auto session = LoadEpoch::sessionOf(currentEpoch)) {
             // A target naming an entry that was retired (here or by the web editor's sync) is dropped first.
@@ -1539,6 +1565,15 @@ namespace chim {
                 return;
             }
             onSmartWait(page, request, readText("text"), token, argOriginEpoch);
+        } else if (action == "perform") {
+            // Settled like a typed line, as Smart Wait.
+            const auto page = readText("page");
+            const auto request = LoadEpoch::parseToken(readText("request"));
+            if (page.empty() || page.size() > MAX_PAGE_ID_LENGTH || request == 0) {
+                spdlog::warn("chat_command_ignored action=perform reason=bad_request");
+                return;
+            }
+            onPerform(page, request, readText("text"), token, argOriginEpoch);
         } else if (action == "lineDelivery") {
             onLineDeliveryCommand(readText("speech"), readText("mood"), readText("customMood"));
         } else if (action == "llmMode") {

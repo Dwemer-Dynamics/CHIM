@@ -150,6 +150,8 @@ namespace chim {
             bool        openMic = false;
             // server.capabilities.smart_wait: context/event accepts smart_wait {"text"} on a finished time.skip wait.
             bool        smartWait = false;
+            // server.capabilities.player_song: music/perform answers the chat's Perform mode.
+            bool        playerSong = false;
             bool        directorScene = false;
             bool        multichat = false;
             bool        directorSceneSleep = false;
@@ -393,6 +395,9 @@ namespace chim {
 
         // Identifies the current connection only if it explicitly accepts a Smart Wait scene on a time.skip.
         std::optional<std::uint64_t> smartWaitGeneration() const;
+
+        // True only while the current connection reports player_song, so the chat can offer Perform.
+        bool playerSong() const;
 
         // Any thread: true only while the current compatible connection reports that narrator capability as JSON
         // true. narratorCancel and narratorRetire gate the checkpoint route's cancel and retire actions; the other

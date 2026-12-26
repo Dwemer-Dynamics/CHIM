@@ -175,6 +175,11 @@ final class ServerBuild
     // Older servers refuse both with 400, so the game sends them only after health reports smart_wait as true.
     public const SMART_WAIT = true;
 
+    // This server answers music/perform, the chat's Perform mode: the player names a topic and their character performs
+    // the song the bard pipeline writes. Older servers answer 404, so the game offers the mode only after health
+    // reports player_song as true.
+    public const PLAYER_SONG = true;
+
     // This server accepts dialogue.event_comment: one nearby NPC's comment on a player level-up, learned shout or
     // Word of Power, or bleedout, gated by dialogue.event_comments.*. Older servers refuse the type, so the game
     // asks only after health reports event_comments as true.
@@ -314,6 +319,7 @@ final class ServerBuild
                     'player_compliance' => self::PLAYER_COMPLIANCE,
                     'npc_hypnosis' => self::NPC_HYPNOSIS,
                     'smart_wait' => self::SMART_WAIT,
+                    'player_song' => self::PLAYER_SONG,
                     // The private narrator's checkpoint route (NarratorCheckpoints): skipped trigger answers, cancel, retire,
                     // the welcome/random/bored triggers and quest fallback, book reading and summaries, and the prompt texts.
                     'narrator_skip_status' => true,
