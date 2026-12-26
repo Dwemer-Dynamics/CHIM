@@ -136,8 +136,20 @@ final class ActionResolver
     /** Resolutions whose amount may come from the NPC's own reply when the player named none. See amountFor(). */
     private const REPLY_AMOUNT_RESOLUTIONS = ['sale', 'take_gold', 'give_gold_to'];
 
+    /** Gold actions whose amount may be a bare number in the player's line when the NPC named them. See amountFor(). */
+    private const GOLD_AMOUNT_RESOLUTIONS = ['take_gold', 'give_gold_to'];
+
+    /** Words that may follow a bare amount ("take your 500 and go"). A unit or a range word ("5 minutes", "500 or more") may not. */
+    private const BARE_AMOUNT_FOLLOWERS = [
+        'and', 'now', 'then', 'please', 'for', 'from', 'as', 'if', 'is', 'it', 'already', 'here', 'there', 'back',
+        'you', 'me', 'up', 'ok', 'okay', 'so', 'but', 'we', 'i', 'that', 'this', 'right', 'friend', 'sir', 'madam',
+    ];
+
     /** The words a spoken amount of gold may follow. */
     private const CURRENCY = '(?:gold|septims?|coins?|drakes?)';
+
+    /** A whole number followed by a currency word: "500 gold". explicitAmount() reads it. */
+    private const GOLD_AMOUNT_PATTERN = '/(?<![\p{L}\d+\x{2212}.,-])([1-9][0-9]{0,5})[ \t]+' . self::CURRENCY . '\b/iu';
 
     /** Spelled-out numbers below one hundred that wordNumbersAsDigits() reads, longest first so "seventeen" wins over "seven". */
     private const NUMBER_WORDS = [
@@ -852,7 +864,14 @@ final class ActionResolver
         $removeForms = RemoveGearAction::offeredForms($removeGearInventory, true);
         $consumeForms = ConsumeAction::offeredForms(is_array($consumeInventory) ? $consumeInventory : null);
         $playerText = self::playerText($input, $intent, $meta);
-        $amounts = self::statedAmounts($playerText, $reply, $meta);
+        $amounts = self::statedAmounts(
+            $playerText,
+            $reply,
+            $meta,
+            $named,
+            is_string($input['routing']['listener_name'] ?? null) ? $input['routing']['listener_name'] : '',
+            $recentDialogue
+        );
         $actorNames = array_column(array_merge($inspectCandidates, $giveGoldRecipients, $giveItemRecipients, $followActors), 'name', 'rid');
         $itemNames = array_column(array_merge($giveItemStacks, $consumeForms, $identifiedInventory['items'] ?? [], $removeGearInventory['items'] ?? []), 'name', 'base_rid');
         $castSpellNames = [];
@@ -1368,37 +1387,125 @@ final class ActionResolver
      * The reply is read only on an ordinary dialogue turn (no Director order, no Rechat), and it is
      * used only where amountFor() allows it. The free-text intent is never read as an amount.
      *
+     * When the NPC named a gold action ($named), two more sources apply to that action only: the one
+     * bare number in the player's line ("take your 500"), and, for take_gold_from_player, the newest
+     * amount of gold the NPC itself stated in the recent dialogue ("Five hundred septims").
+     *
      * @param array<string, mixed> $reply
      * @param array<string, mixed> $meta
-     * @return array{player: ?int, reply: ?int}
+     * @param list<string> $recentDialogue Visible spoken lines, "Speaker: text", oldest first.
+     * @return array{player: ?int, reply: ?int, gold_action: ?string, player_bare: ?int, history: ?int}
      */
-    private static function statedAmounts(string $playerText, array $reply, array $meta): array
-    {
+    private static function statedAmounts(
+        string $playerText,
+        array $reply,
+        array $meta,
+        string $named = '',
+        string $listenerName = '',
+        array $recentDialogue = []
+    ): array {
         $message = is_string($reply['message'] ?? null) ? $reply['message'] : '';
+        $goldAction = ActionRegistry::find($named)?->resolution;
+        if (!in_array($goldAction, self::GOLD_AMOUNT_RESOLUTIONS, true)) {
+            $goldAction = null;
+        }
 
         return [
             'player' => self::explicitAmount($playerText),
             'reply' => isset($meta['purpose']) ? null : self::explicitAmount($message),
+            'gold_action' => $goldAction,
+            'player_bare' => $goldAction === null ? null : self::bareAmount($playerText),
+            'history' => $goldAction === 'take_gold' && !isset($meta['purpose'])
+                ? self::spokenAmount($recentDialogue, $listenerName) : null,
         ];
     }
 
     /**
      * The one amount an action may use on this turn, or null.
      *
-     * The player's number always wins. The NPC's reply may supply it only for an action where the
-     * NPC pays from its own gold (give_gold_to), or where the game asks the player to accept the
-     * price before any gold moves (a sale, take_gold_from_player). A custom bounty never takes the
-     * NPC's number.
+     * The player's number always wins, then a bare number in the player's line for the gold action
+     * the NPC named. The NPC's reply may supply it only for an action where the NPC pays from its own
+     * gold (give_gold_to), or where the game asks the player to accept the price before any gold
+     * moves (a sale, take_gold_from_player). Last, take_gold_from_player may use the amount the NPC
+     * stated earlier in the dialogue; the game still asks the player first. A custom bounty never
+     * takes the NPC's number.
      *
-     * @param array{player: ?int, reply: ?int} $amounts
+     * @param array{player: ?int, reply: ?int, gold_action?: ?string, player_bare?: ?int, history?: ?int} $amounts
      */
     private static function amountFor(?string $resolution, array $amounts): ?int
     {
         if ($amounts['player'] !== null) {
             return $amounts['player'];
         }
+        $named = $resolution !== null && $resolution === ($amounts['gold_action'] ?? null);
+        if ($named && ($amounts['player_bare'] ?? null) !== null) {
+            return $amounts['player_bare'];
+        }
+        if (in_array($resolution, self::REPLY_AMOUNT_RESOLUTIONS, true) && $amounts['reply'] !== null) {
+            return $amounts['reply'];
+        }
 
-        return in_array($resolution, self::REPLY_AMOUNT_RESOLUTIONS, true) ? $amounts['reply'] : null;
+        return $named ? ($amounts['history'] ?? null) : null;
+    }
+
+    /**
+     * The one number in a line that names no currency, as in "take your 500", or null.
+     *
+     * Read only for the gold action the NPC named. The line must hold exactly one number, written
+     * in digits or words, that is not a decimal, a sign or a grouped number. A word right after it
+     * must be a plain joiner ("500 and we're done"), so "wait 5 minutes" or "500 or more" is no amount.
+     */
+    private static function bareAmount(string $text): ?int
+    {
+        $text = self::wordNumbersAsDigits($text);
+        if (preg_match_all('/\d+/u', $text, $all) !== 1) {
+            return null;
+        }
+        if (preg_match('/(?<![\p{L}\d+\x{2212}.,-])([1-9][0-9]{0,5})(?![\p{L}\d]|[.,]\d|%)(?:[ \t]+(\p{L}+))?/u', $text, $match) !== 1) {
+            return null;
+        }
+        $next = mb_strtolower($match[2] ?? '', 'UTF-8');
+        if ($next !== '' && !in_array($next, self::BARE_AMOUNT_FOLLOWERS, true)) {
+            return null;
+        }
+        $amount = (int) $match[1];
+
+        return $amount >= 1 && $amount <= ConfirmedTrading::MAX_PRICE ? $amount : null;
+    }
+
+    /**
+     * The newest amount of gold the listener itself stated in the recent dialogue, or null.
+     *
+     * Only the listener's own lines count, matched by name. A line whose amount is ambiguous
+     * ("100 or 200 gold") ends the search, so an older figure cannot stand in for it.
+     *
+     * @param list<string> $recentDialogue Visible spoken lines, "Speaker: text", oldest first.
+     */
+    private static function spokenAmount(array $recentDialogue, string $listenerName): ?int
+    {
+        $speaker = mb_strtolower(trim($listenerName), 'UTF-8');
+        if ($speaker === '') {
+            return null;
+        }
+        foreach (array_reverse($recentDialogue) as $line) {
+            if (!is_string($line)) {
+                continue;
+            }
+            $colon = strpos($line, ':');
+            if ($colon === false || mb_strtolower(trim(substr($line, 0, $colon)), 'UTF-8') !== $speaker) {
+                continue;
+            }
+            $text = substr($line, $colon + 1);
+            $amount = self::explicitAmount($text);
+            if ($amount !== null) {
+                return $amount;
+            }
+            if (preg_match(self::GOLD_AMOUNT_PATTERN, self::wordNumbersAsDigits($text)) === 1) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1411,7 +1518,7 @@ final class ActionResolver
     private static function explicitAmount(string $text): ?int
     {
         $text = self::wordNumbersAsDigits($text);
-        if (preg_match_all('/(?<![\p{L}\d+\x{2212}.,-])([1-9][0-9]{0,5})[ \t]+' . self::CURRENCY . '\b/iu', $text, $matches) < 1) {
+        if (preg_match_all(self::GOLD_AMOUNT_PATTERN, $text, $matches) < 1) {
             return null;
         }
         $unique = array_values(array_unique($matches[1]));
@@ -1512,7 +1619,7 @@ final class ActionResolver
      * @param list<array{rid: string, name: string, dead: false}> $giveItemRecipients
      * @param list<array{base_rid: string, name: string, count: int}> $giveItemStacks
      * @param list<array{rid: string, name: string}> $followActors
-     * @param array{player: ?int, reply: ?int} $amounts
+     * @param array{player: ?int, reply: ?int, gold_action: ?string, player_bare: ?int, history: ?int} $amounts
      * @return list<array{answer: array<string, mixed>, fields: array<string, mixed>}>
      */
     private static function candidateAnswers(

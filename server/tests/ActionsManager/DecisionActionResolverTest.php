@@ -38,6 +38,7 @@ use Chim\Managers\ActionsManager\OpenInventoryAction;
 use Chim\Managers\ActionsManager\PayBountyAction;
 use Chim\Managers\ActionsManager\ReturnBackHomeAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
+use Chim\Managers\ActionsManager\TakeGoldFromPlayerAction;
 use Chim\Managers\ActionsManager\ToastAction;
 use Chim\Managers\CharacterManager\InventoryObservation;
 use Chim\Managers\ConfigManager\ConfigManager;
@@ -402,6 +403,50 @@ final class DecisionActionResolverTest extends TestCase
             )
         );
         $this->assertFalse($ambiguous);
+    }
+
+    /**
+     * "take your 500" names no currency: the gold action the NPC named still gets 500 (log #15420),
+     * and with no number at all it takes the figure the NPC itself stated earlier.
+     */
+    public function testTakeGoldReadsABareNumberOrTheNpcsEarlierFigure(): void
+    {
+        $name = TakeGoldFromPlayerAction::ACTION;
+        $resolve = function (string $intent, string $line, string $message, array $recent, bool &$asked): array {
+            $resolver = $this->resolver($this->weights(static fn (string $key, string $text): bool => str_contains($text, 'gold_amount')), $asked);
+
+            return $resolver->resolve(
+                DialogueActions::resolvable(TakeGoldFromPlayerAction::actions()),
+                $intent,
+                $this->input($line),
+                ['message' => $message],
+                self::NPC,
+                recentDialogue: $recent
+            );
+        };
+        $deal = ['Camilla Valerius: Five hundred septims, and the job is yours.', 'Varek: Deal. I will talk to Pavo.'];
+        $taken = ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '500'];
+
+        $asked = false;
+        $this->assertSame($taken, $resolve($name, 'ok, Pavo gave the reward, take your 500', 'Good.', [], $asked));
+        $this->assertSame($taken, $resolve($name, 'ok, take it', 'Good. Glad we understand each other.', $deal, $asked));
+        // The player's own number wins over the NPC's earlier figure.
+        $this->assertSame(
+            ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '300'],
+            $resolve($name, 'here, 300 and not a coin more', 'Fine.', $deal, $asked)
+        );
+
+        // Not an amount: a unit after the number, two numbers, another speaker's figure, or an action the NPC did not name.
+        foreach ([
+            [$name, 'wait 5 minutes, then take it', []],
+            [$name, 'take 200, or 300', []],
+            [$name, 'ok, take it', ['Lodunn: Five hundred septims.']],
+            ['follow_player', 'take your 500', $deal],
+        ] as [$intent, $line, $recent]) {
+            $asked = false;
+            $this->assertSame(['action' => ''], $resolve($intent, $line, 'Good.', $recent, $asked), $line);
+            $this->assertFalse($asked, $line);
+        }
     }
 
     public function testUnrelatedOrMalformedNumbersCannotBecomePrices(): void
