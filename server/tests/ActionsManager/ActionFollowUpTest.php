@@ -12,6 +12,10 @@ namespace Chim\Tests\ActionsManager;
 
 use Chim\Managers\ActionsManager\ActionFollowUp;
 use Chim\Managers\ActionsManager\ActionMetadata;
+use Chim\Managers\ActionsManager\ActionResolver;
+use Chim\Managers\ActionsManager\DialogueActions;
+use Chim\Managers\DecisionManager\TypedChoice;
+use Chim\Drivers\Llm\LLMRequest;
 use Chim\Managers\ActionsManager\AddBountyAction;
 use Chim\Managers\ActionsManager\ConsumeAction;
 use Chim\Managers\ActionsManager\InspectSurroundingsAction;
@@ -134,6 +138,60 @@ final class ActionFollowUpTest extends TestCase
         };
         $this->assertSame('turn-1', ActionFollowUp::start($this->receipt(), $this->directLine(), $recording));
         $this->assertSame([GameBridge::CORE_PLUGIN_ID, 42, null, ActionFollowUp::SOURCE, true, false], $call);
+    }
+
+    /** Only a core turn of source follow_up is a follow-up turn; a plugin's own follow-up is not. */
+    public function testIsTurnNamesOnlyTheCoreFollowUp(): void
+    {
+        $this->assertTrue(ActionFollowUp::isTurn(['plugin_id' => GameBridge::CORE_PLUGIN_ID, 'source' => ActionFollowUp::SOURCE]));
+        $this->assertFalse(ActionFollowUp::isTurn(['plugin_id' => 'my-plugin', 'source' => ActionFollowUp::SOURCE]));
+        $this->assertFalse(ActionFollowUp::isTurn(['plugin_id' => GameBridge::CORE_PLUGIN_ID, 'source' => 'start_turn']));
+        $this->assertFalse(ActionFollowUp::isTurn(null));
+    }
+
+    /**
+     * On a follow-up turn the decision question reads the NPC's own line against what it just did, so "Good meat." after
+     * taking the meat eats it. The question names no player line.
+     */
+    public function testFollowUpOrderReadsTheNpcsOwnLine(): void
+    {
+        $asked = [];
+        $resolver = new ActionResolver(new TypedChoice(
+            enabled: true,
+            confidenceFloor: 0.5,
+            decide: static function (string $state, string $instructions, array $criteria) use (&$asked): array {
+                $asked = [$state, $instructions];
+
+                return array_map(static fn (string $text): float => str_contains($text, 'Leg of Goat') ? 0.85 : 0.15 / (count($criteria) - 1), $criteria);
+            }
+        ));
+        $offered = DialogueActions::resolvable(ConsumeAction::actions());
+        $forms = [['base_rid' => '0006C9FE', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'food', 'name' => 'Leg of Goat Roast']];
+        $chosen = $resolver->agreedOrder($offered, '...', 'Good meat. My strength is back.', static fn (): bool => false, [],
+            ConsumeAction::agreedOrders($forms), [], 'You have just done this: Take held item (item transferred).');
+        $this->assertSame('consume_1', $chosen);
+        $this->assertStringContainsString('just_done', $asked[0]);
+        $this->assertStringNotContainsString('player_line', $asked[0]);
+        $this->assertStringContainsString('immediate past', $asked[1]);
+    }
+
+    /** With only the chat connector, the request must be the NPC's own words on a follow-up turn. */
+    public function testFollowUpOrderOnTheChatConnectorCopiesTheNpcsWords(): void
+    {
+        $sent = null;
+        $answering = static function (string $request) use (&$sent): ActionResolver {
+            return new ActionResolver(chatComplete: static function (LLMRequest $call) use ($request, &$sent): array {
+                $sent = $call;
+
+                return ['request' => $request, 'accepted' => true, 'order' => 'consume_1'];
+            });
+        };
+        $offered = DialogueActions::resolvable(ConsumeAction::actions());
+        $carried = ConsumeAction::agreedOrders([['base_rid' => '0006C9FE', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'food', 'name' => 'Leg of Goat Roast']]);
+        $live = static fn (): bool => false;
+        $this->assertSame('consume_1', $answering('Good meat')->agreedOrder($offered, '...', 'Good meat. My strength is back.', $live, [], $carried, [], 'Took it.'));
+        $this->assertStringContainsString('npc_line', $sent->messages[1]['content']);
+        $this->assertSame('', $answering('I will eat later')->agreedOrder($offered, '...', 'Good meat. My strength is back.', $live, [], $carried, [], 'Took it.'));
     }
 
     /**

@@ -128,6 +128,7 @@ use Chim\Managers\ActionsManager\RemoveGearAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
 use Chim\Managers\ActionsManager\ForgiveCrimeAction;
 use Chim\Managers\ActionsManager\AddBountyAction;
+use Chim\Managers\ActionsManager\ActionFollowUp;
 use Chim\Managers\ActionsManager\BountyFollowUp;
 use Chim\Managers\ActionsManager\PayBountyAction;
 use Chim\Managers\ActionsManager\ArrestPlayerAction;
@@ -7402,7 +7403,9 @@ function processDialogue(
                     $pollOrder,
                     GoThroughAction::agreedOrders($movementChoices[GoThroughAction::ACTION] ?? []),
                     $offersConsume ? ConsumeAction::agreedOrders($consumeForms, $seatedToast) : [],
-                    $offersConsume ? ConsumeAction::agreedDrinks($consumeForms) : []
+                    $offersConsume ? ConsumeAction::agreedDrinks($consumeForms) : [],
+                    // On a follow-up turn nobody spoke: the NPC's own line is read against what it just did.
+                    ActionFollowUp::isTurn($pluginTurn) ? (string) $pluginTurn['instruction'] : ''
                 ));
                 $pendingOrder->start();
                 if ($pendingOrder->isTerminated()) {
@@ -10108,6 +10111,10 @@ function buildPromptMessages(
     $directedTurn = null;
     if ($pluginTurn !== null) {
         $direction = 'Direction for this line, from the story rather than from anyone in it: ' . $pluginTurn['instruction'];
+        // A follow-up turn after an action: the action this line goes with must still be named (ActionFollowUp::ACTION_RULE).
+        if (ActionFollowUp::isTurn($pluginTurn)) {
+            $direction .= "\n" . ActionFollowUp::ACTION_RULE;
+        }
         if ($pluginTurn['as_player'] === null) {
             $npcLabel = is_string($routing['listener_name'] ?? null) ? $routing['listener_name'] : 'the NPC';
             $directedTurn = "Dialogue turn for {$npcLabel}. Nobody has just spoken to {$npcLabel}; {$npcLabel} speaks now, unprompted. "

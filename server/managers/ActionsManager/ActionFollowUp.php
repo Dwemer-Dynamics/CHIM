@@ -50,6 +50,15 @@ final class ActionFollowUp
         . '{{player}}. If it fits the moment, you may do one more action now, for example use, eat, drink, equip or hand over '
         . 'what you just got; otherwise only talk.';
 
+    /**
+     * Added to every follow-up turn's direction, after the editable text: chat models otherwise speak of the result in
+     * the past ("Good meat") and leave the action empty, as if the game had already done it.
+     */
+    public const ACTION_RULE = 'The action field is what your body does together with this line. If the line is about using, '
+        . 'eating, drinking, equipping or handing over what you just got, even in the immediate past ("Good meat.", "There, it fits."), '
+        . 'name that action: saying it does not do it. Do not repeat the action you just finished. Leave action empty only when you '
+        . 'only talk.';
+
     /** Built-ins that never declare the fields: own follow-up, terminal, fights and narrator actions. */
     private const EXCLUDED = [
         InspectAction::ACTION,
@@ -134,6 +143,17 @@ final class ActionFollowUp
         $effective = ActionMetadata::effective(ActionMetadata::OWNER, $id);
 
         return $effective !== null && $effective['blocked'] !== true && ($effective['values'][self::FIELD] ?? false) === true;
+    }
+
+    /**
+     * Tells whether a plugin turn GameBridge::takeTurn() handed out is a follow-up turn this class started.
+     *
+     * @param array<string, mixed>|null $pluginTurn
+     */
+    public static function isTurn(?array $pluginTurn): bool
+    {
+        return is_array($pluginTurn) && ($pluginTurn['plugin_id'] ?? null) === GameBridge::CORE_PLUGIN_ID
+            && ($pluginTurn['source'] ?? null) === self::SOURCE;
     }
 
     /**

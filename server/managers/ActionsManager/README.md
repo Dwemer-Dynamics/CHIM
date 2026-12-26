@@ -493,7 +493,13 @@ NPC's answer to the player's own typed or spoken line to that same NPC), it star
 asks for that turn once the floor is free and sends it as a player-shaped line, with the NPC's inventory read again and
 every action offer it sends on a typed line, so the ordinary pipeline offers the actions and the model may pick one
 more (eat the food it was just given, equip the weapon). An action chosen on that turn is a `chim-core` plugin turn, so
-its receipt grants nothing: at most one follow-up per player line. The receipt answer is unchanged. A failed start
+its receipt grants nothing: at most one follow-up per player line. Chat models tend to speak of the result in the past
+("Good meat.") and leave the action empty, so the turn's direction always ends with `ActionFollowUp::ACTION_RULE`: the
+action is what the NPC's body does with this line, an immediate past still needs it named, and the action just finished
+is not repeated. When the reply still names none, the agreed-order check (`ActionResolver::agreedOrder()` with its
+`followUp` argument) does not ask about the player's line, which is only the turn's marker: it reads the NPC's own line
+(`npc_line`) against the direction (`just_done`), and an immediate past counts. The chat fallback copies the order's
+words from the NPC's line in the same way. The floors are unchanged (0.75 for a carried consumable). The receipt answer is unchanged. A failed start
 (no game connected) is logged and changes nothing else. Not verified with a live model or in game.
 
 **Plugin content actions.** A plugin ships data-only actions in a JSON file named by `content.actions` in its
