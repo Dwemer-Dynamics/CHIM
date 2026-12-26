@@ -798,7 +798,9 @@ as `ambiguous_stack`. Nor is a stack with copies the NPC got from a leveled list
 to the HUD and, while the CHIM chat window is open, also to its log as a system line (`ConsumeItem::showNotice()`,
 `consume_hud ... chat_open=`): the window covers the HUD notices, and a follow-up drink on 2026-12-26 was applied while
 the player typed and its notice was not seen. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
-(`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. `IdleStop_Loose` follows
+(`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. An NPC on the ground seat marker
+(`0x000C4EFD`, "Sit Down", the one the Sit order places) plays none (`drink_idle_skipped reason=ground_seat`): the chair
+loop was accepted there and showed nothing. `IdleStop_Loose` follows
 after ten seconds seated or six standing, while that idle is still the actor's own. Food and potions
 play no idle. Not verified in game.
 ## Toast
