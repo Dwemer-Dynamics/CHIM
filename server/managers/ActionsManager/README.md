@@ -630,9 +630,10 @@ action's items, as "Let's drink" splits it). A failed or unsure answer sends not
 noted as unfulfilled. The chat connector (chat only, `llm.action_fallback_always`, or after the decision model failed) gets
 the same actions in its ordinary action prompt, with an agreed system prompt (`AGREED_CHAT_PROMPT`, on a follow-up
 `FOLLOW_UP_CHAT_PROMPT`): it writes `request` first, the words of the line that ask for or say the action, and an
-answer with a word that is in neither the player's line nor the reply (on a follow-up, the NPC's line) is none and is
-logged. The words may come from both lines and in any order: on log 16492 phi-4 wrote "pick up a piece" from "pick up
-some food" and "I'll take a piece", and an exact-run check dropped a right answer. The question runs
+answer whose request quotes no two words in a row of the player's line or the reply (on a follow-up, the NPC's line; one
+word for a one-word request) is none and is logged. The rest of the request is not checked: phi-4 joined words of both
+lines ("pick up a piece", log 16492) and wrapped the quote in an explanation ("Drascua will 'take a piece' of food, which
+can be interpreted as...", log 16497), and stricter checks dropped right answers. The question runs
 before the lines are sent, as for a named action: its answer feeds the same checks and fields. The first line is voiced
 ahead meanwhile, and on the shared model the lines go out first and the action follows in its reserved message. On a follow-up turn after an action the same question reads the
 NPC's own line against what it just did (`agreed` = the turn's direction, context `just_done` and `npc_line`).

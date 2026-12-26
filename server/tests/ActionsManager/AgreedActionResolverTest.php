@@ -122,6 +122,12 @@ final class AgreedActionResolverTest extends TestCase
         $resolved = $resolver->resolve($this->offered(), "Fine. I'll take a piece.", $this->input('Drink some mead, you too.'),
             ['message' => "Fine. I'll take a piece."], self::NPC, consumeInventory: $this->inventory(), agreed: '');
         $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
+        // Log 16497: phi-4 wrapped the quote in an explanation. It still quotes two words in a row, so it is kept.
+        $resolver = new ActionResolver(chatComplete: static fn (): array => ['request' => "Borgakh will 'take a piece' of it, which is an agreement.",
+            'action' => ConsumeAction::ACTION, 'item' => '0x0002C35A', 'target' => '', 'amount' => 0]);
+        $resolved = $resolver->resolve($this->offered(), "Fine. I'll take a piece.", $this->input('Drink some mead, you too.'),
+            ['message' => "Fine. I'll take a piece."], self::NPC, consumeInventory: $this->inventory(), agreed: '');
+        $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
     }
 
     /**

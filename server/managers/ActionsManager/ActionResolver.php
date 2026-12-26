@@ -148,7 +148,8 @@ final class ActionResolver
     private const AGREED_CHAT_PROMPT = "You read one exchange from a Skyrim game. The NPC answered with words only and named no game action.\n"
         . "Decide whether the player's line asks the NPC to do one of the actions below now and npc_reply agrees to it, or "
         . "npc_reply says the NPC does one of them now on its own.\n"
-        . "Write request first: the words, copied from player_line or npc_reply, that ask for or say the action. Empty "
+        . "Write request first: the words, copied exactly from player_line or npc_reply, that ask for or say the action, "
+        . "for example \"pick up some food\" or \"I'll take a piece\". Copy them, do not explain. Empty "
         . "when the player only talks, greets, asks for an opinion or speaks of later, or the NPC refuses, asks back, jokes or delays.\n"
         . "Then the action, or \"none\" when request is empty, and its arguments from the data only.\n"
         . "Most exchanges are ordinary talk: \"none\" is the usual answer.\n";
@@ -157,7 +158,8 @@ final class ActionResolver
     private const FOLLOW_UP_CHAT_PROMPT = "You read one line an NPC in a Skyrim game says on its own, right after it finished the "
         . "action in just_done. Decide whether npc_line says the NPC does one of the actions below now, or did it a moment ago. The "
         . "game has not done it yet, so an immediate past such as \"Good meat.\" or \"There, it fits.\" counts.\n"
-        . "Write request first: the NPC's exact words from npc_line that say it does the action. Empty when the line only talks, "
+        . "Write request first: the NPC's exact words from npc_line that say it does the action, for example \"Good meat\". "
+        . "Copy them, do not explain. Empty when the line only talks, "
         . "plans for later or speaks of someone else.\n"
         . "Then the action, or \"none\" when request is empty, and its arguments from the data only. Never repeat just_done.\n";
 
@@ -609,23 +611,27 @@ final class ActionResolver
 
     /** Returns the words of a text in lowercase with single spaces, so a copied phrase matches whatever its punctuation. */
     /**
-     * Whether an agreed-mode chat answer's request is made of the line's own words: not empty, and each of its words is
-     * one of the line's words, in any order.
+     * Whether an agreed-mode chat answer's request quotes the line: two words in a row of it are two words in a row of the
+     * line (one word when the request has one). Models wrap the quote in an explanation ("Drascua will 'take a piece' of
+     * food, which...", log 16497) or join words of both lines ("pick up a piece", log 16492), so the rest is not checked.
      */
     private static function requestFrom(string $request, string $line): bool
     {
-        $words = array_filter(explode(' ', self::plainWords($request)), static fn (string $word): bool => $word !== '');
-        if ($words === []) {
+        $words = array_values(array_filter(explode(' ', self::plainWords($request)), static fn (string $word): bool => $word !== ''));
+        $said = ' ' . self::plainWords($line) . ' ';
+        if ($words === [] || trim($said) === '') {
             return false;
         }
-        $said = array_flip(explode(' ', self::plainWords($line)));
-        foreach ($words as $word) {
-            if (!isset($said[$word])) {
-                return false;
+        if (count($words) === 1) {
+            return str_contains($said, ' ' . $words[0] . ' ');
+        }
+        for ($index = 0; $index + 1 < count($words); $index++) {
+            if (str_contains($said, ' ' . $words[$index] . ' ' . $words[$index + 1] . ' ')) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     private static function plainWords(string $text): string
@@ -2688,9 +2694,7 @@ final class ActionResolver
         }
         if ($agreed !== null) {
             // A small chat model otherwise picks an action from the NPC's words alone: the words that ask for or say it
-            // must come from the line it read (the player's line and the reply, or on a follow-up the NPC's line). Models
-            // often join words of both lines ("pick up a piece" from "pick up some food" and "I'll take a piece"), so
-            // every word must be in them, not one exact run.
+            // must quote the line it read (the player's line and the reply, or on a follow-up the NPC's line): see requestFrom().
             $request = is_string($answer['request'] ?? null) ? $answer['request'] : '';
             $source = ($agreed !== '' ? '' : self::playerText($input, '', $meta) . ' ')
                 . (is_string($reply['message'] ?? null) ? $reply['message'] : '');
