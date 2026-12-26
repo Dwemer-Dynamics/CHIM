@@ -11,8 +11,10 @@
  * picks one of a fixed list of genres or none; a genre becomes a fixed, server-written cue, never
  * provider text. An ordinary reply never waits for it: genreAfterReply() asks once the reply is out, the genre is kept on
  * that reply's event, and storedCue() gives the next turn of the conversation its cue. Only a Multichat follow-up asks
- * before the reply (cue()), because the same decision picks its timing. Nothing of the request or reply is written to the LLM request log or the driver's
- * payload log; only TypedChoice's usual INFO line is logged.
+ * before the reply (cue()), because the same decision picks its timing. Each call writes TypedChoice's usual INFO line. On the
+ * dedicated decision connector the request and reply are also kept in the LLM request log under the purpose
+ * "decision.scene.classifier" ("decision.dialogue.rechat.turn" for a Multichat timing request), without recent_dialogue.
+ * Small writes neither to the request log nor to the chat driver's payload log.
  */
 declare(strict_types=1);
 
