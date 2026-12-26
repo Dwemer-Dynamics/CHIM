@@ -1670,6 +1670,11 @@ namespace chim {
         return exchange && (exchange->responder == argRid || exchange->pendingResponder == argRid || exchange->roster.contains(argRid));
     }
 
+    bool DialogueResults::hasPlayerRechat() {
+        std::lock_guard lock(rechatMutex);
+        return static_cast<bool>(exchanges.front());
+    }
+
     void DialogueResults::resetRechat(bool argCloseServer, bool argPlayerOnly) {
         if (!argPlayerOnly || !DirectorSceneRequest::hasConcurrentScene()) {
             DirectorScenePlayback::get().invalidate(argCloseServer ? "disconnect" : "dialogue");
