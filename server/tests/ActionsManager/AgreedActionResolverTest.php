@@ -10,6 +10,7 @@ namespace Chim\Tests\ActionsManager;
 
 use Chim\Drivers\Llm\LLMRequest;
 use Chim\Managers\ActionsManager\ActionResolver;
+use Chim\Managers\ActionsManager\CombatAction;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\ConsumeAction;
 use Chim\Managers\ActionsManager\DialogueActions;
@@ -112,6 +113,17 @@ final class AgreedActionResolverTest extends TestCase
                 agreed: 'You have just done this: Take held item: Nord Mead.');
             $this->assertSame(['action' => ConsumeAction::ACTION, 'action_item' => '0x0002C35A'], $resolved, $item);
         }
+    }
+
+    /** Log 16677: an attack answer with an arrow as item and "amount": 1 still attacks the named offered target. */
+    public function testAttackIgnoresItemAndAmount(): void
+    {
+        $row = ['name' => CombatAction::ATTACK, CombatAction::OFFER_KEY => [['rid' => '000A2C94', 'name' => 'Lydia']]];
+        $this->assertSame(
+            ['action' => CombatAction::ATTACK, CombatAction::TARGET_FIELD => '000A2C94'],
+            ActionResolver::fieldsFor(['action' => CombatAction::ATTACK, 'target' => 'Lydia', 'item' => '0x00034182', 'amount' => 1],
+                [CombatAction::ATTACK => $row], [], [])
+        );
     }
 
     /** A chat answer whose request words are not in the line is none: the model picked it from nothing it read. */

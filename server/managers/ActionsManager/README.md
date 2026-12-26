@@ -645,7 +645,8 @@ word for a one-word request) is none and is logged. The rest of the request is n
 lines ("pick up a piece", log 16492) and wrapped the quote in an explanation ("Drascua will 'take a piece' of food, which
 can be interpreted as...", log 16497), and stricter checks dropped right answers.
 
-Arguments an action does not use are ignored rather than refused (`ActionResolver::fieldsFor()`, 2026-12-26): an amount
+Arguments an action does not use are ignored rather than refused (`ActionResolver::fieldsFor()`, 2026-12-26): an item
+and an amount on attack, brawl, surrender and vampire feed (log 16677 sent an arrow and "amount": 1 with an attack), an amount
 on consume, equip, remove gear, follow an actor, cast a known spell and the bare actions (check inventory, toast, pay
 bounty...), and a target on consume, equip and remove gear. Chat models write `"amount": 1` for "drink one" (log 16619
 dropped a right Alto Wine that way). Consume also takes the exact name of one offered item that no other shares. A

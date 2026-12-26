@@ -43,16 +43,17 @@ final class CombatActionTargetTest extends TestCase
     }
 
     /**
-     * Anybody else as target, an item or an amount still drops the action: the game would fight the player anyway.
+     * Anybody else as target still drops the action: the game would fight the player anyway. An item or an amount is ignored.
      */
-    public function testBrawlStillDropsAnotherTargetAnItemOrAnAmount(): void
+    public function testBrawlDropsAnotherTargetAndIgnoresAnItemOrAnAmount(): void
     {
         $offered = [CombatAction::BRAWL => ['name' => CombatAction::BRAWL]];
         $resolve = static fn (array $answer): array => ActionResolver::fieldsFor(['action' => CombatAction::BRAWL] + $answer, $offered, [], []);
         $this->assertSame(['action' => ''], $resolve(['target' => 'Lydia']));
         $this->assertSame(['action' => ''], $resolve(['target' => 'Varek the Bold']));
-        $this->assertSame(['action' => ''], $resolve(['target' => 'Varek', 'item' => 'Iron Sword']));
-        $this->assertSame(['action' => ''], $resolve(['target' => '', 'amount' => 5]));
+        // An item or an amount is not used and is ignored (log 16677).
+        $this->assertSame(['action' => CombatAction::BRAWL], $resolve(['target' => 'Varek', 'item' => 'Iron Sword']));
+        $this->assertSame(['action' => CombatAction::BRAWL], $resolve(['target' => '', 'amount' => 5]));
     }
 
     /**

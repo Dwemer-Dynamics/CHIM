@@ -2411,8 +2411,8 @@ final class ActionResolver
         $declaration = ActionRegistry::find($name);
         if ($declaration?->resolution === CombatAction::RESOLUTION_PLAYER) {
             // Brawl and surrender: the opponent is always the player, so a target naming the player is kept as a bare
-            // answer. Another target, an item or an amount publishes nothing.
-            $selected = CombatAction::selection($name, ['target' => $target, 'item' => $item, 'amount' => $answer['amount'] ?? 0], []);
+            // answer. Another target publishes nothing. An item or an amount is not used and is ignored.
+            $selected = CombatAction::selection($name, ['target' => $target], []);
 
             return $selected === null ? ['action' => ''] : ['action' => $name];
         }
@@ -2539,16 +2539,17 @@ final class ActionResolver
                 : ['action' => $name, FollowActorAction::TARGET_FIELD => $selected['target_rid']];
         }
         if ($declaration?->resolution === CombatAction::RESOLUTION_TARGET) {
-            // Attack: target is one frozen actor from the resolver's row. An item or an amount publishes nothing.
-            $selected = CombatAction::selection($name, ['target' => $target, 'item' => $item, 'amount' => $answer['amount'] ?? 0], CombatAction::resolverTargets($action));
+            // Attack: target is one frozen actor from the resolver's row. An item or an amount is not used and is ignored
+            // (log 16677: a chat model sent an arrow as item and "amount": 1 with the attack).
+            $selected = CombatAction::selection($name, ['target' => $target], CombatAction::resolverTargets($action));
 
             return $selected === null
                 ? ['action' => '']
                 : ['action' => $name, CombatAction::TARGET_FIELD => $selected['target_rid']];
         }
         if ($declaration?->resolution === VampireFeedAction::RESOLUTION) {
-            // Vampire feed: target is one frozen victim from the resolver's row. An item or an amount publishes nothing.
-            $selected = VampireFeedAction::selection(['target' => $target, 'item' => $item, 'amount' => $answer['amount'] ?? 0], VampireFeedAction::resolverTargets($action));
+            // Vampire feed: target is one frozen victim from the resolver's row. An item or an amount is not used and is ignored.
+            $selected = VampireFeedAction::selection(['target' => $target], VampireFeedAction::resolverTargets($action));
 
             return $selected === null
                 ? ['action' => '']
