@@ -910,7 +910,10 @@ unavailable to talk for a short time, with a blank target. The game offers it wi
 bound and removed before plugins run, and it is kept only while that line's origin is unchanged
 after the request filter. An older game sends no flag, so the action is never listed.
 
-It is listed in both resolution modes on that direct line. Rechat is excluded. The model names no one. A target, item or
+It is listed in both resolution modes on that direct line. A Rechat continuation lists it too when the game sends
+integer `end_conversation: 1` and `action_receipts: 1` on that `dialogue.rechat` (`RechatActions`) and the responder's
+profile has `dialogue.rechat.allow_actions` on, or a scene mood pins it. The published message then also carries
+`result.rechat_parent_request_id`, is receipt-marked, and anchors to that continuation's last line. The model names no one. A target, item or
 amount drops it. The `dialogue.action` message then has `result.action` `end_conversation` and
 `result.end_conversation` `true`, bound to `owner_rid`, `character_id`, `origin_request_id`,
 `chain_id` and `session_id`. A line that still holds `action_receipts` also gets top-level

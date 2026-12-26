@@ -9,7 +9,7 @@
  * classifier switch is on. No stored mood, an expired one, "none" or a failed read pins nothing. A pin never adds an
  * action the game cannot carry out on that continuation: Toast and Go To Sleep still need the game's own Rechat
  * flags, Perform Song still needs bard.autonomous and a bard, and every other rule and cooldown still applies. Only
- * the actions in BUILTINS and plugin content actions can be pinned, because they are the ones a Rechat can run.
+ * the actions in BUILTINS, RechatActions::FLAGS and plugin content actions can be pinned, because a Rechat can run them.
  */
 declare(strict_types=1);
 
@@ -27,7 +27,7 @@ final class SceneMoodActions
     /** The policy field holding the moods, as SceneClassifier::genres() IDs. */
     public const FIELD = 'scene_moods';
 
-    /** The built-ins a Rechat continuation can carry out, so the only ones a mood can pin. */
+    /** Built-ins a Rechat continuation can carry out through their own path. RechatActions::FLAGS adds the others. */
     public const BUILTINS = [ToastAction::ACTION, CompanionOrders::SLEEP_ACTION, PerformSongAction::ACTION];
 
     /**
@@ -38,11 +38,11 @@ final class SceneMoodActions
     private static array $offered = [];
 
     /**
-     * Returns whether an action accepts the scene_moods field: every plugin content action and BUILTINS.
+     * Returns whether an action accepts the scene_moods field: every plugin content action, BUILTINS and RechatActions.
      */
     public static function accepts(string $id, bool $content): bool
     {
-        return $content || in_array($id, self::BUILTINS, true);
+        return $content || in_array($id, self::BUILTINS, true) || isset(RechatActions::FLAGS[$id]);
     }
 
     /**

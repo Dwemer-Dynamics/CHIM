@@ -9,7 +9,8 @@ reads those messages.
 
 The player line that opens a Rechat (`rechat_mode`) carries every action offer a plain direct line
 would: the NPC who answers it first may act. Only Rechat continuations carry none, unless a section
-says so. When the published action ends the talk, opens a menu, moves the player, settles a payment
+says so. A continuation's responder can be offered `end_conversation` with `action_receipts`; its message names
+`result.rechat_parent_request_id` and closes that NPC's part on the chain the player's line opened. When the published action ends the talk, opens a menu, moves the player, settles a payment
 or arrest, or waits for its own follow-up, the server opens no Rechat after that reply.
 
 Every typed or spoken player line (`input_mode` `standard` or `voice`) carries

@@ -2265,6 +2265,7 @@ namespace chim {
         const std::string parentRequest = parent->request;
         bool sleepOffered = false;
         bool toastOffered = false;
+        bool endOffered = false;
         std::optional<std::uint64_t> actionGeneration;
         if (!argChannel && ActorCondition::onMainThread() && responderActor) {
             offerBardPerformance(body, *responderActor);
@@ -2276,6 +2277,9 @@ namespace chim {
                     CompanionOrders::get().offerRechatSleep(*responderActor, exchange->session, chain, parentRequest, actor.characterId, *actionGeneration);
                 toastOffered = toastNow == actionGeneration &&
                     Toast::get().offerRechat(*responderActor, exchange->session, chain, parentRequest, actor.characterId, *actionGeneration);
+                // The responder may also end its own part of the conversation (a server without it drops the flag).
+                endOffered = ServerHandshake::get().endConversationGeneration() == actionGeneration &&
+                    EndConversation::get().offerRechat(*responderActor, exchange->session, chain, *actionGeneration);
             }
         }
         if (sleepOffered) {
@@ -2284,11 +2288,15 @@ namespace chim {
         if (toastOffered) {
             body[Toast::CAPABILITY] = 1;
         }
-        if (sleepOffered || toastOffered) {
+        if (endOffered) {
+            body[EndConversation::CAPABILITY] = 1;
+        }
+        if (sleepOffered || toastOffered || endOffered) {
             body[ActionReceipts::CAPABILITY] = 1;
             const auto generation = *actionGeneration;
             auto narration = std::move(prepareNarration);
-            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered](nlohmann::json& argBody) {
+            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered, endOffered](
+                                   nlohmann::json& argBody) {
                 if (narration) {
                     narration(argBody);
                 }
@@ -2305,7 +2313,12 @@ namespace chim {
                     argBody.erase(Toast::CAPABILITY);
                     Toast::get().withdrawRechat(chain, parentRequest);
                 }
-                if (!sleepLive && !toastLive) {
+                const bool endLive = endOffered && receiptsLive && ServerHandshake::get().endConversationGeneration() == generation &&
+                    EndConversation::get().rechatLive(chain, generation);
+                if (endOffered && !endLive) {
+                    argBody.erase(EndConversation::CAPABILITY);
+                }
+                if (!sleepLive && !toastLive && !endLive) {
                     argBody.erase(ActionReceipts::CAPABILITY);
                 }
             };

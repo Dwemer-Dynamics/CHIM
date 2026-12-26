@@ -520,6 +520,10 @@ final class PromptManager
         $sleepAction = is_array($rechat) ? ($rechat['sleep_action'] ?? null) : null;
         $toastAction = is_array($rechat) ? ($rechat['toast_action'] ?? null) : null;
         $hint = self::rechatActionHint(is_string($sleepAction) ? $sleepAction : null, is_string($toastAction) ? $toastAction : null);
+        if (($rechat['other_actions'] ?? false) === true) {
+            // Direct-line actions or plugin actions this continuation offers besides Sleep and Toast.
+            $hint = 'A short intent for one listed action now, or an empty string for speech alone.';
+        }
         if ($rechat['song_action'] ?? false) {
             $hint = 'A short intent for one offered action now, including singing a song, or an empty string for speech alone.';
         }
@@ -749,6 +753,9 @@ final class PromptManager
             is_string($rechat['sleep_action'] ?? null) ? $rechat['sleep_action'] : null,
             is_string($rechat['toast_action'] ?? null) ? $rechat['toast_action'] : null
         );
+        if (($rechat['other_actions'] ?? false) === true) {
+            $instead = 'You may take one listed action now when it fits what you say. Choose at most one listed action.';
+        }
         if ($rechat['song_action'] ?? false) {
             $instead = 'You may introduce a song and sing it now when the company would welcome one. Choose at most one listed action.';
         }

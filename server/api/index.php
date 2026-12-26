@@ -53,6 +53,7 @@ use Chim\Managers\ActionsManager\CheckInventoryDetail;
 use Chim\Managers\ActionsManager\InspectAction;
 use Chim\Managers\ActionsManager\TakeHeldItemAction;
 use Chim\Managers\ActionsManager\ToastAction;
+use Chim\Managers\ActionsManager\RechatActions;
 use Chim\Managers\VisionManager\NpcPerception;
 use Chim\Managers\ActionsManager\EquipGearAction;
 use Chim\Managers\ActionsManager\RemoveGearAction;
@@ -889,6 +890,7 @@ if ($route === 'dialogue/request' && $method === 'POST') {
                 'responder_rid', 'responder_character_id', 'gamets', 'gametm', 'load_generation', 'client_load_id',
                 ActorVoiceState::RESPONDER_FIELD,
                 CompanionOrders::SLEEP_CAPABILITY, ToastAction::CAPABILITY, ActionReceipt::CAPABILITY,
+                ...array_values(RechatActions::FLAGS),
             ]));
             $body = json_encode($decoded, JSON_THROW_ON_ERROR);
         }
@@ -1149,7 +1151,13 @@ if ($route === 'dialogue/request' && $method === 'POST') {
         }
         // Every plain action flag (ActionDefinitions::lineBound) binds the same way: integer 1 on the original direct line,
         // a bounty follow-up line where the definition allows it. Each flag is removed before plugins see the body.
-        $lineActionBindings = ActionDefinitions::bindLineFlags($decoded, $original ?? null);
+        // A Rechat continuation is not a direct line either: the flags RechatActions negotiates stay on its private
+        // body for acceptRechat, which copies them only after the parent and responder checks.
+        $rechatFlags = $privateRechat ? array_intersect_key((array) $decoded, array_flip(array_values(RechatActions::FLAGS))) : [];
+        $lineActionBindings = ActionDefinitions::bindLineFlags($decoded, $privateRechat ? null : ($original ?? null));
+        foreach ($rechatFlags as $flag => $value) {
+            $decoded->{$flag} = $value;
+        }
         // Equipping one carried form is the same kind of offer. Only the integer 1 binds.
         // The model names a base FormID later. The native peer equips it and does not create an item.
         if ($hasEquipGear) {

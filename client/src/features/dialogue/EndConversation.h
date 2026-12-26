@@ -56,6 +56,13 @@ namespace chim {
         // Replace the current eligible turn while leaving existing actor holds intact.
         void trackTurn(std::string argChainId, std::optional<std::uint64_t> argConnection);
 
+        // Game thread: offers end_conversation to a Rechat continuation's responder on argChainId. Tracks that chain
+        // with argGeneration, as a direct line that offered it does. False when the responder cannot be offered it.
+        bool offerRechat(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId, std::uint64_t argGeneration);
+
+        // Any thread: true while argChainId is still tracked with argGeneration, so a queued continuation keeps its flag.
+        bool rechatLive(const std::string& argChainId, std::uint64_t argGeneration);
+
         // Game thread: true while argActor is the actor a spoken close is holding in this load.
         bool unavailable(RE::Actor* argActor);
 
@@ -128,6 +135,7 @@ namespace chim {
         std::unordered_map<std::int64_t, Pending> waiting;
         std::unordered_map<std::int64_t, Closing> closing;
         std::unordered_map<RE::FormID, Hold> holds;
-        std::optional<std::int64_t> terminalMessageId;
+        // The accepted close of each NPC on the active chain. A replay of the same message changes nothing.
+        std::unordered_map<RE::FormID, std::int64_t> terminalMessages;
     };
 }
