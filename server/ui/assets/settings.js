@@ -887,7 +887,7 @@ window.ChimSettings = (() => {
         'Quest creation':'Allows draft generation in AI Quests when a connector is selected. Pausing keeps saved drafts and the connector selection.',
         'Prompt sections':'Choose what NPC dialogue prompts show, omit or group.',
         'Memory in replies':'Memories and scene summaries added to each reply.',
-        'Scene mood':'Needs Decisions and scene classification on (Connectors → Decisions). Your instructions for the mood read from the conversation, added to every NPC reply while you stay in the same place.',
+        'Scene mood':'Needs Decisions and scene classification on (Models → Decisions). Your instructions for the mood read from the conversation, added to every NPC reply while you stay in the same place.',
         'Lore in replies':'Lore articles and rumors added to each reply.',
         'Reply instructions':'Guidance and answer rules sent with every reply.',
         'Unprompted speech':'Lines NPCs say without being spoken to: after fights, while idle and about quests.',

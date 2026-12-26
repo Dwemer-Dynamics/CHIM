@@ -269,7 +269,7 @@ Scene tone for this reply, a hint and not story data: The mood is urgent and phy
 ```
 
 The user's own instructions for the genre, `scene.mood.instructions.<genre>`
-(Settings → NPC conversations → Scene mood), follow the sentence on a new line
+(Settings → Conversations → Scene mood), follow the sentence on a new line
 as `Instructions for this scene: …`. Blank adds nothing. `chill` ships with one:
 NPCs tend to pick up and enjoy the food and drink around them.
 
