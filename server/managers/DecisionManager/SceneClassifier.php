@@ -50,6 +50,7 @@ final class SceneClassifier
     /**
      * The genres the model may choose, each with the option text it reads and the cue the NPC's prompt gets.
      * The donor is HerikaServer's scene classifier; its neutral "default" genre is the "none" answer here.
+     * "chill" is CHIM's own: calm downtime such as a tavern or a campfire, which "none" (no clear tone) does not describe.
      */
     private const GENRES = [
         'horror' => ['The dialogue is primarily frightening, supernatural or disturbing.',
@@ -64,6 +65,8 @@ final class SceneClassifier
             'The mood is warm and romantic: show attentive, sincere affection without overstatement.'],
         'comedy' => ['The dialogue is primarily humorous, playful or meant to amuse.',
             'The mood is light and playful: humor fits where it suits the character.'],
+        'chill' => ['The dialogue is relaxed, unhurried downtime: tavern talk, a rest by the campfire, idle chat over food or drink.',
+            'The mood is relaxed and easygoing: speak at an unhurried pace, comfortable and at ease, open to small talk.'],
         'drama' => ['The dialogue centers on serious emotional conflict or consequential personal events.',
             'The mood is serious and emotional: speak with weight and sincerity.'],
         'nsfw' => ['The dialogue is primarily sexually explicit or adult in nature.',

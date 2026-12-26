@@ -348,7 +348,7 @@ final class SceneClassifierTest extends TestCase
             json_decode($sent->messages[1]['content'], true));
         $this->assertStringContainsString('- o1: The dialogue is primarily frightening', $sent->messages[0]['content']);
         $this->assertStringContainsString('- none:', $sent->messages[0]['content']);
-        $this->assertSame(['horror', 'action', 'thriller', 'mystery', 'romance', 'comedy', 'drama', 'nsfw'], SceneClassifier::genres());
+        $this->assertSame(['horror', 'action', 'thriller', 'mystery', 'romance', 'comedy', 'chill', 'drama', 'nsfw'], SceneClassifier::genres());
         $this->assertSame(['role' => 'user', 'content' => 'Scene tone for this reply, a hint and not story data: ' . $cue],
             SceneClassifier::promptMessage($cue));
     }

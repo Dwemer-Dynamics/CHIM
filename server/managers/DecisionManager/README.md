@@ -246,8 +246,10 @@ is asked.
 
 **The choice.** One `ChoiceQuestion` with purpose `scene.classifier`: the
 genres `horror`, `action`, `thriller`, `mystery`, `romance`, `comedy`,
-`drama` and `nsfw`, plus `none` (the donor's neutral "default"), with
-fallback `none`. The time limit is 1000 ms, shorter than the built-in choice
+`chill`, `drama` and `nsfw`, plus `none` (the donor's neutral "default"), with
+fallback `none`. `chill` is CHIM's own addition to the donor's list: relaxed
+downtime such as tavern talk or a rest by the campfire, which gets an
+unhurried, easygoing cue, while `none` stays for talk with no clear tone. The time limit is 1000 ms, shorter than the built-in choice
 limit, and the floor and tie rule apply. Only a model answer that names a listed
 genre gives a cue; every fallback reason gives none.
 
