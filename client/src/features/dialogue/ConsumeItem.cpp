@@ -109,7 +109,9 @@ namespace chim {
                 match.facts.count = count;
                 match.facts.pluginMatches = true;
                 match.facts.deleted = object->IsDeleted() || object->IsIgnored();
-                match.facts.leveled = entry->IsLeveled() || object->Is(RE::FormType::LeveledItem);
+                // Only a base that is itself a leveled list is not a drink. A real bottle the NPC got from a leveled
+                // list of its base container (ExtraLeveledItem, entry->IsLeveled()) is the same drink as any other.
+                match.facts.leveled = object->Is(RE::FormType::LeveledItem);
                 match.facts.quest = entry->IsQuestObject();
                 match.facts.extraLists = extraLists(*entry);
                 match.name = stackName(*object, entry.get());

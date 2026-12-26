@@ -791,7 +791,10 @@ A drink is food whose consumption sound is `ITMPotionUse` (`0x000B6435`, used by
 drink), or food with a keyword whose EditorID contains `drink` or `alcohol`. Its inventory row carries
 `consume_kind: "drink"`. One base split over several extra lists (an owned bottle beside plain ones)
 is one drink: the plugin drinks a plain copy first, then the first extra list. It is no longer refused
-as `ambiguous_stack`. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
+as `ambiguous_stack`. Nor is a stack with copies the NPC got from a leveled list of its base container
+(`ExtraLeveledItem`, `InventoryEntryData::IsLeveled()`): before 2026-12-26 that refused a plain carried Ale as
+`ambiguous_stack` ("More than one item matches", server log 16558). Only a base that is itself a leveled list
+(LVLI) is refused. A toast's carried drink follows the same rule. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
 (`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. `IdleStop_Loose` follows
 after ten seconds seated or six standing, while that idle is still the actor's own. Food and potions
 play no idle. Not verified in game.
