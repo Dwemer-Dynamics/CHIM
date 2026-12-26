@@ -1,7 +1,7 @@
 // The chat's Perform mode: the player types what a song is about, the chat closes, and the server's bard pipeline
 // writes the verse and records the song (POST music/perform "start", answered 202). The song arrives later in a
-// "player_song" message, and the player's character sings it as a bard song: the player's voice, the lute idle and lyric
-// subtitles. Once it has played to the end, the game names the NPCs nearby ("performed"), and the server gives them
+// "player_song" message, and the player's character plays it as a bard song: the player's voice and lyric
+// subtitles, with no animation. Once it has played to the end, the game names the NPCs nearby ("performed"), and the server gives them
 // the title and lyrics so they remember it. A load drops it, and an interrupted song is not remembered.
 
 #pragma once

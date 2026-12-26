@@ -1724,8 +1724,9 @@ namespace chim {
             previousSpeaker = argLine.speakerId;
         }
         // Start the stock prop idle only for an audible performance. Never replace a scene or furniture idle.
+        // The player's own song (Perform mode) only plays its audio, with no idle.
         std::shared_ptr<RE::ActorHandle> performer;
-        if (argLine.bardSong && lineId && !aborted) {
+        if (argLine.bardSong && argLine.speakerId != SpeechLine::PLAYER_ID && lineId && !aborted) {
             performer = std::make_shared<RE::ActorHandle>();
             runOnGameThread([performer, originEpoch, id = argLine.speakerId]() {
                 auto* actor = isCurrent(originEpoch) ? speakerActor(id) : nullptr;

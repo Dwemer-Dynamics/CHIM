@@ -73,8 +73,8 @@ not fetch private diaries. Only the verse and musical directions go to the music
 
 The player can perform too. In the chat, choose **Mode → Perform**, type what the song is about and
 press Enter. The chat closes and a notice says the song is being composed. The verse writer uses the
-player's name as performer, the active music connector records the song, and the player's character
-sings it with the lute idle and lyric subtitles. It is a chat mode, not an action: no NPC or dialogue
+player's name as performer, the active music connector records the song, and the song plays in the
+player's voice with lyric subtitles. The player plays no lute idle or other animation. It is a chat mode, not an action: no NPC or dialogue
 model can start it, and it has no entry on the Actions page.
 
 - The game offers it when the server reports `player_song`, a game is loaded, and the player is not
