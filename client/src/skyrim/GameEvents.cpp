@@ -954,6 +954,14 @@ namespace chim {
         return playerUpdateInstalled.load();
     }
 
+    void GameEvents::enableVoicePolling() {
+        // Without a player update there is nothing to poll from, and the key presses keep their input-thread path.
+        if (!playerUpdateInstalled.load() || voicePolling.exchange(true)) {
+            return;
+        }
+        spdlog::info("push_to_talk_voice_polling_enabled reason=key_bound");
+    }
+
     void GameEvents::onServerMessage(const nlohmann::json& argMessage) {
         // Messages are already logged by ServerSocket. Three shapes arrive: {"type":"message_available"}
         // announces a queued message (AI dialogue) to fetch, {"type":"rpc.request"} is a game call the

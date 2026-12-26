@@ -68,6 +68,11 @@ namespace chim {
         // while it is false rather than arming work that would never start.
         static bool playerUpdateHooked();
 
+        // Game thread. Push-to-talk or open mic started after load, from a key first bound in the MCM: the
+        // player update that already runs polls their keys and the microphone from now on, as if the key had
+        // been set at load.
+        static void enableVoicePolling();
+
     private:
         // Handles SKSE lifecycle messages on the game's main thread.
         static void onSkseMessage(SKSE::MessagingInterface::Message* argMessage);
