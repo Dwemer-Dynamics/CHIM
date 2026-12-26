@@ -13,7 +13,7 @@ use RuntimeException;
 
 final class ComfyGalleryTool
 {
-    private const BASE_URL = 'http://localhost:7188';
+    private const BASE_URL = 'http://localhost:8188';
     private const WORKFLOW = __DIR__ . '/../../tools/comfyui-workflow/SkyrimCharacterConversionKlein9B.json';
 
     /** @param ?Closure(string, string, string|array|null, int, int): string $transport Test transport, or null for local HTTP. */
