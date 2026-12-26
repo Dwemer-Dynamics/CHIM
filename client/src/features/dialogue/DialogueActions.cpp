@@ -533,9 +533,9 @@ namespace chim {
             askFirst(argMessageId, argOriginEpoch, argPayload, receipt, *session);
             return;
         }
-        // A Rechat parent is reserved for go_to_sleep. Any other action keeps its ordinary handling,
+        // A Rechat parent on go_to_sleep or take_seat takes that continuation's order offer. Any other action keeps its handling,
         // and the direct companion offer stays available for the player line that opened the chain.
-        if (action == "go_to_sleep" && result.contains("rechat_parent_request_id")) {
+        if ((action == "go_to_sleep" || action == "take_seat") && result.contains("rechat_parent_request_id")) {
             auto taken = CompanionOrders::get().takeRechatSleep(result, chainId, requestId, sessionId);
             if (taken.command) {
                 if (receipt) {

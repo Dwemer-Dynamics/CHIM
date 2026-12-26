@@ -19,6 +19,14 @@ final class RechatActions
     /** The request flag of each action, by action name. Each one is the action's own direct-line flag. */
     public const FLAGS = [
         EndConversationAction::ACTION => EndConversationAction::CAPABILITY,
+        CompanionOrders::SEAT_ACTION => CompanionOrders::SEAT_CAPABILITY,
+    ];
+
+    /** Sit on a continuation: the responder sits down because the conversation leads there, not on the player's word. */
+    private const SEAT_ROWS = [
+        ['name' => CompanionOrders::SEAT_ACTION, 'summary' => 'Sit down on a free seat nearby.',
+            'description' => 'Sit down on a free seat nearby when it fits what you say, such as settling in for a chat. '
+                . 'You choose no seat; the nearest free one is used. Name nobody.'],
     ];
 
     /**
@@ -83,6 +91,7 @@ final class RechatActions
             }
             array_push($rows, ...match ($name) {
                 EndConversationAction::ACTION => EndConversationAction::actions(),
+                CompanionOrders::SEAT_ACTION => self::SEAT_ROWS,
             });
         }
 
@@ -98,6 +107,7 @@ final class RechatActions
     {
         return match ($name) {
             EndConversationAction::ACTION => !ToastAction::replyHasArguments($reply),
+            CompanionOrders::SEAT_ACTION => !CompanionOrders::seatReplyHasArguments($reply),
             default => false,
         };
     }
@@ -116,6 +126,11 @@ final class RechatActions
         $name = $payload['result']['action'] ?? null;
         if (!is_string($name) || !isset(self::FLAGS[$name])) {
             return $payload;
+        }
+        // Sit leaves only as the bound companion order the receipt covers, with verb sit.
+        $order = $payload['result'][CompanionOrders::RESULT_FIELD] ?? null;
+        if ($name === CompanionOrders::SEAT_ACTION && (!is_array($order) || ($order['verb'] ?? null) !== 'sit')) {
+            return null;
         }
         if (!$publish || $parentRequestId === '') {
             return null;

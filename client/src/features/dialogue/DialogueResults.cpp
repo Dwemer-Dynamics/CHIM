@@ -2266,6 +2266,7 @@ namespace chim {
         bool sleepOffered = false;
         bool toastOffered = false;
         bool endOffered = false;
+        bool seatOffered = false;
         std::optional<std::uint64_t> actionGeneration;
         if (!argChannel && ActorCondition::onMainThread() && responderActor) {
             offerBardPerformance(body, *responderActor);
@@ -2280,6 +2281,9 @@ namespace chim {
                 // The responder may also end its own part of the conversation (a server without it drops the flag).
                 endOffered = ServerHandshake::get().endConversationGeneration() == actionGeneration &&
                     EndConversation::get().offerRechat(*responderActor, exchange->session, chain, *actionGeneration);
+                // Sit on a free seat nearby, through the same order slots as a direct Sit.
+                seatOffered = CompanionOrders::get().offerRechatSeat(*responderActor, exchange->session, chain, parentRequest, actor.characterId,
+                    *actionGeneration);
             }
         }
         if (sleepOffered) {
@@ -2291,11 +2295,15 @@ namespace chim {
         if (endOffered) {
             body[EndConversation::CAPABILITY] = 1;
         }
-        if (sleepOffered || toastOffered || endOffered) {
+        if (seatOffered) {
+            body[CompanionOrders::SEAT_CAPABILITY] = 1;
+        }
+        if (sleepOffered || toastOffered || endOffered || seatOffered) {
             body[ActionReceipts::CAPABILITY] = 1;
             const auto generation = *actionGeneration;
             auto narration = std::move(prepareNarration);
-            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered, endOffered](
+            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered, endOffered,
+                                   seatOffered](
                                    nlohmann::json& argBody) {
                 if (narration) {
                     narration(argBody);
@@ -2318,7 +2326,12 @@ namespace chim {
                 if (endOffered && !endLive) {
                     argBody.erase(EndConversation::CAPABILITY);
                 }
-                if (!sleepLive && !toastLive && !endLive) {
+                const bool seatLive = seatOffered && receiptsLive && CompanionOrders::get().rechatSleepPending(chain, parentRequest, generation, true);
+                if (seatOffered && !seatLive) {
+                    // The stale Sit offer ages out; withdrawing here would also drop a live Sleep offer of this parent.
+                    argBody.erase(CompanionOrders::SEAT_CAPABILITY);
+                }
+                if (!sleepLive && !toastLive && !endLive && !seatLive) {
                     argBody.erase(ActionReceipts::CAPABILITY);
                 }
             };

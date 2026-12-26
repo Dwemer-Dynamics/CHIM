@@ -7822,10 +7822,11 @@ function processDialogue(
         }
         $dialogueAction = ($twoStep || $wordlessRelease || $seatAction || $sleepAction || $rechatSleepAction || $rechatToastAction || $rechatPlainAction !== null || $offersInspect || $offersSurroundings || $offersInventory || $offersEnd || $offersSheathe || $offersComeCloser || $offersUseSoulGaze || $offersEquip || $offersRemove || $offersConsume || $offersGiveGold || $offersGiveItem || $offersFollow || $offersCast || $offersToast || $offersForgive || $offersAddBounty || $offersPayBounty || $offersArrest || $offersOpenInventory || $offersAcceptGift || $offersTraining || $offersRentRoom || $offersMakeFollower || $paidRides[HireCarriageAction::class]['offered'] || $paidRides[HireFerryAction::class]['offered']) ? dialogueActionFields(
             $input, $npcId, $replyData,
-            $rechatSleepAction ? $rechatActionOrigin : ($resolveOrders || $wordlessRelease || $seatAction || $sleepAction ? $companionOrderOrigin : null),
+            $rechatSleepAction || $rechatPlainAction === CompanionOrders::SEAT_ACTION
+                ? $rechatActionOrigin : ($resolveOrders || $wordlessRelease || $seatAction || $sleepAction ? $companionOrderOrigin : null),
             $resolveTrade ? $confirmedTradingTwoStepOrigin : null,
             $inspectTarget,
-            $offersSeats,
+            $offersSeats || $rechatPlainAction === CompanionOrders::SEAT_ACTION,
             $offersSurroundings && ($replyData['action'] ?? null) === InspectSurroundingsAction::ACTION
                 && ($modelData['action'] ?? null) === InspectSurroundingsAction::ACTION,
             $offersInventory && ($replyData['action'] ?? null) === CheckInventoryAction::ACTION

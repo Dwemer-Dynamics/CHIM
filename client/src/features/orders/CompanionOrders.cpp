@@ -588,13 +588,38 @@ namespace chim {
         return false;
     }
 
+    bool CompanionOrders::canOfferRechatSeat(RE::Actor& argActor) const {
+        // The Sit package must be in the records. Sleeping, sitting and fighting actors are not offered a seat.
+        if (!sitAvailable.load() || !ActorCondition::onMainThread() || argActor.IsPlayerRef() || argActor.IsDeleted() || argActor.IsDisabled() ||
+            argActor.IsDead() || !argActor.Is3DLoaded()) {
+            return false;
+        }
+        const auto* state = argActor.AsActorState();
+        if (!state || state->IsUnconscious() || state->GetLifeState() != RE::ACTOR_LIFE_STATE::kAlive || argActor.IsInCombat() ||
+            state->GetAttackState() != RE::ATTACK_STATE_ENUM::kNone) {
+            return false;
+        }
+        return state->GetSitSleepState() == RE::SIT_SLEEP_STATE::kNormal;
+    }
+
     bool CompanionOrders::offerRechatSleep(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
         const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration) {
+        return offerRechatOrder(argResponder, argSession, argChainId, argParentRequestId, argCharacterId, argGeneration, false);
+    }
+
+    bool CompanionOrders::offerRechatSeat(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
+        const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration) {
+        return offerRechatOrder(argResponder, argSession, argChainId, argParentRequestId, argCharacterId, argGeneration, true);
+    }
+
+    bool CompanionOrders::offerRechatOrder(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
+        const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration, bool argSeat) {
         // The continuation already admitted this responder. This parent is stored beside any direct offer
         // and beside any earlier parent of the same chain. ticket is captured before the slot checks and
         // stored on the offer, so a line that starts during this call cannot lend the offer its new fence.
         const auto ticket = fence.load();
-        if (argChainId.empty() || argParentRequestId.empty() || argCharacterId <= 0 || argGeneration == 0 || !canOfferSleep(argResponder)) {
+        if (argChainId.empty() || argParentRequestId.empty() || argCharacterId <= 0 || argGeneration == 0 ||
+            !(argSeat ? canOfferRechatSeat(argResponder) : canOfferSleep(argResponder))) {
             return false;
         }
         if (!available.load() || !LoadEpoch::matches(argSession) || loading.load() || replaced.load() || retained.load()) {
@@ -608,8 +633,9 @@ namespace chim {
         }
         // The same distance, slot and quest checks as offer(). A continuation that would be refused at
         // apply is not advertised. offer() itself is unchanged.
-        const auto refuse = [&argResponder](const char* argReason) {
-            spdlog::info("rechat_sleep_not_offered npc={:08X} reason={}", argResponder.GetFormID(), argReason);
+        const auto refuse = [&argResponder, argSeat](const char* argReason) {
+            spdlog::info("{} npc={:08X} reason={}", argSeat ? "rechat_seat_not_offered" : "rechat_sleep_not_offered", argResponder.GetFormID(),
+                argReason);
             return false;
         };
         auto* player = RE::PlayerCharacter::GetSingleton();
@@ -645,7 +671,7 @@ namespace chim {
         const auto now = Clock::now();
         std::erase_if(rechatSleepOffers, [&](const RechatSleepOffer& argOffer) { return now >= argOffer.expires; });
         const auto sameParent = std::find_if(rechatSleepOffers.begin(), rechatSleepOffers.end(), [&](const RechatSleepOffer& argOffer) {
-            return argOffer.chainId == argChainId && argOffer.parentRequestId == argParentRequestId;
+            return argOffer.chainId == argChainId && argOffer.parentRequestId == argParentRequestId && argOffer.seat == argSeat;
         });
         // A parent that is already waiting keeps the fence it was offered under. A later call must not
         // rewrite it, or an action already in flight would inherit the newer ticket.
@@ -658,7 +684,7 @@ namespace chim {
             return false;
         }
         rechatSleepOffers.push_back(RechatSleepOffer{argChainId, argParentRequestId, argSession, handle, formId, rid, argCharacterId,
-            argGeneration, ticket, now + OFFER_LIFETIME});
+            argGeneration, ticket, now + OFFER_LIFETIME, argSeat});
         return true;
     }
 
@@ -687,14 +713,14 @@ namespace chim {
     }
 
     bool CompanionOrders::rechatSleepPending(const std::string& argChainId, const std::string& argParentRequestId,
-        std::uint64_t argGeneration) {
+        std::uint64_t argGeneration, bool argSeat) {
         // The queued continuation may send the flags only while this exact offer is still current,
         // including the fence captured when it was stored.
         std::lock_guard lock(mutex);
         const auto now = Clock::now();
         const auto ticket = fence.load();
         return std::any_of(rechatSleepOffers.begin(), rechatSleepOffers.end(), [&](const RechatSleepOffer& argOffer) {
-            return argOffer.chainId == argChainId && argOffer.parentRequestId == argParentRequestId &&
+            return argOffer.chainId == argChainId && argOffer.parentRequestId == argParentRequestId && argOffer.seat == argSeat &&
                 argOffer.generation == argGeneration && argOffer.fence == ticket && LoadEpoch::matches(argOffer.session) &&
                 now < argOffer.expires;
         });
@@ -715,13 +741,15 @@ namespace chim {
         }
         const auto& parentId = parentField->get_ref<const std::string&>();
         const auto order = argResult.find(RESULT_FIELD);
-        const bool sleepAction = hasText(argResult, "action", "go_to_sleep");
-        const bool sleepVerb = order != argResult.end() && order->is_object() && hasText(*order, "verb", "sleep");
-        const auto sleepGeneration = ServerHandshake::get().sleepOrdersGeneration();
+        // take_seat with verb sit takes the Sit offer of that parent; go_to_sleep with verb sleep its Sleep offer.
+        const bool seat = hasText(argResult, "action", "take_seat");
+        const bool sleepAction = seat || hasText(argResult, "action", "go_to_sleep");
+        const bool sleepVerb = order != argResult.end() && order->is_object() && hasText(*order, "verb", seat ? "sit" : "sleep");
+        const auto sleepGeneration = seat ? ServerHandshake::get().actionReceiptsGeneration() : ServerHandshake::get().sleepOrdersGeneration();
         const auto receiptGeneration = ServerHandshake::get().actionReceiptsGeneration();
         std::lock_guard lock(mutex);
         const auto found = std::find_if(rechatSleepOffers.begin(), rechatSleepOffers.end(), [&](const RechatSleepOffer& argOffer) {
-            return argOffer.chainId == argChainId && argOffer.parentRequestId == parentId;
+            return argOffer.chainId == argChainId && argOffer.parentRequestId == parentId && argOffer.seat == seat;
         });
         if (found == rechatSleepOffers.end()) {
             spdlog::info("companion_order_rejected reason=no_matching_offer chain_id={}", argChainId);
@@ -735,11 +763,11 @@ namespace chim {
         }
         const auto offered = std::move(*found);
         rechatSleepOffers.erase(found);
-        const bool generationLive = sleepAvailable.load() && sleepGeneration && receiptGeneration && *sleepGeneration == offered.generation &&
-            *receiptGeneration == offered.generation;
+        const bool generationLive = (seat ? sitAvailable.load() : sleepAvailable.load()) && sleepGeneration && receiptGeneration &&
+            *sleepGeneration == offered.generation && *receiptGeneration == offered.generation;
         if (!generationLive) {
-            spdlog::info("companion_order_rejected reason=sleep_unsupported chain_id={}", argChainId);
-            taken.refusal = "sleep_unsupported";
+            spdlog::info("companion_order_rejected reason={} chain_id={}", seat ? "sit_unsupported" : "sleep_unsupported", argChainId);
+            taken.refusal = seat ? "sit_unsupported" : "sleep_unsupported";
             return taken;
         }
         if (!hasText(*order, "chain_id", offered.chainId) || !hasText(*order, "owner_rid", offered.rid) ||
@@ -750,8 +778,8 @@ namespace chim {
             taken.refusal = "binding_mismatch";
             return taken;
         }
-        taken.command = CompanionOrderCommand{CompanionOrderCommand::Verb::SLEEP, offered.session, offered.actor, offered.formId, offered.chainId,
-            argRequestId, offered.fence};
+        taken.command = CompanionOrderCommand{seat ? CompanionOrderCommand::Verb::SIT : CompanionOrderCommand::Verb::SLEEP, offered.session,
+            offered.actor, offered.formId, offered.chainId, argRequestId, offered.fence};
         taken.command->rechatParent = true;
         taken.command->rechatFence = rechatSleepFence.load();
         return taken;
