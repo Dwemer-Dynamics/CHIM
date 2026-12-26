@@ -116,6 +116,12 @@ final class AgreedActionResolverTest extends TestCase
         $resolved = $resolver->resolve($this->offered(), 'Gladly.', $this->input('Drink this mead, friend.'),
             ['message' => 'Gladly.'], self::NPC, consumeInventory: $this->inventory(), agreed: '');
         $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
+        // Log 16492: phi-4 joined words of both lines into "pick up a piece". Every word is in them, so it is kept.
+        $resolver = new ActionResolver(chatComplete: static fn (): array => ['request' => 'Drink a piece',
+            'action' => ConsumeAction::ACTION, 'item' => '0x0002C35A', 'target' => '', 'amount' => 0]);
+        $resolved = $resolver->resolve($this->offered(), "Fine. I'll take a piece.", $this->input('Drink some mead, you too.'),
+            ['message' => "Fine. I'll take a piece."], self::NPC, consumeInventory: $this->inventory(), agreed: '');
+        $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
     }
 
     /**

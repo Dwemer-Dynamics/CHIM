@@ -37,6 +37,7 @@ use Chim\Drivers\Llm\LLMWrapper;
 use Chim\Drivers\Llm\Logging\DatabaseLlmRequestRecorder;
 use Chim\Drivers\Llm\Response\ActionResolutionParser;
 use Chim\Drivers\Llm\Response\AgreedOrderParser;
+use Chim\Lib\Logger;
 use Chim\Managers\ConfigManager\ConfigManager;
 use Chim\Managers\DecisionManager\ChoiceQuestion;
 use Chim\Managers\DecisionManager\ChoiceResult;
@@ -147,7 +148,7 @@ final class ActionResolver
     private const AGREED_CHAT_PROMPT = "You read one exchange from a Skyrim game. The NPC answered with words only and named no game action.\n"
         . "Decide whether the player's line asks the NPC to do one of the actions below now and npc_reply agrees to it, or "
         . "npc_reply says the NPC does one of them now on its own.\n"
-        . "Write request first: the exact words, copied from player_line or npc_reply, that ask for or say the action. Empty "
+        . "Write request first: the words, copied from player_line or npc_reply, that ask for or say the action. Empty "
         . "when the player only talks, greets, asks for an opinion or speaks of later, or the NPC refuses, asks back, jokes or delays.\n"
         . "Then the action, or \"none\" when request is empty, and its arguments from the data only.\n"
         . "Most exchanges are ordinary talk: \"none\" is the usual answer.\n";
@@ -607,6 +608,26 @@ final class ActionResolver
     }
 
     /** Returns the words of a text in lowercase with single spaces, so a copied phrase matches whatever its punctuation. */
+    /**
+     * Whether an agreed-mode chat answer's request is made of the line's own words: not empty, and each of its words is
+     * one of the line's words, in any order.
+     */
+    private static function requestFrom(string $request, string $line): bool
+    {
+        $words = array_filter(explode(' ', self::plainWords($request)), static fn (string $word): bool => $word !== '');
+        if ($words === []) {
+            return false;
+        }
+        $said = array_flip(explode(' ', self::plainWords($line)));
+        foreach ($words as $word) {
+            if (!isset($said[$word])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static function plainWords(string $text): string
     {
         return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($text)));
@@ -2667,11 +2688,17 @@ final class ActionResolver
         }
         if ($agreed !== null) {
             // A small chat model otherwise picks an action from the NPC's words alone: the words that ask for or say it
-            // must be copied from the line it read (the player's line and the reply, or on a follow-up the NPC's line).
-            $copied = self::plainWords(is_string($answer['request'] ?? null) ? $answer['request'] : '');
-            $source = self::plainWords(($agreed !== '' ? '' : self::playerText($input, '', $meta) . ' ')
-                . (is_string($reply['message'] ?? null) ? $reply['message'] : ''));
-            if ($copied === '' || !str_contains(" {$source} ", " {$copied} ")) {
+            // must come from the line it read (the player's line and the reply, or on a follow-up the NPC's line). Models
+            // often join words of both lines ("pick up a piece" from "pick up some food" and "I'll take a piece"), so
+            // every word must be in them, not one exact run.
+            $request = is_string($answer['request'] ?? null) ? $answer['request'] : '';
+            $source = ($agreed !== '' ? '' : self::playerText($input, '', $meta) . ' ')
+                . (is_string($reply['message'] ?? null) ? $reply['message'] : '');
+            if (!self::requestFrom($request, $source)) {
+                Logger::log(Logger::INFO, 'ActionResolver', 'Agreed-mode chat answer ' . json_encode((string) ($answer['action'] ?? ''))
+                    . ' dropped: its request ' . json_encode(self::oneLine($request, 200), JSON_UNESCAPED_UNICODE)
+                    . ' is not words of the line.');
+
                 return ['action' => ''];
             }
             unset($answer['request']);
