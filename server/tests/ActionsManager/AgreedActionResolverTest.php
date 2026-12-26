@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Chim\Tests\ActionsManager;
 
+use Chim\Drivers\Llm\LLMRequest;
 use Chim\Managers\ActionsManager\ActionResolver;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\ConsumeAction;
@@ -74,18 +75,47 @@ final class AgreedActionResolverTest extends TestCase
         $this->assertSame('', $eat['action'] ?? '');
     }
 
-    /** Without a decision model agreed mode asks nothing: the chat prompts read an action the reply named. */
-    public function testNoDecisionModelAsksNothing(): void
+    /**
+     * Without a decision model, or with llm.action_fallback_always, the chat connector gets the same offered actions with
+     * the agreed prompt, and must copy the words that say the action from the NPC's line on a follow-up turn.
+     */
+    public function testChatConnectorGetsTheSameActionsOnAFollowUp(): void
     {
-        $chat = false;
-        $resolver = new ActionResolver(chatComplete: static function () use (&$chat): array {
-            $chat = true;
+        $sent = null;
+        $resolver = new ActionResolver(chatComplete: static function (LLMRequest $request) use (&$sent): array {
+            $sent = $request;
 
-            return [];
+            return ['request' => 'Good meat', 'action' => ConsumeAction::ACTION, 'item' => '0x0006C9FE', 'target' => '', 'amount' => 0];
         });
-        $this->assertSame(['action' => ''], $resolver->resolve($this->offered(), 'Good meat.', $this->input('...'), ['message' => 'Good meat.'],
-            self::NPC, consumeInventory: $this->inventory(), agreed: 'Took it.'));
-        $this->assertFalse($chat);
+        $resolved = $resolver->resolve($this->offered(), 'Good meat.', $this->input('...'), ['message' => 'Good meat.'],
+            self::NPC, consumeInventory: $this->inventory(), agreed: 'You have just done this: Take held item: Leg of Goat Roast.');
+        $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
+        $this->assertSame('0x0006C9FE', $resolved['action_item'] ?? null);
+        $this->assertInstanceOf(LLMRequest::class, $sent);
+        $this->assertStringContainsString('immediate past', $sent->messages[0]['content']);
+        $this->assertStringContainsString('- follow_player', $sent->messages[0]['content']);
+        $data = json_decode($sent->messages[1]['content'], true);
+        $this->assertSame('Good meat.', $data['npc_line'] ?? null);
+        $this->assertArrayNotHasKey('player_line', $data);
+        $this->assertArrayNotHasKey('intent', $data);
+        $this->assertSame('decision.dialogue.agreed_order', $sent->meta['purpose'] ?? null);
+    }
+
+    /** A chat answer whose request words are not in the line is none: the model picked it from nothing it read. */
+    public function testChatAnswerWithoutCopiedWordsIsNone(): void
+    {
+        foreach (['', 'eat the mead now'] as $copied) {
+            $resolver = new ActionResolver(chatComplete: static fn (): array => ['request' => $copied,
+                'action' => ConsumeAction::ACTION, 'item' => '0x0002C35A', 'target' => '', 'amount' => 0]);
+            $resolved = $resolver->resolve($this->offered(), 'Mmm, thank you.', $this->input('Here, a gift.'),
+                ['message' => 'Mmm, thank you.'], self::NPC, consumeInventory: $this->inventory(), agreed: '');
+            $this->assertSame('', $resolved['action'] ?? '', $copied);
+        }
+        $resolver = new ActionResolver(chatComplete: static fn (): array => ['request' => 'Drink this mead',
+            'action' => ConsumeAction::ACTION, 'item' => '0x0002C35A', 'target' => '', 'amount' => 0]);
+        $resolved = $resolver->resolve($this->offered(), 'Gladly.', $this->input('Drink this mead, friend.'),
+            ['message' => 'Gladly.'], self::NPC, consumeInventory: $this->inventory(), agreed: '');
+        $this->assertSame(ConsumeAction::ACTION, $resolved['action'] ?? null);
     }
 
     /**

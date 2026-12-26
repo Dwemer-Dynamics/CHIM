@@ -7224,13 +7224,14 @@ function processDialogue(
             $resolvable = NpcTaskAction::withOffer($resolvable, $offersResolveTask ? $npcTaskView['open'] : []);
             // The player's own line is resolved also when it opened a conversation (rechat_mode); only a Rechat continuation
             // ($rechat, an NPC's follow-up turn) is not. See DialogueActions::resolverRuns().
-            // The reply named no action. With a decision model, every action offered to the reply model is asked about
-            // (ActionResolver::resolve() agreed mode): the player's line and the reply may still agree on one, or, on a
-            // follow-up turn, the NPC's own line may say it does one. Without one, the narrower agreed-order check below runs.
+            // The reply named no action. Every action offered to the reply model is asked about (ActionResolver::resolve()
+            // agreed mode), by the decision model or the chat connector alike: the player's line and the reply may still
+            // agree on one, or, on a follow-up turn, the NPC's own line may say it does one. With no connector at all, the
+            // narrower agreed-order check below runs.
             $agreedMode = null;
             if ($actionIntent === '' && $twoStep && $groupProposals === null && $resolvable !== []
                 && is_string($modelData['message'] ?? null) && trim($modelData['message']) !== ''
-                && ActionResolver::decisionConnectors($config)[0] !== null
+                && array_filter(ActionResolver::decisionConnectors($config), static fn (?int $id): bool => $id !== null) !== []
                 && DialogueActions::resolverRuns('order', $resolvable, $listener !== null, $rechat !== null, $observation !== null,
                     false, $journalGrounded)) {
                 $agreedMode = ActionFollowUp::isTurn($pluginTurn) ? (string) $pluginTurn['instruction'] : '';
