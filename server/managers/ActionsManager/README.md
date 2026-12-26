@@ -469,7 +469,8 @@ answering NPC's `scene_observation` speaker row) and `require_player_state` and 
   lines.
 - **Scene moods (`scene_moods`).** The one rule that adds instead of removing, under Configuration > Actions > Offered
   ("Always Offer When The Scene Mood Is", several moods, none by default). Accepted by plugin content actions and by the
-  built-ins a Rechat continuation can carry out (`SceneMoodActions::BUILTINS`: `toast`, `go_to_sleep`, `perform_song`).
+  built-ins a Rechat continuation can carry out (`SceneMoodActions::BUILTINS`: `toast`, `go_to_sleep`, `perform_song`,
+  and the `RechatActions::FLAGS` actions).
   On a `dialogue.rechat`, `SceneMoodActions::currentMood()` reads the mood the scene classifier stored
   (`SceneClassifier::storedGenre()`: same place as the player now, not expired, scene classifier switch on). When it is
   one of the action's moods, the action is offered even though the responder's profile has
@@ -478,6 +479,15 @@ answering NPC's `scene_observation` speaker row) and `require_player_state` and 
   (`toast`, `sleep_orders`, `action_receipts`), `bard.autonomous`, the other rules and the cooldowns still apply, and
   publication rechecks the pin for the mood it was offered for (`SceneMoodActions::stillPinned()`).
 - The withheld entry keeps the rule's own words (`detail`), and Offer Preview shows them.
+- **Direct-line actions on Rechat (`RechatActions`).** A `dialogue.rechat` continuation can also carry `end_conversation`,
+  `take_seat`, `equip_gear`, `remove_gear`, `consume`, `give_item_to` and `pick_up_item`. Each needs its own integer flag
+  and `action_receipts: 1`; any other value refuses the continuation. `api/index.php` keeps those flags and the frozen
+  lists (`listener_inventory`, `give_item_recipients`, `give_item_stacks`, `pick_up_item_targets`) on the private body,
+  and `acceptRechat` freezes them for the admitted responder only (`RechatActions::freeze()`: an inventory whose
+  `owner_rid` is not the responder lists nothing). The actions are offered only while Rechat actions are allowed or the
+  action is pinned to the scene mood, and each list goes through the action's own gate, rows and resolver choices.
+  Publication rechecks the flag, the chain, the responder, the permission or pin and the actor binding, and adds
+  `result.rechat_parent_request_id`. `take_seat` publishes only a `sit` order.
 
 **Cooldown for every action.** A built-in with an in-game hold keeps it. Every other built-in that reports a receipt, and
 every plugin content action, takes `cooldown_seconds` in real seconds:
