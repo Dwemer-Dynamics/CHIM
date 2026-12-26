@@ -34,6 +34,9 @@
  *   a plugin key set on the player). An unknown NPC state, faction or player state fails a require rule
  *   and passes a forbid rule; an unknown location, location type or hour fails the rules that need it.
  *   Context rules are checked on dialogue and Rechat turns only.
+ * - scene_moods: for plugin content actions and the built-ins in SceneMoodActions::BUILTINS. While the stored scene
+ *   mood is one of these, a Rechat continuation offers the action even when the responder profile keeps Rechat
+ *   speech-only, and the rechat rule does not hide it (see SceneMoodActions). It never restricts the action.
  *
  * These are restrictions on top of the game's offer. A policy read that fails is logged and the
  * defaults apply, as they do before the database is booted. The metadata gates of the declared
@@ -51,6 +54,7 @@ use Chim\Core\Entities\System\NpcActor;
 use Chim\Lib\Logger;
 use Chim\Lib\PronunciationDictionary;
 use Chim\Managers\BglManager\BglNeeds;
+use Chim\Managers\DecisionManager\SceneClassifier;
 use Chim\Managers\PluginManager\ActorStates;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -120,6 +124,7 @@ final class ActionEligibility
         'allow_npcs', 'deny_npcs', 'allow_knowledge_tags', 'deny_knowledge_tags', 'available_to', 'require_state', 'forbid_state',
         'location_type', 'allow_locations', 'deny_locations', 'hours_from', 'hours_to', 'require_actor_state',
         'forbid_actor_state', 'require_game_faction', 'forbid_game_faction', 'require_player_state', 'forbid_player_state', 'cooldown_seconds',
+        SceneMoodActions::FIELD,
     ];
 
     private const LIST_FIELDS = ['allow_npcs', 'deny_npcs', 'allow_knowledge_tags', 'deny_knowledge_tags'];
@@ -296,6 +301,9 @@ final class ActionEligibility
             || (self::cooldownOwner($id) === null && in_array($id, ActionDefinitions::receiptActions(), true))) {
             $fields[] = 'cooldown_seconds';
         }
+        if (SceneMoodActions::accepts($id, false)) {
+            $fields[] = SceneMoodActions::FIELD;
+        }
 
         return $fields;
     }
@@ -337,6 +345,13 @@ final class ActionEligibility
                 $checked = self::contextValue($name, $value);
                 if ($checked !== null) {
                     $stored[$name] = $checked;
+                }
+                continue;
+            }
+            if ($name === SceneMoodActions::FIELD) {
+                $moods = SceneMoodActions::normalize($value);
+                if ($moods !== null) {
+                    $stored[$name] = $moods;
                 }
                 continue;
             }
@@ -535,6 +550,7 @@ final class ActionEligibility
             'problems' => $checked['problems'],
             'role' => $role,
             'role_source' => self::roleSource($role),
+            'scene_mood_choices' => in_array(SceneMoodActions::FIELD, self::fields($id) ?? [], true) ? SceneClassifier::genres() : [],
             'cooldown' => $default === null ? null : [
                 'default' => $default,
                 'effective' => $effective,
@@ -779,7 +795,8 @@ final class ActionEligibility
      * observed. $location is the turn's location object (name, interior). $companionRids are the player's
      * party members the game listed. $playthroughId scopes the generic cooldowns to this playthrough.
      * $actorStateKeys are the plugin state keys live on the answering NPC (ActorStates::keysOf); null means
-     * they could not be read. $playerScene is scene_observation.player and $playerStateKeys the keys live on the
+     * they could not be read. $sceneMood is the stored scene mood that still holds (SceneMoodActions::currentMood).
+     * $playerScene is scene_observation.player and $playerStateKeys the keys live on the
      * player; the player facts are the true flags of the first and the keys of the second, null when both are unknown.
      * The NPC's factions come from its speaker entry; null when the entry is missing.
      *
@@ -789,7 +806,7 @@ final class ActionEligibility
      * @param list<string>|null $actorStateKeys
      * @param array<string, mixed>|null $playerScene
      * @param list<string>|null $playerStateKeys
-     * @return array{audience: string, state: array<string, bool>|null, interior: bool|null, location: string|null, hour: int|null, rechat: bool, playthrough: string|null, actor_states: list<string>|null, factions: list<string>|null, player_state: list<string>|null}
+     * @return array{audience: string, state: array<string, bool>|null, interior: bool|null, location: string|null, hour: int|null, rechat: bool, playthrough: string|null, actor_states: list<string>|null, factions: list<string>|null, player_state: list<string>|null, scene_mood: string|null}
      */
     public static function turnContext(
         ?array $speakerScene,
@@ -802,6 +819,7 @@ final class ActionEligibility
         ?array $actorStateKeys = null,
         ?array $playerScene = null,
         ?array $playerStateKeys = null,
+        ?string $sceneMood = null,
     ): array {
         $state = null;
         if (is_array($speakerScene)) {
@@ -843,6 +861,7 @@ final class ActionEligibility
             'actor_states' => $actorStateKeys,
             'factions' => $factions,
             'player_state' => $playerState,
+            'scene_mood' => $sceneMood,
         ];
     }
 
@@ -858,7 +877,9 @@ final class ActionEligibility
     private static function contextVerdict(array $policy, array $turn): ?array
     {
         $rechat = ($turn['rechat'] ?? false) === true;
-        if (($policy['rechat'] ?? null) === 'hide' && $rechat) {
+        // The rechat rule does not hide an action pinned to the stored scene mood from a Rechat continuation.
+        $pinned = SceneMoodActions::pins($policy, is_string($turn['scene_mood'] ?? null) ? $turn['scene_mood'] : null);
+        if (($policy['rechat'] ?? null) === 'hide' && $rechat && !$pinned) {
             return self::verdict(false, self::RULE_RECHAT, 'Hidden in Rechat turns.');
         }
         if (($policy['rechat'] ?? null) === 'only' && !$rechat) {

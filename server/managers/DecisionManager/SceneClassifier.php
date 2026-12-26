@@ -247,16 +247,30 @@ final class SceneClassifier
      */
     public static function storedCue(?array $latest, ?int $locationId, int $gamets, ?ConfigManager $config = null): ?string
     {
-        if ($latest === null || $latest['location_id'] !== $locationId) {
+        $config ??= new ConfigManager();
+        $genre = self::storedGenre($latest, $locationId, $gamets, $config);
+
+        return $genre === null ? null : self::cueFor($genre, $config);
+    }
+
+    /**
+     * Returns the newest stored genre while it still holds, by the same place and expiry rules as storedCue(), or null.
+     *
+     * "none", an unknown genre, another place, an expired genre and one stored after $gamets all give null.
+     *
+     * @param array{genre: string, location_id: int|null, gamets: int}|null $latest What ContextEvent::latestSceneGenre() returned.
+     */
+    public static function storedGenre(?array $latest, ?int $locationId, int $gamets, ?ConfigManager $config = null): ?string
+    {
+        if ($latest === null || $latest['location_id'] !== $locationId || !isset(self::GENRES[$latest['genre']])) {
             return null;
         }
-        $config ??= new ConfigManager();
         $age = $gamets - $latest['gamets'];
-        if ($age < 0 || $age > self::expiryGamets($config)) {
+        if ($age < 0 || $age > self::expiryGamets($config ?? new ConfigManager())) {
             return null;
         }
 
-        return self::cueFor($latest['genre'], $config);
+        return $latest['genre'];
     }
 
     /** The game time a stored genre lasts, in gamets. */

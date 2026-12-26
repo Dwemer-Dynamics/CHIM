@@ -467,6 +467,16 @@ answering NPC's `scene_observation` speaker row) and `require_player_state` and 
   hour fails the rule that needs it.
 - Rules only remove rows. They are checked in `request.php` after every gate has added its row, on dialogue and Rechat
   lines.
+- **Scene moods (`scene_moods`).** The one rule that adds instead of removing, under Configuration > Actions > Offered
+  ("Always Offer When The Scene Mood Is", several moods, none by default). Accepted by plugin content actions and by the
+  built-ins a Rechat continuation can carry out (`SceneMoodActions::BUILTINS`: `toast`, `go_to_sleep`, `perform_song`).
+  On a `dialogue.rechat`, `SceneMoodActions::currentMood()` reads the mood the scene classifier stored
+  (`SceneClassifier::storedGenre()`: same place as the player now, not expired, scene classifier switch on). When it is
+  one of the action's moods, the action is offered even though the responder's profile has
+  `dialogue.rechat.allow_actions` off, a content action joins without `on_rechat`, and a `rechat: hide` rule does not
+  hide it. No stored mood, an expired one, `none` or a failed read pins nothing. The game's own Rechat flags
+  (`toast`, `sleep_orders`, `action_receipts`), `bard.autonomous`, the other rules and the cooldowns still apply, and
+  publication rechecks the pin for the mood it was offered for (`SceneMoodActions::stillPinned()`).
 - The withheld entry keeps the rule's own words (`detail`), and Offer Preview shows them.
 
 **Cooldown for every action.** A built-in with an in-game hold keeps it. Every other built-in that reports a receipt, and

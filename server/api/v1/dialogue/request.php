@@ -95,6 +95,7 @@ use Chim\Managers\ActionsManager\ActionDefinitions;
 use Chim\Managers\ActionsManager\ActionEligibility;
 use Chim\Managers\ActionsManager\ActionMetadata;
 use Chim\Managers\ActionsManager\ContentActions;
+use Chim\Managers\ActionsManager\SceneMoodActions;
 use Chim\Managers\ActionsManager\ActionReceipt;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\GroupAcknowledgements;
@@ -4926,24 +4927,43 @@ function processDialogue(
         $offersRechatSleep = false;
         $offersRechatToast = false;
         $rechatActionMode = null;
+        // Actions the user pinned to the stored scene mood join this continuation even when the responder's profile
+        // keeps Rechat speech-only. No stored mood, an expired one or another place pins nothing.
+        $rechatMood = null;
+        $moodActions = [];
+        $rechatPermitted = false;
+        if ($rechat !== null && $listener !== null && $listener->isResolved() && $npcId !== null && is_string($playthroughId)
+            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)) {
+            $moodObserved = is_array($input[SceneObservation::FIELD] ?? null) ? $input[SceneObservation::FIELD] : [];
+            $moodLocation = is_array($moodObserved['location'] ?? null) ? $moodObserved['location'] : ($input['location'] ?? []);
+            $rechatMood = SceneMoodActions::currentMood(
+                $playthroughId,
+                dialogueLocationId($moodLocation, is_string($input['request_id'] ?? null) ? $input['request_id'] : null),
+                requiredGameTimestamp($input['gamets'] ?? null, 'gamets')
+            );
+            $moodActions = SceneMoodActions::pinned($rechatMood);
+            $rechatPermitted = CompanionOrders::rechatActionsPermitted($npcId);
+        }
+        $rechatAllows = static fn (string $action): bool => $rechatPermitted || in_array($action, $moodActions, true);
         if ($rechat !== null && !$offersSleep && $listener !== null && $listener->isResolved() && $npcId !== null
             && ($input['type'] ?? null) === 'dialogue.rechat'
             && ($input[ActionReceipt::CAPABILITY] ?? null) === 1
             && is_string($input['parent_request_id'] ?? null) && $input['parent_request_id'] !== ''
             && $listener->rid === listenerRid($input)
             && characterId($listener) === $npcId
-            && CompanionOrders::rechatActionsPermitted($npcId)) {
+            && ($rechatAllows(CompanionOrders::SLEEP_ACTION) || $rechatAllows(ToastAction::ACTION))) {
             // A Rechat follow-up names its intent in free text, as every direct line now does.
             $rechatActionMode = 'intent';
             // Sleep is also a group order. Never retry it on a continuation, even after a timeout.
-            if (!isset($rechat['declined']) && ($input[CompanionOrders::SLEEP_CAPABILITY] ?? null) === 1) {
+            if (!isset($rechat['declined']) && ($input[CompanionOrders::SLEEP_CAPABILITY] ?? null) === 1
+                && $rechatAllows(CompanionOrders::SLEEP_ACTION)) {
                 $rechatPolicy = CompanionOrders::readSleepPolicy();
                 if ($rechatPolicy !== null && $rechatPolicy['enabled'] === true) {
                     $offersRechatSleep = true;
                     $sleepPolicy = $rechatPolicy;
                 }
             }
-            if (($input[ToastAction::CAPABILITY] ?? null) === 1
+            if (($input[ToastAction::CAPABILITY] ?? null) === 1 && $rechatAllows(ToastAction::ACTION)
                 && ToastAction::available($playthroughId, $npcId, requiredGameTimestamp($input['gamets'] ?? null, 'gamets'))) {
                 $offersRechatToast = true;
             }
@@ -4951,16 +4971,18 @@ function processDialogue(
         // Use the same resolved actor and original turn as other actions. Rechat is separately opt-in.
         $offersSong = $npcId !== null && $listener !== null && $listener->isResolved() && $listener->rid === listenerRid($input)
             && $pluginTurn === null && ($readsActions || ($rechat !== null && $bardRole !== null
-                && $config->isOn('bard.autonomous') && CompanionOrders::rechatActionsPermitted($npcId)))
+                && $config->isOn('bard.autonomous') && $rechatAllows(PerformSongAction::ACTION)))
             && PerformSongAction::allowed($config, $npcId, $bardRole);
         $rechatSong = $offersSong && $rechat !== null;
-        // Plugin content actions that opt in with on_rechat join a Rechat follow-up to the same resolved NPC. Their own
-        // switch, rules and cooldown still decide below, as on an ordinary line.
+        // Plugin content actions that opt in with on_rechat, or that the scene mood pins, join a Rechat follow-up to the
+        // same resolved NPC. Their own switch, rules and cooldown still decide below, as on an ordinary line.
         $rechatContentNames = [];
         if ($rechat !== null && $listener !== null && $listener->isResolved() && $npcId !== null && $pluginTurn === null
-            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)
-            && CompanionOrders::rechatActionsPermitted($npcId)) {
-            $rechatContentNames = array_column(ContentActions::offeredRows(true), 'name');
+            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)) {
+            $rechatContentNames = array_values(array_filter(
+                array_column(ContentActions::offeredRows(true, $moodActions), 'name'),
+                $rechatAllows
+            ));
         }
         $offersRechatAction = $offersRechatSleep || $offersRechatToast || $rechatSong || $rechatContentNames !== [];
         $rechatActionNames = [];
@@ -5339,6 +5361,8 @@ function processDialogue(
                 rechatSong: $rechatSong,
                 rechatToastAction: $offersRechatToast ? $rechatActionMode : null,
                 rechatContentActions: $rechatContentNames !== [],
+                rechatContentNames: $rechatContentNames,
+                sceneMood: $rechatMood,
                 oghmaRequestId: $request->requestId
             );
             $prompt = $rendered['messages'];
@@ -8025,7 +8049,8 @@ function processDialogue(
                     try {
                         $live = new ConfigManager();
                         if (!$cancelSong(true) && PerformSongAction::allowed($live, $npcId, $bardRole)
-                            && (!$rechatSong || ($live->isOn('bard.autonomous') && CompanionOrders::rechatActionsPermitted($npcId)))
+                            && (!$rechatSong || ($live->isOn('bard.autonomous') && (CompanionOrders::rechatActionsPermitted($npcId)
+                                || SceneMoodActions::stillPinned(PerformSongAction::ACTION))))
                             && rechatActionActorStillBound($input, $request->requestId, $listener->rid, $npcId)
                             && ActorOverrides::silenced([$npcId], true) === []) {
                             $song = BardSong::prepare($live->get(ConfigManager::MUSIC_CONNECTOR_ID), $topic, $playthroughId, $npcId,
@@ -10110,6 +10135,8 @@ function buildPromptMessages(
     ?string $rechatToastAction = null,
     bool $rechatSong = false,
     bool $rechatContentActions = false,
+    array $rechatContentNames = [],
+    ?string $sceneMood = null,
     ?string $oghmaRequestId = null,
     bool $guardActionsOnly = false,
     array $nearbyFactions = [],
@@ -10509,10 +10536,10 @@ function buildPromptMessages(
             array_push($offeredRows, ...PerformSongAction::actions());
         }
         if ($rechatContentActions) {
-            // Plugin content actions with on_rechat; the rules and cooldowns below still apply to them.
+            // Plugin content actions with on_rechat or pinned to the scene mood; the rules and cooldowns below still apply.
             $offeredNames = array_column($offeredRows, 'name');
-            foreach (ContentActions::offeredRows(true) as $contentRow) {
-                if (!in_array($contentRow['name'], $offeredNames, true)) {
+            foreach (ContentActions::offeredRows(true, $rechatContentNames) as $contentRow) {
+                if (in_array($contentRow['name'], $rechatContentNames, true) && !in_array($contentRow['name'], $offeredNames, true)) {
                     $offeredRows[] = $contentRow;
                 }
             }
@@ -10537,7 +10564,8 @@ function buildPromptMessages(
         $playthroughId,
         $stateSession !== null && $listenerRid !== null ? ActorStates::keysOf($playthroughId, $stateSession, $listenerRid) : null,
         is_array($input[SceneObservation::FIELD]['player'] ?? null) ? $input[SceneObservation::FIELD]['player'] : null,
-        $stateSession !== null ? ActorStates::keysOf($playthroughId, $stateSession, RuntimeId::PLAYER) : null
+        $stateSession !== null ? ActorStates::keysOf($playthroughId, $stateSession, RuntimeId::PLAYER) : null,
+        $sceneMood
     );
     ActionEligibility::forget();
     $eligibility = ActionEligibility::filterRows($editedRows['rows'], $npcId, $turnContext);
@@ -12420,7 +12448,7 @@ function publishDialogueAction(
             && is_string($input['session_id'] ?? null) && $input['session_id'] !== ''
             && ($origin['chain_id'] ?? null) === $input['chain_id']
             && ($origin['owner_rid'] ?? null) !== ''
-            && CompanionOrders::rechatActionsPermitted($npcId)
+            && (CompanionOrders::rechatActionsPermitted($npcId) || SceneMoodActions::stillPinned(CompanionOrders::SLEEP_ACTION))
             && rechatActionActorStillBound($input, $request->requestId, $origin['owner_rid'] ?? '', $npcId);
         $payload = DialogueActions::payload($input, $request->requestId, $origin, $npcId, $action['action'], $action['fields']);
         $finished = CompanionOrders::finishRechatSleep($payload, is_string($parent) ? $parent : '', $publish);
@@ -12728,7 +12756,7 @@ function publishCooldownAction(
                 && ToastAction::rechatOffer($input) === true
                 && ($origin['chain_id'] ?? null) === ($input['chain_id'] ?? null)
                 && ($origin['owner_rid'] ?? null) === listenerRid($input)
-                && CompanionOrders::rechatActionsPermitted($npcId)
+                && (CompanionOrders::rechatActionsPermitted($npcId) || SceneMoodActions::stillPinned(ToastAction::ACTION))
                 && rechatActionActorStillBound($input, $request->requestId, $origin['owner_rid'], $npcId);
             $payload = ToastAction::finishRechatToast($payload, is_string($parent) ? $parent : '', $stillAllowed);
             if ($payload === null) {

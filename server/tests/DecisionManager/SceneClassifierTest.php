@@ -428,6 +428,13 @@ final class SceneClassifierTest extends TestCase
         $this->assertNull(SceneClassifier::storedCue($chill, 7, 9 * $hour, $config));
         $this->assertNull(SceneClassifier::storedCue(null, 7, 11 * $hour, $config));
         $this->assertNull(SceneClassifier::storedCue(['genre' => 'none'] + $chill, 7, 11 * $hour, $config));
+        // The genre itself, for actions pinned to a mood, follows the same place and expiry rules.
+        $this->assertSame('chill', SceneClassifier::storedGenre($chill, 7, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedGenre($chill, 8, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedGenre($chill, 7, 12 * $hour + 1, $config));
+        $this->assertNull(SceneClassifier::storedGenre(['genre' => 'none'] + $chill, 7, 11 * $hour, $config));
+        // The scene classifier switch is off by default, so no stored mood pins an action.
+        $this->assertNull(\Chim\Managers\ActionsManager\SceneMoodActions::currentMood(self::PLAYTHROUGH, 7, 11 * $hour, $config));
 
         // A genre without instructions keeps its fixed cue; blank instructions add nothing.
         $this->assertSame('The mood is urgent and physical: keep the reply brief, alert and decisive.', SceneClassifier::cueFor('action', $config));

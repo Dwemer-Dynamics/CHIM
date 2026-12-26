@@ -161,18 +161,20 @@ final class ContentActions
     /**
      * Returns the prompt rows of the content actions that are enabled, with the user's text.
      *
-     * With $rechat only the actions that opt in to Rechat follow-ups (on_rechat) are returned. Who is offered each
+     * With $rechat only the actions that opt in to Rechat follow-ups (on_rechat), or that $pinned names (actions the
+     * stored scene mood pins, see SceneMoodActions), are returned. Who is offered each
      * one, when and where is decided afterwards by ActionEligibility, with the other rows.
      *
      * action_args holds the typed arguments' lines, as name => line, when the action declares any.
      *
+     * @param list<string> $pinned
      * @return list<array{name: string, description: string, summary: string, arguments: array<string, string>, action_args?: array<string, string>}>
      */
-    public static function offeredRows(bool $rechat = false): array
+    public static function offeredRows(bool $rechat = false, array $pinned = []): array
     {
         $rows = [];
         foreach (self::all() as $action) {
-            if ($rechat && ($action['on_rechat'] ?? false) !== true) {
+            if ($rechat && ($action['on_rechat'] ?? false) !== true && !in_array($action['id'], $pinned, true)) {
                 continue;
             }
             $effective = ActionMetadata::effective($action['owner'], $action['id']);
