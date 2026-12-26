@@ -829,9 +829,7 @@ namespace chim {
                 // The Consume HUD line, so a drink the toast used up does not look missing later.
                 const auto* display = entry->GetDisplayName();
                 const auto notice = ConsumeItem::noticeFor(argActor, display && *display ? Text::from(display) : Text::from(drink->GetName()));
-                if (!notice.empty()) {
-                    RE::SendHUDMessage::ShowHUDMessage(notice.c_str(), nullptr, false);
-                }
+                ConsumeItem::showNotice(notice);
             }
             return;
         }

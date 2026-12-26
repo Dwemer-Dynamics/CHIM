@@ -794,7 +794,10 @@ is one drink: the plugin drinks a plain copy first, then the first extra list. I
 as `ambiguous_stack`. Nor is a stack with copies the NPC got from a leveled list of its base container
 (`ExtraLeveledItem`, `InventoryEntryData::IsLeveled()`): before 2026-12-26 that refused a plain carried Ale as
 `ambiguous_stack` ("More than one item matches", server log 16558). Only a base that is itself a leveled list
-(LVLI) is refused. A toast's carried drink follows the same rule. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
+(LVLI) is refused. A toast's carried drink follows the same rule. The notice "[CHIM] <NPC> consumes <item>." goes
+to the HUD and, while the CHIM chat window is open, also to its log as a system line (`ConsumeItem::showNotice()`,
+`consume_hud ... chat_open=`): the window covers the HUD notices, and a follow-up drink on 2026-12-26 was applied while
+the player typed and its notice was not seen. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
 (`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. `IdleStop_Loose` follows
 after ten seconds seated or six standing, while that idle is still the actor's own. Food and potions
 play no idle. Not verified in game.

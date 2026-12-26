@@ -15,6 +15,7 @@
 #include "features/references/ReferenceResolver.h"
 #include "skyrim/ActorCondition.h"
 #include "skyrim/DrinkAnimation.h"
+#include "ui/ChatView.h"
 
 #include <spdlog/spdlog.h>
 
@@ -167,6 +168,16 @@ namespace chim {
         return "[CHIM] " + actorName + " consumes " + argItem + ".";
     }
 
+    void ConsumeItem::showNotice(const std::string& argNotice) {
+        if (argNotice.empty()) {
+            return;
+        }
+        RE::SendHUDMessage::ShowHUDMessage(argNotice.c_str(), nullptr, false);
+        if (ChatView::isVisible()) {
+            ChatView::addLine({}, argNotice, "system");
+        }
+    }
+
     ConsumeItem& ConsumeItem::get() {
         // One instance for the process. The offer is not saved.
         static ConsumeItem instance;
@@ -248,8 +259,8 @@ namespace chim {
         }
         if (argPlan.route == ConsumeSelection::ReportRoute::Applied) {
             if (!argNotice.empty()) {
-                RE::SendHUDMessage::ShowHUDMessage(argNotice.c_str(), nullptr, false);
-                spdlog::info("consume_hud message_id={} npc={:08X}", argMessageId, argActorId);
+                showNotice(argNotice);
+                spdlog::info("consume_hud message_id={} npc={:08X} chat_open={}", argMessageId, argActorId, ChatView::isVisible());
             }
             spdlog::info("consume_observed message_id={} npc={:08X}", argMessageId, argActorId);
             spdlog::info("consume_effects_unobserved message_id={} effects={}", argMessageId, ConsumeSelection::UNOBSERVED_EFFECTS);
