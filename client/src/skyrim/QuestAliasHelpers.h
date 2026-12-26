@@ -19,10 +19,12 @@ namespace chim {
             Clear clear = nullptr;
         };
 
-        // Any thread, normally at kDataLoaded: VR is opt-in for orders and schedules. Both
+        // Any thread, normally at kDataLoaded: VR is opt-in for orders and schedules, and
+        // desktop 1.5.97 for orders only. Both
         // functions must match the selected build. A refusal is logged as
         // "<argLogPrefix>_unavailable reason=unsupported_runtime" or "reason=helper_fingerprint".
-        static std::optional<Helpers> find(const char* argLogPrefix, bool argAllowVr = false);
+        static std::optional<Helpers> find(const char* argLogPrefix, bool argAllowVr = false,
+            bool argAllowSe = false);
 
         // Game thread: moves argActor's alias entry of argQuest to the front of its alias list
         // (ExtraAliasInstanceArray) and says whether it moved. The engine looks for an alias package

@@ -1,5 +1,5 @@
 // The owned order quest. See OrderQuest.h. The alias helpers that fill and clear aliases are found and
-// checked by QuestAliasHelpers (desktop and VR, each helper's bytes pinned).
+// checked by QuestAliasHelpers (desktop 1.6.1170 and 1.5.97, and VR; each helper's bytes pinned).
 
 #include "features/orders/OrderQuest.h"
 #include "skyrim/PluginForms.h"
@@ -261,7 +261,7 @@ namespace chim {
         sleepFallbackPackage = sleepPackage ? fallbackSleep.package : nullptr;
 
         // Only now the native helpers, on the runtime they were checked on, each matching its bytes.
-        const auto helpers = QuestAliasHelpers::find("companion_orders", true);
+        const auto helpers = QuestAliasHelpers::find("companion_orders", true, true);
         if (!helpers) {
             return false;
         }

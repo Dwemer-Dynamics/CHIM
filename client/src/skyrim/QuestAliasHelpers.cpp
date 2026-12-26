@@ -20,6 +20,15 @@ namespace chim {
         constexpr DWORD CLEAR_SIZE = 982;
         constexpr std::string_view CLEAR_SHA256 = "d800584ed021aa75b45648461ea2460b7612b112c31fa7def5ca6a730ea2b7c7";
 
+        // Desktop SE 1.5.97: Address Library IDs 24523 (fill) and 24522 (clear), the pair VR uses.
+        constexpr REL::Version SE_RUNTIME{1, 5, 97, 0};
+        constexpr std::uintptr_t SE_FILL_RVA = 0x375050;
+        constexpr DWORD SE_FILL_SIZE = 977;
+        constexpr std::string_view SE_FILL_SHA256 = "8e16455726d5d63286f11dfcda5423e3a906d569d97ad18d27a32824f48e3c57";
+        constexpr std::uintptr_t SE_CLEAR_RVA = 0x374B20;
+        constexpr DWORD SE_CLEAR_SIZE = 1317;
+        constexpr std::string_view SE_CLEAR_SHA256 = "7ac2dd8d3ba9aa58f178455d1b07c62311fc3154a908a318d083f360db6a996f";
+
         // SHA-256 through the Windows CryptoAPI; the handles are released when it goes out of scope.
         class Sha256 {
         public:
@@ -96,13 +105,14 @@ namespace chim {
         }
     }
 
-    std::optional<QuestAliasHelpers::Helpers> QuestAliasHelpers::find(const char* argLogPrefix, bool argAllowVr) {
+    std::optional<QuestAliasHelpers::Helpers> QuestAliasHelpers::find(const char* argLogPrefix, bool argAllowVr, bool argAllowSe) {
         // The runtime first, then both helper entries; nothing is called before both match.
         const auto image = REL::Module::get().base();
         const auto vr = REL::Module::IsVR();
         const auto version = REL::Module::get().version();
+        const auto se = !vr && argAllowSe && version == SE_RUNTIME;
         if (image != reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr)) ||
-            (vr ? !argAllowVr || version != REL::Version{1, 4, 15, 0} : version != HELPER_RUNTIME)) {
+            (vr ? !argAllowVr || version != REL::Version{1, 4, 15, 0} : !se && version != HELPER_RUNTIME)) {
             spdlog::info("{}_unavailable reason=unsupported_runtime version={}", argLogPrefix, version.string("."));
             return std::nullopt;
         }
@@ -121,15 +131,17 @@ namespace chim {
             }
             return Helpers{reinterpret_cast<Fill>(image + VR_FILL), reinterpret_cast<Clear>(image + VR_CLEAR)};
         }
-        if (!helperMatches(image, FILL_RVA, FILL_SIZE, FILL_SHA256)) {
+        const auto fillRva = se ? SE_FILL_RVA : FILL_RVA;
+        const auto clearRva = se ? SE_CLEAR_RVA : CLEAR_RVA;
+        if (!helperMatches(image, fillRva, se ? SE_FILL_SIZE : FILL_SIZE, se ? SE_FILL_SHA256 : FILL_SHA256)) {
             spdlog::warn("{}_unavailable reason=helper_fingerprint helper=fill", argLogPrefix);
             return std::nullopt;
         }
-        if (!helperMatches(image, CLEAR_RVA, CLEAR_SIZE, CLEAR_SHA256)) {
+        if (!helperMatches(image, clearRva, se ? SE_CLEAR_SIZE : CLEAR_SIZE, se ? SE_CLEAR_SHA256 : CLEAR_SHA256)) {
             spdlog::warn("{}_unavailable reason=helper_fingerprint helper=clear", argLogPrefix);
             return std::nullopt;
         }
-        return Helpers{reinterpret_cast<Fill>(image + FILL_RVA), reinterpret_cast<Clear>(image + CLEAR_RVA)};
+        return Helpers{reinterpret_cast<Fill>(image + fillRva), reinterpret_cast<Clear>(image + clearRva)};
     }
 
     bool QuestAliasHelpers::putFirst(RE::Actor& argActor, const RE::TESQuest* argQuest) {
