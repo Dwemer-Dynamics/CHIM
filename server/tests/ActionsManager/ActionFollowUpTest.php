@@ -113,6 +113,10 @@ final class ActionFollowUpTest extends TestCase
             'Lydia got it from the player: item transferred. Eat it if it is food.',
             ActionFollowUp::instruction(TakeHeldItemAction::ACTION, 'item_transferred', 'Lydia', '')
         );
+        $this->storeRows([ActionMetadata::OWNER . "\0" . TakeHeldItemAction::ACTION => [
+            'revision' => 1, 'overrides' => [ActionFollowUp::INSTRUCTION_FIELD => 'Eat the {{item}}.'],
+        ]]);
+        $this->assertSame('Eat the Leg of Goat Roast.', ActionFollowUp::instruction(TakeHeldItemAction::ACTION, null, 'Lydia', '', 'Leg of Goat Roast'));
     }
 
     /** Without a game the turn cannot start; the receipt is not affected. */
@@ -122,7 +126,7 @@ final class ActionFollowUpTest extends TestCase
         $failing = static function (): string {
             throw new \RuntimeException('No game.');
         };
-        $this->assertNull(ActionFollowUp::start($this->receipt(), $this->directLine(), $failing));
+        $this->assertNull(ActionFollowUp::start($this->receipt(), $this->directLine(), $failing, static fn (): string => ''));
     }
 
     /** The turn is a full core turn without Rechat, for the NPC that acted. */
@@ -132,12 +136,15 @@ final class ActionFollowUpTest extends TestCase
         $call = [];
         $recording = static function (string $pluginId, int $speaker, string $instruction, ?string $asPlayer, int $maxWords,
             string $source, bool $full, bool $rechat) use (&$call): string {
-            $call = [$pluginId, $speaker, $asPlayer, $source, $full, $rechat];
+            $call = [$pluginId, $speaker, $asPlayer, $source, $full, $rechat, $instruction];
 
             return 'turn-1';
         };
-        $this->assertSame('turn-1', ActionFollowUp::start($this->receipt(), $this->directLine(), $recording));
-        $this->assertSame([GameBridge::CORE_PLUGIN_ID, 42, null, ActionFollowUp::SOURCE, true, false], $call);
+        $item = static fn (string $request, int $message): string => $request === 'req-1' && $message === 7 ? 'Leg of Goat Roast' : '';
+        $this->assertSame('turn-1', ActionFollowUp::start($this->receipt(), $this->directLine(), $recording, $item));
+        $this->assertSame([GameBridge::CORE_PLUGIN_ID, 42, null, ActionFollowUp::SOURCE, true, false], array_slice($call, 0, 6));
+        // The direction names the item the reply line noted with the action.
+        $this->assertStringContainsString('Take held item: Leg of Goat Roast (item transferred)', $call[6]);
     }
 
     /** Only a core turn of source follow_up is a follow-up turn; a plugin's own follow-up is not. */
@@ -201,7 +208,7 @@ final class ActionFollowUpTest extends TestCase
     {
         return [
             'action' => TakeHeldItemAction::ACTION, 'outcome' => 'applied', 'reason' => 'item_transferred',
-            'owner_rid' => self::OWNER, 'character_id' => 42, 'action_message_id' => 7,
+            'owner_rid' => self::OWNER, 'character_id' => 42, 'action_message_id' => 7, 'origin_request_id' => 'req-1',
         ];
     }
 

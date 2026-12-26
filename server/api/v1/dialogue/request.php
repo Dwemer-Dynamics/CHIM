@@ -8116,8 +8116,12 @@ function processDialogue(
                     $dialogueAction, $actionMessageId, $actionReceipts || $rechatSleepAction || $rechatToastAction, $closingMessageId);
                 // The history names a consumed item as the NPC's inventory does, not by the base id the game was sent.
                 $historyItem = is_string($replyData['action_item'] ?? null) ? $replyData['action_item'] : '';
-                $historyActions[] = [$actionMessageId, $dialogueAction['action'], $dialogueAction['action'] === ConsumeAction::ACTION
-                    ? ConsumeAction::itemName($historyItem, $consumeForms) : $historyItem];
+                // A taken held item is named by what the game captured on this line; the model writes no item for it.
+                $historyActions[] = [$actionMessageId, $dialogueAction['action'], match (true) {
+                    $dialogueAction['action'] === ConsumeAction::ACTION => ConsumeAction::itemName($historyItem, $consumeForms),
+                    $dialogueAction['action'] === TakeHeldItemAction::ACTION && is_string($takeHeldItem['name'] ?? null) => $takeHeldItem['name'],
+                    default => $historyItem,
+                }];
                 $resolverIntent = '';
             } else {
                 cancelDialogueMessages($messages, [$actionMessageId]);

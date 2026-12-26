@@ -483,7 +483,10 @@ follow-up of their own (`inspect`, `inspect_surroundings`, `check_inventory`, `u
 the terminal ones (`end_conversation`, `arrest_player`), `attack`, `brawl`, `vampire_feed` and the narrator actions:
 - `follow_up` (boolean, default off): the UI's **Follow-Up Turn**;
 - `follow_up_instruction` (text up to 1000 characters, empty = `ActionFollowUp::DEFAULT_INSTRUCTION`): the direction the
-  NPC gets. Tokens: `{{npc}}`, `{{player}}`, `{{action}}` (the label and the game's reason) and `{{result}}` (the reason).
+  NPC gets. Tokens: `{{npc}}`, `{{player}}`, `{{action}}` (the label, the item and the game's reason, such as
+  "Take held item: Leg of Goat Roast (item transferred)"), `{{item}}` and `{{result}}` (the reason). The item is the one
+  the reply line noted with that action message in its history (`ContextEvent::replyActionItem()`): the reply's
+  `action_item`, the carried name for `consume`, and the held item the game captured for `take_held_item`.
 
 Both are stored like the other fields (`settings` in `core_action`, sparse overrides in `core_action_custom`). When
 `ActionReceipt::record()` stores the first `applied` receipt of such an action, outside the playthrough lock, and

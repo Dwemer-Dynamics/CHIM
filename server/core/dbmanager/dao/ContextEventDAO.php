@@ -252,6 +252,19 @@ final class ContextEventDAO
         ) > 0;
     }
 
+    /** The item noted with action message $actionMessageId on a reply line of $request, or '' when none is noted. */
+    public static function replyActionItem(string $request, int $actionMessageId): string
+    {
+        $item = self::getInstance()->entityManager->getConnection()->fetchOne(
+            "SELECT context_metadata->'reply_action'->>'item' FROM core_context_event "
+            . "WHERE event_type = :dialogue AND request_id = :request AND context_metadata->'reply_action'->'message_id' = to_jsonb(CAST(:action_message AS bigint)) "
+            . 'ORDER BY id DESC LIMIT 1',
+            ['dialogue' => self::DIALOGUE, 'request' => $request, 'action_message' => $actionMessageId]
+        );
+
+        return is_string($item) ? $item : '';
+    }
+
     /** Removes the reply_action of $request that names action message $actionMessageId; returns how many lines changed. */
     public static function dropReplyAction(string $request, int $actionMessageId): int
     {

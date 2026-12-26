@@ -8,7 +8,8 @@
  * Each built-in that reports a receipt declares two metadata fields, edited in Configuration > Actions:
  * - follow_up (boolean, off by default): grant the turn after an applied receipt;
  * - follow_up_instruction (text, empty = the standard wording): the direction the NPC gets for that turn.
- *   Tokens: {{npc}}, {{player}}, {{action}} (the action's label) and {{result}} (the game's reason, such as
+ *   Tokens: {{npc}}, {{player}}, {{action}} (the action's label, its item and the game's reason), {{item}} (the item
+ *   the reply line noted with the action, such as the held item taken, or '') and {{result}} (the game's reason, such as
  *   item_transferred).
  *
  * The turn is a full core turn (GameBridge::startTurn, plugin id GameBridge::CORE_PLUGIN_ID, source follow_up,
@@ -24,6 +25,7 @@ declare(strict_types=1);
 
 namespace Chim\Managers\ActionsManager;
 
+use Chim\Core\Entities\System\ContextEvent;
 use Chim\Lib\Logger;
 use Chim\Lib\SoftFailure;
 use Chim\Managers\PluginManager\GameBridge;
@@ -159,8 +161,9 @@ final class ActionFollowUp
     /**
      * Returns the direction for the turn, with its tokens filled.
      */
-    public static function instruction(string $id, ?string $reason, string $npcName, string $playerName): string
+    public static function instruction(string $id, ?string $reason, string $npcName, string $playerName, string $item = ''): string
     {
+        $item = trim($item);
         $effective = ActionMetadata::effective(ActionMetadata::OWNER, $id);
         $template = is_string($effective['values'][self::INSTRUCTION_FIELD] ?? null) ? trim($effective['values'][self::INSTRUCTION_FIELD]) : '';
         if ($template === '') {
@@ -169,11 +172,13 @@ final class ActionFollowUp
         $label = is_string($effective['values']['label'] ?? null) && $effective['values']['label'] !== ''
             ? $effective['values']['label'] : ActionMetadata::defaultLabel($id);
         $result = $reason === null ? '' : str_replace('_', ' ', $reason);
+        $action = $item === '' ? $label : $label . ': ' . $item;
 
         return strtr($template, [
             '{{npc}}' => $npcName === '' ? 'you' : $npcName,
             '{{player}}' => $playerName === '' ? 'the player' : $playerName,
-            '{{action}}' => $result === '' ? $label : $label . ' (' . $result . ')',
+            '{{action}}' => $result === '' ? $action : $action . ' (' . $result . ')',
+            '{{item}}' => $item,
             '{{result}}' => $result,
         ]);
     }
@@ -181,18 +186,26 @@ final class ActionFollowUp
     /**
      * Starts the follow-up turn for a recorded, granted receipt. A failure is logged and changes nothing else.
      *
-     * @param array{action: string, reason: ?string, character_id: ?int, action_message_id: int} $receipt
+     * @param array{action: string, reason: ?string, character_id: ?int, action_message_id: int, origin_request_id: string} $receipt
      * @param array<string, mixed>|null $request The request payload stored with the dialogue.action message.
      * @param \Closure(string, int, string, ?string, int, string, bool, bool): string|null $startTurn Takes
      *     GameBridge::startTurn's arguments in order; null uses a new GameBridge.
+     * @param \Closure(string, int): string|null $itemOf The item noted with (origin request, action message) on its reply
+     *     line; null reads ContextEvent::replyActionItem().
      */
-    public static function start(array $receipt, ?array $request, ?\Closure $startTurn = null): ?string
+    public static function start(array $receipt, ?array $request, ?\Closure $startTurn = null, ?\Closure $itemOf = null): ?string
     {
         if (!is_int($receipt['character_id'])) {
             return null;
         }
         $npcName = is_string($request['routing']['listener_name'] ?? null) ? $request['routing']['listener_name'] : '';
         $playerName = is_string($request['dialogue']['speaker_name'] ?? null) ? $request['dialogue']['speaker_name'] : '';
+        $item = '';
+        try {
+            $item = ($itemOf ?? ContextEvent::replyActionItem(...))((string) ($receipt['origin_request_id'] ?? ''), $receipt['action_message_id']);
+        } catch (\Throwable $exception) {
+            SoftFailure::log('ActionFollowUp', "Reading the item of {$receipt['action']}", $exception);
+        }
         try {
             $startTurn ??= static fn (string $pluginId, int $speaker, string $instruction, ?string $asPlayer, int $maxWords,
                 string $source, bool $full, bool $rechat): string => (new GameBridge())->startTurn(
@@ -201,7 +214,7 @@ final class ActionFollowUp
             $turnId = $startTurn(
                 GameBridge::CORE_PLUGIN_ID,
                 $receipt['character_id'],
-                self::instruction($receipt['action'], $receipt['reason'], $npcName, $playerName),
+                self::instruction($receipt['action'], $receipt['reason'], $npcName, $playerName, $item),
                 null,
                 self::MAX_WORDS,
                 self::SOURCE,

@@ -84,7 +84,7 @@
         { name: 'category', label: 'Category', type: 'string' },
         // ActionFollowUp: one more turn for the NPC after the game reports the action done.
         { name: 'follow_up', label: 'Follow-Up Turn', type: 'boolean', note: 'After the game reports this action done, the NPC speaks again on its own, with its actions offered, so it can go on from the result (for example eat or equip an item it was just given). Never more than one follow-up per player line.' },
-        { name: 'follow_up_instruction', label: 'Follow-Up Direction', type: 'string', rows: 2, optional: true, note: 'What the NPC is told on that turn. Tokens: {{npc}} {{player}} {{action}} {{result}}. Empty uses the standard wording.' },
+        { name: 'follow_up_instruction', label: 'Follow-Up Direction', type: 'string', rows: 2, optional: true, note: 'What the NPC is told on that turn. Tokens: {{npc}} {{player}} {{action}} {{item}} {{result}}. Empty uses the standard wording.' },
     ];
     // The Text tab's fields, in the order they are shown; every other field is on Behaviour.
     const TEXT_ORDER = ['label', 'summary', 'description', 'return_message'];

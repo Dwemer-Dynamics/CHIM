@@ -125,6 +125,12 @@ class ContextEvent extends AbstractContextEvent
         return ContextEventDAO::noteReplyAction($lineMessageId, $requestId, $actionMessageId, $action, $item);
     }
 
+    /** The item noted with an action message on its reply line, or ''. See ContextEventDAO::replyActionItem(). */
+    public static function replyActionItem(string $requestId, int $actionMessageId): string
+    {
+        return ContextEventDAO::replyActionItem($requestId, $actionMessageId);
+    }
+
     /** Removes the action noted for an action message the game did not apply. See ContextEventDAO::dropReplyAction(). */
     public static function dropReplyAction(string $requestId, int $actionMessageId): int
     {
