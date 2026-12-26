@@ -499,8 +499,9 @@ more (eat the food it was just given, equip the weapon). An action chosen on tha
 its receipt grants nothing: at most one follow-up per player line. Chat models tend to speak of the result in the past
 ("Good meat.") and leave the action empty, so the turn's direction always ends with `ActionFollowUp::ACTION_RULE`: the
 action is what the NPC's body does with this line, an immediate past still needs it named, and the action just finished
-is not repeated. When the reply still names none, the agreed-order check (`ActionResolver::agreedOrder()` with its
-`followUp` argument) does not ask about the player's line, which is only the turn's marker: it reads the NPC's own line
+is not repeated. When the reply still names none, the agreed-mode question over every offered action (below), or
+without a decision model the agreed-order check (`ActionResolver::agreedOrder()` with its `followUp` argument), does not
+ask about the player's line, which is only the turn's marker: it reads the NPC's own line
 (`npc_line`) against the direction (`just_done`), and an immediate past counts. The chat fallback copies the order's
 words from the NPC's line in the same way. The floors are unchanged (0.75 for a carried consumable). The receipt answer is unchanged. A failed start
 (no game connected) is logged and changes nothing else. Not verified with a live model or in game.
@@ -618,7 +619,19 @@ was near although its reply said yes. A Rechat continuation (`dialogue.rechat`, 
 follow-up turn) is not the player's words and resolves no action this way
 (`DialogueActions::resolverRuns()`).
 
-When a two-step reply names no action but orders, toast or consume were offered, `ActionResolver::agreedOrder()`
+**All offered actions (agreed mode).** When a two-step reply names no action and a decision model is set (not the chat
+connector alone, and not with `llm.action_fallback_always`), the line goes through `ActionResolver::resolve()` in agreed
+mode instead (`agreed: ''`): every action offered to the reply model is an option, complete with its target or item as
+the ordinary second call builds them (equip a carried piece, give an item, inspect someone...), not only the orders
+below. The question asks for the action the player's line asks for and the reply agrees to, or that the reply says the NPC
+does now on its own (purpose `dialogue.agreed_order`). Each kind keeps its floor: sit 0.65, follow, wait, sleep, release
+and an entrance 0.9, toast 0.7, and every other action, carried items included, 0.75 (an item's weight is summed over that
+action's items, as "Let's drink" splits it). A failed or unsure answer sends nothing and shows no notice, and nothing is
+noted as unfulfilled. The chat fallback is not asked. On a follow-up turn after an action the same question reads the
+NPC's own line against what it just did (`agreed` = the turn's direction, context `just_done` and `npc_line`).
+
+Without a decision model the older, narrower check runs: when a two-step reply names no action but orders, toast or
+consume were offered, `ActionResolver::agreedOrder()`
 asks one short question: which order (sit, follow, wait, sleep, a way in or out, toast, or eating or
 drinking one carried item) the player's line asks for and the reply agrees to in words, such as "I'll sit",
 "Aye, to the Naked Dragon!" or "I'll have the mead". Each carried food, drink or potion whose name no other

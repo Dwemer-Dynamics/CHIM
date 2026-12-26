@@ -125,6 +125,24 @@ final class ActionResolver
         . 'it yet, so an immediate past such as "Good meat." or "There, it fits." counts. A plan for later, a question or talk about '
         . 'something else is none. When several carried items fit, choose the one the line or just_done names.';
 
+    /**
+     * The least weight at which resolve() in agreed mode takes an offered action that has no floor of its own above
+     * (AGREED_ORDERS, consume, go_through). Same as a carried consumable: the reply named no action, so it must be clear.
+     */
+    private const AGREED_ACTION_FLOOR = 0.75;
+
+    /** resolve()'s question in agreed mode: the reply named no action, so every offered action is asked about. */
+    private const AGREED_ACTION_INSTRUCTION = 'The player spoke to an NPC, who answered with words only and named no action. '
+        . 'Choose the one offered action the player\'s line asks this NPC to carry out now and the NPC\'s reply agrees to, or '
+        . 'that the NPC\'s reply says it does now on its own, or none. A refusal, a question back, a joke, a delay or a plan for '
+        . 'later is none. Every option is already complete. Do not invent a target, item or amount.';
+
+    /** resolve()'s question in agreed mode on a follow-up turn after an action (ActionFollowUp): nobody spoke. */
+    private const FOLLOW_UP_ACTION_INSTRUCTION = 'An NPC just finished an action and now speaks again on its own; nobody asked '
+        . 'it for anything. Choose the one offered action the NPC\'s own line says it does now, or did a moment ago, or none. The '
+        . 'game has not done it yet, so an immediate past such as "Good meat." or "There, it fits." counts. A plan for later, a '
+        . 'question or talk about something else is none. Do not repeat the action in just_done. Every option is already complete.';
+
     /** What each of those orders means in the chat prompt. */
     private const AGREED_ORDER_TEXTS = [
         CompanionOrders::SEAT_ACTION => 'the NPC sits down on a seat.',
@@ -601,6 +619,10 @@ final class ActionResolver
      * @param array<string, mixed> $castOffer Frozen cast_spell_offer for cast_known_spell. Empty offers no cast.
      * @param list<array{speaker: string, listener: string, text: string}> $amountHistory The same visible lines with
      *     their speaker and listener, oldest first. A Cheat Mode order with no gold amount reads the newest one here.
+     * @param string|null $agreed Agreed mode, when the reply named no action: '' asks whether the player's line and the NPC's
+     *     reply agree on one of the offered actions; a follow-up turn's direction (ActionFollowUp) reads the NPC's own line
+     *     against what it just did. Every offered action is an option; each kind keeps its agreed-order floor, and the chat
+     *     fallback is not asked. Null is the ordinary resolution of the action the reply named.
      * @return array<string, mixed>
      */
     public function resolve(
@@ -625,7 +647,8 @@ final class ActionResolver
         ?array $removeGearInventory = null,
         bool $order = false,
         bool $toastAsDrink = false,
-        array $amountHistory = []
+        array $amountHistory = [],
+        ?string $agreed = null
     ): array {
         $inspectCandidates = InspectAction::candidates($input, $ownerRid);
         $names = [];
@@ -658,7 +681,7 @@ final class ActionResolver
             $actions, $intent, $input, $reply, $inspectCandidates, $nearbyFact, $meta, $cancelWhen, $identifiedInventory,
             $consumeInventory, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer,
             array_slice($recentDialogue, -4), $speech['hints'], $removeGearInventory, $order, $toastAsDrink,
-            $order ? array_slice($amountHistory, -self::ORDER_AMOUNT_LINES) : []
+            $order ? array_slice($amountHistory, -self::ORDER_AMOUNT_LINES) : [], $agreed
         );
 
         // Keep diagnostics out of the validated action fields.
@@ -868,7 +891,8 @@ final class ActionResolver
         ?array $removeGearInventory = null,
         bool $order = false,
         bool $toastAsDrink = false,
-        array $amountHistory = []
+        array $amountHistory = [],
+        ?string $agreed = null
     ): array {
         $deadline = hrtime(true) + self::DEADLINE_MS * 1_000_000;
         $byName = [];
@@ -885,6 +909,10 @@ final class ActionResolver
         }
         if ($this->choices === null && $this->chatFallback === null && $this->chatComplete === null) {
             return ['action' => '', 'failure' => ChoiceResult::REASON_NO_CONNECTOR];
+        }
+        // Agreed mode is a decision-model question only: the chat prompts read an action the reply named, and here none was.
+        if ($agreed !== null && $this->choices === null) {
+            return ['action' => ''];
         }
         // "Come here and sit with me": the NPC chose Sit, and a second model must not turn that into Follow.
         $named = strtolower(str_replace([' ', '-'], '_', trim($intent)));
@@ -910,7 +938,7 @@ final class ActionResolver
         if ($directed !== null) {
             $byName = [$directed => $byName[$directed]];
         }
-        $viaChat = fn (): array => $this->chatResolved(
+        $viaChat = $agreed !== null ? static fn (): array => ['action' => ''] : fn (): array => $this->chatResolved(
             $deadline, $byName, $intent, $input, $reply, $inspectCandidates, $nearbyFact, $meta, $cancelWhen,
             $identifiedInventory, $removeGearInventory, $consumeInventory, $giveGoldRecipients, $giveGoldStock,
             $giveItemRecipients, $giveItemStacks, $followActors, $castOffer, $recentDialogue, $nameHints
@@ -1051,7 +1079,14 @@ final class ActionResolver
         if (is_string($reply['message'] ?? null) && trim($reply['message']) !== '') {
             $context['npc_reply'] = self::oneLine($reply['message'], 1000);
         }
-        if (trim($intent) !== '' && trim($intent) !== trim($playerText)) {
+        if ($agreed !== null && $agreed !== '') {
+            // A follow-up turn: nobody spoke, so the NPC's own line is read against what it just did.
+            $context = ['just_done' => self::oneLine($agreed, 1000)];
+            if (is_string($reply['message'] ?? null) && trim($reply['message']) !== '') {
+                $context['npc_line'] = self::oneLine($reply['message'], 1000);
+            }
+        }
+        if ($agreed === null && trim($intent) !== '' && trim($intent) !== trim($playerText)) {
             // The spoken intent may help pick an option. It is never read as a price or a target.
             $context['spoken_intent'] = self::oneLine($intent, DialogueActions::MAX_INTENT_LENGTH);
         }
@@ -1071,6 +1106,7 @@ final class ActionResolver
                 . 'Choose the one companion order the direction describes, or none if it describes no listed order '
                 . '(only talk, a feeling, a memory, a future or conditional plan). Do not invent a target, item or amount.',
             $order => self::ORDER_INSTRUCTION . self::ITEM_RULE,
+            $agreed !== null => ($agreed === '' ? self::AGREED_ACTION_INSTRUCTION : self::FOLLOW_UP_ACTION_INSTRUCTION) . self::ITEM_RULE,
             default => 'Choose the one offered action that carries out the player\'s explicit request, or none. '
                 . 'Every option is already complete. Do not invent a target, item or amount. '
                 . 'Choose a sale only if the NPC agrees to the sale in its reply and the item is named in the line or reply.'
@@ -1085,10 +1121,18 @@ final class ActionResolver
             $rechatNames !== [] => null,
             ($meta['purpose'] ?? null) === 'dialogue.director' => 'The direction describes none of the listed orders, or only talk, a feeling, a memory, or a future or conditional plan.',
             $order => 'The direction names none of the listed actions, or is only talk, a feeling or a memory.',
+            $agreed === '' => 'The player asked for none of these and the NPC does none of them now: it only talks, asks, refuses, '
+                . 'delays or speaks of later or of someone else.',
+            $agreed !== null => 'The NPC\'s line does not say it does any of these now or a moment ago: it only talks, plans for later '
+                . 'or speaks of someone else.',
             default => 'No listed action should happen now: the player only talked about it, asked a question or spoke hypothetically, '
                 . 'or the NPC refused, delayed or joked.',
         };
-        $purpose = ($meta['purpose'] ?? null) === 'dialogue.director' ? 'director.order' : 'dialogue.action';
+        $purpose = match (true) {
+            ($meta['purpose'] ?? null) === 'dialogue.director' => 'director.order',
+            $agreed !== null => 'dialogue.agreed_order',
+            default => 'dialogue.action',
+        };
         $question = self::actionQuestion($purpose, $instruction, $context, $options, $meta, $cancelWhen, $noneDescription);
         if ($question === null) {
             // Too many options, or too many bytes: narrow to the requested kind of action first.
@@ -1155,6 +1199,10 @@ final class ActionResolver
         if ($chosen === null) {
             return ['action' => ''];
         }
+        // The reply named no action, so an action is taken only when it is clear: each kind keeps its agreed-order floor.
+        if ($agreed !== null && self::agreedWeight($result, $options, $chosen) < self::agreedFloor((string) $chosen['action'])) {
+            return ['action' => ''];
+        }
         // A phonetic hint must not turn a weak guess into an order, even with just one offered actor.
         if (isset($question->context['possible_name_matches']) && $chosen['target'] !== ''
             && $result->probabilityOf($chosenId) < self::MIN_REFERENCE_CONFIDENCE
@@ -1183,6 +1231,41 @@ final class ActionResolver
         }
 
         return self::fieldsFor($chosen, $byName, $input, $inspectCandidates, $equipForms, $consumeForms, $giveGoldRecipients, $giveGoldStock, $giveItemRecipients, $giveItemStacks, $followActors, $castOffer, $removeForms);
+    }
+
+    /**
+     * The least weight resolve() in agreed mode needs for one action: its agreed-order floor, else AGREED_ACTION_FLOOR.
+     */
+    private static function agreedFloor(string $action): float
+    {
+        return self::AGREED_ORDERS[$action] ?? match ($action) {
+            // Ending an order is as hard to undo as starting one, so it takes the companion orders' floor.
+            'end_order' => self::AGREED_ORDERS[CompanionOrders::FOLLOW_ACTION],
+            ConsumeAction::ACTION => self::AGREED_CONSUME_FLOOR,
+            GoThroughAction::ACTION => self::AGREED_ENTRANCE_FLOOR,
+            default => self::AGREED_ACTION_FLOOR,
+        };
+    }
+
+    /**
+     * The weight of the chosen answer in agreed mode. "Let's drink" splits it between the carried drinks, so for an item
+     * action it is the summed weight of that action's options for the same target.
+     *
+     * @param list<array{id: string, description: string, answer: array<string, mixed>}> $options
+     * @param array<string, mixed> $chosen
+     */
+    private static function agreedWeight(ChoiceResult $result, array $options, array $chosen): float
+    {
+        $weight = 0.0;
+        foreach ($options as $option) {
+            $answer = $option['answer'];
+            if ($answer === $chosen || (($chosen['item'] ?? '') !== '' && ($answer['action'] ?? null) === $chosen['action']
+                && ($answer['target'] ?? '') === ($chosen['target'] ?? '') && ($answer['item'] ?? '') !== '')) {
+                $weight += $result->probabilityOf((string) $option['id']);
+            }
+        }
+
+        return $weight;
     }
 
     /**
