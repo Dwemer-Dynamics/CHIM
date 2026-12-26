@@ -232,6 +232,11 @@ if ($route === 'music/songs') {
     require __DIR__ . '/v1/music/songs.php';
     return;
 }
+// The chat's Perform mode, answered before the plugin host like the assistant: no plugin sees the topic or the song.
+if ($route === 'music/perform') {
+    require __DIR__ . '/v1/music/perform.php';
+    return;
+}
 if ($route === 'music/connector-test') {
     require __DIR__ . '/v1/music/connector-test.php';
     return;

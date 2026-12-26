@@ -226,6 +226,9 @@ namespace chim {
             // An older server refuses smart_wait on a time.skip with 400, which would lose the skip itself.
             const auto smartWait = capabilities->find("smart_wait");
             result.smartWait = smartWait != capabilities->end() && smartWait->is_boolean() && smartWait->get<bool>();
+            // An older server answers music/perform with 404.
+            const auto playerSong = capabilities->find("player_song");
+            result.playerSong = playerSong != capabilities->end() && playerSong->is_boolean() && playerSong->get<bool>();
             const auto scene = capabilities->find("director_scene");
             result.directorScene = scene != capabilities->end() && scene->is_boolean() && scene->get<bool>();
             const auto multichat = capabilities->find("conversation_scopes_v2");
@@ -953,6 +956,12 @@ namespace chim {
             return std::nullopt;
         }
         return generation;
+    }
+
+    bool ServerHandshake::playerSong() const {
+        // Same connection rule as the delivery extras.
+        std::lock_guard lock(stateMutex);
+        return socketOpen && !apiDown && current.state == State::Compatible && current.playerSong;
     }
 
     std::optional<std::uint64_t> ServerHandshake::continueSpeakingGeneration() const {

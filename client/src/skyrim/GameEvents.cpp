@@ -41,6 +41,7 @@
 #include "features/context/Reanimations.h"
 #include "features/context/Resurrections.h"
 #include "features/context/SmartWait.h"
+#include "features/songs/PlayerSong.h"
 #include "features/dialogue/CombatActions.h"
 #include "features/dialogue/VampireFeed.h"
 #include "features/dialogue/CombatBark.h"
@@ -973,6 +974,7 @@ namespace chim {
             NarratorDialogue::onMessageAvailable(argMessage);
             AssistantDialogue::onMessageAvailable(argMessage);
             NarratorActions::onMessageAvailable(argMessage);
+            PlayerSong::onMessageAvailable(argMessage);
             return;
         }
         if (argMessage.value("type", nlohmann::json()) == RpcDispatcher::REQUEST_TYPE) {

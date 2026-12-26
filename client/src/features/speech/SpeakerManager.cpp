@@ -237,10 +237,11 @@ namespace chim {
 
         // Read the live scene only on the game thread, before playback and at each speech tick. Only the player
         // ends a song: leaving the bard's cell, dying, or a new line or cancel (the stop generation). Combat does not.
+        // The player is the singer in the chat's Perform mode (PlayerSong) and only needs to be alive.
         bool canPerform(RE::Actor* argActor) {
             auto* player = RE::PlayerCharacter::GetSingleton();
-            return player && argActor && argActor != player && !argActor->IsDead() &&
-                !player->IsDead() && player->GetParentCell() && player->GetParentCell() == argActor->GetParentCell();
+            return player && argActor && !argActor->IsDead() && !player->IsDead() &&
+                (argActor == player || (player->GetParentCell() && player->GetParentCell() == argActor->GetParentCell()));
         }
 
         // True while argActor, the voice of argSpeakerId, can speak. The player and the narrator, who is

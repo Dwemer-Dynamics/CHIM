@@ -61,10 +61,13 @@ final class BardSong {
         }
     }
 
-    /** Prepare the selected performance. Reuse only a song from this speaker and playthrough. */
+    /**
+     * Prepare the selected performance. Reuse only a song from this speaker and playthrough.
+     * $player marks the chat's Perform mode (npcId 0): always a new song, kept in the library as character 0.
+     */
     public static function prepare(
         int $musicId, string $topic, string $playthrough, int $npcId, string $name, ?int $connectorId, string $requestId,
-        Closure $cancelled, string $introduction = '', string $location = '', ?int $gamets = null
+        Closure $cancelled, string $introduction = '', string $location = '', ?int $gamets = null, bool $player = false
     ): array {
         if ($topic === '' || mb_strlen($topic) > 300 || preg_match('/[\x00-\x1f]/', $topic)) {
             throw new RuntimeException('Invalid song topic.');
@@ -100,6 +103,7 @@ final class BardSong {
             $saved = $reuse ? SongLibrary::requested($scope, $hash, $topic) : null;
             if ($saved !== null) {
                 $lyrics = $saved['lyrics'];
+                $title = $saved['title'];
                 $key = 'bard-' . $saved['recording_key'] . '.wav';
                 $path = SongLibrary::playback($cache, $saved['recording_key']);
             } else {
@@ -126,7 +130,7 @@ final class BardSong {
                 $bytes = $music->generate($lyrics, $sung);
                 $checkSettings();
                 $path = self::publish($cache, $key, $bytes, $cancelled, $music);
-                if ($npcId > 0) {
+                if ($npcId > 0 || $player) {
                     SongLibrary::save([
                         'playthrough' => $playthrough, 'npc' => $npcId, 'performer' => $name, 'title' => $title,
                         'gamets' => $gamets, 'lyrics' => $lyrics,
@@ -135,7 +139,7 @@ final class BardSong {
                     ], $path);
                 }
             }
-            return ['lyrics' => $lyrics, 'audio' => [
+            return ['title' => $title, 'lyrics' => $lyrics, 'recording_key' => $saved['recording_key'] ?? $hash, 'audio' => [
                 'cache_key' => $key, 'audio_path' => $path, 'audio_bytes' => filesize($path), 'from_cache' => $saved !== null,
             ]];
         } finally {
