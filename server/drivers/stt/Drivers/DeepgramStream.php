@@ -23,7 +23,7 @@ final class DeepgramStream
      */
     public function transcribe($input, string $query, string $key): string
     {
-        $deadline = microtime(true) + 20;
+        $deadline = microtime(true) + SpeechWav::MAX_SECONDS + 5;
         // Do not open a billable connection for an empty or truncated first block.
         $tail = '';
         $minimum = (int) (SpeechWav::MIN_SECONDS * SpeechWav::BYTES_PER_SECOND);

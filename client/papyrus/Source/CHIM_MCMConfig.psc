@@ -543,7 +543,7 @@ function ShowVoice()
 
 	SetCursorPosition(1)
 	AddHeaderOption("Voice & Face")
-	AddNumber("Max Recording Time", "Voice.MaxSeconds", 1.0, 15.0, 0.5, "{1} s", "", "Longest push-to-talk recording. Hold the key longer and the recording is thrown away.")
+	AddNumber("Max Recording Time", "Voice.MaxSeconds", 1.0, 30.0, 0.5, "{1} s", "", "Longest push-to-talk recording. Hold the key longer and the recording is thrown away.")
 	AddNumber("Lip-Sync Intensity", "LipSync.Intensity", 0.0, 5.0, 0.1, "{1}", "", "How much NPC mouths move while they speak.")
 	AddFlag("Better Facial Animations", "LipSync.BetterFacialAnimations", "Lets the Better Facial Animations mod move NPC faces, if you have it.")
 	AddFlag("DCMF Emotions", "LipSync.DCMFEmotions", "Shows the emotion of each NPC line on their face through the DCMF mod. Needs DCMF. Not in VR.")
