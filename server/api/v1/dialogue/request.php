@@ -5420,10 +5420,16 @@ function processDialogue(
                 rechatContentNames: $rechatContentNames,
                 sceneMood: $rechatMood,
                 rechatPlainActions: $rechatPlainActions,
+                movementChoices: $movementChoices,
                 oghmaRequestId: $request->requestId
             );
             $prompt = $rendered['messages'];
             $offeredActions = $offersRechatAction && is_array($rendered['actions'] ?? null) ? $rendered['actions'] : [];
+            if (in_array(PickUpItemAction::ACTION, array_column(array_filter($offeredActions, 'is_array'), 'name'), true)) {
+                // The loose objects near the NPC are named in the prompt, as on a direct line, so the turn stays private.
+                $ephemeralFeaturePrompt = true;
+                $privatePrompt = true;
+            }
             $admittedActionOffers = $offersRechatAction && is_array($rendered['admitted_action_offers'] ?? null)
                 ? $rendered['admitted_action_offers']
                 : [];
@@ -10609,11 +10615,10 @@ function buildPromptMessages(
         }
     }
     if ($rechatLines !== null) {
-        // Rechat actions come from the continuation's own tickets. The inventory and recipient actions keep the rows their
-        // own gates built from the lists frozen for this continuation; pick up item gets its closed choices below.
-        $listedNames = array_values(array_intersect(RechatActions::LISTED, $rechatPlainActions));
-        $listedRows = array_values(array_filter($offeredRows, static fn (mixed $row): bool =>
-            is_array($row) && in_array($row['name'] ?? null, $listedNames, true)));
+        // Rechat actions come from the continuation's own tickets. The inventory and recipient actions get their registry
+        // rows (their items and recipients come from the lists frozen for this continuation, at the resolver); pick up
+        // item gets its closed choices below.
+        $listedRows = RechatActions::listedRows($rechatPlainActions);
         $offeredRows = $rechatSleepAction === null ? [] : CompanionOrders::rechatSleepRows($sleepPolicy);
         if ($rechatToastAction !== null) {
             array_push($offeredRows, ...ToastAction::actions());

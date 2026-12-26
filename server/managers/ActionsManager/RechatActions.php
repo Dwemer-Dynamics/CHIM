@@ -95,6 +95,28 @@ final class RechatActions
     }
 
     /**
+     * Returns the registry rows of the named inventory and recipient actions, as a direct line lists them.
+     *
+     * A Rechat turn builds no direct-line action list of its own, so these rows are asked for by gate here. Pick up
+     * item is left out: its row carries the closed choices of the frozen nearby objects (withMovementRows).
+     *
+     * @param list<string> $names What the continuation still offers.
+     * @return list<array<string, mixed>>
+     */
+    public static function listedRows(array $names): array
+    {
+        $listed = array_values(array_diff(array_intersect(self::LISTED, $names), [PickUpItemAction::ACTION]));
+        if ($listed === []) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            TurnActionSet::offeredRows(true, array_fill_keys($listed, true)),
+            static fn (mixed $row): bool => is_array($row) && in_array($row['name'] ?? null, $listed, true)
+        ));
+    }
+
+    /**
      * Freezes the lists of the negotiated actions for the continuation's responder, from its private body.
      *
      * An action whose list is missing or empty gets nothing, so it is not listed. The inventory follows the same

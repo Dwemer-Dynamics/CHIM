@@ -111,4 +111,12 @@ final class RechatActionsTest extends TestCase
             $this->assertSame([], RechatActions::rows([$name]));
         }
     }
+
+    /** A Rechat turn lists the registry rows of its inventory and recipient actions; pick up item gets its choices apart. */
+    public function testListedRowsComeFromTheRegistry(): void
+    {
+        $names = [EquipGearAction::ACTION, GiveItemToAction::ACTION, PickUpItemAction::ACTION, EndConversationAction::ACTION];
+        $this->assertSame([EquipGearAction::ACTION, GiveItemToAction::ACTION], array_column(RechatActions::listedRows($names), 'name'));
+        $this->assertSame([], RechatActions::listedRows([PickUpItemAction::ACTION, EndConversationAction::ACTION]));
+    }
 }
