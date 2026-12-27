@@ -467,7 +467,27 @@ answering NPC's `scene_observation` speaker row) and `require_player_state` and 
   hour fails the rule that needs it.
 - Rules only remove rows. They are checked in `request.php` after every gate has added its row, on dialogue and Rechat
   lines.
+- **Scene moods (`scene_moods`).** The one rule that adds instead of removing, under Configuration > Actions > Offered
+  ("Always Offer When The Scene Mood Is", several moods, none by default). Accepted by plugin content actions and by the
+  built-ins a Rechat continuation can carry out (`SceneMoodActions::BUILTINS`: `toast`, `go_to_sleep`, `perform_song`,
+  and the `RechatActions::FLAGS` actions).
+  On a `dialogue.rechat`, `SceneMoodActions::currentMood()` reads the mood the scene classifier stored
+  (`SceneClassifier::storedGenre()`: same place as the player now, not expired, scene classifier switch on). When it is
+  one of the action's moods, the action is offered even though the responder's profile has
+  `dialogue.rechat.allow_actions` off, a content action joins without `on_rechat`, and a `rechat: hide` rule does not
+  hide it. No stored mood, an expired one, `none` or a failed read pins nothing. The game's own Rechat flags
+  (`toast`, `sleep_orders`, `action_receipts`), `bard.autonomous`, the other rules and the cooldowns still apply, and
+  publication rechecks the pin for the mood it was offered for (`SceneMoodActions::stillPinned()`).
 - The withheld entry keeps the rule's own words (`detail`), and Offer Preview shows them.
+- **Direct-line actions on Rechat (`RechatActions`).** A `dialogue.rechat` continuation can also carry `end_conversation`,
+  `take_seat`, `equip_gear`, `remove_gear`, `consume`, `give_item_to` and `pick_up_item`. Each needs its own integer flag
+  and `action_receipts: 1`; any other value refuses the continuation. `api/index.php` keeps those flags and the frozen
+  lists (`listener_inventory`, `give_item_recipients`, `give_item_stacks`, `pick_up_item_targets`) on the private body,
+  and `acceptRechat` freezes them for the admitted responder only (`RechatActions::freeze()`: an inventory whose
+  `owner_rid` is not the responder lists nothing). The actions are offered only while Rechat actions are allowed or the
+  action is pinned to the scene mood, and each list goes through the action's own gate, rows and resolver choices.
+  Publication rechecks the flag, the chain, the responder, the permission or pin and the actor binding, and adds
+  `result.rechat_parent_request_id`. `take_seat` publishes only a `sit` order.
 
 **Cooldown for every action.** A built-in with an in-game hold keeps it. Every other built-in that reports a receipt, and
 every plugin content action, takes `cooldown_seconds` in real seconds:
@@ -476,6 +496,35 @@ every plugin content action, takes `cooldown_seconds` in real seconds:
   `applied` / `item_transferred` once the item is in the NPC's inventory, so its saved cooldown and Ask first apply;
 - a content action counts from its last `core_plugin_request` push in this playthrough that `succeeded` or `failed`, so
   a question the player cancelled starts no cooldown.
+
+<a id="follow-up-turn"></a>
+**Follow-up turn.** `ActionFollowUp` adds two fields to every built-in that reports a receipt, except those with a
+follow-up of their own (`inspect`, `inspect_surroundings`, `check_inventory`, `use_soulgaze`, `add_bounty`, `pay_bounty`),
+the terminal ones (`end_conversation`, `arrest_player`), `attack`, `brawl`, `vampire_feed` and the narrator actions:
+- `follow_up` (boolean, default off): the UI's **Follow-Up Turn**;
+- `follow_up_instruction` (text up to 1000 characters, empty = `ActionFollowUp::DEFAULT_INSTRUCTION`): the direction the
+  NPC gets. Tokens: `{{npc}}`, `{{player}}`, `{{action}}` (the label, the item and the game's reason, such as
+  "Take held item: Leg of Goat Roast (item transferred)"), `{{item}}` and `{{result}}` (the reason). The item is the one
+  the reply line noted with that action message in its history (`ContextEvent::replyActionItem()`): the reply's
+  `action_item`, the carried name for `consume`, and the held item the game captured for `take_held_item`.
+
+Both are stored like the other fields (`settings` in `core_action`, sparse overrides in `core_action_custom`). When
+`ActionReceipt::record()` stores the first `applied` receipt of such an action, outside the playthrough lock, and
+`ActionFollowUp::grants()` holds (switch on, action enabled, a known character, and the action was published for the
+NPC's answer to the player's own typed or spoken line to that same NPC), it starts one full turn with
+`GameBridge::startTurn()` under plugin id `chim-core`, source `follow_up`, no `as_player` and `rechat` false. The game
+asks for that turn once the floor is free and sends it as a player-shaped line, with the NPC's inventory read again and
+every action offer it sends on a typed line, so the ordinary pipeline offers the actions and the model may pick one
+more (eat the food it was just given, equip the weapon). An action chosen on that turn is a `chim-core` plugin turn, so
+its receipt grants nothing: at most one follow-up per player line. Chat models tend to speak of the result in the past
+("Good meat.") and leave the action empty, so the turn's direction always ends with `ActionFollowUp::ACTION_RULE`: the
+action is what the NPC's body does with this line, an immediate past still needs it named, and the action just finished
+is not repeated. When the reply still names none, the agreed-mode question over every offered action (below), or
+with no action connector the agreed-order check (`ActionResolver::agreedOrder()` with its `followUp` argument), does not
+ask about the player's line, which is only the turn's marker: it reads the NPC's own line
+(`npc_line`) against the direction (`just_done`), and an immediate past counts. The chat fallback copies the order's
+words from the NPC's line in the same way. The floors are unchanged (0.75 for a carried consumable). The receipt answer is unchanged. A failed start
+(no game connected) is logged and changes nothing else. Not verified with a live model or in game.
 
 **Plugin content actions.** A plugin ships data-only actions in a JSON file named by `content.actions` in its
 `plugin.json`; a plugin with only content needs no `entry`. `ContentActionFile` checks the file whole when the manifest
@@ -590,12 +639,65 @@ was near although its reply said yes. A Rechat continuation (`dialogue.rechat`, 
 follow-up turn) is not the player's words and resolves no action this way
 (`DialogueActions::resolverRuns()`).
 
-When a two-step reply names no action but orders were offered, `ActionResolver::agreedOrder()` asks one
-short question: which order (sit, follow, wait or sleep) the player's line asks for and the reply agrees
-to in words, such as "I'll sit". This uses the dedicated model or Small background.
+**All offered actions (agreed mode).** When a two-step reply names no action and an action connector is set (the
+decision model, or the chat connector alone or with `llm.action_fallback_always`), the line goes through
+`ActionResolver::resolve()` in agreed mode instead (`agreed: ''`): every action offered to the reply model is an option, complete with its target or item as
+the ordinary second call builds them (equip a carried piece, give an item, inspect someone...), not only the orders
+below. The question asks for the action the player's line asks for and the reply agrees to, or that the reply says the NPC
+does now on its own (purpose `dialogue.agreed_order`). Each kind keeps its floor: sit 0.65, follow, wait, sleep, release
+and an entrance 0.9, toast 0.7, and every other action, carried items included, 0.75 (an item's weight is summed over that
+action's items, as "Let's drink" splits it). A failed or unsure answer sends nothing and shows no notice, and nothing is
+noted as unfulfilled. The chat connector (chat only, `llm.action_fallback_always`, or after the decision model failed) gets
+the same actions in its ordinary action prompt, with an agreed system prompt (`AGREED_CHAT_PROMPT`, on a follow-up
+`FOLLOW_UP_CHAT_PROMPT`): it writes `request` first, the words of the line that ask for or say the action, and an
+answer whose request quotes no two words in a row of the player's line or the reply (on a follow-up, the NPC's line; one
+word for a one-word request) is none and is logged. The rest of the request is not checked: phi-4 joined words of both
+lines ("pick up a piece", log 16492) and wrapped the quote in an explanation ("Drascua will 'take a piece' of food, which
+can be interpreted as...", log 16497), and stricter checks dropped right answers.
+
+Arguments an action does not use are ignored rather than refused (`ActionResolver::fieldsFor()`, 2026-12-26): an item
+and an amount on attack, brawl, surrender and vampire feed (log 16677 sent an arrow and "amount": 1 with an attack), an amount
+on consume, equip, remove gear, follow an actor, cast a known spell and the bare actions (check inventory, toast, pay
+bounty...), and a target on consume, equip and remove gear. Chat models write `"amount": 1` for "drink one" (log 16619
+dropped a right Alto Wine that way). Consume also takes the exact name of one offered item that no other shares. A
+target or an item on a bare action still publishes nothing, as it may mean another action. The question runs
+before the lines are sent, as for a named action: its answer feeds the same checks and fields. The first line is voiced
+ahead meanwhile, and on the shared model the lines go out first and the action follows in its reserved message. On a follow-up turn after an action the same question reads the
+NPC's own line against what it just did (`agreed` = the turn's direction, context `just_done` and `npc_line`).
+
+With no action connector the older, narrower check runs: when a two-step reply names no action but orders, toast or
+consume were offered, `ActionResolver::agreedOrder()`
+asks one short question: which order (sit, follow, wait, sleep, a way in or out, toast, or eating or
+drinking one carried item) the player's line asks for and the reply agrees to in words, such as "I'll sit",
+"Aye, to the Naked Dragon!" or "I'll have the mead". Each carried food, drink or potion whose name no other
+offered form shares is one option (`ConsumeAction::agreedOrders()`, at most 8), and the chosen one is sent with
+its base id as `action_item`, checked like a named consume. This uses the dedicated model or Small background.
 The explicit two-step Actions backup only applies to named actions here.
-A clear answer is sent like a named action. No answer within 2.5 seconds or an unsure
-answer sends nothing.
+A clear answer is sent like a named action: sit at 0.65, follow, wait, sleep and an entrance at 0.9, toast at
+0.7 and a carried item at 0.75. The toast and consume floors were set on 87 logged drink and toast lines
+(2026-12-24): no line that asked for neither reached them. "Let's drink" splits the weight between the
+carried drinks, so their sum is compared with the consume floor and the likeliest one is drunk, also when the
+decision model's own floor rejected the split choice. No answer within 2.5 seconds or an unsure answer sends nothing.
+
+The game offers no toast to a seated NPC (`rechat_toast_not_offered reason=seated`). When the listener's scene
+observation says `posture: sitting`, consume is offered and it carries a drink, a toast it agrees to or is ordered
+becomes drinking one carried drink: the rescue offers one "toast or drink" option (`ConsumeAction::TOAST_ORDER`),
+and a resolved or directed `toast` becomes consume. The drink is the one the line or reply names, else the first
+whose last word it says ("the mead"), else the first carried drink (`ConsumeAction::toastDrink()`). Food and
+potions are never a toast, and without a drink nothing happens.
+
+When several offered items fit a request, the decision model is told to choose the likeliest one (`ITEM_RULE`,
+`REFERENCE_RULE`). A choice the model splits between items of one action and one target, under the decision floor,
+still takes the likeliest item when the items together weigh at least 0.6 and more than none
+(`ActionResolver::likeliestItem()`). Between people a split or weak choice is still none.
+
+A Cheat Mode line (`dialogue.compliance: obey`) is an order. Its decision questions say so: the player typed a
+direction this NPC carries out now, so the action it names is chosen even when the reply does not mention it. When
+the reply names no action, the direction itself is the intent ("toast", "consume wine"). A direction that is exactly
+the name of an offered action or of a grouped mode, ignoring case, punctuation, underscores and spaces ("toast",
+"trade", "accept gift", "receive gift"), is that action without a question when it has one option; an action that
+needs an item or a target still asks for it among its own options only. Any other direction asks the full question,
+which may still answer none.
 
 In Single Model Mode, an ordinary two-step reply can finish speaking before a named action is
 resolved on the shared model. The action has its own cancellable queue entry. Turns where
@@ -818,7 +920,10 @@ unavailable to talk for a short time, with a blank target. The game offers it wi
 bound and removed before plugins run, and it is kept only while that line's origin is unchanged
 after the request filter. An older game sends no flag, so the action is never listed.
 
-It is listed in both resolution modes on that direct line. Rechat is excluded. The model names no one. A target, item or
+It is listed in both resolution modes on that direct line. A Rechat continuation lists it too when the game sends
+integer `end_conversation: 1` and `action_receipts: 1` on that `dialogue.rechat` (`RechatActions`) and the responder's
+profile has `dialogue.rechat.allow_actions` on, or a scene mood pins it. The published message then also carries
+`result.rechat_parent_request_id`, is receipt-marked, and anchors to that continuation's last line. The model names no one. A target, item or
 amount drops it. The `dialogue.action` message then has `result.action` `end_conversation` and
 `result.end_conversation` `true`, bound to `owner_rid`, `character_id`, `origin_request_id`,
 `chain_id` and `session_id`. A line that still holds `action_receipts` also gets top-level

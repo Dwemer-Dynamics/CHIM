@@ -62,6 +62,7 @@ declare(strict_types=1);
 
 namespace Chim\Managers\BglManager;
 
+use Chim\Core\Entities\System\BglConversation as BglConversationRecord;
 use Chim\Core\Entities\System\BglHistory;
 use Chim\Core\Entities\System\BglMerchant;
 use Chim\Core\Entities\System\BglPosition;
@@ -472,7 +473,7 @@ final class BglDrive
             $row['rejection_reason'] = 'meetup_due';
         } elseif ($action['name'] === self::FIND) {
             // What CHIM recorded first; else where the game said the person is just before this run was stored (locate()).
-            $seen = $this->seenAt($playthroughId, (string) ($action['npc'] ?? ''), $characterId)
+            $seen = $this->seenAt($playthroughId, (string) ($action['npc'] ?? ''), $characterId, $currentLocationId)
                 ?? (is_array($action['located'] ?? null) ? $action['located'] : null);
             if ($seen === null) {
                 $row['rejection_reason'] = 'unknown_npc';
@@ -595,16 +596,18 @@ final class BglDrive
      * Returns where another NPC was last seen: its character ID, name and game location, or null.
      *
      * Without a recorded position, a merchant of the catalog by that name is found at its shop; its character ID is
-     * null until CHIM registers it, and its actor is the catalog's reference.
+     * the registered NPC of the catalog's actor, or null until CHIM registers it, and its actor is the catalog's reference.
+     * Several people may share the name (a shopkeeper in town and a follower far away): closest() picks the one meant.
      *
      * @return array{character_id: ?int, name: string, location_id: int, actor: ?array{plugin: string, refid: string}}|null
      */
-    private function seenAt(string $playthroughId, string $name, int $selfId): ?array
+    private function seenAt(string $playthroughId, string $name, int $selfId, ?int $currentLocationId = null): ?array
     {
         $wanted = mb_strtolower(trim($name));
         if ($wanted === '') {
             return null;
         }
+        $found = [];
         // Any NPC of the database, not only the Background Life roster: its newest recorded position is where it was seen.
         foreach (Npc::findByName($wanted) as $npc) {
             $characterId = $npc->getCharacterId();
@@ -613,19 +616,58 @@ final class BglDrive
             }
             $latest = BglPosition::findLatest($playthroughId, [$characterId])[$characterId] ?? null;
             if (isset($latest['location_id'])) {
-                return ['character_id' => $characterId, 'name' => $npc->getCanonicalName(), 'location_id' => (int) $latest['location_id'], 'actor' => null];
+                $found[$characterId] = ['character_id' => $characterId, 'name' => $npc->getCanonicalName(),
+                    'location_id' => (int) $latest['location_id'], 'actor' => null];
             }
         }
 
-        // A merchant of the catalog is found at its shop, even when CHIM never recorded where it was.
+        // A merchant of the catalog is found at its shop, even when CHIM never recorded where it was. One with a
+        // recorded position is already above, where it was seen.
         foreach (BglMerchant::findAll($playthroughId) as $merchant) {
-            if ($merchant['location_id'] !== null && mb_strtolower($merchant['name']) === $wanted && $merchant['character_id'] !== $selfId) {
-                return ['character_id' => $merchant['character_id'], 'name' => $merchant['name'], 'location_id' => $merchant['location_id'],
-                    'actor' => ['plugin' => $merchant['plugin'], 'refid' => $merchant['refid']]];
+            if ($merchant['location_id'] === null || mb_strtolower($merchant['name']) !== $wanted) {
+                continue;
             }
+            $characterId = $merchant['character_id']
+                ?? NpcActor::find(mb_strtolower($merchant['plugin']), $merchant['refid'])?->getCharacterId();
+            if ($characterId === $selfId || ($characterId !== null && isset($found[$characterId]))) {
+                continue;
+            }
+            $found[] = ['character_id' => $characterId, 'name' => $merchant['name'], 'location_id' => $merchant['location_id'],
+                'actor' => ['plugin' => $merchant['plugin'], 'refid' => $merchant['refid']]];
         }
 
-        return null;
+        return $this->closest($playthroughId, $selfId, array_values($found), $currentLocationId);
+    }
+
+    /**
+     * Picks the person a find means among people of the same name, or null when there is none.
+     *
+     * The one in the place the NPC is in comes first, then one it knows (acquaintances()), then one at its home, then
+     * the nearest on the map; a tie keeps the order found, recorded positions before catalog shops.
+     *
+     * @param list<array{character_id: ?int, name: string, location_id: int, actor: ?array{plugin: string, refid: string}}> $found
+     * @return array{character_id: ?int, name: string, location_id: int, actor: ?array{plugin: string, refid: string}}|null
+     */
+    private function closest(string $playthroughId, int $selfId, array $found, ?int $currentLocationId): ?array
+    {
+        if (count($found) < 2) {
+            return $found[0] ?? null;
+        }
+        $known = array_flip(BglConversationRecord::findAcquaintances($playthroughId, $selfId));
+        $home = $this->home($playthroughId, $selfId, $this->state($playthroughId, $selfId), $currentLocationId);
+        $ranked = [];
+        foreach ($found as $order => $person) {
+            $ranked[] = [[
+                $this->isHere($currentLocationId, $person['location_id']) ? 0 : 1,
+                $person['character_id'] !== null && isset($known[$person['character_id']]) ? 0 : 1,
+                $this->isHere($home, $person['location_id']) ? 0 : 1,
+                $this->distance($currentLocationId, $person['location_id']) ?? INF,
+                $order,
+            ], $person];
+        }
+        usort($ranked, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+
+        return $ranked[0][1];
     }
 
     /**
@@ -835,22 +877,37 @@ final class BglDrive
     }
 
     /**
-     * Lists where the other NPCs of the roster were last seen, for the prompt: name and place, at most MAX_SEEN.
+     * Lists where the people the NPC has a reason to know were last seen, for the prompt: name and place, at most MAX_SEEN.
      *
+     * A person is listed when the NPC met or dealt with them (acquaintances()), when they were last seen at its home
+     * (its neighbours) or in the place it is in now (a stranger it can see), or when its plans name them ($texts: open
+     * orders, goals, a planted thought, the player's letters). Nobody else's whereabouts reach the prompt.
+     *
+     * @param list<string> $texts
      * @return list<array{name: string, place: string}>
      */
-    public function seen(string $playthroughId, int $selfId): array
+    public function seen(string $playthroughId, int $selfId, ?int $currentLocationId = null, array $texts = []): array
     {
-        // Any NPC with a recorded position, not only the roster: FindNPC can reach them (seenAt), so the prompt must offer them.
+        // Any NPC with a recorded position, not only the roster: FindNPC can reach them (seenAt), so the prompt offers them.
         $candidates = array_values(array_filter(
             BglPosition::findRecentlySeen($playthroughId, self::MAX_SEEN * 3),
             static fn (array $npc): bool => $npc['character_id'] !== $selfId
         ));
         $latest = BglPosition::findLatest($playthroughId, array_column($candidates, 'character_id'));
+        $known = array_flip(BglConversationRecord::findAcquaintances($playthroughId, $selfId));
+        $home = $this->home($playthroughId, $selfId, $this->state($playthroughId, $selfId), $currentLocationId);
+        $plans = mb_strtolower(implode("\n", $texts));
         $seen = [];
         foreach ($candidates as $npc) {
             $location = $latest[$npc['character_id']]['location_id'] ?? null;
             if ($location === null || !isset($this->locations()[(int) $location])) {
+                continue;
+            }
+            // The name without its title ("Enngotain [Vaermina Devotee]" is named as Enngotain), as a whole word.
+            $short = mb_strtolower(trim((string) preg_replace('/\s*\[[^\]]*\]\s*$/u', '', $npc['name'])));
+            $named = $short !== '' && preg_match('/(?<![\p{L}\p{N}])' . preg_quote($short, '/') . '(?![\p{L}\p{N}])/u', $plans) === 1;
+            if (!isset($known[$npc['character_id']]) && !$named && !$this->isHere($currentLocationId, (int) $location)
+                && !$this->isHere($home, (int) $location)) {
                 continue;
             }
             $seen[] = ['name' => $npc['name'], 'place' => $this->locations()[(int) $location]['name']];

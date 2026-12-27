@@ -190,7 +190,8 @@ final class FollowActorActionTest extends TestCase
             [],
             $actors,
         );
-        $this->assertSame(['action' => ''], $rejected);
+        // An item is not used and is ignored.
+        $this->assertSame(['action' => FollowActorAction::ACTION, 'action_target' => self::LYDIA], $rejected);
         $this->assertNull(FollowActorAction::selection([
             'action_target' => 'Lydia',
             'amount' => 1,

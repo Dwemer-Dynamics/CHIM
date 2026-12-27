@@ -28,6 +28,26 @@ namespace chim {
             return state && state->GetSitSleepState() == RE::SIT_SLEEP_STATE::kIsSitting;
         }
 
+        // Skyrim.esm SitCrossLeggedMarker, the ground seat the Sit order places when no seat is free (OrderQuest).
+        constexpr RE::FormID GROUND_SEAT_ID = 0xC4EFD;
+
+        // True when argActor sits on that ground seat, or on another furniture with its name ("Sit Down", as camping
+        // mods copy it): the chair drink loop has no pose there.
+        bool onGround(RE::Actor& argActor) {
+            const auto furniture = argActor.GetOccupiedFurniture().get();
+            const auto* base = furniture ? furniture->GetBaseObject() : nullptr;
+            if (!base) {
+                return false;
+            }
+            if (base->GetFormID() == GROUND_SEAT_ID) {
+                return true;
+            }
+            const auto* ground = RE::TESForm::LookupByID<RE::TESFurniture>(GROUND_SEAT_ID);
+            const std::string_view groundName = ground && ground->GetName() ? ground->GetName() : "";
+            const std::string_view name = base->GetName() ? base->GetName() : "";
+            return !groundName.empty() && name == groundName;
+        }
+
         // Game thread. Asks the engine to play argIdleId on argActor with no target.
         bool playIdle(RE::Actor& argActor, RE::FormID argIdleId) {
             auto* idle = RE::TESForm::LookupByID<RE::TESIdleForm>(argIdleId);
@@ -87,6 +107,11 @@ namespace chim {
             return false;
         }
         const bool seated = sitting(argActor);
+        // ChairDrinkingStart is a chair pose: on the ground the engine accepts it and shows nothing, so none is asked.
+        if (seated && onGround(argActor)) {
+            spdlog::info("drink_idle_skipped npc={:08X} reason=ground_seat", argActor.GetFormID());
+            return false;
+        }
         const auto idle = seated ? SEATED_IDLE : STANDING_IDLE;
         const bool accepted = playIdle(argActor, idle);
         spdlog::info("drink_idle_requested npc={:08X} idle={:08X} seated={} accepted={} completion=false", argActor.GetFormID(), idle, seated, accepted);

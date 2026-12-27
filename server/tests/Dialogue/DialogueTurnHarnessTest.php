@@ -26,6 +26,7 @@ use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\DialogueActions;
 use Chim\Managers\ActionsManager\NpcTaskAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
+use Chim\Managers\ActionsManager\ToastAction;
 use Chim\Managers\ConfigManager\ConfigManager;
 use Chim\Tests\Dialogue\Support\DialogueTurnHarness;
 use PHPUnit\Framework\TestCase;
@@ -155,8 +156,8 @@ final class DialogueTurnHarnessTest extends TestCase
      */
     public function testOrderAgreedInWordsOnlyIsSent(): void
     {
-        // The third order the line offers is the seat.
-        $turn = $this->harness->run(['llm' => self::reply(), 'decision' => ['q1' => 'o3']], [
+        // The orders are offered as follow, wait, release and seat: the seat is the fourth.
+        $turn = $this->harness->run(['llm' => self::reply(), 'decision' => ['q1' => 'o4']], [
             DialogueActions::CAPABILITY => 1,
             CompanionOrders::CAPABILITY => 1,
             CompanionOrders::SEAT_CAPABILITY => 1,
@@ -171,6 +172,48 @@ final class DialogueTurnHarnessTest extends TestCase
         $this->assertCount(1, $actions, json_encode($turn['messages']) . $turn['answer'] . $turn['log']);
         $this->assertStringContainsString('"verb":"sit"', json_encode($actions[0]['payload'], JSON_THROW_ON_ERROR));
         $this->assertSame([self::FIRST, self::SECOND, self::THIRD], array_column($this->npcLines($turn), 'text'));
+    }
+
+    /**
+     * A toast the reply agrees to in words only ("Here's to the Dragon!") is sent too, with no companion order offered.
+     */
+    public function testToastAgreedInWordsOnlyIsSent(): void
+    {
+        $turn = $this->harness->run(['llm' => self::reply(), 'decision' => ['q1' => 'o1']], [
+            DialogueActions::CAPABILITY => 1,
+            ToastAction::CAPABILITY => 1,
+            'dialogue' => ['text' => "Let's toast for the Naked Dragon!"],
+            'routing' => ['target_mode' => 'direct'],
+            'location' => ['cell_rid' => '0001A26F'],
+            'actors' => ['present' => [['rid' => DialogueTurnHarness::NPC_RID, 'name' => DialogueTurnHarness::NPC_NAME]]],
+        ]);
+        DialogueTurnHarness::record('agreed-toast', $turn);
+
+        $actions = array_values(array_filter($turn['messages'], static fn (array $message): bool => $message['type'] === DialogueActions::MESSAGE_TYPE));
+        $this->assertCount(1, $actions, json_encode($turn['messages']) . $turn['answer'] . $turn['log']);
+        $this->assertSame(ToastAction::ACTION, $actions[0]['payload']['result']['action'] ?? null);
+        $this->assertSame([self::FIRST, self::SECOND, self::THIRD], array_column($this->npcLines($turn), 'text'));
+    }
+
+    /**
+     * A Cheat Mode direction whose reply named no action is still resolved, with the direction as the intent.
+     */
+    public function testCheatModeDirectionWithoutActionIsResolved(): void
+    {
+        $turn = $this->harness->run(['llm' => self::reply()], [
+            DialogueActions::CAPABILITY => 1,
+            SheatheWeaponAction::CAPABILITY => 1,
+            'dialogue' => ['text' => 'Sheathe your sword', 'compliance' => 'obey'],
+            'routing' => ['target_mode' => 'direct'],
+            'location' => ['cell_rid' => '0001A26F'],
+            'actors' => ['present' => [['rid' => DialogueTurnHarness::NPC_RID, 'name' => DialogueTurnHarness::NPC_NAME]]],
+        ]);
+        DialogueTurnHarness::record('cheat-direction-action', $turn);
+
+        $decision = array_values(array_filter($turn['calls'], static fn (array $call): bool => $call['path'] === '/decision/api/alpha/decisions'));
+        $this->assertNotSame([], $decision, $turn['answer'] . $turn['log']);
+        $this->assertStringNotContainsString('dialogue.agreed_order', $decision[0]['body']);
+        $this->assertContains(DialogueActions::MESSAGE_TYPE, array_column($turn['messages'], 'type'), json_encode($turn['messages']) . $turn['log']);
     }
 
     /**

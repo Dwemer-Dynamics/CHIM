@@ -54,6 +54,10 @@ namespace chim {
         // argRows is the player when in range, then other actors nearest first.
         void sceneRows(RE::Actor& argActor, bool argNpcTargets, std::vector<SceneRow>& argRows);
 
+        // Game thread. Loaded adult actors hostile to argActor or to the player, farther than RANGE and within
+        // argRange of argActor, nearest first, at most argLimit. Combat attack adds them after sceneRows().
+        void hostileRows(RE::Actor& argActor, float argRange, std::size_t argLimit, std::vector<SceneRow>& argRows);
+
         // Any thread. A new line, a cancel or a dropped request forgets the exposed targets. An order
         // already queued is dropped by CompanionOrders.
         void noteDirectLine(const std::string& argChainId, std::optional<std::uint64_t> argConnection);

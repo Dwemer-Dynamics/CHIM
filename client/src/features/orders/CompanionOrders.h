@@ -175,6 +175,10 @@ namespace chim {
         // and attacking actors are refused. Record qualification is required as well.
         bool canOfferSleep(RE::Actor& argActor) const;
 
+        // Game thread: true when argActor may be offered Sit on a Rechat continuation: the Sit package is there and
+        // the actor is alive, awake, standing, out of combat and not attacking.
+        bool canOfferRechatSeat(RE::Actor& argActor) const;
+
         // Any thread: the cancellation count an order taken now must carry. queue() drops it if a cancel
         // landed after this read.
         std::uint64_t cancellationFence() const { return fence.load(); }
@@ -223,6 +227,12 @@ namespace chim {
         bool offerRechatSleep(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
             const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration);
 
+        // Game thread: the same continuation offer for Sit (take_seat), stored beside a sleep offer of that parent.
+        // argGeneration is the live action receipts generation. False when the Sit package is missing or the actor
+        // would not be offered a direct Sit now.
+        bool offerRechatSeat(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
+            const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration);
+
         // Drops Rechat sleep offers for argChainId. When argParentRequestId is set, only that parent
         // is dropped, so other continuations on the same chain stay stored. An empty parent drops the
         // whole chain. Speech that ends normally does not call this.
@@ -234,7 +244,8 @@ namespace chim {
 
         // API worker, immediately before the continuation body is written. True only while that parent,
         // chain, generation and offer-time fence are still current on this load.
-        bool rechatSleepPending(const std::string& argChainId, const std::string& argParentRequestId, std::uint64_t argGeneration);
+        bool rechatSleepPending(const std::string& argChainId, const std::string& argParentRequestId, std::uint64_t argGeneration,
+            bool argSeat = false);
 
         // API worker: a receipt-bearing go_to_sleep result that carries result.rechat_parent_request_id.
         // The parent, actor, chain and session must match the stored continuation. The command keeps
@@ -428,7 +439,13 @@ namespace chim {
             std::uint64_t generation = 0;
             std::uint64_t fence = 0;
             Clock::time_point expires;
+            // Sit (take_seat) instead of Go To Sleep.
+            bool seat = false;
         };
+
+        // Game thread: stores one continuation offer of Sleep or, with argSeat, Sit. See offerRechatSleep().
+        bool offerRechatOrder(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
+            const std::string& argParentRequestId, std::int64_t argCharacterId, std::uint64_t argGeneration, bool argSeat);
 
         // The applied order of one slot; game thread only.
         struct ActiveOrder {

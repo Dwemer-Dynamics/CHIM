@@ -16,6 +16,8 @@
  * The first recorded add_bounty applied/bounty_added or pay_bounty applied/bounty_paid
  * from an original direct line adds the integer follow_up: 1. Every other body omits it.
  * That integer does not enqueue speech. The peer may post one dialogue/observe. See BountyFollowUp.
+ * An applied receipt of a built-in whose follow_up metadata is on starts one full core turn for that NPC, so it
+ * can act again on the result (ActionFollowUp). That turn needs no client change: it is an ordinary plugin turn.
  */
 declare(strict_types=1);
 
@@ -173,6 +175,9 @@ final class ActionReceipt
             return [
                 'status' => $stored,
                 'follow_up' => $stored === StoredActionReceipt::RECORDED && self::grantsFollowUp($message, $receipt),
+                // The request of the action's line, for the follow-up turn decided after this transaction (ActionFollowUp).
+                'follow_up_request' => $stored === StoredActionReceipt::RECORDED && $receipt['outcome'] === 'applied'
+                    ? $message?->getRequestPayload() : null,
                 // A confirmed NPC task is written after this transaction, never inside it.
                 'task' => in_array($stored, [StoredActionReceipt::RECORDED, StoredActionReceipt::DUPLICATE], true)
                     ? NpcTaskAction::pendingCommit($message?->getPayload(), $receipt)
@@ -198,6 +203,10 @@ final class ActionReceipt
             } catch (\Throwable $exception) {
                 \Chim\Lib\SoftFailure::log('ActionReceipt', 'Removing a reply action from history', $exception);
             }
+        }
+        if ($recorded && ActionFollowUp::grants($receipt, is_array($result['follow_up_request'] ?? null) ? $result['follow_up_request'] : null)) {
+            // The NPC gets one more turn of its own, with its actions, once the floor is free (ActionFollowUp).
+            ActionFollowUp::start($receipt, $result['follow_up_request']);
         }
         if ($recorded && is_array($result['narrator_move'] ?? null)) {
             NarratorNpcActions::afterReceipt($receipt, $result['narrator_move']);

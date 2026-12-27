@@ -25,4 +25,14 @@ final class DrunkPromptTest extends TestCase
         // Without a database the shipped wording is used.
         self::assertSame(DrunkState::DEFAULT_DESCRIPTION, DrunkState::describe());
     }
+
+    public function testDrunkTurnReminderIsEditable(): void
+    {
+        $entry = (new PromptTemplateCatalog())->detail('npc_drunk_turn');
+
+        self::assertNotNull($entry);
+        self::assertTrue($entry['editable']);
+        self::assertSame('dialogue', $entry['feature']);
+        self::assertSame(DrunkState::DEFAULT_TURN_REMINDER, $entry['source']);
+    }
 }

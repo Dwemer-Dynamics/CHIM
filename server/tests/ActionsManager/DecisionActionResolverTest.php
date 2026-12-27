@@ -21,6 +21,7 @@ use Chim\Managers\ActionsManager\AddBountyAction;
 use Chim\Managers\ActionsManager\ArrestPlayerAction;
 use Chim\Managers\ActionsManager\CheckInventoryAction;
 use Chim\Managers\ActionsManager\ComeCloserAction;
+use Chim\Managers\ActionsManager\ConsumeAction;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\ConfirmedTrading;
 use Chim\Managers\ActionsManager\DialogueActions;
@@ -37,7 +38,9 @@ use Chim\Managers\ActionsManager\OpenInventoryAction;
 use Chim\Managers\ActionsManager\PayBountyAction;
 use Chim\Managers\ActionsManager\ReturnBackHomeAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
+use Chim\Managers\ActionsManager\TakeGoldFromPlayerAction;
 use Chim\Managers\ActionsManager\ToastAction;
+use Chim\Managers\CharacterManager\InventoryObservation;
 use Chim\Managers\ConfigManager\ConfigManager;
 use Chim\Managers\DecisionManager\TypedChoice;
 use Closure;
@@ -122,6 +125,161 @@ final class DecisionActionResolverTest extends TestCase
         $asked = false;
         $this->assertSame('', $choosing('Sit down on', 1.0)->agreedOrder(DialogueActions::resolvable(ConfirmedTrading::actions()), 'Take a seat.', "I'll sit.", $live));
         $this->assertFalse($asked, 'Nothing is asked when the line offers no order.');
+    }
+
+    /**
+     * "Here's to the Dragon!" gives toast, and "I'll have the mead" one carried consumable, each above its floor;
+     * a consumable is asked only while consume is offered.
+     */
+    public function testAgreedOrderAlsoCoversToastAndOneCarriedConsumable(): void
+    {
+        $asked = false;
+        $live = static fn (): bool => false;
+        $choosing = fn (string $word, float $weight): ActionResolver => $this->resolver(static function (array $criteria) use ($word, $weight): array {
+            return array_map(static fn (string $text): float => str_contains($text, $word) ? $weight : (1.0 - $weight) / (count($criteria) - 1), $criteria);
+        }, $asked);
+        $offered = DialogueActions::resolvable([...CompanionOrders::actions(true), ...ToastAction::actions(), ...ConsumeAction::actions()]);
+        $forms = [
+            ['base_rid' => '0003133C', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Wine'],
+            ['base_rid' => '0002C35A', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Nord Mead'],
+        ];
+        $carried = ConsumeAction::agreedOrders($forms);
+        $this->assertSame(['consume_1' => 'Wine', 'consume_2' => 'Nord Mead'], $carried);
+
+        $line = "Let's toast for the Naked Dragon!";
+        $this->assertSame('toast', $choosing('Raise a glass', 0.75)->agreedOrder($offered, $line, 'Aye, to the Naked Dragon!', $live, [], $carried));
+        $this->assertSame('', $choosing('Raise a glass', 0.6)->agreedOrder($offered, $line, 'Aye, to the Naked Dragon!', $live, [], $carried));
+        $this->assertSame('consume_2', $choosing('Nord Mead', 0.8)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried));
+        // The two drinks' weights add up: 0.6 for the mead and a share for the wine stay under the floor.
+        $this->assertSame('', $choosing('Nord Mead', 0.6)->agreedOrder($offered, 'Drink the mead.', 'Aye, gladly.', $live, [], $carried, ConsumeAction::agreedDrinks($forms)));
+        $this->assertSame(['action' => 'consume', 'action_item' => '0x0002C35A'], ConsumeAction::agreedReply('consume_2', $forms));
+        $this->assertNull(ConsumeAction::agreedReply('take_seat', $forms));
+        $this->assertSame('Nord Mead', ConsumeAction::itemName('0x0002C35A', $forms));
+
+        // Without consume on the line, no carried item is asked about.
+        $companion = DialogueActions::resolvable(CompanionOrders::actions(true));
+        $this->assertSame('', $choosing('Nord Mead', 1.0)->agreedOrder($companion, 'Drink the mead.', 'Aye.', $live, [], $carried));
+        // Two forms that share a name cannot be told apart, so neither is asked about.
+        $this->assertSame([], ConsumeAction::agreedOrders([$forms[0], ['base_rid' => '00012345'] + $forms[0]]));
+    }
+
+    /**
+     * "Let's drink" splits the weight between the carried drinks: their sum agrees, and the likeliest is drunk. Seated,
+     * the game offers no toast, and an agreed toast drinks the drink the line names, else the first one carried.
+     */
+    public function testAgreedDrinksAddUpAndASeatedToastDrinks(): void
+    {
+        $live = static fn (): bool => false;
+        $asked = false;
+        $split = $this->resolver(static fn (array $criteria): array => array_map(static fn (string $text): float => match (true) {
+            str_contains($text, 'own Wine') => 0.45,
+            str_contains($text, 'own Nord Mead') => 0.35,
+            default => 0.2 / (count($criteria) - 2),
+        }, $criteria), $asked);
+        $offered = DialogueActions::resolvable([...CompanionOrders::actions(true), ...ConsumeAction::actions()]);
+        $forms = [
+            ['base_rid' => '0003133C', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Wine'],
+            ['base_rid' => '0002C35A', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'drink', 'name' => 'Nord Mead'],
+            ['base_rid' => '00064B2E', 'base_plugin' => 'Skyrim.esm', 'consume_kind' => 'food', 'name' => 'Apple'],
+        ];
+        $this->assertSame(['consume_1', 'consume_2'], ConsumeAction::agreedDrinks($forms));
+        $this->assertSame('consume_1', $split->agreedOrder($offered, "Let's drink!", 'Aye, a drink it is.', $live, [], ConsumeAction::agreedOrders($forms), ConsumeAction::agreedDrinks($forms)));
+        // Food is not added: the wine and an apple together reach the floor, the wine alone does not.
+        $withFood = $this->resolver(static fn (array $criteria): array => array_map(static fn (string $text): float => match (true) {
+            str_contains($text, 'own Wine') => 0.45,
+            str_contains($text, 'own Apple') => 0.35,
+            default => 0.2 / (count($criteria) - 2),
+        }, $criteria), $asked);
+        $this->assertSame('', $withFood->agreedOrder($offered, "Let's drink!", 'Aye.', $live, [], ConsumeAction::agreedOrders($forms), ConsumeAction::agreedDrinks($forms)));
+
+        $seated = ConsumeAction::agreedOrders($forms, true);
+        $this->assertSame('a toast', $seated[ConsumeAction::TOAST_ORDER]);
+        $toasting = $this->resolver(static fn (array $criteria): array => array_map(
+            static fn (string $text): float => str_contains($text, 'raises a glass') ? 0.8 : 0.2 / (count($criteria) - 1),
+            $criteria
+        ), $asked);
+        $this->assertSame(ConsumeAction::TOAST_ORDER, $toasting->agreedOrder($offered, 'To the Naked Dragon!', 'Skal!', $live, [], $seated));
+        $this->assertSame(['action' => 'consume', 'action_item' => '0x0002C35A'],
+            ConsumeAction::agreedReply(ConsumeAction::TOAST_ORDER, $forms, 'A toast with the mead!'));
+        $this->assertSame(['action' => 'consume', 'action_item' => '0x0003133C'], ConsumeAction::agreedReply(ConsumeAction::TOAST_ORDER, $forms));
+        // The full question: the weight split between two drinks is still consume, and the likeliest is drunk.
+        $inventory = InventoryObservation::canonical([
+            'owner_rid' => self::NPC,
+            'items' => array_map(static fn (array $form): array => ['name' => $form['name'], 'count' => 1, 'equipped' => false] + $form, $forms),
+            'gold' => 0,
+            'truncated' => false,
+        ], 'listener_inventory');
+        $splitItems = $this->resolver(static fn (array $criteria): array => array_map(static fn (string $text): float => match (true) {
+            str_contains($text, 'action_item Wine') => 0.4,
+            str_contains($text, 'action_item Nord Mead') => 0.3,
+            default => 0.3 / (count($criteria) - 2),
+        }, $criteria), $asked);
+        $resolved = $splitItems->resolve($offered, 'consume', $this->input("Let's drink!"), ['message' => 'Aye.'], self::NPC, consumeInventory: $inventory);
+        $this->assertSame(['consume', '0x0003133C'], [$resolved['action'] ?? null, $resolved['action_item'] ?? null]);
+        // Food is never a toast.
+        $this->assertNull(ConsumeAction::toastDrink([$forms[2]], 'Apple'));
+        $this->assertArrayNotHasKey(ConsumeAction::TOAST_ORDER, ConsumeAction::agreedOrders([$forms[2]], true));
+    }
+
+    /**
+     * A Cheat Mode direction that is exactly an offered action's name or grouped mode is that action, with no question.
+     * Seated, "toast" drinks a carried drink. Any other direction asks the order question, which says it is an order.
+     */
+    public function testCheatModeDirectionNamingAnOfferedActionNeedsNoQuestion(): void
+    {
+        $instructions = '';
+        $calls = 0;
+        $resolver = new ActionResolver(new TypedChoice(
+            enabled: true,
+            confidenceFloor: 0.5,
+            decide: static function (string $state, string $instruction, array $criteria) use (&$instructions, &$calls): array {
+                $calls++;
+                $instructions = $instruction;
+                $weights = [];
+                foreach ($criteria as $key => $text) {
+                    $weights[$key] = str_contains($text, 'gift menu') ? 1.0 : 0.0;
+                }
+
+                return $weights;
+            }
+        ));
+        $offered = DialogueActions::resolvable([
+            ...CompanionOrders::actions(true), ...ToastAction::actions(), ...OpenInventoryAction::actions(), ...AcceptGiftAction::actions(),
+        ]);
+        foreach (['Trade' => 'open_inventory', 'toast!' => 'toast', 'accept_gift' => 'accept_gift', 'receive gift' => 'accept_gift'] as $direction => $action) {
+            $resolved = $resolver->resolve($offered, $direction, $this->input($direction), ['message' => 'Hm.'], self::NPC, order: true);
+            $this->assertSame($action, $resolved['action'] ?? null, $direction);
+        }
+        $this->assertSame(0, $calls);
+
+        $resolved = $resolver->resolve($offered, 'let me hand you something', $this->input('let me hand you something'), ['message' => 'Go on then.'], self::NPC, order: true);
+        $this->assertSame('accept_gift', $resolved['action'] ?? null);
+        $this->assertSame(1, $calls);
+        $this->assertStringContainsString('Cheat Mode direction', $instructions);
+
+        $inventory = InventoryObservation::canonical([
+            'owner_rid' => self::NPC,
+            'items' => [
+                ['name' => 'Apple', 'count' => 1, 'equipped' => false, 'base_rid' => '00064B2E', 'base_plugin' => 'skyrim.esm', 'consume_kind' => 'food'],
+                ['name' => 'Wine', 'count' => 1, 'equipped' => false, 'base_rid' => '0003133C', 'base_plugin' => 'skyrim.esm', 'consume_kind' => 'drink'],
+                ['name' => 'Alto Wine', 'count' => 2, 'equipped' => false, 'base_rid' => '0003133B', 'base_plugin' => 'skyrim.esm', 'consume_kind' => 'drink'],
+            ],
+            'gold' => 0,
+            'truncated' => false,
+        ], 'listener_inventory');
+        $drinking = DialogueActions::resolvable([...CompanionOrders::actions(true), ...ConsumeAction::actions()]);
+        $calls = 0;
+        $toast = $resolver->resolve($drinking, 'toast', $this->input('toast'), ['message' => 'Skal!'], self::NPC,
+            consumeInventory: $inventory, order: true, toastAsDrink: true);
+        $this->assertSame('consume', $toast['action'] ?? null);
+        $this->assertSame('0x0003133C', $toast['action_item'] ?? null);
+        $named = $resolver->resolve($drinking, 'toast', $this->input('toast'), ['message' => 'To you, with this Alto Wine!'], self::NPC,
+            consumeInventory: $inventory, order: true, toastAsDrink: true);
+        $this->assertSame('0x0003133B', $named['action_item'] ?? null);
+        $this->assertSame(0, $calls);
+        // Not seated: no toast becomes a drink.
+        $this->assertSame('', $resolver->resolve($drinking, 'toast', $this->input('toast'), ['message' => 'Skal!'], self::NPC,
+            consumeInventory: $inventory, order: true)['action'] ?? '');
     }
 
     /**
@@ -245,6 +403,98 @@ final class DecisionActionResolverTest extends TestCase
             )
         );
         $this->assertFalse($ambiguous);
+    }
+
+    /**
+     * "take your 500" names no currency: the gold action the NPC named still gets 500 (log #15420),
+     * and with no number at all it takes the figure the NPC itself stated earlier.
+     */
+    public function testTakeGoldReadsABareNumberOrTheNpcsEarlierFigure(): void
+    {
+        $name = TakeGoldFromPlayerAction::ACTION;
+        $resolve = function (string $intent, string $line, string $message, array $recent, bool &$asked): array {
+            $resolver = $this->resolver($this->weights(static fn (string $key, string $text): bool => str_contains($text, 'gold_amount')), $asked);
+
+            return $resolver->resolve(
+                DialogueActions::resolvable(TakeGoldFromPlayerAction::actions()),
+                $intent,
+                $this->input($line),
+                ['message' => $message],
+                self::NPC,
+                recentDialogue: $recent
+            );
+        };
+        $deal = ['Camilla Valerius: Five hundred septims, and the job is yours.', 'Varek: Deal. I will talk to Pavo.'];
+        $taken = ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '500'];
+
+        $asked = false;
+        $this->assertSame($taken, $resolve($name, 'ok, Pavo gave the reward, take your 500', 'Good.', [], $asked));
+        $this->assertSame($taken, $resolve($name, 'ok, take it', 'Good. Glad we understand each other.', $deal, $asked));
+        // The player's own number wins over the NPC's earlier figure.
+        $this->assertSame(
+            ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '300'],
+            $resolve($name, 'here, 300 and not a coin more', 'Fine.', $deal, $asked)
+        );
+
+        // Not an amount: a unit after the number, two numbers, another speaker's figure, or an action the NPC did not name.
+        foreach ([
+            [$name, 'wait 5 minutes, then take it', []],
+            [$name, 'take 200, or 300', []],
+            [$name, 'ok, take it', ['Lodunn: Five hundred septims.']],
+            ['follow_player', 'take your 500', $deal],
+        ] as [$intent, $line, $recent]) {
+            $asked = false;
+            $this->assertSame(['action' => ''], $resolve($intent, $line, 'Good.', $recent, $asked), $line);
+            $this->assertFalse($asked, $line);
+        }
+    }
+
+    /**
+     * The Cheat Mode order "take gold from player" names no amount: it takes the newest figure said
+     * between the player and the NPC in the last five lines (log #15569), the player's lines included.
+     */
+    public function testCheatModeTakeGoldUsesTheNewestFigureBetweenPlayerAndNpc(): void
+    {
+        $name = TakeGoldFromPlayerAction::ACTION;
+        $resolve = function (array $history, bool $order = true): array {
+            $asked = false;
+            $resolver = $this->resolver($this->weights(static fn (string $key, string $text): bool => str_contains($text, 'gold_amount')), $asked);
+
+            return $resolver->resolve(
+                DialogueActions::resolvable(TakeGoldFromPlayerAction::actions()),
+                TakeGoldFromPlayerAction::ACTION,
+                $this->input('take gold from player'),
+                ['message' => 'Alright, let\'s settle the coin.'],
+                self::NPC,
+                order: $order,
+                amountHistory: $history
+            );
+        };
+        $line = static fn (string $speaker, string $listener, string $text): array => ['speaker' => $speaker, 'listener' => $listener, 'text' => $text];
+        $log15569 = [
+            $line('Varek', 'Camilla Valerius', 'well, your half is another 500 gold'),
+            $line('Camilla Valerius', 'Varek', 'Five hundred? That\'s a good day\'s work.'),
+            $line('Varek', 'Camilla Valerius', 'take it'),
+            $line('Camilla Valerius', 'Varek', 'Right. Paid in full, no debts hangin\' between us.'),
+        ];
+        $this->assertSame(['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '500'], $resolve($log15569));
+        // The newest figure wins, the NPC's own included.
+        $this->assertSame(
+            ['action' => $name, TakeGoldFromPlayerAction::AMOUNT_FIELD => '80'],
+            $resolve([...$log15569, $line('Camilla Valerius', 'Varek', 'Make it 80 gold for the trouble.')])
+        );
+
+        // Not an amount: no order, a figure said to someone else or by someone else, an ambiguous newer
+        // figure, or a figure older than the last five lines.
+        foreach ([
+            'no order' => [$log15569, false],
+            'to someone else' => [[$line('Varek', 'Lodunn', 'your half is 500 gold')], true],
+            'someone else' => [[$line('Lodunn', 'Varek', 'I want 500 gold.')], true],
+            'ambiguous' => [[...$log15569, $line('Varek', 'Camilla Valerius', 'maybe 100 or 200 gold')], true],
+            'too old' => [[...$log15569, ...array_fill(0, 5, $line('Varek', 'Camilla Valerius', 'go on'))], true],
+        ] as $case => [$history, $order]) {
+            $this->assertSame(['action' => ''], $resolve($history, $order), $case);
+        }
     }
 
     public function testUnrelatedOrMalformedNumbersCannotBecomePrices(): void

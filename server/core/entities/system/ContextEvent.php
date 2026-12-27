@@ -125,10 +125,26 @@ class ContextEvent extends AbstractContextEvent
         return ContextEventDAO::noteReplyAction($lineMessageId, $requestId, $actionMessageId, $action, $item);
     }
 
+    /** The item noted with an action message on its reply line, or ''. See ContextEventDAO::replyActionItem(). */
+    public static function replyActionItem(string $requestId, int $actionMessageId): string
+    {
+        return ContextEventDAO::replyActionItem($requestId, $actionMessageId);
+    }
+
     /** Removes the action noted for an action message the game did not apply. See ContextEventDAO::dropReplyAction(). */
     public static function dropReplyAction(string $requestId, int $actionMessageId): int
     {
         return ContextEventDAO::dropReplyAction($requestId, $actionMessageId);
+    }
+
+    /**
+     * The newest scene genre of the playthrough kept at or after $sinceGamets, with the place and game time of its reply.
+     *
+     * @return array{genre: string, location_id: int|null, gamets: int}|null
+     */
+    public static function latestSceneGenre(string $playthroughId, int $sinceGamets): ?array
+    {
+        return ContextEventDAO::latestSceneGenre($playthroughId, $sinceGamets);
     }
 
     /** Keeps the genre read after a reply on that reply's event; returns whether the event was found. */

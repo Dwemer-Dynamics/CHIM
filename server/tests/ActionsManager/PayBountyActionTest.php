@@ -68,7 +68,7 @@ final class PayBountyActionTest extends TestCase
             )
         );
         $this->assertSame(
-            ['action' => ''],
+            ['action' => PayBountyAction::ACTION],
             ActionResolver::fieldsFor(
                 ['action' => PayBountyAction::ACTION, 'target' => '', 'item' => '', 'amount' => 40],
                 $offered,

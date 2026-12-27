@@ -23,6 +23,7 @@ namespace Chim\Managers\PluginManager;
 
 use Chim\Lib\Logger;
 use Chim\Managers\ActionsManager\ActionEligibility;
+use Chim\Managers\ActionsManager\SceneMoodActions;
 use Chim\Managers\PluginManager\Api\Payload\ContextSectionsPayload;
 use Chim\Managers\PluginManager\Api\TurnKind;
 use Chim\Managers\PromptManager\PromptWording;
@@ -247,7 +248,7 @@ final class PluginPromptFragments
      */
     public static function gateFields(): array
     {
-        return array_values(array_diff(ActionEligibility::CONTENT_FIELDS, ['cooldown_seconds']));
+        return array_values(array_diff(ActionEligibility::CONTENT_FIELDS, ['cooldown_seconds', SceneMoodActions::FIELD]));
     }
 
     /**

@@ -1030,7 +1030,8 @@ final class BglLifeWorker implements WorkerInterface
                 'background_life_goals' => $goals,
                 'middle_term' => $middleTerm === [] ? null : (string) end($middleTerm),
                 'thoughts' => BglRun::findRecentThoughts($playthroughId, $characterId, self::RECENT_THOUGHTS),
-                'history' => $unit['relation'] === 'companion' ? $this->history($playthroughId, $characterId, $moment) : [],
+                // Every roster NPC remembers what it was present for lately (a talk with the player included); only a companion reads orders in it.
+                'history' => $this->history($playthroughId, $characterId, $moment),
                 'companion' => $unit['relation'] === 'companion',
                 'orders' => $orders,
                 'diary' => $diary,
@@ -1076,7 +1077,8 @@ final class BglLifeWorker implements WorkerInterface
                 'destinations' => $drive && !$this->drive()->isGoingHome($driveState) ? $this->drive()->destinations($locationId, $mentions,
                     array_column($elsewhere, 'location_id'), $playthroughId, $this->drive()->home($playthroughId, $characterId, $driveState, $locationId)) : [],
                 'needs' => $drive ? BglNeeds::forNpc($playthroughId, $characterId, (int) $moment['gamets']) : null,
-                'seen' => $drive ? $this->drive()->seen($playthroughId, $characterId) : [],
+                // Only people it met, its neighbours, those in the same place and those its plans name.
+                'seen' => $drive ? $this->drive()->seen($playthroughId, $characterId, $locationId, array_column($mentions, 'text')) : [],
                 'moves' => $drive ? array_slice(array_values(array_filter(
                     BglHistory::findRecent($playthroughId, $characterId, 4 * self::RECENT_MOVES),
                     // Refused proposals changed nothing, so they are left out of what the NPC remembers doing.
@@ -1088,7 +1090,11 @@ final class BglLifeWorker implements WorkerInterface
     }
 
     /**
-     * Returns a companion's recent history as text lines, oldest first: the window its dialogue would have now.
+     * Returns the NPC's recent history as text lines, oldest first: the window its dialogue would have now.
+     *
+     * Only the events the NPC was present for are in it (ContextManager filters
+     * by npcCharacterId), so a detached NPC remembers its last talk with the
+     * player and what happened around it, and not the rest of the world.
      *
      * The limits are the NPC's context.max_events and context.max_tokens, so
      * the last talk with the player is there only while it still fits: after

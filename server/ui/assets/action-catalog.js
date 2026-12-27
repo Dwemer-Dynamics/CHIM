@@ -82,6 +82,9 @@
         { name: 'return_message', label: 'Result message', type: 'string', rows: 1, optional: true, note: 'Told to the NPC on its next turn, once the game reports the action happened. Tokens: {{npc}} {{player}} {{target}} {{item}} {{amount}} {{result}}. Empty uses the standard wording.' },
         { name: 'confirmation', label: 'Ask before doing this', type: 'string', note: 'Ask shows Allow and Cancel in game first. Cancel stops it, and the NPC is told it did not happen.' },
         { name: 'category', label: 'Category', type: 'string' },
+        // ActionFollowUp: one more turn for the NPC after the game reports the action done.
+        { name: 'follow_up', label: 'Follow-Up Turn', type: 'boolean', note: 'After the game reports this action done, the NPC speaks again on its own, with its actions offered, so it can go on from the result (for example eat or equip an item it was just given). Never more than one follow-up per player line.' },
+        { name: 'follow_up_instruction', label: 'Follow-Up Direction', type: 'string', rows: 2, optional: true, note: 'What the NPC is told on that turn. Tokens: {{npc}} {{player}} {{action}} {{item}} {{result}}. Empty uses the standard wording.' },
     ];
     // The Text tab's fields, in the order they are shown; every other field is on Behaviour.
     const TEXT_ORDER = ['label', 'summary', 'description', 'return_message'];
@@ -1180,6 +1183,10 @@
             }
             if (facts.length) out[spec.name] = facts;
         }
+        if (entry.saved.fields.includes('scene_moods')) {
+            const moods = moodChoices(entry.saved).filter((mood) => entry.draft['mood_' + mood]);
+            if (moods.length) out.scene_moods = moods;
+        }
         if (entry.saved.cooldown && entry.saved.fields.includes('cooldown_seconds')) {
             const text = entry.draft.cooldown_seconds.trim();
             if (text !== '') {
@@ -1191,6 +1198,9 @@
         }
         return { policy: out };
     }
+
+    /** The scene moods this action can be pinned to, as the server lists them; empty when it has no scene_moods field. */
+    const moodChoices = (saved) => (Array.isArray(saved.scene_mood_choices) ? saved.scene_mood_choices.filter((mood) => typeof mood === 'string' && /^[a-z]+$/.test(mood)) : []);
 
     function policyDraftOf(saved) {
         const stored = isObject(saved.policy) ? saved.policy : {};
@@ -1209,6 +1219,7 @@
         draft.hours_from = Number.isInteger(stored.hours_from) ? String(stored.hours_from) : '';
         draft.hours_to = Number.isInteger(stored.hours_to) ? String(stored.hours_to) : '';
         draft.rechat = stored.rechat === 'hide' || stored.rechat === 'only' ? stored.rechat : 'allow';
+        moodChoices(saved).forEach((mood) => { draft['mood_' + mood] = Array.isArray(stored.scene_moods) && stored.scene_moods.includes(mood); });
         return draft;
     }
 
@@ -1370,6 +1381,23 @@
             RULE_PLAYER_STATES.forEach((spec) => player.append(textArea(spec.name, spec.label, 2)));
             panels.offered.append(group('Player state', [player],
                 'One per line: in_combat, weapon_drawn, sneaking, or a plugin key set on the player, such as my-mod.hungry.'));
+        }
+        if (saved.fields.includes('scene_moods') && moodChoices(saved).length) {
+            const moods = make('div', { class: 'ac-rule-grid' });
+            moodChoices(saved).forEach((mood) => {
+                const name = 'mood_' + mood;
+                const box = make('input', { type: 'checkbox', id: 'ac-rule-' + name });
+                box.checked = entry.draft[name] === true;
+                box.addEventListener('change', () => { entry.draft[name] = box.checked; onChange(); });
+                inputs[name] = box;
+                const label = make('label', { class: 'ac-meta-check', for: 'ac-rule-' + name });
+                label.append(box, ' ' + mood.charAt(0).toUpperCase() + mood.slice(1));
+                moods.append(label);
+            });
+            panels.offered.append(group('Always Offer When The Scene Mood Is', [moods],
+                'This action will always be offered when the scene mood is one of these, Rechat turns included, even when the NPC\'s profile keeps Rechat speech-only or the Rechat rule hides it. '
+                + 'The mood is the one the scene classifier last read where the player is now, until it expires; with no mood, none of this applies. '
+                + 'The game must still be able to carry the action out, and the other rules and cooldowns still apply. Nothing is chosen by default.'));
         }
         const lists = POLICY_LISTS.filter((spec) => saved.fields.includes(spec.name));
         if (lists.length) {

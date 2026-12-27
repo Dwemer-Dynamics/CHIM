@@ -817,7 +817,8 @@ namespace chim {
         for (const auto& [object, data] : inventory) {
             const auto& [count, entry] = data;
             auto* drink = object ? object->As<RE::AlchemyItem>() : nullptr;
-            if (!drink || count <= 0 || !entry || entry->IsQuestObject() || entry->IsLeveled()) {
+            // A bottle from a leveled list of the NPC's base container is still a real drink (see ConsumeItem).
+            if (!drink || count <= 0 || !entry || entry->IsQuestObject()) {
                 continue;
             }
             const bool accepted = argActor.DrinkPotion(drink, DrinkAnimation::pickStack(*entry, count));
@@ -828,9 +829,7 @@ namespace chim {
                 // The Consume HUD line, so a drink the toast used up does not look missing later.
                 const auto* display = entry->GetDisplayName();
                 const auto notice = ConsumeItem::noticeFor(argActor, display && *display ? Text::from(display) : Text::from(drink->GetName()));
-                if (!notice.empty()) {
-                    RE::SendHUDMessage::ShowHUDMessage(notice.c_str(), nullptr, false);
-                }
+                ConsumeItem::showNotice(notice);
             }
             return;
         }

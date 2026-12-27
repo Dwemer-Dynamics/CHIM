@@ -77,7 +77,7 @@ final class ForgiveCrimeActionTest extends TestCase
             )
         );
         $this->assertSame(
-            ['action' => ''],
+            ['action' => ForgiveCrimeAction::ACTION],
             ActionResolver::fieldsFor(
                 ['action' => ForgiveCrimeAction::ACTION, 'target' => '', 'item' => '', 'amount' => 40],
                 $offered,

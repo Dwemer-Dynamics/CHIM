@@ -91,7 +91,7 @@ namespace chim {
             }
             waiting.clear();
             closing.clear();
-            terminalMessageId.reset();
+            terminalMessages.clear();
         }
         for (const auto& receipt : cancelled) {
             ActionReceipts::get().report(receipt, ActionReceipts::Outcome::CANCELLED, "superseded");
@@ -168,12 +168,13 @@ namespace chim {
             sweep = sweepLocked(Clock::now());
             if (activeChain != chainId || !connection || activeConnection != connection) {
                 superseded = true;
-            } else if (terminalMessageId) {
-                if (*terminalMessageId != argMessageId) {
+            } else if (const auto terminal = terminalMessages.find(*speakerId); terminal != terminalMessages.end()) {
+                // One close per NPC and chain: a Rechat responder may leave after another NPC already did.
+                if (terminal->second != argMessageId) {
                     refused = std::move(argReceipt);
                 }
             } else {
-                terminalMessageId = argMessageId;
+                terminalMessages.emplace(*speakerId, argMessageId);
                 Pending pending{argMessageId, *closingId, argSession, requestId, chainId, owner, *speakerId, *characterId,
                     std::move(argReceipt), Clock::now()};
                 const auto found = closing.find(*closingId);
@@ -319,6 +320,27 @@ namespace chim {
         report(argPending.receipt, ActionReceipts::Outcome::APPLIED, reason);
     }
 
+    bool EndConversation::offerRechat(RE::Actor& argResponder, const LoadSession& argSession, const std::string& argChainId,
+        std::uint64_t argGeneration) {
+        // Game thread. The continuation's responder may close its own part of the conversation, on the chain the
+        // player's line opened. A chain the root already tracks with this connection keeps its waiting actions.
+        if (argChainId.empty() || argGeneration == 0 || !LoadEpoch::matches(argSession)) {
+            return false;
+        }
+        if (argResponder.IsDead() || !argResponder.Is3DLoaded() || unavailable(&argResponder)) {
+            spdlog::info("rechat_end_conversation_not_offered npc={:08X} reason=actor_unavailable", argResponder.GetFormID());
+            return false;
+        }
+        trackTurn(argChainId, argGeneration);
+        return true;
+    }
+
+    bool EndConversation::rechatLive(const std::string& argChainId, std::uint64_t argGeneration) {
+        // API worker, just before the continuation is sent: the chain is still the tracked one on that connection.
+        std::lock_guard lock(mutex);
+        return activeChain == argChainId && activeConnection == argGeneration;
+    }
+
     bool EndConversation::unavailable(RE::Actor* argActor) {
         // Game thread. A hold for another character that reused this FormID does not block the new actor.
         if (!argActor) {
@@ -364,7 +386,7 @@ namespace chim {
             waiting.clear();
             closing.clear();
             holds.clear();
-            terminalMessageId.reset();
+            terminalMessages.clear();
             activeChain.clear();
             activeConnection.reset();
         }

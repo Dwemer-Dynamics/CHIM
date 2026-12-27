@@ -880,6 +880,22 @@ final class BglLifeWorkerTest extends TestCase
     }
 
     /**
+     * A detached NPC's prompt has the events it was present for too, such as its last talk with the player, and no standing orders.
+     */
+    public function testDetachedNpcRemembersItsLastTalk(): void
+    {
+        $this->setNpc($this->farengar, ['bgl.enabled' => false]);
+        $this->setNpc($this->lydia, ['bgl.relation' => 'detached']);
+        $this->database->addLine(8 * self::HOUR, $this->lydia, 'I am sworn to carry your burdens.');
+        $this->database->addLocation(9 * self::HOUR, 'Whiterun');
+        $completion = FakeTextCompletion::always(self::ANSWER);
+
+        $this->worker($completion)->run(new WorkerLimits(5, 60));
+        self::assertStringContainsString('Lydia: I am sworn to carry your burdens.', $completion->promptText(0));
+        self::assertStringNotContainsString('new_orders', $completion->promptText(0));
+    }
+
+    /**
      * A companion keeps the standing orders it reads in its history across a save and load, and closes them when done.
      */
     public function testCompanionsKeepStandingOrders(): void

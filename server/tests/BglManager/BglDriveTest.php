@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Chim\Tests\BglManager;
 
+use Chim\Core\Entities\System\BglConversation as BglConversationRecord;
 use Chim\Core\Entities\System\BglDiary;
 use Chim\Core\Entities\System\BglHistory;
 use Chim\Core\Entities\System\BglLetter;
@@ -684,6 +685,8 @@ final class BglDriveTest extends TestCase
         $propose = fn (string $npc): array => $drive->propose(self::PLAYTHROUGH, $lydia, 5 * self::HOUR,
             ['name' => BglDrive::FIND, 'npc' => $npc, 'reason' => null], self::DRAGONSREACH, []);
 
+        self::assertSame([], $drive->seen(self::PLAYTHROUGH, $lydia), 'a stranger far away is not listed');
+        $this->addCompany(self::HOUR, [$lydia, $this->npcs['Farengar']]);
         self::assertSame([['name' => 'Farengar', 'place' => 'Riverwood']], $drive->seen(self::PLAYTHROUGH, $lydia));
         self::assertSame('unknown_npc', $propose('Idle')['rejection_reason'], 'an NPC not on the roster');
         self::assertSame('unknown_npc', $propose('Lydia')['rejection_reason'], 'not itself');
@@ -698,6 +701,61 @@ final class BglDriveTest extends TestCase
         self::assertSame('unknown_npc', $propose('Idle')['rejection_reason'], 'no position is known for it yet');
         $this->addPosition($this->npcs['Idle'], 4 * self::HOUR, self::RIVERWOOD);
         self::assertSame(['proposed', self::RIVERWOOD], [$propose('Idle')['status'], $propose('Idle')['args']['location_id']]);
+    }
+
+    /**
+     * The prompt's "Where others were last seen" names only people the NPC has a reason to know: those it was seen
+     * with, talked or wrote to, its neighbours, those in its place now and those its plans name.
+     */
+    public function testSeenListsOnlyPeopleTheNpcKnows(): void
+    {
+        $drive = $this->drive();
+        $lydia = $this->npcs['Lydia'];
+        $farengar = $this->npcs['Farengar'];
+        $idle = $this->npcs['Idle'];
+        $this->addPosition($farengar, self::HOUR, self::RIVERWOOD);
+        $this->addPosition($idle, 2 * self::HOUR, self::BARROW);
+        $names = fn (?int $at, array $texts = []): array => array_column($drive->seen(self::PLAYTHROUGH, $lydia, $at, $texts), 'name');
+
+        self::assertSame([], $names(self::DRAGONSREACH), 'strangers in other places are not listed');
+        self::assertSame(['Farengar'], $names(self::RIVERWOOD), 'a stranger in the same place is');
+        self::assertSame(['Farengar'], $names(self::DRAGONSREACH, ['Bring this letter to Farengar.']), 'one her plans name is');
+        self::assertSame([], $names(self::DRAGONSREACH, ['Farengarson owes me gold.']), 'a name inside another word is not');
+
+        $this->addCompany(self::HOUR, [$lydia, $idle]);
+        self::assertSame(['Idle'], $names(self::DRAGONSREACH), 'someone she was seen with is');
+        BglConversationRecord::insert(['playthrough_id' => self::PLAYTHROUGH, 'gamets' => self::HOUR, 'character_id' => $farengar,
+            'partner_character_id' => $lydia, 'partner_name' => 'Lydia', 'partner_plugin' => null, 'partner_refid' => null,
+            'location_id' => self::RIVERWOOD, 'kind' => 'stay', 'ledger_id' => null, 'lines' => [], 'summary' => 'They talked.']);
+        self::assertSame(['Idle', 'Farengar'], $names(self::DRAGONSREACH), 'someone who talked to her is');
+    }
+
+    /**
+     * When several people share the name a find gives, the one meant is the one in the NPC's place, then one it
+     * knows, then the nearest. A catalog merchant whose actor CHIM registered is matched to that NPC.
+     */
+    public function testFindPicksTheRightPersonOfTheSameName(): void
+    {
+        $lydia = $this->npcs['Lydia'];
+        $traveller = Npc::registerActor(0, 'Frida', 'skyrim.esm', '000F1DA1', null, null, null, null, null)['character_id'];
+        $shopkeeper = Npc::registerActor(0, 'Frida', 'skyrim.esm', '0001A6B5', null, null, null, null, null)['character_id'];
+        $this->addPosition($traveller, self::HOUR, self::RIVERWOOD);
+        BglMerchant::storeListed(self::PLAYTHROUGH, [
+            ['plugin' => 'Skyrim.esm', 'refid' => '0001A6B5', 'name' => 'Frida', 'location_id' => self::DRAGONSREACH, 'faction_name' => null,
+                'hours' => null, 'buys_stolen' => false, 'buys_non_stolen' => true],
+        ]);
+        $drive = $this->drive();
+        $find = function (int $at) use ($drive, $lydia): array {
+            $this->database->connection->executeStatement('DELETE FROM core_bgl_history');
+
+            return $drive->propose(self::PLAYTHROUGH, $lydia, 9 * self::HOUR, ['name' => BglDrive::FIND, 'npc' => 'Frida', 'reason' => 'potions'], $at, []);
+        };
+
+        self::assertSame([BglDrive::TRAVEL, self::DRAGONSREACH], [$find(self::WHITERUN)['action'], $find(self::WHITERUN)['args']['location_id']],
+            'in town she goes to the shopkeeper, not to the stranger far away who was seen last');
+        self::assertSame(self::RIVERWOOD, $find(self::BARROW)['args']['location_id'], 'from elsewhere the nearer one');
+        $this->addCompany(self::HOUR, [$lydia, $shopkeeper]);
+        self::assertSame(self::DRAGONSREACH, $find(self::BARROW)['args']['location_id'], 'the one she knows, through the merchant\'s actor');
     }
 
     /**
@@ -1481,6 +1539,21 @@ final class BglDriveTest extends TestCase
             . "map_x, map_y, position_source, source, created_at, updated_at) VALUES (:id, 'game', 'skyrim.esm', :baseid, :name, "
             . "CAST(:keywords AS JSONB), '[]', :parent, 1, :x, :y, 'map_marker', 'game', NOW(), NOW())",
             ['id' => $id, 'baseid' => $baseid, 'name' => $name, 'keywords' => json_encode($keywords), 'parent' => $parent, 'x' => $x, 'y' => $y]
+        );
+    }
+
+    /**
+     * Stores a context event with the given characters present, as when they were near each other in the game.
+     *
+     * @param list<int> $characterIds
+     */
+    private function addCompany(int $gamets, array $characterIds): void
+    {
+        $this->database->connection->executeStatement(
+            'INSERT INTO core_context_event (playthrough_id, event_type, gamets, gametm, recorded_at, characters_present, updated_at) '
+            . "VALUES (:playthrough, 'npc.action', :gamets, :gamets, NOW(), CAST(:present AS jsonb), NOW())",
+            ['playthrough' => self::PLAYTHROUGH, 'gamets' => $gamets,
+                'present' => json_encode(array_map(static fn (int $id): array => ['role' => 'actor', 'character_id' => $id], $characterIds))]
         );
     }
 

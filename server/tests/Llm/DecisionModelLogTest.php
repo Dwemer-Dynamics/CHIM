@@ -56,6 +56,22 @@ final class DecisionModelLogTest extends TestCase
         self::assertStringNotContainsString(self::API_KEY, json_encode($row), 'the key is never stored');
     }
 
+    /** A caller's purpose, such as the scene classifier's, is the purpose the request log keeps, for a batch too. */
+    public function testCallerPurposeIsRecorded(): void {
+        $one = '{"answers":{"q1":{"type":"choice","choice":"comedy","probabilities":{"comedy":0.8,"none":0.2}}}}';
+        $batch = '{"answers":{"genre":{"type":"choice","choice":"none","probabilities":{"comedy":0.1,"none":0.9}},'
+            . '"timing":{"type":"choice","choice":"wait","probabilities":{"wait":1.0,"end":0.0}}}}';
+        $this->driver([$one])->choose('{"player_line":"a joke"}', 'Choose the genre.',
+            ['comedy' => 'Funny.', 'none' => 'Ordinary.'], 5.0, 65536, purpose: 'decision.scene.classifier');
+        $this->driver([$batch])->chooseMany('{"player_line":"a joke"}', [
+            'genre' => ['instructions' => 'Choose the genre.', 'criteria' => ['comedy' => 'Funny.', 'none' => 'Ordinary.']],
+            'timing' => ['instructions' => 'Choose the timing.', 'criteria' => ['wait' => 'Wait.', 'end' => 'End.']],
+        ], 5.0, 65536, purpose: 'decision.dialogue.rechat.turn');
+
+        self::assertSame(['decision.scene.classifier', 'decision.dialogue.rechat.turn'],
+            $this->database->connection->fetchFirstColumn('SELECT purpose FROM core_llm_request_log ORDER BY id'));
+    }
+
     /** An actor's private willingness prompt and its answer stay out of the shared log. */
     public function testPrivateDecisionIsNotRecorded(): void {
         $reply = '{"answers":{"q1":{"type":"choice","choice":"accept","probabilities":{"accept":1.0,"refuse":0.0}}}}';

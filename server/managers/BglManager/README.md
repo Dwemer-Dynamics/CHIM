@@ -40,7 +40,7 @@ settings shape how it lives; they resolve global, then profile, then NPC:
 | `bgl.enabled` | boolean | `false` | NPC scope only. Puts the NPC on the roster. |
 | `bgl.schedule` | `standard`, `daily` | `standard` | Every 8 game hours with follow-ups, or once a game day. |
 | `bgl.control` | `observe`, `drive` | `observe` | Vanilla packages, observed only; or AI-driven packages. |
-| `bgl.relation` | `detached`, `companion` | `detached` | A companion's prompt carries the recent conversation with the player, and only a companion may write letters to the player. |
+| `bgl.relation` | `detached`, `companion` | `detached` | Only a companion reads standing orders from its recent history (every roster NPC's prompt carries that history). |
 | `bgl.letters` | boolean | `true` | NPC scope only. Send Letters. On when unset. Any roster NPC may write, whatever its schedule and relation (a standard NPC is offered one letter a game day at most), except while the player is close (see "No letters while the player is close"). Off stops scheduled letters and new letter requests, and cancels a waiting letter without cancelling a Run now. |
 | `bgl.courier.fee` | 0 to 10000 | `10` | Global. Gold the courier takes for each letter from the player. 0 is free. |
 | `bgl.courier.delay_hours` | 1 to 168 | `6` | Global. Game hours a letter from the player travels after the courier took it. |
@@ -426,17 +426,18 @@ as private memories of their author (`npc_diary`) and letters as memories shared
 involved (`bgl_letter`). Thoughts are not copied: they are context events,
 and `memory-context` leaves them out of its windows.
 
-### Companions: recent history and standing orders
+### Recent history, and standing orders for companions
 
-A `companion` NPC's prompt also has what it lived through lately, with the
-player and alone: the same history its dialogue prompt would show
+Every roster NPC's prompt has what it lived through lately, with the
+player and alone (only the events it was present for, so a detached NPC
+remembers its last talk with the player too): the same history its dialogue prompt would show
 (`ContextManager::recentHistory`), cut by the NPC's own `context.max_events`
 and `context.max_tokens`. Its own `bgl.thought` events count in that window,
 so after much Background Life activity the last talk with the player drops out
 of it, just as it would in a dialogue. With a history the separate list of
 last thoughts is left out, since the history already has them.
 
-From that history the model also lists standing orders: lasting orders the
+From that history a `companion`'s model also lists standing orders: lasting orders the
 player gave (`"new_orders": ["Sell the gems at the Whiterun market."]`, at most
 3 per run, 300 characters each; follow, wait and sit are left out) and the
 numbers of open orders that are done or called off (`"done_orders": [12]`).
@@ -1046,7 +1047,22 @@ period. A return home does not queue one.
 **Find.** `{"name": "find", "npc": "Name"}` sends a driven NPC to the place
 where another NPC of the roster was last seen (its newest position). It is
 stored as a travel with `args.find` and then stays there like any travel. The
-prompt lists the others as `Where others were last seen`. When the other NPC
+prompt lists the others as `Where others were last seen`, but only people the
+NPC has a reason to know (`BglDrive::seen()`): those it met or dealt with
+(`BglConversation::findAcquaintances()`: in `characters_present` of a context
+event together, a Background Life conversation, a letter between them, or a
+relationship in `core_npc_sentiment_snapshot` either way), those last seen at
+its home (neighbours) or in the place it is in now (strangers it can see), and
+those its open orders, goals, planted thought or the player's recent letters
+name (the name without its `[title]`, as a whole word). Nobody else's
+whereabouts reach the prompt, so an NPC never sets out after someone it never
+heard of. When several people share the name a find gives (a shopkeeper in
+town and a follower of the same name far away), the one meant is, in order:
+the one in the NPC's place (or one holding it, or held by it), one it knows,
+one at its home, then the nearest on the map; a tie keeps recorded positions
+before catalog shops. A catalog merchant whose actor CHIM registered counts as
+that NPC (its `core_npc_actor` link is read when `character_id` is empty).
+When the other NPC
 was last seen in the place the NPC is already in (or one that holds it), the
 find is a stay beside that person instead: a `stay` row with `args.find`,
 `args.near` (the person's first actor, `{plugin, refid}`) and intent

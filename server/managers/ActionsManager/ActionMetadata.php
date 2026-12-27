@@ -211,6 +211,8 @@ final class ActionMetadata
             $fields['label']['default'] = self::defaultLabel($id);
         }
         $fields += self::sharedFields($id, '', self::defaultCategory($id), self::confirmable($id) ? 'none' : null);
+        // The follow-up turn after an applied receipt (ActionFollowUp), on the built-ins that support it.
+        $fields += ActionFollowUp::fields($id);
 
         return [
             'owner' => self::OWNER,

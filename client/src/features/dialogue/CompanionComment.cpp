@@ -1354,6 +1354,13 @@ namespace chim {
             return false;
         };
         if (const auto* busy = unpromptedFloorBusy(argSession)) {
+            // The turn is a typed line to this NPC (below), so the player's Rechat ends now, as a typed line ends it,
+            // and the turn waits only for the line already playing. Before, a follow-up turn after an action waited
+            // through every Rechat line of the same exchange and expired (server log 16625).
+            if (std::string_view(busy) == "busy" && DialogueResults::hasPlayerRechat()) {
+                DialogueResults::resetRechat(true, true);
+                spdlog::info("plugin_turn_rechat_ended turn_id={}", argTurn.turnId);
+            }
             return skip(busy);
         }
         const auto speaker = argSpeaker && !fighting(*argSpeaker) ? idleSpeaker(argSpeaker, argSession) : std::nullopt;

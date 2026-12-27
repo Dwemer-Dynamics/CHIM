@@ -6,13 +6,15 @@
  * Both decisions.enabled and scene.classifier.enabled must be on. A scene override takes priority
  * over the dedicated model. Small background handles missing or failed calls. Uncertainty adds no cue.
  *
- * The model reads only the player's current line and a few delivered lines of the same conversation,
- * taken from the context the prompt already loaded (dialogueLines()), so no extra query is made. It
+ * The model reads only the player's current line and the last MAX_LINES delivered lines of the shown history, from
+ * any conversation, taken from the context the prompt already loaded (toneLines()), so no extra query is made. It
  * picks one of a fixed list of genres or none; a genre becomes a fixed, server-written cue, never
  * provider text. An ordinary reply never waits for it: genreAfterReply() asks once the reply is out, the genre is kept on
- * that reply's event, and storedCue() gives the next turn of the conversation its cue. Only a Multichat follow-up asks
- * before the reply (cue()), because the same decision picks its timing. Nothing of the request or reply is written to the LLM request log or the driver's
- * payload log; only TypedChoice's usual INFO line is logged.
+ * that reply's event, and storedCue() gives the next turn its cue while the player stays in that place. Only a Multichat follow-up asks
+ * before the reply (cue()), because the same decision picks its timing. Each call writes TypedChoice's usual INFO line. On the
+ * dedicated decision connector the request and reply are also kept in the LLM request log under the purpose
+ * "decision.scene.classifier" ("decision.dialogue.rechat.turn" for a Multichat timing request), without recent_dialogue.
+ * Small writes neither to the request log nor to the chat driver's payload log.
  */
 declare(strict_types=1);
 
@@ -24,6 +26,7 @@ use Chim\Managers\ContextManager\ContextManager;
 use Chim\Managers\ContextManager\ContextEventType;
 use Chim\Managers\ContextManager\DialogueContext;
 use Chim\Managers\PromptManager\PromptWording;
+use Chim\Managers\WorldManager\WorldManager;
 use Chim\Managers\ContextManager\DialogueStatus;
 use Closure;
 
@@ -35,10 +38,10 @@ final class SceneClassifier
     public const GENRE_METADATA = 'scene_genre';
 
     /** The most delivered lines the model reads, newest kept, and the longest each may be. */
-    public const MAX_LINES = 8;
+    public const MAX_LINES = 10;
     public const MAX_LINE_CHARS = 300;
     /** The most bytes of dialogue text, the player's line included, the model reads. */
-    public const MAX_DIALOGUE_BYTES = 3072;
+    public const MAX_DIALOGUE_BYTES = 4096;
     /** The longest the classification may delay the reply. Shorter than the built-in choice limit. */
     public const MAX_TIMEOUT_MS = 1000;
 
@@ -48,6 +51,7 @@ final class SceneClassifier
     /**
      * The genres the model may choose, each with the option text it reads and the cue the NPC's prompt gets.
      * The donor is HerikaServer's scene classifier; its neutral "default" genre is the "none" answer here.
+     * "chill" is CHIM's own: calm downtime such as a tavern or a campfire, which "none" (no clear tone) does not describe.
      */
     private const GENRES = [
         'horror' => ['The dialogue is primarily frightening, supernatural or disturbing.',
@@ -62,6 +66,8 @@ final class SceneClassifier
             'The mood is warm and romantic: show attentive, sincere affection without overstatement.'],
         'comedy' => ['The dialogue is primarily humorous, playful or meant to amuse.',
             'The mood is light and playful: humor fits where it suits the character.'],
+        'chill' => ['The dialogue is relaxed, unhurried downtime: tavern talk, a rest by the campfire, idle chat over food or drink.',
+            'The mood is relaxed and easygoing: speak at an unhurried pace, comfortable and at ease, open to small talk.'],
         'drama' => ['The dialogue centers on serious emotional conflict or consequential personal events.',
             'The mood is serious and emotional: speak with weight and sincerity.'],
         'nsfw' => ['The dialogue is primarily sexually explicit or adult in nature.',
@@ -99,14 +105,39 @@ final class SceneClassifier
      */
     public static function dialogueLines(DialogueContext $context, ?string $conversationId, string $requestId): array
     {
-        if ($conversationId === null) {
+        return array_column(self::dialogueEntries($context, $conversationId, $requestId), 'line');
+    }
+
+    /**
+     * The lines the scene tone question reads: like dialogueLines(), but from any conversation, so a tavern or a
+     * campfire where the player has just turned to another NPC still gives the model the last MAX_LINES lines.
+     *
+     * @return list<string> Lines written as "Speaker: text".
+     */
+    public static function toneLines(DialogueContext $context, string $requestId): array
+    {
+        return array_column(self::dialogueEntries($context, null, $requestId, anyConversation: true), 'line');
+    }
+
+    /**
+     * The same lines as dialogueLines(), oldest first, each with its speaker, its listener and its full text.
+     *
+     * The listener is the name the history line stored, or an empty string when it has none. With $anyConversation
+     * the lines of every conversation count, and $conversationId is not read.
+     *
+     * @return list<array{line: string, speaker: string, listener: string, text: string}>
+     */
+    public static function dialogueEntries(
+        DialogueContext $context, ?string $conversationId, string $requestId, bool $anyConversation = false
+    ): array {
+        if ($conversationId === null && !$anyConversation) {
             return [];
         }
         $delivered = [];
         foreach ($context->recentEvents as $event) {
             if ($event->getEventType() === ContextEventType::Dialogue->value
                 && $event->getDialogueStatus() === DialogueStatus::Spoken->value
-                && ($event->getContextMetadata()[ContextManager::CONVERSATION_ID] ?? null) === $conversationId
+                && ($anyConversation || ($event->getContextMetadata()[ContextManager::CONVERSATION_ID] ?? null) === $conversationId)
                 && ($event->getPayload()['source'] ?? null) !== 'companion_comment'
                 && $event->getRequestId() !== $requestId) {
                 $delivered[(int) $event->getId()] = true;
@@ -132,7 +163,12 @@ final class SceneClassifier
                 break;
             }
             $budgetBytes -= strlen($text);
-            $lines[] = $text;
+            $lines[] = [
+                'line' => $text,
+                'speaker' => $line['speaker'],
+                'listener' => is_string($line['listener'] ?? null) ? $line['listener'] : '',
+                'text' => $line['text'],
+            ];
         }
 
         return array_reverse($lines);
@@ -173,7 +209,7 @@ final class SceneClassifier
         }
         $result = $service->choose($question);
 
-        return $result->isFromModel() ? (self::GENRES[$result->chosen][1] ?? null) : null;
+        return $result->isFromModel() ? self::cueFor($result->chosen) : null;
     }
 
     /**
@@ -201,21 +237,60 @@ final class SceneClassifier
     }
 
     /**
-     * Returns the cue of the genre kept on the newest delivered line of the conversation that has one, or null.
+     * Returns the cue of the newest stored genre of the playthrough, or null, whatever the conversation or the NPC.
      *
-     * @param array<int, ContextEvent> $events The loaded events, oldest first. No line is read from the database here.
+     * The genre holds while the player is in the place where it was read (the same location_id; unknown counts
+     * only as unknown) and for scene.mood.expiry_minutes game minutes after that reply. A genre stored at a later
+     * game time than now, as after loading an older save, is not used.
+     *
+     * @param array{genre: string, location_id: int|null, gamets: int}|null $latest What ContextEvent::latestSceneGenre() returned.
      */
-    public static function storedCue(array $events, ?string $conversationId): ?string
+    public static function storedCue(?array $latest, ?int $locationId, int $gamets, ?ConfigManager $config = null): ?string
     {
-        foreach ($conversationId === null ? [] : array_reverse($events) as $event) {
-            $metadata = $event->getContextMetadata();
-            if ($event->getDialogueStatus() === DialogueStatus::Spoken->value && is_string($metadata[self::GENRE_METADATA] ?? null)
-                && ($metadata[ContextManager::CONVERSATION_ID] ?? null) === $conversationId) {
-                return self::GENRES[$metadata[self::GENRE_METADATA]][1] ?? null;
-            }
+        $config ??= new ConfigManager();
+        $genre = self::storedGenre($latest, $locationId, $gamets, $config);
+
+        return $genre === null ? null : self::cueFor($genre, $config);
+    }
+
+    /**
+     * Returns the newest stored genre while it still holds, by the same place and expiry rules as storedCue(), or null.
+     *
+     * "none", an unknown genre, another place, an expired genre and one stored after $gamets all give null.
+     *
+     * @param array{genre: string, location_id: int|null, gamets: int}|null $latest What ContextEvent::latestSceneGenre() returned.
+     */
+    public static function storedGenre(?array $latest, ?int $locationId, int $gamets, ?ConfigManager $config = null): ?string
+    {
+        if ($latest === null || $latest['location_id'] !== $locationId || !isset(self::GENRES[$latest['genre']])) {
+            return null;
+        }
+        $age = $gamets - $latest['gamets'];
+        if ($age < 0 || $age > self::expiryGamets($config ?? new ConfigManager())) {
+            return null;
         }
 
-        return null;
+        return $latest['genre'];
+    }
+
+    /** The game time a stored genre lasts, in gamets. */
+    public static function expiryGamets(ConfigManager $config): int
+    {
+        return intdiv((int) $config->get(ConfigManager::SCENE_MOOD_EXPIRY_MINUTES) * WorldManager::GAMETS_PER_HOUR, 60);
+    }
+
+    /**
+     * Returns the fixed cue of a genre followed by the user's instructions for it, or null for "none" or an unknown genre.
+     */
+    public static function cueFor(string $genre, ?ConfigManager $config = null): ?string
+    {
+        $cue = self::GENRES[$genre][1] ?? null;
+        if ($cue === null) {
+            return null;
+        }
+        $instructions = trim((string) ($config ?? new ConfigManager())->get(ConfigManager::SCENE_MOOD_INSTRUCTIONS_PREFIX . $genre));
+
+        return $instructions === '' ? $cue : $cue . "\nInstructions for this scene: " . $instructions;
     }
 
     /** Keep the genre question intact and ask about the delivered parent speech in the same decision request. */
