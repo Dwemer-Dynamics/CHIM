@@ -27,7 +27,7 @@ Keys are dotted and lowercase. The first part is the setting's group:
 | `quest` | `quest.engine.enabled`, `quest.engine.connector_id`, `quest.dialogue_intent.enabled`, `quest.ai_progression.enabled`, `quest.player_only_advancement`, `quest.vanilla.enabled`, `quest.vanilla.shadow`, `quest.npc_comments.chance`, `quest.npc_comments.cooldown_minutes` |
 | `location` | `location.vicinity`, `location.near_radius`, `location.around_radius` |
 | `sentiments` | `sentiments.enabled` (every scope, on), `sentiments.connector_id` (global decision connector), the sentiment numbers `reaction_strength`, `min_reaction`, `fade_days`, `prompt_min_feeling`, `prompt_feelings` (every scope) and the worker's `evaluations_per_pass`, `requests_per_hour`, `backfill`, `backfill_days` (global); see [SentimentManager](../SentimentManager/README.md) |
-| `interact` | `interact.enabled`, `interact.freetext`, `interact.max_range`, `interact.max_steps`, `interact.npc_reaction`, `interact.rate_per_minute` (all global) |
+| `interact` | `interact.freetext`, `interact.max_range`, `interact.max_steps`, `interact.npc_reaction`, `interact.rate_per_minute` (all global) |
 
 The old UPPER_SNAKE names (`CONTEXT_MAX_EVENTS` and so on) are still
 accepted by `get()`, `set()` and the edit API, and mean the same setting.
@@ -817,11 +817,11 @@ These settings drive the Interact power and its free-text planner
 (`managers/InteractManager`, `GET /api/v1/interact/config` and
 `POST /api/v1/interact/plan`, see `api/v1/HEALTH.md`, `interact_plan`). All
 are global. The planner asks the Director model when it names a chat
-connector, else the default background model.
+connector, else the default background model. The Interact power is always
+given; the retired `interact.enabled` switch is no longer defined.
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `interact.enabled` | boolean | `true` | Gives the player the Interact power. Off, the game removes it and no plan is made. |
 | `interact.freetext` | boolean | `true` | Lets the player describe an action in their own words. Off, the game hides the describe box and the plan route answers `interact_disabled`. |
 | `interact.max_range` | integer 0–8192 | `2048` | Farthest object Interact may target, in game units. 0 keeps the activate reach. |
 | `interact.max_steps` | integer 1–5 | `5` | Most effects one described action may apply. |

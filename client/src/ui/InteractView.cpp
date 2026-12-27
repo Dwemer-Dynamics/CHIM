@@ -560,7 +560,7 @@ namespace chim {
             return false;
         }
 
-        // The Describe box needs interact_plan, interact.enabled and interact.freetext on this connection.
+        // The Describe box needs interact_plan and interact.freetext on this connection.
         const auto planConfig = InteractPower::get().config();
         const bool describe = planConfig && planConfig->enabled && planConfig->freetext && ServerHandshake::get().interactPlanGeneration().has_value();
         // The chooser is the Describe box alone, so without it there is nothing to open.

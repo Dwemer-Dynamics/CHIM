@@ -8,8 +8,8 @@
  * an ordinary core_interact_run row under composition chim:freetext, rev 1,
  * which the game executes and reports through the existing receipt route.
  *
- * Order of work: the request is checked (400 on a bad shape); interact.enabled
- * and interact.freetext must be on (409 interact_disabled); then, under the
+ * Order of work: the request is checked (400 on a bad shape);
+ * interact.freetext must be on (409 interact_disabled); then, under the
  * active playthrough lock, the load session must match, a request already
  * stored is answered from its row, and interact.rate_per_minute bounds new
  * plans of the playthrough (409 rate_limited). The model is asked outside any
@@ -120,12 +120,11 @@ final class InteractPlanner
         $now ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $config = new ConfigManager();
         $settings = $config->getMany(
-            ConfigManager::INTERACT_ENABLED,
             ConfigManager::INTERACT_FREETEXT,
             ConfigManager::INTERACT_MAX_STEPS,
             ConfigManager::INTERACT_RATE_PER_MINUTE
         );
-        if ($settings[ConfigManager::INTERACT_ENABLED] !== true || $settings[ConfigManager::INTERACT_FREETEXT] !== true) {
+        if ($settings[ConfigManager::INTERACT_FREETEXT] !== true) {
             return ['status' => 409, 'body' => ['error' => 'interact_disabled']];
         }
         $identity = [

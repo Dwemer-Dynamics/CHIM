@@ -52,7 +52,6 @@ final class ConfigManager
     public const DIALOGUE_CONNECTOR_ROTATE = 'dialogue.connector.rotate';
     public const LLM_DECISIONS = 'llm.decisions_connector_id';
     // Interact (managers/InteractManager): the power, the free-text planner, its reach, plan size, NPC reaction and rate.
-    public const INTERACT_ENABLED = 'interact.enabled';
     public const INTERACT_FREETEXT = 'interact.freetext';
     public const INTERACT_MAX_RANGE = 'interact.max_range';
     public const INTERACT_MAX_STEPS = 'interact.max_steps';
@@ -667,6 +666,8 @@ final class ConfigManager
         'director.auto.quiet_seconds',
         // Director Mode is always on; nothing read this switch.
         'director.enabled',
+        // The Interact power is always given; nothing reads this switch.
+        'interact.enabled',
         'biography.generation.enabled',
         'biography.auto_lock.enabled',
         'dialogue.connector.compatibility',
@@ -1101,10 +1102,6 @@ final class ConfigManager
             'unit' => 'connector',
             'type' => 'int', 'range' => [1, 2147483647], 'default' => null, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Model that interprets Director instructions. Single Model Mode uses Standard when unset.',
-        ],
-        self::INTERACT_ENABLED => [
-            'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,
-            'description' => 'Gives the player the Interact power. Off, the game removes it and no Interact plan is made.',
         ],
         self::INTERACT_FREETEXT => [
             'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,
