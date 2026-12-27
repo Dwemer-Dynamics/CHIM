@@ -4,7 +4,7 @@
  * GET/PUT speech/stream probes or consumes opt-in NPC audio before release.
  * Turns a push-to-talk recording into text for the DLL (POST /api/v1/speech/transcribe).
  *
- * The POST body is one 16 kHz mono 16-bit WAV (audio/wav) of 0.3 to 15 seconds. The
+ * The POST body is one 16 kHz mono 16-bit WAV (audio/wav) of 0.3 to 30 seconds. The
  * answer is {"type": "speech.transcript", "text": "..."} and nothing else: no
  * dialogue is created, and the DLL sends the text as a normal dialogue request.
  * Unlike dialogue, the answer comes in the same request, because the work is one
@@ -94,6 +94,8 @@ try {
             return;
         }
 
+        // A 30 s streaming take plus local transcription exceeds PHP's default 30 s wall-clock limit on Windows.
+        set_time_limit(SpeechWav::MAX_SECONDS + 60);
         // Stream directly from the request while holding the same single-provider lock as WAV uploads.
         $text = transcribeAlone($stt, null);
         if ($text === null) {

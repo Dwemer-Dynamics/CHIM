@@ -54,6 +54,9 @@ namespace chim {
         // Game thread: the HUD line for a drink argActor took, also shown when a toast drinks.
         // Empty when either name is missing, so a blank notice is not shown.
         static std::string noticeFor(RE::Actor& argActor, const std::string& argItem);
+        // Game thread. Shows a consume notice on the HUD and, while the CHIM chat window is open, also in its log as a
+        // system line: the window covers the HUD notices, so a drink taken while the player types went unseen (log 16600).
+        static void showNotice(const std::string& argNotice);
 
     private:
         // Why the actor cannot be asked to drink, when the gate is not open.

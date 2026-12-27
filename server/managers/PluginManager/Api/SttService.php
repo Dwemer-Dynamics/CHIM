@@ -38,7 +38,7 @@ final class SttService
     /**
      * Returns the words of the recording, or '' when none were heard.
      *
-     * $wav is a 16 kHz mono 16-bit PCM WAV of 0.3 to 15 seconds. $connectorSetting names a setting of type
+     * $wav is a 16 kHz mono 16-bit PCM WAV of 0.3 to 30 seconds. $connectorSetting names a setting of type
      * stt_connector; null, or a setting holding 0, uses the Global speech-to-text connector.
      *
      * @throws InvalidArgumentException When the recording or the setting is not acceptable.

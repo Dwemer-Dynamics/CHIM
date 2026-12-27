@@ -268,8 +268,10 @@ $turnId = $context->game()->startTurn(GameService::NARRATOR, 'Describe the storm
   characters) is shown first as the player's line.
 - **Short** writes one line with no actions, at most `max_words` (1 to 60, default 60) words. The
   narrator's turn is always short.
-- The game asks for the turn when nobody else is speaking. A newer player line, a cell change or a
-  load cancels it like any other reply, so no stale line plays.
+- The game asks for the turn when nobody else is speaking. A full turn is a typed line to that NPC, so
+  while it waits the player's open Rechat ends, as a typed line ends it: the turn waits only for the line
+  already playing, not for the rest of the exchange (`plugin_turn_rechat_ended`). A newer player line, a
+  cell change or a load cancels it like any other reply, so no stale line plays.
 - A plugin may start 4 turns per 10 seconds. `startTurn()` throws `GameNotConnectedException` with no
   game, and `\InvalidArgumentException` for a bad option, an unknown NPC or the rate.
 
@@ -813,7 +815,7 @@ if ($answer['chosen'] === 'bless' && $answer['source'] === 'model') { /* ... */ 
   `tts()->synthesizeWith($setting, $voice, $text)` uses the connector you choose and its voice id `$voice`
   (`''` for the connector's default voice). Both return `{file, path, bytes}`, or null. `tts()->speak()`
   is `game()->say()`.
-- `stt()->transcribe($wav, $setting)` returns the words of a 16 kHz mono 16-bit PCM WAV of 0.3 to 15
+- `stt()->transcribe($wav, $setting)` returns the words of a 16 kHz mono 16-bit PCM WAV of 0.3 to 30
   seconds, or `''` when none were heard.
 - `vision()->describe($jpeg, $instruction, $setting)` returns the model's short text about a JPEG of at
   most 512 KiB and 1280 pixels per side, following your instruction of 1 to 2,000 characters.

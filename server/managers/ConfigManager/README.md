@@ -808,6 +808,8 @@ is not asked. Stored `scene.classifier.legacy_enabled` and
 | --- | --- | --- | --- |
 | `scene.classifier.enabled` | boolean | `true` | With Decisions on, lets the scene connector give NPC dialogue a short scene tone cue. Off, or with Decisions off, no cue is added. |
 | `scene.classifier.connector_id` | integer, LLM connector ID | unset | Decision override while both gates are on. Empty uses the Decisions connector. A saved chat connector is left as stored and is not asked. |
+| `scene.mood.expiry_minutes` | integer 1-1440 | `120` | Game minutes a scene mood lasts after its reply while the player stays at the same location, for any NPC. |
+| `scene.mood.instructions.<genre>` | multiline text, up to 4,000 characters | blank; `chill` has a default | One per genre (`horror`, `action`, `thriller`, `mystery`, `romance`, `comedy`, `chill`, `drama`, `nsfw`). Added after the mood cue while that mood holds. Blank adds nothing. |
 
 ### Interact
 

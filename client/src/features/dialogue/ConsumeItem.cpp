@@ -15,6 +15,7 @@
 #include "features/references/ReferenceResolver.h"
 #include "skyrim/ActorCondition.h"
 #include "skyrim/DrinkAnimation.h"
+#include "ui/ChatView.h"
 
 #include <spdlog/spdlog.h>
 
@@ -109,7 +110,9 @@ namespace chim {
                 match.facts.count = count;
                 match.facts.pluginMatches = true;
                 match.facts.deleted = object->IsDeleted() || object->IsIgnored();
-                match.facts.leveled = entry->IsLeveled() || object->Is(RE::FormType::LeveledItem);
+                // Only a base that is itself a leveled list is not a drink. A real bottle the NPC got from a leveled
+                // list of its base container (ExtraLeveledItem, entry->IsLeveled()) is the same drink as any other.
+                match.facts.leveled = object->Is(RE::FormType::LeveledItem);
                 match.facts.quest = entry->IsQuestObject();
                 match.facts.extraLists = extraLists(*entry);
                 match.name = stackName(*object, entry.get());
@@ -163,6 +166,16 @@ namespace chim {
             return {};
         }
         return "[CHIM] " + actorName + " consumes " + argItem + ".";
+    }
+
+    void ConsumeItem::showNotice(const std::string& argNotice) {
+        if (argNotice.empty()) {
+            return;
+        }
+        RE::SendHUDMessage::ShowHUDMessage(argNotice.c_str(), nullptr, false);
+        if (ChatView::isVisible()) {
+            ChatView::addLine({}, argNotice, "system");
+        }
     }
 
     ConsumeItem& ConsumeItem::get() {
@@ -246,8 +259,8 @@ namespace chim {
         }
         if (argPlan.route == ConsumeSelection::ReportRoute::Applied) {
             if (!argNotice.empty()) {
-                RE::SendHUDMessage::ShowHUDMessage(argNotice.c_str(), nullptr, false);
-                spdlog::info("consume_hud message_id={} npc={:08X}", argMessageId, argActorId);
+                showNotice(argNotice);
+                spdlog::info("consume_hud message_id={} npc={:08X} chat_open={}", argMessageId, argActorId, ChatView::isVisible());
             }
             spdlog::info("consume_observed message_id={} npc={:08X}", argMessageId, argActorId);
             spdlog::info("consume_effects_unobserved message_id={} effects={}", argMessageId, ConsumeSelection::UNOBSERVED_EFFECTS);

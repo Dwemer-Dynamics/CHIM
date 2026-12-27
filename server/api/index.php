@@ -53,6 +53,7 @@ use Chim\Managers\ActionsManager\CheckInventoryDetail;
 use Chim\Managers\ActionsManager\InspectAction;
 use Chim\Managers\ActionsManager\TakeHeldItemAction;
 use Chim\Managers\ActionsManager\ToastAction;
+use Chim\Managers\ActionsManager\RechatActions;
 use Chim\Managers\VisionManager\NpcPerception;
 use Chim\Managers\ActionsManager\EquipGearAction;
 use Chim\Managers\ActionsManager\RemoveGearAction;
@@ -230,6 +231,11 @@ if (in_array($route, ['plugins/action-result', 'plugins/override', 'plugins/acto
 // The connector test owns its validation and runs before plugin request/response filters.
 if ($route === 'music/songs') {
     require __DIR__ . '/v1/music/songs.php';
+    return;
+}
+// The chat's Perform mode, answered before the plugin host like the assistant: no plugin sees the topic or the song.
+if ($route === 'music/perform') {
+    require __DIR__ . '/v1/music/perform.php';
     return;
 }
 if ($route === 'music/connector-test') {
@@ -884,8 +890,11 @@ if ($route === 'dialogue/request' && $method === 'POST') {
                 'responder_rid', 'responder_character_id', 'gamets', 'gametm', 'load_generation', 'client_load_id',
                 ActorVoiceState::RESPONDER_FIELD,
                 CompanionOrders::SLEEP_CAPABILITY, ToastAction::CAPABILITY, ActionReceipt::CAPABILITY,
+                ...array_values(RechatActions::FLAGS), ...RechatActions::LISTS,
             ]));
             $body = json_encode($decoded, JSON_THROW_ON_ERROR);
+            // The direct-line bindings below remove these flags; the continuation keeps them for acceptRechat.
+            $rechatFlags = array_intersect_key((array) $decoded, array_flip([...array_values(RechatActions::FLAGS), ...RechatActions::LISTS]));
         }
         // A quest step may count only on the game's own original player line, bound before any plugin sees the body.
         // So may a diary reading: it needs the same original line's routing, whether or not any observation came with it.
@@ -1144,7 +1153,7 @@ if ($route === 'dialogue/request' && $method === 'POST') {
         }
         // Every plain action flag (ActionDefinitions::lineBound) binds the same way: integer 1 on the original direct line,
         // a bounty follow-up line where the definition allows it. Each flag is removed before plugins see the body.
-        $lineActionBindings = ActionDefinitions::bindLineFlags($decoded, $original ?? null);
+        $lineActionBindings = ActionDefinitions::bindLineFlags($decoded, $privateRechat ? null : ($original ?? null));
         // Equipping one carried form is the same kind of offer. Only the integer 1 binds.
         // The model names a base FormID later. The native peer equips it and does not create an item.
         if ($hasEquipGear) {
@@ -1422,7 +1431,14 @@ if ($route === 'dialogue/request' && $method === 'POST') {
             $spellObservation = SpellObservation::validate($original['listener_spells'], $spellBinding);
             unset($decoded->listener_spells);
         }
-        if ($hasLineBoundAction || $hasEffects || $hasBounty || $hasSpells || $hasSkills || $hasFaction || $hasNearbyItems || $hasJournal || $hasOrders
+        // A Rechat continuation is not a direct line: the flags and frozen lists RechatActions negotiates, which the
+        // direct-line bindings above removed, go back on its private body for acceptRechat, which copies them only
+        // after the parent and responder checks.
+        $restoreRechat = $privateRechat ? ($rechatFlags ?? []) : [];
+        foreach ($restoreRechat as $flag => $value) {
+            $decoded->{$flag} = $value;
+        }
+        if ($restoreRechat !== [] || $hasLineBoundAction || $hasEffects || $hasBounty || $hasSpells || $hasSkills || $hasFaction || $hasNearbyItems || $hasJournal || $hasOrders
             || $hasTwoStepTrade || $hasActionReceipts || $hasEquipGear || $hasRemoveGear || $hasToast || $hasTakeHeldItem || $hasConsume || $hasGiveItem || $hasFollowActor || $hasCombat || $hasVampireFeed || $hasTravelTo || $hasMoveTo || $hasPickUpItem || $hasGoThrough || $hasSetPace || $hasCastSpell || $hasTakeGold || $hasRentRoom || $hasHireCarriage || $hasHireFerry || $hasMakeFollower || $hasSleep || $hasVoiceState || $hasPower || $hasEquipment || $hasNearbyFactions || $hasTargetEquipment) {
             $body = json_encode(
                 $decoded,

@@ -12,6 +12,7 @@ use Chim\Drivers\Llm\StreamResult;
 use Chim\Drivers\Tts\Audio\FfmpegProcess;
 use Chim\Drivers\Tts\Audio\PcmWavValidator;
 use Chim\Drivers\Tts\Storage\AudioCache;
+use Chim\Managers\CharacterManager\NpcVoice;
 use Chim\Managers\ConfigManager\ConfigManager;
 use Chim\Managers\PromptManager\PromptWording;
 use Closure;
@@ -60,10 +61,13 @@ final class BardSong {
         }
     }
 
-    /** Prepare the selected performance. Reuse only a song from this speaker and playthrough. */
+    /**
+     * Prepare the selected performance. Reuse only a song from this speaker and playthrough.
+     * $player marks the chat's Perform mode (npcId 0): always a new song, kept in the library as character 0.
+     */
     public static function prepare(
         int $musicId, string $topic, string $playthrough, int $npcId, string $name, ?int $connectorId, string $requestId,
-        Closure $cancelled, string $introduction = '', string $location = '', ?int $gamets = null
+        Closure $cancelled, string $introduction = '', string $location = '', ?int $gamets = null, bool $player = false
     ): array {
         if ($topic === '' || mb_strlen($topic) > 300 || preg_match('/[\x00-\x1f]/', $topic)) {
             throw new RuntimeException('Invalid song topic.');
@@ -79,9 +83,14 @@ final class BardSong {
         if ($voice !== '') {
             $identity[] = $voice;
         }
+        // Name the singer's gender in the style, or the music model picks one itself.
+        $gender = $npcId > 0 ? NpcVoice::agreedGender($npcId) : null;
+        if ($gender !== null) {
+            $identity[] = $gender;
+        }
         $hash = hash('sha256', json_encode($identity, JSON_THROW_ON_ERROR));
         $key = 'bard-' . $hash . '.wav';
-        $scope = self::repertoire($playthrough, $npcId, $provider, $voice);
+        $scope = self::repertoire($playthrough, $npcId, $provider, $voice, $gender);
         // Serialize expensive jobs across server workers. A second request never queues another charge.
         $lock = @fopen($metadata->getPath('bard.lock'), 'c');
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
@@ -94,6 +103,7 @@ final class BardSong {
             $saved = $reuse ? SongLibrary::requested($scope, $hash, $topic) : null;
             if ($saved !== null) {
                 $lyrics = $saved['lyrics'];
+                $title = $saved['title'];
                 $key = 'bard-' . $saved['recording_key'] . '.wav';
                 $path = SongLibrary::playback($cache, $saved['recording_key']);
             } else {
@@ -113,10 +123,14 @@ final class BardSong {
                 if ($cancelled()) {
                     throw new RuntimeException('Turn ended.');
                 }
-                $bytes = $music->generate($lyrics, $options);
+                $sung = $options;
+                if ($gender !== null) {
+                    $sung['style'] = ucfirst($gender) . ' vocals, ' . $options['style'];
+                }
+                $bytes = $music->generate($lyrics, $sung);
                 $checkSettings();
                 $path = self::publish($cache, $key, $bytes, $cancelled, $music);
-                if ($npcId > 0) {
+                if ($npcId > 0 || $player) {
                     SongLibrary::save([
                         'playthrough' => $playthrough, 'npc' => $npcId, 'performer' => $name, 'title' => $title,
                         'gamets' => $gamets, 'lyrics' => $lyrics,
@@ -125,7 +139,7 @@ final class BardSong {
                     ], $path);
                 }
             }
-            return ['lyrics' => $lyrics, 'audio' => [
+            return ['title' => $title, 'lyrics' => $lyrics, 'recording_key' => $saved['recording_key'] ?? $hash, 'audio' => [
                 'cache_key' => $key, 'audio_path' => $path, 'audio_bytes' => filesize($path), 'from_cache' => $saved !== null,
             ]];
         } finally {
@@ -133,11 +147,14 @@ final class BardSong {
         }
     }
 
-    /** Group recordings by singer, playthrough, connector options and voice. No user text in the filename. */
-    private static function repertoire(string $playthrough, int $npcId, string $provider, string $voice): string {
+    /** Group recordings by singer, playthrough, connector options, voice and sung gender. No user text in the filename. */
+    private static function repertoire(string $playthrough, int $npcId, string $provider, string $voice, ?string $gender): string {
         $identity = [$playthrough, $npcId, $provider];
         if ($voice !== '') {
             $identity[] = $voice;
+        }
+        if ($gender !== null) {
+            $identity[] = $gender;
         }
         return hash('sha256', json_encode($identity, JSON_THROW_ON_ERROR));
     }
@@ -151,7 +168,7 @@ final class BardSong {
             $options = MusicConnector::generationOptions($config->get(ConfigManager::MUSIC_CONNECTOR_ID));
             $provider = hash('sha256', json_encode($options, JSON_THROW_ON_ERROR));
             $voice = $options['conversion'] === 'eleven' ? self::singingVoice($config, $npcId) : '';
-            $scope = self::repertoire($playthrough, $npcId, $provider, $voice);
+            $scope = self::repertoire($playthrough, $npcId, $provider, $voice, NpcVoice::agreedGender($npcId));
             $song = SongLibrary::recent($scope, $config->get('bard.cooldown'), $claim);
             if (!$song) {
                 return null;

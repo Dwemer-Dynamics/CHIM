@@ -23,7 +23,7 @@ return [
     'log_level' => 'info',
     // Days the LLM request log, the speech/vision log and the memory recall audit are kept (bin/log-maintenance.php).
     // 0 keeps every entry; rated replies are always kept.
-    'llm_request_log_retention_days' => 0,
+    'llm_request_log_retention_days' => 30,
     // Database backups (Control Panel > Database, bin/db-backup.php). The folder must exist and be writable by the
     // web server account; keep it outside the release tree so updates never replace it.
     'database_backup_directory' => '/var/lib/chim/db-backups',

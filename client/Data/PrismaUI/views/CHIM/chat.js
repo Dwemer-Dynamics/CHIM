@@ -16,6 +16,9 @@
  * not) and whether Undo is; window.chimChatSetHypnosis(json) sends the same with "page", "opening" and "message"
  * (a status line, "" for none) whenever it changes.
  *   {"action": "smartWait", "text", "token", "page", "request", "opening"}  Smart Wait (page version 32, below)
+ *   {"action": "perform", "text", "token", "page", "request", "opening"}  Perform: the player's character sings a song about
+ *     text (one line, at most 300 bytes). Armed and settled like Smart Wait; chimChatSetTarget carries "perform"
+ *     {"offered", "reason"}. On "accepted" the chat closes and the server composes the song.
  *   {"action": "soulgaze", "token", "opening"}  the Soulgaze button: Describe Scene (page version 14); from page
  *     version 30 it may carry "kind": "describe", "capture" or "portrait" (see below)
  * token is the opaque load token of the last chimChatSetTarget; the plugin refuses a line or cancel
@@ -246,7 +249,7 @@
     var modeSelector = tileSelector('mode', 'chatmode');
     var continueButton = document.getElementById('chat-continue');
     // The Mode badge's colour for each mode that can be in use. Event Inject only opens the Scene Note, so it is never shown.
-    var MODE_BADGES = {standard: 'standard', narrator: 'narrator', assistant: 'narrator', director: 'director', inject_chat: 'director', cheat: 'cheat', auto_chat: 'autochat', hypnosis: 'hypnosis', smart_wait: 'director'};
+    var MODE_BADGES = {standard: 'standard', narrator: 'narrator', assistant: 'narrator', director: 'director', inject_chat: 'director', cheat: 'cheat', auto_chat: 'autochat', hypnosis: 'hypnosis', smart_wait: 'director', perform: 'director'};
     // The in-game assistant (page version 36): whether the server offers it, whether it is the target, and the name the
     // server configured ('' when none). The toggle and the mode tile stay hidden unless it is offered.
     var assistantState = {offered: false, active: false, name: ''};
@@ -263,6 +266,10 @@
     var smartWait = false;
     var smartWaitOffer = {offered: false, reason: ''};
     var SMART_WAIT_MAX_BYTES = 500;
+    // Perform: the next Enter sends what the player's song is about, once.
+    var perform = false;
+    var performOffer = {offered: false, reason: ''};
+    var PERFORM_MAX_BYTES = 300;
     // The scene note request Inject & Chat posted; once that note is posted the NPC is asked to go on.
     var injectNoteRequest = '';
     // True while Cheat Mode is chosen: each line to the NPCs carries "compliance": "obey". Kept for this page.
@@ -531,6 +538,8 @@
     function updatePlaceholder() {
         if (smartWait) {
             input.placeholder = 'Describe what happens while you wait. Enter opens the Wait menu.';
+        } else if (perform) {
+            input.placeholder = 'Say what your song is about. Enter starts composing it.';
         } else if (nobodyListening) {
             input.placeholder = 'Nobody nearby can hear you. Look at an NPC and open the chat again.';
         } else if (directArmed) {
@@ -563,7 +572,7 @@
     // The Mode badge follows what is in use: the private narrator as the target, an armed Direct, or Inject & Chat.
     // Repeated Scene snapshots must not spend tokens. Retain one pair across unchanged openings.
     function syncReplies(force) {
-        var enabled = suggestionsAvailable && !chat.hidden && autoChat && draftTarget === 'npc' && !smartWait &&
+        var enabled = suggestionsAvailable && !chat.hidden && autoChat && draftTarget === 'npc' && !smartWait && !perform &&
             !spectating && !nobodyListening && !pending && !input.value && targetTabs[0].getAttribute('aria-selected') === 'true';
         var key = enabled && replyRid ? [draftToken, replyRid, historyRevision].join(':') : '';
         if (!force && key === replyKey) { return; }
@@ -635,6 +644,8 @@
         var mode = 'standard';
         if (smartWait) {
             mode = 'smart_wait';
+        } else if (perform) {
+            mode = 'perform';
         } else if (draftTarget === 'assistant') {
             mode = 'assistant';
         } else if (draftTarget !== 'npc') {
@@ -673,8 +684,13 @@
             chooseSmartWait();
             return;
         }
-        if (smartWait) {
+        if (mode === 'perform') {
+            choosePerform();
+            return;
+        }
+        if (smartWait || perform) {
             smartWait = false;
+            perform = false;
             updatePlaceholder();
             showMode();
         }
@@ -806,6 +822,7 @@
             setDirectArmed(false);
         }
         injectChat = false;
+        perform = false;
         smartWait = true;
         updatePlaceholder();
         showMode();
@@ -836,6 +853,52 @@
             return;
         }
         smartWait = false;
+        updatePlaceholder();
+        showMode();
+    }
+
+    // Perform: the next Enter sends what the player's song is about; the plugin closes the chat and the server
+    // composes the song, which the player's character then sings. It needs no NPC to answer.
+    function choosePerform() {
+        if (!performOffer.offered) {
+            showStatus(performOffer.reason || 'Perform is not available right now.');
+            return;
+        }
+        if (directArmed) {
+            setDirectArmed(false);
+        }
+        injectChat = false;
+        smartWait = false;
+        perform = true;
+        updatePlaceholder();
+        showMode();
+        showStatus('Perform: say what your song is about, then press Enter.');
+    }
+
+    // Sends the song topic like a line, so the box keeps the text until the plugin accepts it. The mode returns to
+    // Standard once it is sent; a refusal keeps the text and the plugin says why.
+    function submitPerform(text) {
+        if (pending) {
+            showStatus('Still waiting for the game to take your last line.');
+            return;
+        }
+        if (text === '') {
+            showStatus('Say what your song is about, then press Enter.');
+            return;
+        }
+        if (new Blob([text]).size > PERFORM_MAX_BYTES) {
+            showStatus('Song topic is too long. Shorten it.');
+            return;
+        }
+        var sent = {kind: 'perform', request: String(nextRequest++), value: input.value, token: draftToken, revision: editRevision, needsCheck: false};
+        pending = sent;
+        var result = sendCommand({action: 'perform', text: text, token: sent.token, page: pageId, request: sent.request, opening: opening});
+        if (pending === sent && result !== 'sent') {
+            pending = null;
+            showStatus('Perform did not reach the game. Your topic was kept.');
+            return;
+        }
+        perform = false;
         updatePlaceholder();
         showMode();
     }
@@ -2375,6 +2438,10 @@
         smartWaitOffer = data.smartWait && typeof data.smartWait === 'object'
             ? {offered: data.smartWait.offered === true, reason: typeof data.smartWait.reason === 'string' ? data.smartWait.reason : ''}
             : {offered: false, reason: 'This CHIM version does not offer Smart Wait.'};
+        perform = false;
+        performOffer = data.perform && typeof data.perform === 'object'
+            ? {offered: data.perform.offered === true, reason: typeof data.perform.reason === 'string' ? data.perform.reason : ''}
+            : {offered: false, reason: 'This CHIM version does not offer Perform.'};
         // Director Mode lasts for this opening only and needs the NPCs as the target.
         setDirectArmed(false);
         var waitName = typeof data.waitListener === 'string' ? data.waitListener : '';
@@ -2678,6 +2745,12 @@
             updatePlaceholder();
             showMode();
             showStatus(unedited ? 'Your Smart Wait scene was kept. Press Enter to try again.' : 'Your last Smart Wait scene was not sent.');
+        } else if (sent.kind === 'perform') {
+            // Armed again, so the kept topic is never sent to the NPCs as a line. The plugin's reason follows.
+            perform = performOffer.offered && draftToken === sent.token;
+            updatePlaceholder();
+            showMode();
+            showStatus(unedited ? 'Your song topic was kept. Press Enter to try again.' : 'Your last song topic was not sent.');
         } else if (sent.kind === 'direct' && (data.outcome === 'not_ready' || data.outcome === 'not_sent' || data.outcome === 'not_received')) {
             showStatus(unedited ? 'Your instruction was kept. Press Direct to try again.' : 'Your last instruction was not sent.');
         } else if (data.outcome === 'not_ready') {
@@ -2792,6 +2865,10 @@
         var text = suggestion || input.value.replace(/[\r\n]+/g, ' ').trim();
         if (smartWait && (kind === 'send' || kind === 'direct')) {
             submitSmartWait(text);
+            return;
+        }
+        if (perform && (kind === 'send' || kind === 'direct')) {
+            submitPerform(text);
             return;
         }
         // Who the line goes to: the draft target, or the in-game assistant for a ?text line. A ? line is read even while

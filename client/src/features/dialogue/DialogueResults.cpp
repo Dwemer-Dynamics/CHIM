@@ -21,7 +21,11 @@
 #include "features/context/DrunkActors.h"
 #include "features/dialogue/CombatBark.h"
 #include "features/dialogue/DialogueActions.h"
+#include "features/dialogue/ConsumeItem.h"
 #include "features/dialogue/EndConversation.h"
+#include "features/dialogue/EquipGear.h"
+#include "features/dialogue/GiveItemTo.h"
+#include "features/dialogue/PickUpItem.h"
 #include "features/dialogue/ArrestPlayer.h"
 #include "features/dialogue/PayBounty.h"
 #include "features/dialogue/DialogueRequests.h"
@@ -1670,6 +1674,11 @@ namespace chim {
         return exchange && (exchange->responder == argRid || exchange->pendingResponder == argRid || exchange->roster.contains(argRid));
     }
 
+    bool DialogueResults::hasPlayerRechat() {
+        std::lock_guard lock(rechatMutex);
+        return static_cast<bool>(exchanges.front());
+    }
+
     void DialogueResults::resetRechat(bool argCloseServer, bool argPlayerOnly) {
         if (!argPlayerOnly || !DirectorSceneRequest::hasConcurrentScene()) {
             DirectorScenePlayback::get().invalidate(argCloseServer ? "disconnect" : "dialogue");
@@ -2260,6 +2269,15 @@ namespace chim {
         const std::string parentRequest = parent->request;
         bool sleepOffered = false;
         bool toastOffered = false;
+        bool endOffered = false;
+        bool seatOffered = false;
+        // Equip, remove, consume, give item and pick up item use the direct-line offers of their own classes, captured
+        // for this responder on the same chain. The lists they freeze go on the body as on a direct line.
+        bool equipOffered = false;
+        bool removeOffered = false;
+        bool consumeOffered = false;
+        bool giveOffered = false;
+        bool pickUpOffered = false;
         std::optional<std::uint64_t> actionGeneration;
         if (!argChannel && ActorCondition::onMainThread() && responderActor) {
             offerBardPerformance(body, *responderActor);
@@ -2271,6 +2289,59 @@ namespace chim {
                     CompanionOrders::get().offerRechatSleep(*responderActor, exchange->session, chain, parentRequest, actor.characterId, *actionGeneration);
                 toastOffered = toastNow == actionGeneration &&
                     Toast::get().offerRechat(*responderActor, exchange->session, chain, parentRequest, actor.characterId, *actionGeneration);
+                // The responder may also end its own part of the conversation (a server without it drops the flag).
+                endOffered = ServerHandshake::get().endConversationGeneration() == actionGeneration &&
+                    EndConversation::get().offerRechat(*responderActor, exchange->session, chain, *actionGeneration);
+                // Sit on a free seat nearby, through the same order slots as a direct Sit.
+                seatOffered = CompanionOrders::get().offerRechatSeat(*responderActor, exchange->session, chain, parentRequest, actor.characterId,
+                    *actionGeneration);
+                const auto live = [&](std::optional<std::uint64_t> argNow) { return argNow && argNow == actionGeneration; };
+                const auto& handshake = ServerHandshake::get();
+                const bool inventoryActions = live(handshake.equipGearGeneration()) || live(handshake.removeGearGeneration()) ||
+                    live(handshake.consumeGeneration()) || live(handshake.giveItemToGeneration());
+                nlohmann::json inventory = inventoryActions ? DialogueRequests::listenerInventory(responderActor) : nlohmann::json();
+                if (inventory.is_object()) {
+                    equipOffered = live(handshake.equipGearGeneration()) &&
+                        EquipGear::get().offer(*responderActor, exchange->session, chain, *actionGeneration, inventory);
+                    removeOffered = live(handshake.removeGearGeneration()) &&
+                        EquipGear::remover().offer(*responderActor, exchange->session, chain, *actionGeneration, inventory);
+                    consumeOffered = live(handshake.consumeGeneration()) &&
+                        ConsumeItem::get().offer(*responderActor, exchange->session, chain, *actionGeneration, inventory);
+                    nlohmann::json recipients = nlohmann::json::array();
+                    nlohmann::json stacks = nlohmann::json::array();
+                    giveOffered = live(handshake.giveItemToGeneration()) &&
+                        GiveItemTo::get().offer(*responderActor, exchange->session, chain, *actionGeneration, inventory, recipients, stacks);
+                    if (giveOffered) {
+                        body[GiveItemTo::RECIPIENTS] = std::move(recipients);
+                        body[GiveItemTo::STACKS] = std::move(stacks);
+                    }
+                    if (equipOffered || removeOffered || consumeOffered) {
+                        body["listener_inventory"] = std::move(inventory);
+                    }
+                }
+                nlohmann::json targets;
+                pickUpOffered = live(handshake.pickUpItemGeneration()) &&
+                    PickUpItem::get().offer(*responderActor, exchange->session, chain, *actionGeneration, targets);
+                if (pickUpOffered) {
+                    body[PickUpItem::TARGETS] = std::move(targets);
+                }
+                // Each captured offer stays live for this chain while the continuation's flag is out, as noteDirectLine
+                // does for a direct line. An offer not made here leaves the direct line's own capture alone.
+                if (equipOffered) {
+                    EquipGear::get().noteDirectLine(chain, actionGeneration);
+                }
+                if (removeOffered) {
+                    EquipGear::remover().noteDirectLine(chain, actionGeneration);
+                }
+                if (consumeOffered) {
+                    ConsumeItem::get().noteDirectLine(chain, actionGeneration);
+                }
+                if (giveOffered) {
+                    GiveItemTo::get().noteDirectLine(chain, actionGeneration);
+                }
+                if (pickUpOffered) {
+                    PickUpItem::get().noteDirectLine(chain, actionGeneration);
+                }
             }
         }
         if (sleepOffered) {
@@ -2279,11 +2350,35 @@ namespace chim {
         if (toastOffered) {
             body[Toast::CAPABILITY] = 1;
         }
-        if (sleepOffered || toastOffered) {
+        if (endOffered) {
+            body[EndConversation::CAPABILITY] = 1;
+        }
+        if (seatOffered) {
+            body[CompanionOrders::SEAT_CAPABILITY] = 1;
+        }
+        if (equipOffered) {
+            body[EquipGear::CAPABILITY] = 1;
+        }
+        if (removeOffered) {
+            body[EquipGear::REMOVE] = 1;
+        }
+        if (consumeOffered) {
+            body[ConsumeItem::CAPABILITY] = 1;
+        }
+        if (giveOffered) {
+            body[GiveItemTo::CAPABILITY] = 1;
+        }
+        if (pickUpOffered) {
+            body[PickUpItem::CAPABILITY] = 1;
+        }
+        const bool listedOffered = equipOffered || removeOffered || consumeOffered || giveOffered || pickUpOffered;
+        if (sleepOffered || toastOffered || endOffered || seatOffered || listedOffered) {
             body[ActionReceipts::CAPABILITY] = 1;
             const auto generation = *actionGeneration;
             auto narration = std::move(prepareNarration);
-            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered](nlohmann::json& argBody) {
+            prepareNarration = [narration = std::move(narration), generation, chain, parentRequest, sleepOffered, toastOffered, endOffered,
+                                   seatOffered, equipOffered, removeOffered, consumeOffered, giveOffered, pickUpOffered](
+                                   nlohmann::json& argBody) {
                 if (narration) {
                     narration(argBody);
                 }
@@ -2300,7 +2395,43 @@ namespace chim {
                     argBody.erase(Toast::CAPABILITY);
                     Toast::get().withdrawRechat(chain, parentRequest);
                 }
-                if (!sleepLive && !toastLive) {
+                const bool endLive = endOffered && receiptsLive && ServerHandshake::get().endConversationGeneration() == generation &&
+                    EndConversation::get().rechatLive(chain, generation);
+                if (endOffered && !endLive) {
+                    argBody.erase(EndConversation::CAPABILITY);
+                }
+                const bool seatLive = seatOffered && receiptsLive && CompanionOrders::get().rechatSleepPending(chain, parentRequest, generation, true);
+                if (seatOffered && !seatLive) {
+                    // The stale Sit offer ages out; withdrawing here would also drop a live Sleep offer of this parent.
+                    argBody.erase(CompanionOrders::SEAT_CAPABILITY);
+                }
+                // A changed capability generation drops that action's flag and list, as on a direct line.
+                const auto& handshake = ServerHandshake::get();
+                const auto keep = [&](bool argOffered, std::optional<std::uint64_t> argNow, const char* argFlag) {
+                    const bool kept = argOffered && receiptsLive && argNow == generation;
+                    if (argOffered && !kept) {
+                        argBody.erase(argFlag);
+                        spdlog::info("rechat_{}_dropped reason=server_capability_changed", argFlag);
+                    }
+                    return kept;
+                };
+                const bool equipLive = keep(equipOffered, handshake.equipGearGeneration(), EquipGear::CAPABILITY);
+                const bool removeLive = keep(removeOffered, handshake.removeGearGeneration(), EquipGear::REMOVE);
+                const bool consumeLive = keep(consumeOffered, handshake.consumeGeneration(), ConsumeItem::CAPABILITY);
+                const bool giveLive = keep(giveOffered, handshake.giveItemToGeneration(), GiveItemTo::CAPABILITY);
+                const bool pickUpLive = keep(pickUpOffered, handshake.pickUpItemGeneration(), PickUpItem::CAPABILITY);
+                if (!equipLive && !removeLive && !consumeLive) {
+                    argBody.erase("listener_inventory");
+                }
+                if (!giveLive) {
+                    argBody.erase(GiveItemTo::RECIPIENTS);
+                    argBody.erase(GiveItemTo::STACKS);
+                }
+                if (!pickUpLive) {
+                    argBody.erase(PickUpItem::TARGETS);
+                }
+                const bool listedLive = equipLive || removeLive || consumeLive || giveLive || pickUpLive;
+                if (!sleepLive && !toastLive && !endLive && !seatLive && !listedLive) {
                     argBody.erase(ActionReceipts::CAPABILITY);
                 }
             };

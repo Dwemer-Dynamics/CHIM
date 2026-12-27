@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(CHIM VERSION 4.0.0 LANGUAGES CXX)
+project(CHIM VERSION 4.0.1 LANGUAGES CXX)
 
 if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
 	message(FATAL_ERROR "Use a build directory outside the source tree.")
@@ -285,6 +285,7 @@ add_commonlibsse_plugin(
 		src/features/context/FollowerParty.cpp src/features/context/FollowerParty.h
 		src/features/context/Resurrections.cpp src/features/context/Resurrections.h
 		src/features/context/SmartWait.cpp src/features/context/SmartWait.h
+		src/features/songs/PlayerSong.cpp src/features/songs/PlayerSong.h
 		src/features/context/ContainerMenuPatch.cpp src/features/context/ContainerMenuPatch.h
 		src/features/context/ItemEvents.cpp src/features/context/ItemEvents.h
 		src/features/books/BookReads.cpp src/features/books/BookReads.h

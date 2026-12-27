@@ -202,6 +202,13 @@ handle. Adding a capability does not raise `protocol`. The server advertises:
   [Automatic NPC diaries after waiting, "Smart Wait"](../../managers/Diary/WAIT.md#smart-wait)).
   An older server refuses both with 400, so the game sends them only after this
   value is `true`.
+- `server.capabilities.player_song`: the JSON literal `true` on a server that
+  answers `POST /api/v1/music/perform` (the chat's Perform mode): the player
+  names a topic, the bard pipeline writes and records a song, and a
+  `player_song` message brings it to the game for the player's character to
+  perform (see [Bard performances, "Perform mode"](../../managers/Bard/README.md#perform-mode)).
+  An older server answers 404, so the game offers Perform only after this value
+  is `true`.
 - The private narrator's checkpoint route (`POST /api/v1/narrator/checkpoint`,
   see `managers/Narrator/NarratorCheckpoints.php`) adds six flags, each the
   JSON literal `true`:

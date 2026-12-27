@@ -63,10 +63,32 @@ combatants and actors with weapons drawn do not offer a vocal performance.
 
 The built-in `perform_song` action uses the normal action gates and resolver. The server checks
 that a direct request asks for a performance now. A gesture, a topic mentioned in passing,
-Auto Chat or a plugin command cannot directly start generation. There is no player command.
+Auto Chat or a plugin command cannot directly start generation. The player performs songs through
+the chat's Perform mode instead (below), never through this action.
 The verse uses the request and bard name. **Use memories in songs** also supplies the spoken
 introduction, which can include events the NPC remembers and shares. The verse writer does
 not fetch private diaries. Only the verse and musical directions go to the music service.
+
+## Perform mode
+
+The player can perform too. In the chat, choose **Mode → Perform**, type what the song is about and
+press Enter. The chat closes and a notice says the song is being composed. The verse writer uses the
+player's name as performer, the active music connector records the song, and the song plays in the
+player's voice with lyric subtitles. The player plays no lute idle or other animation. It is a chat mode, not an action: no NPC or dialogue
+model can start it, and it has no entry on the Actions page.
+
+- The game offers it when the server reports `player_song`, a game is loaded, and the player is not
+  in combat, mounted or holding a drawn weapon. The server refuses it while the music connector is Off.
+- Each request writes a new song. **Reuse bard songs** does not apply. The daily limit, the
+  five-minute cooldown (the player counts as one singer) and the one-job-at-a-time lock still apply.
+- The song is saved in **Roleplay → Songs** with the player as performer.
+- Once the song has played to the end, the NPCs who were nearby, at most 12, get one public event
+  with the title and lyrics, so they remember it. An interrupted song is not remembered.
+- A load or a new game drops the song. Perform takes one song at a time.
+- Only the topic and the verse leave the server, as for NPC bards.
+
+The route is `POST /api/v1/music/perform` (`start`, then `performed`); the song arrives in a
+`player_song` message. See [music/perform.php](../../api/v1/music/perform.php).
 
 ## Roleplay → Songs
 

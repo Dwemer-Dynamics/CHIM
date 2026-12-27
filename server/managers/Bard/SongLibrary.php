@@ -37,7 +37,7 @@ final class SongLibrary {
                 WHERE repertoire = :scope AND (recording_key = :hash
                     OR (char_length(title) >= 4 AND strpos(lower(:topic), lower(title)) > 0))
                 ORDER BY (recording_key = :hash) DESC, char_length(title) DESC, id DESC LIMIT 1
-            ) RETURNING recording_key, lyrics
+            ) RETURNING recording_key, lyrics, title
             SQL, ['scope' => $repertoire, 'hash' => $hash, 'topic' => $topic]);
         return $row ?: null;
     }

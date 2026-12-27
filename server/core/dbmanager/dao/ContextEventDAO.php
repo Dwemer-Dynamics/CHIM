@@ -252,6 +252,19 @@ final class ContextEventDAO
         ) > 0;
     }
 
+    /** The item noted with action message $actionMessageId on a reply line of $request, or '' when none is noted. */
+    public static function replyActionItem(string $request, int $actionMessageId): string
+    {
+        $item = self::getInstance()->entityManager->getConnection()->fetchOne(
+            "SELECT context_metadata->'reply_action'->>'item' FROM core_context_event "
+            . "WHERE event_type = :dialogue AND request_id = :request AND context_metadata->'reply_action'->'message_id' = to_jsonb(CAST(:action_message AS bigint)) "
+            . 'ORDER BY id DESC LIMIT 1',
+            ['dialogue' => self::DIALOGUE, 'request' => $request, 'action_message' => $actionMessageId]
+        );
+
+        return is_string($item) ? $item : '';
+    }
+
     /** Removes the reply_action of $request that names action message $actionMessageId; returns how many lines changed. */
     public static function dropReplyAction(string $request, int $actionMessageId): int
     {
@@ -271,6 +284,31 @@ final class ContextEventDAO
             . 'WHERE id = :id AND playthrough_id = :playthrough AND request_id = :request AND event_type = :dialogue',
             ['id' => $id, 'playthrough' => $playthrough, 'request' => $request, 'genre' => $genre, 'dialogue' => self::DIALOGUE]
         ) === 1;
+    }
+
+    /**
+     * The newest genre kept on a spoken dialogue event of the playthrough at or after $sinceGamets, or null.
+     *
+     * @return array{genre: string, location_id: int|null, gamets: int}|null
+     */
+    public static function latestSceneGenre(string $playthrough, int $sinceGamets): ?array
+    {
+        $row = self::getInstance()->entityManager->getConnection()->fetchAssociative(
+            "SELECT context_metadata->>'scene_genre' AS genre, location_id, gamets FROM core_context_event "
+            . "WHERE playthrough_id = :playthrough AND event_type = :dialogue AND gamets >= :since "
+            . "AND dialogue_status = 'spoken' AND jsonb_typeof(context_metadata) = 'object' AND context_metadata->>'scene_genre' IS NOT NULL "
+            . 'ORDER BY gamets DESC, id DESC LIMIT 1',
+            ['playthrough' => $playthrough, 'dialogue' => self::DIALOGUE, 'since' => $sinceGamets]
+        );
+        if ($row === false || !is_string($row['genre'])) {
+            return null;
+        }
+
+        return [
+            'genre' => $row['genre'],
+            'location_id' => $row['location_id'] === null ? null : (int) $row['location_id'],
+            'gamets' => (int) $row['gamets'],
+        ];
     }
 
     /** Records the first presentation outcome without changing the original input event. */

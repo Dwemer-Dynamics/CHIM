@@ -86,6 +86,12 @@ final class ConfigManager
     // Scene classification (SceneClassifier): both decisions.enabled and scene.classifier.enabled must be on.
     public const SCENE_CLASSIFIER_ENABLED = 'scene.classifier.enabled';
     public const SCENE_CLASSIFIER_CONNECTOR_ID = 'scene.classifier.connector_id';
+    // How long a scene mood lasts after its reply while the player stays in the same place, in game minutes.
+    public const SCENE_MOOD_EXPIRY_MINUTES = 'scene.mood.expiry_minutes';
+    // Followed by a SceneClassifier genre: the user's instructions added to the prompt while that mood holds.
+    public const SCENE_MOOD_INSTRUCTIONS_PREFIX = 'scene.mood.instructions.';
+    public const SCENE_MOOD_CHILL_DEFAULT = 'NPCs tend to pick up and enjoy the food and drink that is around them and visible, '
+        . 'because the scene calls for it.';
 
     public const PLAYER_RESPEECH = 'player.respeech';
 
@@ -1050,6 +1056,46 @@ final class ConfigManager
             'unit' => 'connector',
             'type' => 'int', 'range' => [1, 2147483647], 'default' => null, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Decision connector for scene classification while Decisions and scene classification are both on. Empty uses the Decisions connector. A saved chat connector is left as stored and is not asked.',
+        ],
+        self::SCENE_MOOD_EXPIRY_MINUTES => [
+            'type' => 'int', 'range' => [1, 1440], 'default' => 120, 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Game minutes a scene mood lasts after the reply it was read from, while the player stays in the same place. A new reply reads the mood again.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'horror' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is horror, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'action' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is action, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'thriller' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is thriller, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'mystery' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is mystery, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'romance' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is romance, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'comedy' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is comedy, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'chill' => [
+            'type' => 'multiline_text', 'default' => self::SCENE_MOOD_CHILL_DEFAULT, 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is chill, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'drama' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is drama, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
+        ],
+        self::SCENE_MOOD_INSTRUCTIONS_PREFIX . 'nsfw' => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your instructions for NPC replies while the scene mood is nsfw, up to 4,000 characters. Added after the mood hint. Blank adds nothing.',
         ],
         self::LLM_DIRECTOR => [
             'unit' => 'connector',

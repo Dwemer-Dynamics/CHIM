@@ -57,7 +57,7 @@ namespace chim {
         }
         settings.onsetMs = clampInt(settings.onsetMs, FRAME_MS, 1000);
         settings.strictOnsetMs = clampInt(settings.strictOnsetMs, settings.onsetMs, 2000);
-        settings.maxUtteranceMs = clampInt(settings.maxUtteranceMs, 1000, 15000);
+        settings.maxUtteranceMs = clampInt(settings.maxUtteranceMs, 1000, 30000);
         settings.prerollMs = clampInt(settings.prerollMs, 0, 1000);
         if (!floorKnown && settings.noiseFloorDbfs) {
             floor = std::clamp(*settings.noiseFloorDbfs, FLOOR_MIN, FLOOR_MAX);

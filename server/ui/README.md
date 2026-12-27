@@ -28,9 +28,13 @@ Race and gender are not separate NPC columns in the edit API, so this slice
 uses the original generic portrait rather than deriving them from names.
 
 In an NPC's Background Life tab, the On/Off switch controls roster enrollment.
-Schedule, Control, Economy and Relation can each be changed independently or
+Schedule, Control, Economy, Relation and Job can each be changed independently or
 set to Inherit. These settings save immediately for the NPC across playthroughs,
-separately from the main NPC Save; the displayed choices come from the server.
+separately from the main NPC Save; the displayed choices and their labels come from
+the server (`json_schema.enum` and `enumNames`). Job Item (`bgl.job_item`, what a
+miner or farmer brings back) is a plain text field with its own Save Job Item
+button; it is not checked here, since the server looks the name up in the game
+when it pays a shift. An empty field removes the NPC's own value.
 Home Place is a search box over the location catalog (`assets/location-picker.js`,
 `GET /api/v1/edit/locations?q=`). It offers the places `bgl.home` accepts: game
 locations, and custom ones typed City, Town or Home that lie in another location;

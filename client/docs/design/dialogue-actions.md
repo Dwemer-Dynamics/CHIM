@@ -9,7 +9,12 @@ reads those messages.
 
 The player line that opens a Rechat (`rechat_mode`) carries every action offer a plain direct line
 would: the NPC who answers it first may act. Only Rechat continuations carry none, unless a section
-says so. When the published action ends the talk, opens a menu, moves the player, settles a payment
+says so. A continuation's responder can be offered `end_conversation`, `take_seat`, `equip_gear`, `remove_gear`,
+`consume`, `give_item_to` and `pick_up_item`, each with `action_receipts`; the message names
+`result.rechat_parent_request_id`. `end_conversation` closes that NPC's part on the chain the player's line opened.
+`take_seat` takes a Rechat order slot like `go_to_sleep`. The inventory, give and pick-up actions capture the
+responder's offer in their own class on the same chain (with `listener_inventory`, the recipients and stacks, or the
+targets on the body), so a direct offer on that chain that was not used yet is replaced by the continuation's. When the published action ends the talk, opens a menu, moves the player, settles a payment
 or arrest, or waits for its own follow-up, the server opens no Rechat after that reply.
 
 Every typed or spoken player line (`input_mode` `standard` or `voice`) carries
@@ -791,8 +796,16 @@ A drink is food whose consumption sound is `ITMPotionUse` (`0x000B6435`, used by
 drink), or food with a keyword whose EditorID contains `drink` or `alcohol`. Its inventory row carries
 `consume_kind: "drink"`. One base split over several extra lists (an owned bottle beside plain ones)
 is one drink: the plugin drinks a plain copy first, then the first extra list. It is no longer refused
-as `ambiguous_stack`. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
-(`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. `IdleStop_Loose` follows
+as `ambiguous_stack`. Nor is a stack with copies the NPC got from a leveled list of its base container
+(`ExtraLeveledItem`, `InventoryEntryData::IsLeveled()`): before 2026-12-26 that refused a plain carried Ale as
+`ambiguous_stack` ("More than one item matches", server log 16558). Only a base that is itself a leveled list
+(LVLI) is refused. A toast's carried drink follows the same rule. The notice "[CHIM] <NPC> consumes <item>." goes
+to the HUD and, while the CHIM chat window is open, also to its log as a system line (`ConsumeItem::showNotice()`,
+`consume_hud ... chat_open=`): the window covers the HUD notices, and a follow-up drink on 2026-12-26 was applied while
+the player typed and its notice was not seen. After an applied drink the NPC plays the stock drink idle: `ChairDrinkingStart`
+(`0x00065D07`) when seated, `IdleDrinkPotion` (`0x000D33B0`) when standing. An NPC on the ground seat marker
+(`0x000C4EFD`, "Sit Down", the one the Sit order places) plays none (`drink_idle_skipped reason=ground_seat`): the chair
+loop was accepted there and showed nothing. `IdleStop_Loose` follows
 after ten seconds seated or six standing, while that idle is still the actor's own. Food and potions
 play no idle. Not verified in game.
 ## Toast
@@ -1396,7 +1409,10 @@ carries `dialogue_actions: 1` and `action_receipts: 1` from the same generation,
 not a child. The game decides what is on offer:
 
 - `attack: 1` with `combat_targets`: the player and nearby actors from `FollowActor::sceneRows()` (1024
-  units, no children, not the NPC), as exact `{rid, name, player, distance}` rows.
+  units, no children, not the NPC), then `FollowActor::hostileRows()`: adults hostile to the NPC or to the
+  player, past 1024 and within `CombatActions::HOSTILE_RANGE` (4096) units, nearest first, while the list
+  stays at 32 rows. All are exact `{rid, name, player, distance}` rows. The server accepts a combat row up to
+  `CombatAction::HOSTILE_RANGE` (4096); follow_actor and move_to rows stay at 1024.
 - `brawl: 1` while the player is in range and neither side is in combat.
 - `surrender: 1` while the NPC is in combat.
 

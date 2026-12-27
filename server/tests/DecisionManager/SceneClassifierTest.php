@@ -241,7 +241,7 @@ final class SceneClassifierTest extends TestCase
     }
 
     /**
-     * Only delivered dialogue lines of the same conversation that the loaded history shows are read, the newest eight.
+     * Only delivered dialogue lines of the same conversation that the loaded history shows are read, the newest ten; the scene tone reads every conversation.
      */
     public function testDialogueLinesComeFromTheLoadedDeliveredConversationOnly(): void
     {
@@ -277,7 +277,7 @@ final class SceneClassifierTest extends TestCase
                     'listener' => 'Lydia', 'text' => $text, 'request_id' => $overrides['request'] ?? "req-{$id}"];
             }
         };
-        for ($line = 1; $line <= 9; $line++) {
+        for ($line = 1; $line <= 11; $line++) {
             $add('Player', "Line {$line}");
         }
         $add('Lydia', 'Another conversation', ['conversation' => self::OTHER_CONVERSATION]);
@@ -291,13 +291,17 @@ final class SceneClassifierTest extends TestCase
 
         $lines = SceneClassifier::dialogueLines($context, self::CONVERSATION, 'req-now');
 
-        $this->assertSame(['Player: Line 2', 'Player: Line 3', 'Player: Line 4', 'Player: Line 5',
-            'Player: Line 6', 'Player: Line 7', 'Player: Line 8', 'Player: Line 9'], $lines);
+        $this->assertSame(['Player: Line 2', 'Player: Line 3', 'Player: Line 4', 'Player: Line 5', 'Player: Line 6',
+            'Player: Line 7', 'Player: Line 8', 'Player: Line 9', 'Player: Line 10', 'Player: Line 11'], $lines);
         $this->assertSame([], SceneClassifier::dialogueLines($context, null, 'req-now'));
+        // The scene tone reads the newest delivered lines of every conversation; the other filters still apply.
+        $this->assertSame(['Player: Line 4', 'Player: Line 5', 'Player: Line 6', 'Player: Line 7', 'Player: Line 8',
+            'Player: Line 9', 'Player: Line 10', 'Player: Line 11', 'Lydia: Another conversation', 'Lydia: No conversation'],
+            SceneClassifier::toneLines($context, 'req-now'));
     }
 
     /**
-     * Every line is cut to 300 characters and all lines together, the player's included, stay within 3 KB.
+     * Every line is cut to 300 characters and all lines together, the player's included, stay within 4 KB.
      */
     public function testDialogueIsBoundedPerLineAndInTotal(): void
     {
@@ -348,7 +352,7 @@ final class SceneClassifierTest extends TestCase
             json_decode($sent->messages[1]['content'], true));
         $this->assertStringContainsString('- o1: The dialogue is primarily frightening', $sent->messages[0]['content']);
         $this->assertStringContainsString('- none:', $sent->messages[0]['content']);
-        $this->assertSame(['horror', 'action', 'thriller', 'mystery', 'romance', 'comedy', 'drama', 'nsfw'], SceneClassifier::genres());
+        $this->assertSame(['horror', 'action', 'thriller', 'mystery', 'romance', 'comedy', 'chill', 'drama', 'nsfw'], SceneClassifier::genres());
         $this->assertSame(['role' => 'user', 'content' => 'Scene tone for this reply, a hint and not story data: ' . $cue],
             SceneClassifier::promptMessage($cue));
     }
@@ -406,6 +410,44 @@ final class SceneClassifierTest extends TestCase
     }
 
     /**
+     * A stored mood holds for any NPC while the player stays in its place and until it expires; the user's instructions follow the cue.
+     */
+    public function testStoredMoodHoldsInThePlaceUntilItExpires(): void
+    {
+        $config = new ConfigManager();
+        $hour = \Chim\Managers\WorldManager\WorldManager::GAMETS_PER_HOUR;
+        $this->assertSame(2 * $hour, SceneClassifier::expiryGamets($config));
+        $chill = ['genre' => 'chill', 'location_id' => 7, 'gamets' => 10 * $hour];
+        $cue = SceneClassifier::storedCue($chill, 7, 11 * $hour, $config);
+        $this->assertStringStartsWith('The mood is relaxed and easygoing', (string) $cue);
+        $this->assertStringContainsString("\nInstructions for this scene: " . ConfigManager::SCENE_MOOD_CHILL_DEFAULT, (string) $cue);
+        // Another place, an expired mood, a later save's mood, nothing stored and "none" give no cue.
+        $this->assertNull(SceneClassifier::storedCue($chill, 8, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, null, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 12 * $hour + 1, $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 9 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue(null, 7, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedCue(['genre' => 'none'] + $chill, 7, 11 * $hour, $config));
+        // The genre itself, for actions pinned to a mood, follows the same place and expiry rules.
+        $this->assertSame('chill', SceneClassifier::storedGenre($chill, 7, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedGenre($chill, 8, 11 * $hour, $config));
+        $this->assertNull(SceneClassifier::storedGenre($chill, 7, 12 * $hour + 1, $config));
+        $this->assertNull(SceneClassifier::storedGenre(['genre' => 'none'] + $chill, 7, 11 * $hour, $config));
+        // The scene classifier switch is off by default, so no stored mood pins an action.
+        $this->assertNull(\Chim\Managers\ActionsManager\SceneMoodActions::currentMood(self::PLAYTHROUGH, 7, 11 * $hour, $config));
+
+        // A genre without instructions keeps its fixed cue; blank instructions add nothing.
+        $this->assertSame('The mood is urgent and physical: keep the reply brief, alert and decisive.', SceneClassifier::cueFor('action', $config));
+        $this->entityManager->persist(new AbstractConfigSetting('scene.mood.instructions.chill', '  ', new DateTimeImmutable()));
+        $this->entityManager->persist(new AbstractConfigSetting('scene.mood.expiry_minutes', 30, new DateTimeImmutable()));
+        $this->entityManager->flush();
+        $config = new ConfigManager();
+        $this->assertSame('The mood is relaxed and easygoing: speak at an unhurried pace, comfortable and at ease, open to small talk.',
+            SceneClassifier::cueFor('chill', $config));
+        $this->assertNull(SceneClassifier::storedCue($chill, 7, 11 * $hour, $config));
+    }
+
+    /**
      * The seeded decision alias is a scene connector. A chat connector is refused on write, and a missing decision connector adds no cue.
      */
     public function testSceneUsesTheSeededDecisionAliasAndRefusesChat(): void
@@ -453,7 +495,7 @@ final class SceneClassifierTest extends TestCase
      */
     private function answering(array $weights, ?LLMRequest &$sent): TypedChoice
     {
-        $keys = [...array_map(static fn (int $index): string => 'o' . $index, range(1, 8)), 'none'];
+        $keys = [...array_map(static fn (int $index): string => 'o' . $index, range(1, count(SceneClassifier::genres()))), 'none'];
 
         return new TypedChoice(static function (LLMRequest $request) use ($weights, $keys, &$sent): array {
             $sent = $request;

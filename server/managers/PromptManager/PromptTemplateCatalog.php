@@ -350,6 +350,11 @@ final class PromptTemplateCatalog
             'label' => 'Drunk NPC',
             'use' => 'What an NPC who drank too much is told about itself, in its <drunk> section, while Drunk NPCs (Settings > World) says it is drunk.',
         ],
+        'npc_drunk_turn' => [
+            'feature' => 'dialogue',
+            'label' => 'Drunk NPC turn reminder',
+            'use' => 'A short reminder at the end of the dialogue turn, while the NPC is drunk, so its line stays drunk. {{npc}} is the NPC\'s name.',
+        ],
         'interact_reaction' => [
             'feature' => 'actions',
             'label' => 'Interact reaction',

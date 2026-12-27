@@ -76,6 +76,9 @@ namespace chim {
         // The scripted scheduler cannot borrow a responder or member of the active player exchange.
         static bool reservedForPlayer(const std::string& argRid);
 
+        // True while the player exchange (channel 0) is open. A full plugin turn uses it to end that Rechat while it waits.
+        static bool hasPlayerRechat();
+
         // Invalidates the exchange across new input, disconnect and load, and drops every stored
         // Rechat sleep offer, including ones kept after the exchange already ended. A direct companion
         // offer is left stored.

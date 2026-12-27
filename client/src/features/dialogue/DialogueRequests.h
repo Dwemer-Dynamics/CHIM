@@ -476,6 +476,12 @@ namespace chim {
         static nlohmann::json voiceState(RE::Actor* argSpeaker, const LoadSession& argSession, const std::string& argChainId,
             std::int64_t argGamets, std::int64_t argGametm);
 
+        // listener_inventory: what argListener carries now, read once with ActorInventory and reduced to
+        // owner_rid, items (name, count, equipped), gold and truncated within the INVENTORY_ limits.
+        // A Rechat continuation sends the responder's for its inventory actions.
+        // Game thread; the result is plain JSON that holds no game object.
+        static nlohmann::json listenerInventory(RE::Actor* argListener);
+
     private:
         // The shared scene builder reads the same location and actor scan a direct line sends.
         friend class SceneObservation;
@@ -557,10 +563,6 @@ namespace chim {
         // them, plus position {worldspace_rid, x, y, z} outdoors; unknown keys are left out (game thread).
         static nlohmann::json location();
 
-        // listener_inventory: what argListener carries now, read once with ActorInventory and reduced to
-        // owner_rid, items (name, count, equipped), gold and truncated within the INVENTORY_ limits.
-        // Game thread; the result is plain JSON that holds no game object.
-        static nlohmann::json listenerInventory(RE::Actor* argListener);
 
         // condition_snapshot: the player's health and stamina and argListener's health, stamina and
         // magicka, read once with ActorCondition, each as current and max, with the session_id, gamets

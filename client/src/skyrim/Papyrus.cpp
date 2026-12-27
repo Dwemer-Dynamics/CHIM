@@ -1443,7 +1443,7 @@ namespace chim {
 
     // Game thread (registered without tasklets). The input sinks read Config::key on every event batch, so
     // the new key works at once. Push-to-talk and open mic start their workers only when a key is set at
-    // load, so binding one of them for the first time starts its worker here.
+    // load, so binding one of them for the first time starts its worker and the player update's voice polling here.
     std::int32_t Papyrus::setConfigKey(RE::StaticFunctionTag*, std::string argSetting, std::int32_t argKeyCode) {
         const auto key = chim::Config::hotkeyNamed(argSetting);
         if (!key) {
@@ -1458,9 +1458,13 @@ namespace chim {
         }
         if (code != 0 && change.previous == 0) {
             if (*key == chim::Hotkey::PushToTalk) {
-                chim::PushToTalk::get().start(chim::OpenMic::get().installed());
+                if (chim::PushToTalk::get().start(chim::OpenMic::get().installed())) {
+                    chim::GameEvents::enableVoicePolling();
+                }
             } else if (*key == chim::Hotkey::OpenMic && !chim::OpenMic::get().installed() && chim::OpenMic::get().start()) {
-                chim::PushToTalk::get().start(true);
+                if (chim::PushToTalk::get().start(true)) {
+                    chim::GameEvents::enableVoicePolling();
+                }
                 chim::OpenMic::get().refreshSettings("mcm_key_bound");
             }
         }

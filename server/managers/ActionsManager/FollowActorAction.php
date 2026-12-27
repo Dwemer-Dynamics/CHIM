@@ -127,14 +127,15 @@ final class FollowActorAction
      *
      * A row is kept only when it is exactly rid, name, player and distance. The actor must not be
      * the giver, its player flag must match its runtime id, and distance must be a finite int or
-     * float from 0 through 1024. A repeated runtime id is left out. The game sends only nearby actors.
+     * float from 0 through $range (1024 unless a caller such as attack allows farther rows). A repeated
+     * runtime id is left out. The game sends only nearby actors.
      *
      * @param array<string, mixed> $input
      * @return list<array{rid: string, name: string}>
      */
-    public static function candidates(array $input, string $ownerRid): array
+    public static function candidates(array $input, string $ownerRid, float $range = self::CANDIDATE_RANGE): array
     {
-        return self::snapshot($input, $ownerRid);
+        return self::snapshot($input, $ownerRid, $range);
     }
 
     /**
@@ -325,7 +326,7 @@ final class FollowActorAction
      * @param array<string, mixed> $input
      * @return list<array{rid: string, name: string}>
      */
-    private static function snapshot(array $input, string $ownerRid): array
+    private static function snapshot(array $input, string $ownerRid, float $range): array
     {
         $rows = $input[self::TARGETS] ?? null;
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > self::MAX_TARGETS) {
@@ -333,7 +334,7 @@ final class FollowActorAction
         }
         $seen = [];
         foreach ($rows as $row) {
-            $typed = self::typedRow($row, $ownerRid);
+            $typed = self::typedRow($row, $ownerRid, $range);
             if ($typed === null) {
                 continue;
             }
@@ -357,12 +358,12 @@ final class FollowActorAction
     /**
      * Returns one exact row, or null when the row is not one.
      *
-     * Distance is a finite int or float from 0 through 1024. A numeric string, a non-finite value,
+     * Distance is a finite int or float from 0 through $range. A numeric string, a non-finite value,
      * and a number outside that range are left out even when rounding would bring the number inside.
      *
      * @return array{rid: string, name: string, player: bool}|null
      */
-    private static function typedRow(mixed $row, string $ownerRid): ?array
+    private static function typedRow(mixed $row, string $ownerRid, float $range): ?array
     {
         if (!is_array($row)) {
             return null;
@@ -377,7 +378,7 @@ final class FollowActorAction
         $distance = $row['distance'];
         if ($rid === null || $name === null || $name !== $row['name']
             || (!is_int($distance) && !is_float($distance)) || !is_finite((float) $distance)
-            || (float) $distance < 0 || (float) $distance > self::CANDIDATE_RANGE) {
+            || (float) $distance < 0 || (float) $distance > $range) {
             return null;
         }
         if ($row['player'] === true) {

@@ -7,8 +7,8 @@
  *
  * Deletes LLM request log entries older than "llm_request_log_retention_days"
  * (config/config.inc.php), and speech, transcription and vision log entries and
- * memory recall audit rows after the same number of days. The default, 0, keeps every entry: the AI Responses
- * page, ratings and replays read them. Rated entries are always kept. At most
+ * memory recall audit rows after the same number of days. The default is 30 days; 0 keeps every entry for the
+ * AI Responses page, ratings and replays. Rated entries are always kept. At most
  * MAX_BATCHES batches of BATCH_SIZE rows go per run, so a first run on a large
  * table catches up over several days instead of holding the database. Prints
  * the result as JSON. The rotation of the runtime text logs is logrotate's job
@@ -28,7 +28,7 @@ const BATCH_SIZE = 1000;
 const MAX_BATCHES = 50;
 
 $applicationConfig = require __DIR__ . '/../config/config.inc.php';
-$retentionDays = max(0, (int) ($applicationConfig['llm_request_log_retention_days'] ?? 0));
+$retentionDays = max(0, (int) ($applicationConfig['llm_request_log_retention_days'] ?? 30));
 $report = ['llm_request_log_retention_days' => $retentionDays, 'llm_request_log_deleted' => 0, 'media_request_log_deleted' => 0,
     'memory_recall_audit_deleted' => 0];
 

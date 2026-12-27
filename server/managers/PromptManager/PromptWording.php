@@ -58,6 +58,7 @@ final class PromptWording
         'narrator_bored' => 'Keep it to one short private observation about the current scene.',
         'npc_greeting' => 'On your own initiative, greet {{player}} in one brief sentence, the way you would after that time apart: from what you remember of them, how things stood between you, and where you are now.',
         'npc_drunk' => DrunkState::DEFAULT_DESCRIPTION,
+        'npc_drunk_turn' => DrunkState::DEFAULT_TURN_REMINDER,
         'interact_reaction' => 'The player, who is near you, just did something to you. React in one brief sentence, spoken aloud.',
         'npc_bored_line' => 'It has been quiet for a while and nobody has said anything to you. On your own initiative, say one brief sentence to {{player}}, who is near you.',
         'npc_overheard_comment' => 'Add one brief remark of your own about what they said, to the player beside you or to them.',

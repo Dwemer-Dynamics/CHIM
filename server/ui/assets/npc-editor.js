@@ -125,6 +125,11 @@
     // Global value (or, with none, where the trip started) applies again. The server matches the name to the location catalog
     // when it is used; a name that matches nothing is stored and ignored. Offered only when the settings read defines the key.
     const BGL_HOME_KEY = 'bgl.home', BGL_HOME_MAX = 100;
+    // Background Life Rules > Job Item: this NPC's own bgl.job_item (an item's in-game name, every scope, default empty), what a
+    // miner or farmer brings back from a shift. Written like the Home Place, on its own Save button, as free text: the server
+    // looks the name up in the game when a shift is paid, and an unknown name pays gold instead. Offered only when a settings
+    // read defines the key. The Job itself is a choice, shown with Economy and Relation.
+    const BGL_JOB_ITEM_KEY = 'bgl.job_item', BGL_JOB_ITEM_MAX = 100;
     // Background Life Rules > Auto Actions: this NPC's own bgl.auto_actions (NPC scope only, default On, so chim keeps
     // its earlier behaviour), written the same way. Off stops new scheduled Background Life action proposals (travel or
     // trade, as the other rules allow); thoughts and letters stay possible and nothing already under way is cancelled. On
@@ -3709,6 +3714,16 @@
             const homeBlock = make('div',{class:'npc-bgl-home','data-bgl-home':''},
                 make('p',{class:'npc-bgl-home-label',id:'npc-bgl-home-label'},make('strong',{text:'Home Place'}),' ',homeText),
                 make('div',{class:'npc-bgl-inception npc-bgl-home-edit'},homePicker.element,homeButton),homeNote,homeStatus);
+            // Rules > Job Item: the effective bgl.job_item as text; in Edit NPC a plain text field and its own Save button.
+            const jobItemText = make('span',{'data-bgl-job-item-text':'',text:'Loading…'});
+            const jobItemInput = make('input',{type:'text',maxlength:String(BGL_JOB_ITEM_MAX),'data-bgl-job-item-input':'',hidden:true,disabled:true,
+                'aria-labelledby':'npc-bgl-job-item-label','aria-describedby':'npc-bgl-job-item-note npc-bgl-job-item-status',placeholder:'Item name, such as Iron Ore'});
+            const jobItemButton = make('button',{type:'button',class:'secondary npc-bgl-request','data-bgl-job-item-save':'',hidden:true,disabled:true,text:'Save Job Item'});
+            const jobItemNote = make('p',{class:'npc-bgl-rule-note',id:'npc-bgl-job-item-note','data-bgl-job-item-note':''});
+            const jobItemStatus = make('p',{class:'npc-bgl-rule-status',id:'npc-bgl-job-item-status','data-bgl-job-item-status':'',role:'status','aria-live':'polite'});
+            const jobItemBlock = make('div',{class:'npc-bgl-home','data-bgl-job-item':''},
+                make('p',{class:'npc-bgl-home-label',id:'npc-bgl-job-item-label'},make('strong',{text:'Job Item'}),' ',jobItemText),
+                make('div',{class:'npc-bgl-inception npc-bgl-home-edit'},jobItemInput,jobItemButton),jobItemNote,jobItemStatus);
             // Rules > Auto Actions (first, as in the donor; each of the three toggled rules has a subtitle): read-only until a settings read defines
             // bgl.auto_actions, then On/Off (a toggle in Edit NPC). The note gives the rule's scope; it never claims an action ran.
             const autoText = make('span',{'data-bgl-auto-text':'',text:'Loading…'});
@@ -3735,6 +3750,7 @@
                 {name:'control',title:'Control'},
                 {name:'economy',title:'Economy'},
                 {name:'relation',title:'Relation'},
+                {name:'job',title:'Job'},
             ].map(def => {
                 const key = 'bgl.'+def.name, id = 'npc-bgl-mode-'+def.name;
                 const text = make('span',{class:'npc-bgl-mode-value',text:'Loading…'});
@@ -3761,7 +3777,7 @@
                     sectionHead('npc-bgl-rules-title','Rules','This NPC\'s effective Background Life settings.'),
                     make('dl',{class:'npc-bgl-summary npc-bgl-rules'},autoItem,lettersItem,hourlyItem,...encounterRules.map(rule => rule.item),
                         ...modeRules.map(rule => rule.item)),
-                    homeBlock,
+                    homeBlock,jobItemBlock,
                     autoNote,autoReason,autoStatus,lettersReason,lettersStatus,hourlyNote,hourlyReason,hourlyStatus,
                     encounterNote,...encounterRules.flatMap(rule => [rule.reason,rule.status])),
                 make('section',{class:'npc-tab-section','aria-labelledby':'npc-bgl-actions-title'},
@@ -3821,7 +3837,7 @@
             const sayRulesNote = () => {
                 const live = [autoToggle ? 'Auto Actions' : '',lettersToggle ? 'Send Letters' : '',hourlyToggle ? 'Hourly Tracking' : '',
                     ...encounterRules.map(rule => rule.toggle ? rule.title : ''),...modeRules.map(rule => editable && rule.read ? rule.title : ''),
-                    homeSupported && editable ? 'Home Place (Save Home)' : ''].filter(Boolean);
+                    homeSupported && editable ? 'Home Place (Save Home)' : '',jobItemSupported && editable ? 'Job Item (Save Job Item)' : ''].filter(Boolean);
                 const names = live.length > 1 ? live.slice(0,-1).join(', ')+' and '+live[live.length - 1] : live.join('');
                 if (rulesNote && live.length) rulesNote.textContent = names+(live.length > 1 ? ' save' : ' saves')+' immediately. Other rules show this NPC\'s current settings.';
             };
@@ -3978,6 +3994,33 @@
                 homeButton.textContent = homing ? 'Saving…' : 'Save Home';
                 homeButton.setAttribute('aria-busy',homing ? 'true' : 'false');
             };
+            const sayJobItem = (text,kind = '') => { jobItemStatus.textContent = text; jobItemStatus.dataset.kind = kind; };
+            // The item and where it came from: this NPC, its profile or Global; an empty value earns gold.
+            const jobItemWord = () => !jobItem ? '' : (jobItem.effective.value.trim() !== '' ? jobItem.effective.value.trim() : 'None, a shift earns gold')
+                + (jobItem.override.present ? (jobItem.override.valid ? ' · set for this NPC.' : ' · stored value ignored.')
+                    : jobItem.effective.value.trim() !== '' ? ' · from '+(jobItem.effective.source === 'global' ? 'Global' : 'its profile')+'.' : '');
+            const renderJobItem = () => {
+                if (!jobItemSupported) {
+                    jobItemText.textContent = enrollment === undefined ? 'Loading…' : enrollment === null ? 'Unknown' : 'Not offered';
+                    jobItemNote.textContent = '';
+                    return;
+                }
+                jobItemText.textContent = jobItemSaving ? 'Saving…' : jobItem === undefined || enrollReading ? '…' : jobItem ? jobItemWord() : 'Unknown';
+                jobItemNote.textContent = 'What a miner or farmer brings back from a shift, by its in-game name, such as Iron Ore or Wheat. Other jobs, '
+                    +'and a name the game does not know, earn gold. '
+                    +(editable ? 'Save Job Item stores it for this NPC at once, apart from Save; an empty field removes this NPC\'s own value.' : 'Read-only here.');
+                if (!editable) return;
+                if (jobItemInput.hidden) {
+                    jobItemInput.hidden = jobItemButton.hidden = false;
+                    jobItemInput.value = jobItem?.override.present && jobItem.override.valid && typeof jobItem.override.value === 'string' ? jobItem.override.value : '';
+                    sayRulesNote();
+                }
+                const held = !jobItem || jobItemSaving || enrolling || enrollReading || reading || busy;
+                jobItemInput.disabled = held;
+                jobItemButton.disabled = held;
+                jobItemButton.textContent = jobItemSaving ? 'Saving…' : 'Save Job Item';
+                jobItemButton.setAttribute('aria-busy',jobItemSaving ? 'true' : 'false');
+            };
             // The encounter consents: one shared note (what the rules are, or that this server offers none of them), then
             // each rule as Auto Actions is shown. A rule whose key no read defined stays "Not offered", with no toggle.
             const encounterSaving = () => encounterRules.find(rule => rule.saving) || null;
@@ -4065,14 +4108,19 @@
             // unusable), as {override, effective} with a string effective value; homeSupported once any read defined it;
             // homing while its PATCH is out.
             let home, homeSupported = false, homing = false, homeChecking = false;
-            const homeOf = response => {
-                const entry = Array.isArray(response?.settings) ? response.settings.find(setting => setting?.key === BGL_HOME_KEY) : null;
+            // Job Item rule, the same way: jobItem as the last read or write gave it, jobItemSaving while its PATCH is out.
+            let jobItem, jobItemSupported = false, jobItemSaving = false;
+            // A text setting of this NPC as {override, effective} with a string effective value, or null when unusable.
+            const textSettingOf = (response,key) => {
+                const entry = Array.isArray(response?.settings) ? response.settings.find(setting => setting?.key === key) : null;
                 const override = entry?.override, effective = entry?.effective;
                 if (!override || typeof override !== 'object' || typeof override.present !== 'boolean' || typeof override.valid !== 'boolean'
                     || typeof override.revision !== 'string' || !override.revision) return null;
                 if (!effective || typeof effective !== 'object' || typeof effective.value !== 'string' || typeof effective.source !== 'string') return null;
                 return {override,effective};
             };
+            const homeOf = response => textSettingOf(response,BGL_HOME_KEY);
+            const jobItemOf = response => textSettingOf(response,BGL_JOB_ITEM_KEY);
             const modeOf = (response,rule) => {
                 const entry = Array.isArray(response?.settings) ? response.settings.find(setting => setting?.key === rule.key) : null;
                 const override = entry?.override, effective = entry?.effective, choices = entry?.json_schema?.enum;
@@ -4082,7 +4130,9 @@
                     || !Array.isArray(choices) || !choices.length || choices.some(choice => typeof choice !== 'string' || !choice)
                     || !choices.includes(effective.value)
                     || (override.present && override.valid && !choices.includes(override.value))) return null;
-                return {override,effective,choices,description:typeof entry.description === 'string' ? entry.description : ''};
+                const names = entry?.json_schema?.enumNames;
+                const labels = Array.isArray(names) && names.length === choices.length && names.every(name => typeof name === 'string' && name) ? names : null;
+                return {override,effective,choices,labels,description:typeof entry.description === 'string' ? entry.description : ''};
             };
             const takeModes = response => {
                 for (const rule of modeRules) rule.read = modeOf(response,rule);
@@ -4101,7 +4151,8 @@
                     }
                     const source = read.override.present && !read.override.valid ? 'stored value ignored'
                         : read.effective.source === 'npc' ? 'set for this NPC' : 'from '+read.effective.source.replace(/_/g,' ');
-                    const shownValue = String(read.effective.value).charAt(0).toUpperCase()+String(read.effective.value).slice(1);
+                    const label = choice => read.labels?.[read.choices.indexOf(choice)] ?? choice.charAt(0).toUpperCase()+choice.slice(1);
+                    const shownValue = label(String(read.effective.value));
                     rule.text.textContent = shownValue+' · '+source;
                     rule.text.hidden = false;
                     rule.description.textContent = read.description;
@@ -4109,14 +4160,17 @@
                     if (editable) {
                         rule.select.replaceChildren(
                             make('option',{value:'',text:'Inherit'+(!read.override.present || !read.override.valid ? ' ('+shownValue+')' : '')}),
-                            ...read.choices.map(choice => make('option',{value:choice,text:choice.charAt(0).toUpperCase()+choice.slice(1)})));
+                            ...read.choices.map(choice => make('option',{value:choice,text:label(choice)})));
                         rule.select.value = read.override.present && read.override.valid && read.choices.includes(read.override.value) ? read.override.value : '';
                         rule.select.disabled = rule.saving || enrolling || enrollReading || reading || busy;
                     }
                 }
                 sayRulesNote();
             };
+            // A write answer refreshes the Home Place and the Job Item; an answer that does not define one keeps what it had.
             const takeHome = response => {
+                const item = jobItemOf(response);
+                if (item) { jobItem = item; jobItemSupported = true; }
                 const read = homeOf(response);
                 if (!read) return;
                 home = read; homeSupported = true;
@@ -4174,6 +4228,8 @@
                 if (hourly) hourlySupported = true;
                 home = homeOf(response);
                 if (home) homeSupported = true;
+                jobItem = jobItemOf(response);
+                if (jobItem) jobItemSupported = true;
             };
             // GET /npc/{id}/settings, the existing settings read. Answers true when a usable bgl.enabled came back.
             const readEnrollment = async () => {
@@ -4231,6 +4287,7 @@
                 renderHourly();
                 renderEncounters();
                 renderHome();
+                renderJobItem();
                 renderModes();
             };
             const sayLetter = (text,kind = '') => { letterStatus.textContent = text; letterStatus.dataset.kind = kind; };
@@ -4665,7 +4722,7 @@
             };
             const savedLetters = value => value ? 'Saved: Letters is On for this NPC.' : 'Saved: Letters is Off for this NPC.';
             bglHeld = () => enrolling ? 'Background Life On/Off' : ruling ? 'the Background Life Letters rule' : tracking ? 'the Background Life Hourly Tracking rule'
-                : homing ? 'the Background Life Home Place'
+                : homing ? 'the Background Life Home Place' : jobItemSaving ? 'the Background Life Job Item'
                 : autoSaving ? 'the Background Life Auto Actions rule' : encounterSaving() ? 'the Background Life '+encounterSaving().title+' rule'
                 : modeRules.find(rule => rule.saving) ? 'the Background Life mode' : '';
             const modeExpected = rule => rule.read ? {present:rule.read.override.present,value:rule.read.override.valid ? rule.read.override.value : null} : null;
@@ -4841,6 +4898,44 @@
             }
             homeButton.addEventListener('click',saveHome);
             homeInput.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); saveHome(); } });
+            // Rules > Job Item: one PATCH .../settings/bgl.job_item {present, value, expected: the override revision last read},
+            // as the Home Place does, without a lookup: the server checks the name in the game when it pays a shift. An empty
+            // field removes this NPC's own value ({present:false}).
+            const jobItemExpected = () => jobItem ? {present:jobItem.override.present,value:jobItem.override.valid ? jobItem.override.value : null} : null;
+            async function saveJobItem() {
+                if (jobItemButton.disabled || jobItemSaving || homing || tracking || ruling || enrolling || enrollReading || reading || busy || !jobItem) return;
+                const value = jobItemInput.value.trim();
+                if (/[\x00-\x1F\x7F]/.test(value)) { sayJobItem('The Job Item must be plain text on one line.','error'); return; }
+                const stored = jobItem.override.present && jobItem.override.valid ? jobItem.override.value : null;
+                if ((value === '' && !jobItem.override.present) || (value !== '' && stored === value)) { sayJobItem('Nothing to save: that is already this NPC\'s Job Item.',''); return; }
+                const base = metadataHost ? metadataHost.base() : {editable:false};
+                const blocked = enrollBlocked(base,BGL_JOB_ITEM_KEY,'the Job Item');
+                if (blocked) { sayJobItem(blocked,'error'); return; }
+                const body = value === '' ? {present:false,expected:jobItem.override.revision} : {present:true,value,expected:jobItem.override.revision};
+                jobItemSaving = busy = true; ++enrollWrites; controlsFor(); enrollChanged();
+                sayJobItem(value === '' ? 'Removing this NPC\'s Job Item…' : 'Saving '+value+' as this NPC\'s Job Item…','busy');
+                const answer = await post('/npc/'+encodeURIComponent(characterId)+'/settings/'+BGL_JOB_ITEM_KEY,'',body,BGL_ENROLL_WAIT_MS,'PATCH',editBase);
+                if (!form.isConnected) return;
+                const read = answer.status === 200 ? jobItemOf(answer.data) : null;
+                const confirmed = read && (value === '' ? read.override.present === false
+                    : read.override.present === true && read.override.valid === true && read.override.value === value
+                        && read.effective.value === value && read.effective.source === 'npc') ? read : null;
+                if (confirmed) {
+                    ++enrollReads; jobItem = confirmed;
+                    const enrolled = enrollmentOf(answer.data); if (enrolled) { enrollment = enrolled; autoEnroll = autoEnrollOf(answer.data); }
+                    takeLetters(answer.data); takeHourly(answer.data); takeAuto(answer.data); takeEncounters(answer.data); takeHome(answer.data);
+                } else { await readEnrollment(); if (!form.isConnected) return; }
+                const failed = confirmed ? '' : ruleFailure(answer,value,BGL_JOB_ITEM_KEY,jobItem,jobItemWord,'the Job Item');
+                const note = await reconcile(base,jobItemExpected(),BGL_JOB_ITEM_KEY);
+                if (note === null || !form.isConnected) return;
+                jobItemSaving = busy = false; controlsFor(); enrollChanged();
+                if (confirmed) jobItemInput.value = value;
+                if (!confirmed) sayJobItem(failed+(note ? ' '+note : ''),answer.status === 409 ? 'warn' : 'error');
+                else sayJobItem((value === '' ? 'Saved: this NPC has no Job Item of its own now.' : 'Saved: '+value+' is this NPC\'s Job Item. A miner or farmer brings it back from its next paid shift.')
+                    +(note ? ' '+note : ''),note && note !== keptNote ? 'warn' : 'done');
+            }
+            jobItemButton.addEventListener('click',saveJobItem);
+            jobItemInput.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); saveJobItem(); } });
             // Rules > Auto Actions: one PATCH .../settings/bgl.auto_actions {present:true, value, expected: the override
             // revision last read}, by the same path as Letters and Hourly Tracking (Save held, never repeated, Save base
             // reconciled for that key). Off is stored as false. The roster carries no Auto Actions field, so it is not read again.
@@ -6792,6 +6887,8 @@
                     }
                     const home = rules.querySelector('[data-bgl-home]');
                     home?.querySelector('#npc-bgl-home-label > strong')?.after(...[tipButton('Home Place',note('npc-bgl-home-note'))].filter(Boolean));
+                    const jobItemRow = rules.querySelector('[data-bgl-job-item]');
+                    jobItemRow?.querySelector('#npc-bgl-job-item-label > strong')?.after(...[tipButton('Job Item',note('npc-bgl-job-item-note'))].filter(Boolean));
                     const encounterList = make('dl',{class:'npc-bgl-summary npc-bgl-rules'},...rules.querySelectorAll('.npc-bgl-encounter-item'));
                     encounters.body.append(encounterList,...[note('npc-bgl-encounter-note'),...rules.querySelectorAll('[data-bgl-encounter-reason], [data-bgl-encounter-status]')].filter(Boolean));
                     if (!encounterList.children.length) fold.hidden = true;

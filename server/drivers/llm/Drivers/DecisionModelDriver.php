@@ -29,7 +29,7 @@ use JsonException;
 
 final class DecisionModelDriver
 {
-    // The purpose decision requests carry in the LLM request log.
+    // The purpose a decision request carries in the LLM request log when its caller names none.
     public const LOG_PURPOSE = 'decision';
     /** The pinned default model; sent when the connector stores no model or the legacy alias. */
     public const MODEL = 'typesafe/jev-1.13';
@@ -180,7 +180,7 @@ final class DecisionModelDriver
         $instructions = $single['instructions'] ?? 'Independent choices';
         $options = $single === null ? array_keys($questions) : $keys[self::QUESTION_ID];
         // Private character decisions must leave neither the request nor the reply in the request log.
-        $logId = $record ? $this->logStarted($body, $instructions, $options, $limitSeconds) : null;
+        $logId = $record ? $this->logStarted($body, $instructions, $options, $limitSeconds, $purpose) : null;
         $startedAt = hrtime(true);
         $request = new HttpRequest(
             url: $this->endpoint,

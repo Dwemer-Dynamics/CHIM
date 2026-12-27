@@ -95,6 +95,8 @@ use Chim\Managers\ActionsManager\ActionDefinitions;
 use Chim\Managers\ActionsManager\ActionEligibility;
 use Chim\Managers\ActionsManager\ActionMetadata;
 use Chim\Managers\ActionsManager\ContentActions;
+use Chim\Managers\ActionsManager\SceneMoodActions;
+use Chim\Managers\ActionsManager\RechatActions;
 use Chim\Managers\ActionsManager\ActionReceipt;
 use Chim\Managers\ActionsManager\CompanionOrders;
 use Chim\Managers\ActionsManager\GroupAcknowledgements;
@@ -128,6 +130,7 @@ use Chim\Managers\ActionsManager\RemoveGearAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
 use Chim\Managers\ActionsManager\ForgiveCrimeAction;
 use Chim\Managers\ActionsManager\AddBountyAction;
+use Chim\Managers\ActionsManager\ActionFollowUp;
 use Chim\Managers\ActionsManager\BountyFollowUp;
 use Chim\Managers\ActionsManager\PayBountyAction;
 use Chim\Managers\ActionsManager\ArrestPlayerAction;
@@ -3879,7 +3882,9 @@ function acceptRechat(array $wire): void
     // Sleep flags are not changed by a toast pair, and a toast pair is not changed by sleep flags.
     $sleepOffer = CompanionOrders::rechatSleepOffer($wire);
     $toastOffer = ToastAction::rechatOffer($wire);
-    if ($sleepOffer === null || $toastOffer === null) {
+    // Direct-line actions the game negotiated on this continuation too (RechatActions), each with action_receipts.
+    $plainOffers = RechatActions::offered($wire);
+    if ($sleepOffer === null || $toastOffer === null || $plainOffers === null) {
         throw new InvalidArgumentException('Invalid Rechat continuation.');
     }
 
@@ -3931,7 +3936,7 @@ function acceptRechat(array $wire): void
     }
     $messages = MessageHandler::createDefault();
     $outcome = Playthrough::withActivePlaythrough($input['playthrough_id'], static function () use (
-        $input, $wire, $rid, $characterId, $messages, $sleepOffer, $toastOffer, $current, $members
+        $input, $wire, $rid, $characterId, $messages, $sleepOffer, $toastOffer, $plainOffers, $current, $members
     ): ?array {
         $root = DialogueRechat::root($input);
         if ($root === null || $root['request_id'] !== $current['request_id']) {
@@ -3966,6 +3971,7 @@ function acceptRechat(array $wire): void
             $input['background_socket'] = $root['request_payload']['background_socket'];
             $sleepOffer = false;
             $toastOffer = false;
+            $plainOffers = [];
         }
         if ($members !== null) {
             if (!isset($members[$speaker->rid])) {
@@ -4029,6 +4035,10 @@ function acceptRechat(array $wire): void
             $input[ToastAction::CAPABILITY] = 1;
             $input[ActionReceipt::CAPABILITY] = 1;
         }
+        if ($plainOffers !== []) {
+            $input = RechatActions::flags($plainOffers) + $input;
+            $input[ActionReceipt::CAPABILITY] = 1;
+        }
         // The follow-up happens where the root line was said, so its prompt describes the same place.
         if (is_array($root['request_payload']['location'] ?? null)) {
             $input['location'] = $root['request_payload']['location'];
@@ -4072,9 +4082,12 @@ function acceptRechat(array $wire): void
     );
     sendAcceptedResponse();
     DialogueStageTiming::admitted($request->requestId);
+    // The inventory, recipients and nearby objects the game froze for this responder's negotiated actions.
+    $rechatLists = RechatActions::freeze($wire, RechatActions::offered($input) ?? [], $listener->rid);
     processDialogue($input, $request, $id, null, $speaker, $listener, $input['playthrough_id'],
         bardRole: !isset($input['background_socket']) && is_string($wire['bard_performer'] ?? null) ? $wire['bard_performer'] : null,
-        rechat: ['lines' => $lines, 'declined' => $declined, 'agreed' => $agreed, 'others_agreed' => $othersAgreed], actorVoiceState: $voiceState);
+        rechat: ['lines' => $lines, 'declined' => $declined, 'agreed' => $agreed, 'others_agreed' => $othersAgreed], actorVoiceState: $voiceState,
+        rechatLists: $rechatLists);
 }
 
 /**
@@ -4357,6 +4370,7 @@ function processDialogue(
     ?array $pluginTurn = null,
     bool &$voicedReply = false,
     ?string $bardRole = null,
+    array $rechatLists = [],
 ): void {
     $messages = MessageHandler::createDefault();
     $npcEventId = null;
@@ -4821,6 +4835,10 @@ function processDialogue(
                 $npcId,
                 requiredGameTimestamp($input['gamets'] ?? null, 'gamets')
             );
+        // The game offers no toast to a seated NPC. A toast it agrees to, or is ordered, then drinks one carried drink.
+        $seatedToast = !$offersToast && $offersConsume && $twoStep
+            && (SceneObservation::speaker($input, $listener->rid)['state']['posture'] ?? null) === 'sitting'
+            && ConsumeAction::toastDrink($consumeForms, '') !== null;
         // An add-bounty comment may offer the same four guard actions from a fresh reading.
         // Pay's reply shape has no actions key, so that comment stays terminal. Rechat is never added.
         // The captured dialogue-action origin must still name this owner. A null origin offers nothing,
@@ -4920,44 +4938,108 @@ function processDialogue(
         // checked by acceptRechat. The follow-up budget stays frozen on the root. Direct actions stay off.
         $offersRechatSleep = false;
         $offersRechatToast = false;
+        $rechatPlainActions = [];
         $rechatActionMode = null;
+        // Actions the user pinned to the stored scene mood join this continuation even when the responder's profile
+        // keeps Rechat speech-only. No stored mood, an expired one or another place pins nothing.
+        $rechatMood = null;
+        $moodActions = [];
+        $rechatPermitted = false;
+        if ($rechat !== null && $listener !== null && $listener->isResolved() && $npcId !== null && is_string($playthroughId)
+            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)) {
+            $moodObserved = is_array($input[SceneObservation::FIELD] ?? null) ? $input[SceneObservation::FIELD] : [];
+            $moodLocation = is_array($moodObserved['location'] ?? null) ? $moodObserved['location'] : ($input['location'] ?? []);
+            $rechatMood = SceneMoodActions::currentMood(
+                $playthroughId,
+                dialogueLocationId($moodLocation, is_string($input['request_id'] ?? null) ? $input['request_id'] : null),
+                requiredGameTimestamp($input['gamets'] ?? null, 'gamets')
+            );
+            $moodActions = SceneMoodActions::pinned($rechatMood);
+            $rechatPermitted = CompanionOrders::rechatActionsPermitted($npcId);
+        }
+        $rechatAllows = static fn (string $action): bool => $rechatPermitted || in_array($action, $moodActions, true);
         if ($rechat !== null && !$offersSleep && $listener !== null && $listener->isResolved() && $npcId !== null
             && ($input['type'] ?? null) === 'dialogue.rechat'
             && ($input[ActionReceipt::CAPABILITY] ?? null) === 1
             && is_string($input['parent_request_id'] ?? null) && $input['parent_request_id'] !== ''
             && $listener->rid === listenerRid($input)
             && characterId($listener) === $npcId
-            && CompanionOrders::rechatActionsPermitted($npcId)) {
+            && ($rechatPermitted || $moodActions !== [])) {
             // A Rechat follow-up names its intent in free text, as every direct line now does.
             $rechatActionMode = 'intent';
             // Sleep is also a group order. Never retry it on a continuation, even after a timeout.
-            if (!isset($rechat['declined']) && ($input[CompanionOrders::SLEEP_CAPABILITY] ?? null) === 1) {
+            if (!isset($rechat['declined']) && ($input[CompanionOrders::SLEEP_CAPABILITY] ?? null) === 1
+                && $rechatAllows(CompanionOrders::SLEEP_ACTION)) {
                 $rechatPolicy = CompanionOrders::readSleepPolicy();
                 if ($rechatPolicy !== null && $rechatPolicy['enabled'] === true) {
                     $offersRechatSleep = true;
                     $sleepPolicy = $rechatPolicy;
                 }
             }
-            if (($input[ToastAction::CAPABILITY] ?? null) === 1
+            if (($input[ToastAction::CAPABILITY] ?? null) === 1 && $rechatAllows(ToastAction::ACTION)
                 && ToastAction::available($playthroughId, $npcId, requiredGameTimestamp($input['gamets'] ?? null, 'gamets'))) {
                 $offersRechatToast = true;
             }
+            // End conversation and the other direct-line actions the game negotiated for this continuation.
+            $rechatPlainActions = array_values(array_filter(RechatActions::offered($input) ?? [], $rechatAllows));
+        }
+        // The inventory, recipient and nearby-object actions use the lists acceptRechat froze for this responder, the way
+        // a direct line uses its own. One whose list offers nothing is not listed.
+        if ($rechatPlainActions !== []) {
+            $listedOn = static fn (string $name): bool => in_array($name, $rechatPlainActions, true);
+            if ($listedOn(EquipGearAction::ACTION)) {
+                $equipGearInventory = is_array($rechatLists['equip'] ?? null) ? $rechatLists['equip'] : null;
+                $equipForms = EquipGearAction::offeredForms($equipGearInventory);
+                $offersEquip = $equipForms !== [];
+            }
+            if ($listedOn(RemoveGearAction::ACTION)) {
+                $removeGearInventory = is_array($rechatLists['remove'] ?? null) ? $rechatLists['remove'] : null;
+                $removeForms = RemoveGearAction::offeredForms($removeGearInventory, true);
+                $offersRemove = $removeForms !== [] && !CombatDecision::inCombat($input, $listener->rid);
+            }
+            if ($listedOn(ConsumeAction::ACTION)) {
+                $consumeInventory = is_array($rechatLists['consume'] ?? null) ? $rechatLists['consume'] : null;
+                $consumeForms = ConsumeAction::offeredForms($consumeInventory);
+                $offersConsume = $consumeForms !== [];
+            }
+            if ($listedOn(GiveItemToAction::ACTION)) {
+                $giveItemRecipients = is_array($rechatLists['give_recipients'] ?? null) ? $rechatLists['give_recipients'] : [];
+                $giveItemStacks = is_array($rechatLists['give_stacks'] ?? null) ? $rechatLists['give_stacks'] : [];
+                $offersGiveItem = $giveItemRecipients !== [] && $giveItemStacks !== [];
+            }
+            if ($listedOn(PickUpItemAction::ACTION)) {
+                $pickUpTargets = is_array($rechatLists['pick_up'] ?? null) ? $rechatLists['pick_up'] : [];
+                if (PickUpItemAction::labels($pickUpTargets) !== []) {
+                    $movementChoices[PickUpItemAction::ACTION] = $pickUpTargets;
+                }
+            }
+            $listedNow = [
+                EquipGearAction::ACTION => $offersEquip, RemoveGearAction::ACTION => $offersRemove, ConsumeAction::ACTION => $offersConsume,
+                GiveItemToAction::ACTION => $offersGiveItem, PickUpItemAction::ACTION => isset($movementChoices[PickUpItemAction::ACTION]),
+            ];
+            $rechatPlainActions = array_values(array_filter(
+                $rechatPlainActions,
+                static fn (string $name): bool => $listedNow[$name] ?? true
+            ));
         }
         // Use the same resolved actor and original turn as other actions. Rechat is separately opt-in.
         $offersSong = $npcId !== null && $listener !== null && $listener->isResolved() && $listener->rid === listenerRid($input)
             && $pluginTurn === null && ($readsActions || ($rechat !== null && $bardRole !== null
-                && $config->isOn('bard.autonomous') && CompanionOrders::rechatActionsPermitted($npcId)))
+                && $config->isOn('bard.autonomous') && $rechatAllows(PerformSongAction::ACTION)))
             && PerformSongAction::allowed($config, $npcId, $bardRole);
         $rechatSong = $offersSong && $rechat !== null;
-        // Plugin content actions that opt in with on_rechat join a Rechat follow-up to the same resolved NPC. Their own
-        // switch, rules and cooldown still decide below, as on an ordinary line.
+        // Plugin content actions that opt in with on_rechat, or that the scene mood pins, join a Rechat follow-up to the
+        // same resolved NPC. Their own switch, rules and cooldown still decide below, as on an ordinary line.
         $rechatContentNames = [];
         if ($rechat !== null && $listener !== null && $listener->isResolved() && $npcId !== null && $pluginTurn === null
-            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)
-            && CompanionOrders::rechatActionsPermitted($npcId)) {
-            $rechatContentNames = array_column(ContentActions::offeredRows(true), 'name');
+            && ($input['type'] ?? null) === 'dialogue.rechat' && $listener->rid === listenerRid($input)) {
+            $rechatContentNames = array_values(array_filter(
+                array_column(ContentActions::offeredRows(true, $moodActions), 'name'),
+                $rechatAllows
+            ));
         }
-        $offersRechatAction = $offersRechatSleep || $offersRechatToast || $rechatSong || $rechatContentNames !== [];
+        $offersRechatAction = $offersRechatSleep || $offersRechatToast || $rechatSong || $rechatContentNames !== []
+            || $rechatPlainActions !== [];
         $rechatActionNames = [];
         if ($rechatContentNames !== []) {
             $rechatActionMode = 'intent';
@@ -4973,6 +5055,7 @@ function processDialogue(
         if ($offersRechatToast) {
             $rechatActionNames[] = ToastAction::ACTION;
         }
+        array_push($rechatActionNames, ...$rechatPlainActions);
         if ($observation === null) {
             if ($bookContext === null) {
                 // One string for the ordinary prompt and for Rechat: this NPC's guidance, or the shared guidance when that is absent or invalid.
@@ -5334,10 +5417,19 @@ function processDialogue(
                 rechatSong: $rechatSong,
                 rechatToastAction: $offersRechatToast ? $rechatActionMode : null,
                 rechatContentActions: $rechatContentNames !== [],
+                rechatContentNames: $rechatContentNames,
+                sceneMood: $rechatMood,
+                rechatPlainActions: $rechatPlainActions,
+                movementChoices: $movementChoices,
                 oghmaRequestId: $request->requestId
             );
             $prompt = $rendered['messages'];
             $offeredActions = $offersRechatAction && is_array($rendered['actions'] ?? null) ? $rendered['actions'] : [];
+            if (in_array(PickUpItemAction::ACTION, array_column(array_filter($offeredActions, 'is_array'), 'name'), true)) {
+                // The loose objects near the NPC are named in the prompt, as on a direct line, so the turn stays private.
+                $ephemeralFeaturePrompt = true;
+                $privatePrompt = true;
+            }
             $admittedActionOffers = $offersRechatAction && is_array($rendered['admitted_action_offers'] ?? null)
                 ? $rendered['admitted_action_offers']
                 : [];
@@ -5877,7 +5969,7 @@ function processDialogue(
         } elseif ($sceneLane !== null && $prompt !== [] && ($input['type'] ?? null) !== 'dialogue.background') {
             $classifyAfterReply = $rechat === null || !isset($input['multichat']);
             $sceneCue = $classifyAfterReply ? $rendered['sceneCue'] : sceneToneCue(
-                $sceneLane, $input, $messages, $request, $playthroughId, $dialogueId, $playerText, $rendered['sceneLines'], $playerSpeechPoll,
+                $sceneLane, $input, $messages, $request, $playthroughId, $dialogueId, $playerText, $rendered['sceneToneLines'], $playerSpeechPoll,
                 implode(' ', $rechat['lines']), $timing
             );
             if ($sceneCue !== null) {
@@ -6858,7 +6950,7 @@ function processDialogue(
             gestures: array_keys($gestureCategories),
             tolerateNumericAmount: ($offersGiveGold || $offersGiveItem) && !$twoStep,
             onlyAction: match (true) {
-                $rechatSong => 'A short intent for one listed action now, or an empty string for speech alone.',
+                $rechatSong || $rechatPlainActions !== [] => 'A short intent for one listed action now, or an empty string for speech alone.',
                 $offersRechatSleep && $offersRechatToast => $rechatActionMode === 'intent'
                     ? ToastAction::RECHAT_WITH_SLEEP_INTENT : ToastAction::RECHAT_WITH_SLEEP_NAME,
                 $offersRechatToast => $rechatActionMode === 'intent' ? ToastAction::RECHAT_INTENT : ToastAction::RECHAT_NAME,
@@ -7198,6 +7290,11 @@ function processDialogue(
             if ($actionIntent === '' && is_string($firstCallItem) && isset($scheduleOffer['choices'][trim($firstCallItem)])) {
                 $actionIntent = 'Manage schedule ' . trim($firstCallItem);
             }
+            // A Cheat Mode direction ("toast", "consume wine") is carried out with no refusal. When the reply named no
+            // action, the direction itself is the intent, so the resolver asks the full action question and may still choose none.
+            if ($actionIntent === '' && PlayerLineDelivery::isCheatLine($input)) {
+                $actionIntent = DialogueActions::intentOf($input['dialogue']['text'] ?? null);
+            }
             // The dialogue model does not keep a target, item, price or action name. The decision model supplies those, or nothing does.
             $modelData['action'] = '';
             foreach ([
@@ -7214,9 +7311,23 @@ function processDialogue(
             $resolvable = NpcTaskAction::withOffer($resolvable, $offersResolveTask ? $npcTaskView['open'] : []);
             // The player's own line is resolved also when it opened a conversation (rechat_mode); only a Rechat continuation
             // ($rechat, an NPC's follow-up turn) is not. See DialogueActions::resolverRuns().
+            // The reply named no action. Every action offered to the reply model is asked about (ActionResolver::resolve()
+            // agreed mode), by the decision model or the chat connector alike: the player's line and the reply may still
+            // agree on one, or, on a follow-up turn, the NPC's own line may say it does one. With no connector at all, the
+            // narrower agreed-order check below runs.
+            $agreedMode = null;
+            if ($actionIntent === '' && $twoStep && $groupProposals === null && $resolvable !== []
+                && is_string($modelData['message'] ?? null) && trim($modelData['message']) !== ''
+                && array_filter(ActionResolver::decisionConnectors($config), static fn (?int $id): bool => $id !== null) !== []
+                && DialogueActions::resolverRuns('order', $resolvable, $listener !== null, $rechat !== null, $observation !== null,
+                    false, $journalGrounded)) {
+                $agreedMode = ActionFollowUp::isTurn($pluginTurn) ? (string) $pluginTurn['instruction'] : '';
+                $actionIntent = trim($modelData['message']);
+            }
             if ($groupProposals === null && DialogueActions::resolverRuns($actionIntent, $resolvable, $listener !== null, $rechat !== null, $observation !== null,
                 $readsGuardActions, $journalGrounded)) {
-                $resolverIntent = $actionIntent;
+                // Agreed mode names no action of the reply's own, so nothing is noted as unfulfilled when none is chosen.
+                $resolverIntent = $agreedMode === null ? $actionIntent : '';
                 // On the shared model, let the game play validated words while the decision runs.
                 // Only a separate, cancellable message may carry the action. Rechat, songs and
                 // plugin actions can still change the ending, so keep their original ordering.
@@ -7236,7 +7347,7 @@ function processDialogue(
                         $queueSegments($lines, false);
                     }
                     $actionMessageId = reserveDialogueAction($messages, $request, $input, $messageIds[0]);
-                    $showPlayerSpeech($actionIntent);
+                    $showPlayerSpeech($agreedMode === null ? $actionIntent : '');
                     $sendRemainingLines($lines, ['action' => '', 'gesture' => ''] + $fields);
                     $release?->__invoke();
                     $release = null;
@@ -7272,9 +7383,14 @@ function processDialogue(
                     $offersCast && is_array($castSpellOffer) ? $castSpellOffer : [],
                     $rendered['sceneLines'],
                     $decisionFailure,
-                    $offersRemove ? $removeGearInventory : null
+                    $offersRemove ? $removeGearInventory : null,
+                    order: PlayerLineDelivery::isCheatLine($input),
+                    toastAsDrink: $seatedToast,
+                    amountHistory: $rendered['sceneEntries'] ?? [],
+                    agreed: $agreedMode
                 );
-                $actionFeedback = match ($decisionFailure) {
+                // In agreed mode the player asked for nothing the game must explain, so a failed or unsure answer is silent.
+                $actionFeedback = $agreedMode !== null ? null : match ($decisionFailure) {
                     ChoiceResult::REASON_LOW_CONFIDENCE => 'unclear',
                     ChoiceResult::REASON_CALL_FAILED, ChoiceResult::REASON_TIMEOUT,
                     ChoiceResult::REASON_NO_CONNECTOR, ChoiceResult::REASON_INVALID_ANSWER => 'unavailable',
@@ -7354,9 +7470,11 @@ function processDialogue(
                 $modelData = array_replace($modelData, $resolved);
                 Logger::log(Logger::INFO, 'DialogueApi', "Request {$request->requestId}: intent resolved to action '"
                     . ($modelData['action'] ?? '') . "'");
-            } elseif ($resolveOrders && $actionIntent === '' && DialogueActions::resolverRuns('order', $resolvable, $listener !== null,
+            } elseif (($resolveOrders || ($twoStep && ($offersToast || $offersConsume))) && $actionIntent === ''
+                && DialogueActions::resolverRuns('order', $resolvable, $listener !== null,
                 $rechat !== null, $observation !== null, false, $journalGrounded)) {
-                // The reply names no action, but its words may agree to an order in the player's line ("I'll sit").
+                // The reply names no action, but its words may agree to an order in the player's line ("I'll sit",
+                // "Here's to the Dragon!", "I'll have the mead"): a companion order, toast, or one carried consumable.
                 // These orders leave in a separate message and never close Rechat. A gesture is different:
                 // an order suppresses it on the spoken line, so that line still needs the answer first.
                 $afterSend = empty($modelData['gesture']) ? static fn () => Fiber::suspend() : null;
@@ -7386,11 +7504,15 @@ function processDialogue(
                     is_string($input['dialogue']['text'] ?? null) ? $input['dialogue']['text'] : '',
                     is_string($modelData['message'] ?? null) ? $modelData['message'] : '',
                     $pollOrder,
-                    GoThroughAction::agreedOrders($movementChoices[GoThroughAction::ACTION] ?? [])
+                    GoThroughAction::agreedOrders($movementChoices[GoThroughAction::ACTION] ?? []),
+                    $offersConsume ? ConsumeAction::agreedOrders($consumeForms, $seatedToast) : [],
+                    $offersConsume ? ConsumeAction::agreedDrinks($consumeForms) : [],
+                    // On a follow-up turn nobody spoke: the NPC's own line is read against what it just did.
+                    ActionFollowUp::isTurn($pluginTurn) ? (string) $pluginTurn['instruction'] : ''
                 ));
                 $pendingOrder->start();
                 if ($pendingOrder->isTerminated()) {
-                    $modelData = GoThroughAction::agreedReply($pendingOrder->getReturn(), $movementChoices[GoThroughAction::ACTION] ?? []) + $modelData;
+                    $modelData = agreedOrderReply($pendingOrder->getReturn(), $movementChoices, $offersConsume ? $consumeForms : [], $input, $modelData) + $modelData;
                     $pendingOrder = null;
                 }
             }
@@ -7439,17 +7561,31 @@ function processDialogue(
                     $listener->rid,
                     '',
                     ['purpose' => 'dialogue.rechat', 'request_id' => $request->requestId, 'omit_payload_logs' => $privatePrompt],
-                    supersededCheck($messages, $request)
+                    supersededCheck($messages, $request),
+                    // The lists frozen for this continuation's inventory and recipient actions, as on a direct line.
+                    $offersEquip ? $equipGearInventory : null,
+                    $offersConsume ? $consumeInventory : null,
+                    [],
+                    null,
+                    $offersGiveItem ? $giveItemRecipients : [],
+                    $offersGiveItem ? $giveItemStacks : [],
+                    removeGearInventory: $offersRemove ? $removeGearInventory : null
                 );
                 $resolvedAction = $resolved['action'] ?? null;
                 $valid = match ($resolvedAction) {
                     CompanionOrders::SLEEP_ACTION => !CompanionOrders::sleepReplyHasArguments($resolved),
                     PerformSongAction::ACTION => $rechatSong,
                     ToastAction::ACTION => !ToastAction::replyHasArguments($resolved),
-                    default => in_array($resolvedAction, $rechatContentNames, true),
+                    default => in_array($resolvedAction, $rechatContentNames, true)
+                        || (is_string($resolvedAction) && in_array($resolvedAction, $rechatPlainActions, true)
+                            && RechatActions::replyFits($resolvedAction, $resolved)),
                 };
                 if ($valid && in_array($resolvedAction, $rechatActionNames, true)) {
                     $modelData['action'] = $resolvedAction;
+                    if (in_array($resolvedAction, RechatActions::LISTED, true)) {
+                        // The checked item, recipient or object the resolver chose from the frozen lists.
+                        $modelData = array_replace($modelData, $resolved);
+                    }
                 }
             }
         }
@@ -7725,7 +7861,14 @@ function processDialogue(
             && ($modelData['action'] ?? null) === ToastAction::ACTION
             && !ToastAction::replyHasArguments($replyData)
             && !ToastAction::replyHasArguments($modelData);
-        if ($rechatSleepAction || $rechatToastAction) {
+        // End conversation and the other negotiated direct-line actions, chosen on this continuation.
+        $rechatPlainAction = $rechatPlainActions !== [] && $listener !== null && $listener->isResolved()
+            && is_string($replyData['action'] ?? null) && in_array($replyData['action'], $rechatPlainActions, true)
+            && ($modelData['action'] ?? null) === $replyData['action']
+            && is_string($input['parent_request_id'] ?? null) && $input['parent_request_id'] !== ''
+            && RechatActions::replyFits($replyData['action'], $replyData)
+            ? $replyData['action'] : null;
+        if ($rechatSleepAction || $rechatToastAction || $rechatPlainAction !== null) {
             $rechatActionOrigin = ['chain_id' => $input['chain_id'], 'owner_rid' => $listener->rid];
         }
         if (!$sleepAction && !$rechatSleepAction && (($replyData['action'] ?? null) === CompanionOrders::SLEEP_ACTION
@@ -7738,18 +7881,20 @@ function processDialogue(
                 $modelData['action'] = '';
             }
         }
-        $dialogueAction = ($twoStep || $wordlessRelease || $seatAction || $sleepAction || $rechatSleepAction || $rechatToastAction || $offersInspect || $offersSurroundings || $offersInventory || $offersEnd || $offersSheathe || $offersComeCloser || $offersUseSoulGaze || $offersEquip || $offersRemove || $offersConsume || $offersGiveGold || $offersGiveItem || $offersFollow || $offersCast || $offersToast || $offersForgive || $offersAddBounty || $offersPayBounty || $offersArrest || $offersOpenInventory || $offersAcceptGift || $offersTraining || $offersRentRoom || $offersMakeFollower || $paidRides[HireCarriageAction::class]['offered'] || $paidRides[HireFerryAction::class]['offered']) ? dialogueActionFields(
+        $dialogueAction = ($twoStep || $wordlessRelease || $seatAction || $sleepAction || $rechatSleepAction || $rechatToastAction || $rechatPlainAction !== null || $offersInspect || $offersSurroundings || $offersInventory || $offersEnd || $offersSheathe || $offersComeCloser || $offersUseSoulGaze || $offersEquip || $offersRemove || $offersConsume || $offersGiveGold || $offersGiveItem || $offersFollow || $offersCast || $offersToast || $offersForgive || $offersAddBounty || $offersPayBounty || $offersArrest || $offersOpenInventory || $offersAcceptGift || $offersTraining || $offersRentRoom || $offersMakeFollower || $paidRides[HireCarriageAction::class]['offered'] || $paidRides[HireFerryAction::class]['offered']) ? dialogueActionFields(
             $input, $npcId, $replyData,
-            $rechatSleepAction ? $rechatActionOrigin : ($resolveOrders || $wordlessRelease || $seatAction || $sleepAction ? $companionOrderOrigin : null),
+            $rechatSleepAction || $rechatPlainAction === CompanionOrders::SEAT_ACTION
+                ? $rechatActionOrigin : ($resolveOrders || $wordlessRelease || $seatAction || $sleepAction ? $companionOrderOrigin : null),
             $resolveTrade ? $confirmedTradingTwoStepOrigin : null,
             $inspectTarget,
-            $offersSeats,
+            $offersSeats || $rechatPlainAction === CompanionOrders::SEAT_ACTION,
             $offersSurroundings && ($replyData['action'] ?? null) === InspectSurroundingsAction::ACTION
                 && ($modelData['action'] ?? null) === InspectSurroundingsAction::ACTION,
             $offersInventory && ($replyData['action'] ?? null) === CheckInventoryAction::ACTION
                 && ($modelData['action'] ?? null) === CheckInventoryAction::ACTION,
-            $offersEnd && ($replyData['action'] ?? null) === EndConversationAction::ACTION
-                && ($modelData['action'] ?? null) === EndConversationAction::ACTION,
+            ($offersEnd && ($replyData['action'] ?? null) === EndConversationAction::ACTION
+                && ($modelData['action'] ?? null) === EndConversationAction::ACTION)
+                || $rechatPlainAction === EndConversationAction::ACTION,
             $offersSheathe && ($replyData['action'] ?? null) === SheatheWeaponAction::ACTION
                 && ($modelData['action'] ?? null) === SheatheWeaponAction::ACTION,
             $offersComeCloser && ($replyData['action'] ?? null) === ComeCloserAction::ACTION
@@ -7990,7 +8135,8 @@ function processDialogue(
                     try {
                         $live = new ConfigManager();
                         if (!$cancelSong(true) && PerformSongAction::allowed($live, $npcId, $bardRole)
-                            && (!$rechatSong || ($live->isOn('bard.autonomous') && CompanionOrders::rechatActionsPermitted($npcId)))
+                            && (!$rechatSong || ($live->isOn('bard.autonomous') && (CompanionOrders::rechatActionsPermitted($npcId)
+                                || SceneMoodActions::stillPinned(PerformSongAction::ACTION))))
                             && rechatActionActorStillBound($input, $request->requestId, $listener->rid, $npcId)
                             && ActorOverrides::silenced([$npcId], true) === []) {
                             $song = BardSong::prepare($live->get(ConfigManager::MUSIC_CONNECTOR_ID), $topic, $playthroughId, $npcId,
@@ -8039,11 +8185,18 @@ function processDialogue(
                 $pendingOrder->resume();
             }
             $order = $pendingOrder->getReturn();
-            if ($resolveOrders && $order !== '' && $dialogueAction === null
+            $orderReply = agreedOrderReply($order, $movementChoices, $offersConsume ? $consumeForms : [], $input, $replyData) + $replyData;
+            // Toast and consume were offered on their own; a companion order or an entrance needs the orders this turn resolved.
+            $orderAction = $orderReply['action'] ?? null;
+            $ownOffer = ($offersToast && $orderAction === ToastAction::ACTION) || ($offersConsume && $orderAction === ConsumeAction::ACTION);
+            if (($resolveOrders || $ownOffer) && $order !== '' && $dialogueAction === null
                 && QueuedMessage::findById($actionMessageId)?->getStatus() === MessageStatus::Pending) {
-                $orderReply = GoThroughAction::agreedReply($order, $movementChoices[GoThroughAction::ACTION] ?? []) + $replyData;
                 $dialogueAction = movementDialogueAction($orderReply, $orderReply, $movementChoices) ?? dialogueActionFields(
-                    $input, $npcId, $orderReply, $companionOrderOrigin, null, null, $offersSeats, sleepOrders: $sleepBound
+                    $input, $npcId, $orderReply, $companionOrderOrigin, null, null, $offersSeats,
+                    toast: $offersToast && $orderAction === ToastAction::ACTION,
+                    consume: $offersConsume && $orderAction === ConsumeAction::ACTION,
+                    consumeForms: $consumeForms,
+                    sleepOrders: $sleepBound
                 );
                 if ($dialogueAction !== null) {
                     $replyData = $orderReply;
@@ -8087,8 +8240,16 @@ function processDialogue(
             $actionOrigin = $rechatActionOrigin ?? $dialogueActionsOrigin;
             if ($sameRideQuote && (!$anchorsClosingLine || is_int($closingMessageId)) && is_array($actionOrigin)) {
                 publishDialogueAction($messages, $request, $input, $actionOrigin, $npcId,
-                    $dialogueAction, $actionMessageId, $actionReceipts || $rechatSleepAction || $rechatToastAction, $closingMessageId);
-                $historyActions[] = [$actionMessageId, $dialogueAction['action'], is_string($replyData['action_item'] ?? null) ? $replyData['action_item'] : ''];
+                    $dialogueAction, $actionMessageId, $actionReceipts || $rechatSleepAction || $rechatToastAction || $rechatPlainAction !== null,
+                    $closingMessageId);
+                // The history names a consumed item as the NPC's inventory does, not by the base id the game was sent.
+                $historyItem = is_string($replyData['action_item'] ?? null) ? $replyData['action_item'] : '';
+                // A taken held item is named by what the game captured on this line; the model writes no item for it.
+                $historyActions[] = [$actionMessageId, $dialogueAction['action'], match (true) {
+                    $dialogueAction['action'] === ConsumeAction::ACTION => ConsumeAction::itemName($historyItem, $consumeForms),
+                    $dialogueAction['action'] === TakeHeldItemAction::ACTION && is_string($takeHeldItem['name'] ?? null) => $takeHeldItem['name'],
+                    default => $historyItem,
+                }];
                 $resolverIntent = '';
             } else {
                 cancelDialogueMessages($messages, [$actionMessageId]);
@@ -8154,7 +8315,7 @@ function processDialogue(
         ): void {
             if ($classifyAfterReply && $thoughtEventId !== null) {
                 storeSceneGenre($sceneLane, $input, $messages, $request, $playthroughId, $thoughtEventId, $playerText,
-                    $rendered['sceneLines'], $npcId, $spokenText);
+                    $rendered['sceneToneLines'], $npcId, $spokenText);
                 DialogueStageTiming::mark('scene_classified');
             }
         };
@@ -9976,7 +10137,8 @@ function rememberActionOffer(
  *     carries no player_held_object of its own.
  * @return array{messages: array<int, array{role: string, content: string}>, nearbyFact: string, dialogueNearbyFact: string,
  *     actions: list<mixed>, inventoryKeys: array<int, array{string, int, string, string}>|null,
- *     selection: PromptContextSelection|null, sceneLines: list<string>, sceneCue: string|null,
+ *     selection: PromptContextSelection|null, sceneLines: list<string>, sceneToneLines: list<string>,
+ *     sceneEntries: list<array{line: string, speaker: string, listener: string, text: string}>, sceneCue: string|null,
  *     equipment: array{role: string, anchor: string, text: string}|null, ownLines: array<int, string>} inventoryKeys gives
  *     the catalog keys when the private inventory was left out. The private inventory uses the same selection as the main
  *     prompt. equipment is the block of messages that the provider-only rendering with equipped items changes, and its
@@ -10060,6 +10222,9 @@ function buildPromptMessages(
     ?string $rechatToastAction = null,
     bool $rechatSong = false,
     bool $rechatContentActions = false,
+    array $rechatContentNames = [],
+    ?string $sceneMood = null,
+    array $rechatPlainActions = [],
     ?string $oghmaRequestId = null,
     bool $guardActionsOnly = false,
     array $nearbyFactions = [],
@@ -10070,7 +10235,8 @@ function buildPromptMessages(
 ): array {
     if ($playthroughId === null) {
         return ['messages' => buildLlmMessages($input, $speaker, $extraFields), 'nearbyFact' => '', 'dialogueNearbyFact' => '', 'actions' => [],
-            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneCue' => null, 'equipment' => null, 'ownLines' => []];
+            'inventoryKeys' => null, 'selection' => null, 'sceneLines' => [], 'sceneToneLines' => [], 'sceneEntries' => [], 'sceneCue' => null, 'equipment' => null,
+            'ownLines' => []];
     }
 
     $routing = $input['routing'];
@@ -10080,6 +10246,10 @@ function buildPromptMessages(
     $directedTurn = null;
     if ($pluginTurn !== null) {
         $direction = 'Direction for this line, from the story rather than from anyone in it: ' . $pluginTurn['instruction'];
+        // A follow-up turn after an action: the action this line goes with must still be named (ActionFollowUp::ACTION_RULE).
+        if (ActionFollowUp::isTurn($pluginTurn)) {
+            $direction .= "\n" . ActionFollowUp::ACTION_RULE;
+        }
         if ($pluginTurn['as_player'] === null) {
             $npcLabel = is_string($routing['listener_name'] ?? null) ? $routing['listener_name'] : 'the NPC';
             $directedTurn = "Dialogue turn for {$npcLabel}. Nobody has just spoken to {$npcLabel}; {$npcLabel} speaks now, unprompted. "
@@ -10329,20 +10499,28 @@ function buildPromptMessages(
     }
 
     // Only loaded history lines the prompt still shows unchanged; no other query is made for these lines.
-    $sceneLines = [];
+    $sceneEntries = [];
+    $sceneToneLines = [];
     $sceneCue = null;
     if ($sceneRequestId !== null) {
-        $sceneCue = SceneClassifier::storedCue($loadedContext->recentEvents, $input['conversation_id'] ?? null);
+        // The newest mood of the playthrough, from any conversation, while the player stays where it was read.
+        $sceneRequest = $loadedContext->request;
+        $sceneConfig = new ConfigManager();
+        $sceneCue = SceneClassifier::storedCue(
+            ContextEvent::latestSceneGenre($sceneRequest->playthroughId, $sceneRequest->gamets - SceneClassifier::expiryGamets($sceneConfig)),
+            $sceneRequest->locationId,
+            $sceneRequest->gamets,
+            $sceneConfig
+        );
         $shownHistory = is_array($context->sections['history'] ?? null) ? $context->sections['history'] : [];
         $loadedHistory = is_array($loadedContext->sections['history'] ?? null) ? $loadedContext->sections['history'] : [];
         $visibleHistory = array_values(array_filter($loadedHistory, static fn (mixed $line): bool => in_array($line, $shownHistory, true)));
         $sceneSections = $loadedContext->sections;
         $sceneSections['history'] = $visibleHistory;
-        $sceneLines = SceneClassifier::dialogueLines(
-            new DialogueContext($loadedContext->request, $loadedContext->recentEvents, $loadedContext->pendingDialogue, $loadedContext->estimatedTokens, $sceneSections),
-            $input['conversation_id'] ?? null,
-            $sceneRequestId
-        );
+        $sceneContext = new DialogueContext($loadedContext->request, $loadedContext->recentEvents, $loadedContext->pendingDialogue, $loadedContext->estimatedTokens, $sceneSections);
+        $sceneEntries = SceneClassifier::dialogueEntries($sceneContext, $input['conversation_id'] ?? null, $sceneRequestId);
+        // The scene tone reads the last lines of every conversation shown, not only this one.
+        $sceneToneLines = SceneClassifier::toneLines($sceneContext, $sceneRequestId);
     }
 
     // The answering NPC's own dialogue lines the prompt still shows unchanged, by event ID, for its private thoughts. A
@@ -10437,7 +10615,10 @@ function buildPromptMessages(
         }
     }
     if ($rechatLines !== null) {
-        // Rechat actions come from the continuation's own tickets.
+        // Rechat actions come from the continuation's own tickets. The inventory and recipient actions get their registry
+        // rows (their items and recipients come from the lists frozen for this continuation, at the resolver); pick up
+        // item gets its closed choices below.
+        $listedRows = RechatActions::listedRows($rechatPlainActions);
         $offeredRows = $rechatSleepAction === null ? [] : CompanionOrders::rechatSleepRows($sleepPolicy);
         if ($rechatToastAction !== null) {
             array_push($offeredRows, ...ToastAction::actions());
@@ -10445,11 +10626,16 @@ function buildPromptMessages(
         if ($rechatSong) {
             array_push($offeredRows, ...PerformSongAction::actions());
         }
+        // End conversation and the other direct-line actions the game negotiated for this continuation (RechatActions).
+        array_push($offeredRows, ...RechatActions::rows($rechatPlainActions), ...$listedRows);
+        if (in_array(PickUpItemAction::ACTION, $rechatPlainActions, true) && isset($movementChoices[PickUpItemAction::ACTION])) {
+            $offeredRows = withMovementRows($offeredRows, [PickUpItemAction::ACTION => $movementChoices[PickUpItemAction::ACTION]]);
+        }
         if ($rechatContentActions) {
-            // Plugin content actions with on_rechat; the rules and cooldowns below still apply to them.
+            // Plugin content actions with on_rechat or pinned to the scene mood; the rules and cooldowns below still apply.
             $offeredNames = array_column($offeredRows, 'name');
-            foreach (ContentActions::offeredRows(true) as $contentRow) {
-                if (!in_array($contentRow['name'], $offeredNames, true)) {
+            foreach (ContentActions::offeredRows(true, $rechatContentNames) as $contentRow) {
+                if (in_array($contentRow['name'], $rechatContentNames, true) && !in_array($contentRow['name'], $offeredNames, true)) {
                     $offeredRows[] = $contentRow;
                 }
             }
@@ -10474,7 +10660,8 @@ function buildPromptMessages(
         $playthroughId,
         $stateSession !== null && $listenerRid !== null ? ActorStates::keysOf($playthroughId, $stateSession, $listenerRid) : null,
         is_array($input[SceneObservation::FIELD]['player'] ?? null) ? $input[SceneObservation::FIELD]['player'] : null,
-        $stateSession !== null ? ActorStates::keysOf($playthroughId, $stateSession, RuntimeId::PLAYER) : null
+        $stateSession !== null ? ActorStates::keysOf($playthroughId, $stateSession, RuntimeId::PLAYER) : null,
+        $sceneMood
     );
     ActionEligibility::forget();
     $eligibility = ActionEligibility::filterRows($editedRows['rows'], $npcId, $turnContext);
@@ -10638,6 +10825,7 @@ function buildPromptMessages(
                 ? ['sleep_action' => $rechatSleepAction] : []),
             ...($rechatToastAction === null ? [] : ['toast_action' => $rechatToastAction]),
             'song_action' => $rechatSong && in_array(PerformSongAction::ACTION, array_column($offeredActions, 'name'), true),
+            'other_actions' => array_intersect([...$rechatPlainActions, ...$rechatContentNames], array_column($offeredActions, 'name')) !== [],
         ],
         // The ordinary turn quotes the line it answers, so the NPC does not answer an earlier unanswered line instead.
         // A whispered or shouted line and the player's mood go with it; both were checked with the request.
@@ -10692,7 +10880,9 @@ function buildPromptMessages(
     return ['messages' => $messages, 'historyMode' => $historyMode, 'nearbyFact' => $nearbyFact, 'dialogueNearbyFact' => $dialogueNearbyFact, 'actions' => $offeredActions,
         'admitted_action_offers' => $admittedActionOffers,
         'policy_withheld' => $policyWithheld,
-        'inventoryKeys' => $inventoryKeys, 'selection' => $selection, 'sceneLines' => $sceneLines, 'sceneCue' => $sceneCue, 'equipment' => $equipment,
+        'inventoryKeys' => $inventoryKeys, 'selection' => $selection, 'sceneLines' => array_column($sceneEntries, 'line'),
+        'sceneToneLines' => $sceneToneLines,
+        'sceneEntries' => $sceneEntries, 'sceneCue' => $sceneCue, 'equipment' => $equipment,
         'ownLines' => $ownHistory, 'forcedReplyFields' => DialogueTurnHooks::replyFields($contextPayload?->forcedReplyFields() ?? [])];
 }
 
@@ -12355,7 +12545,7 @@ function publishDialogueAction(
             && is_string($input['session_id'] ?? null) && $input['session_id'] !== ''
             && ($origin['chain_id'] ?? null) === $input['chain_id']
             && ($origin['owner_rid'] ?? null) !== ''
-            && CompanionOrders::rechatActionsPermitted($npcId)
+            && (CompanionOrders::rechatActionsPermitted($npcId) || SceneMoodActions::stillPinned(CompanionOrders::SLEEP_ACTION))
             && rechatActionActorStillBound($input, $request->requestId, $origin['owner_rid'] ?? '', $npcId);
         $payload = DialogueActions::payload($input, $request->requestId, $origin, $npcId, $action['action'], $action['fields']);
         $finished = CompanionOrders::finishRechatSleep($payload, is_string($parent) ? $parent : '', $publish);
@@ -12383,6 +12573,27 @@ function publishDialogueAction(
     $payload = DialogueActions::payload($input, $request->requestId, $origin, $npcId, $action['action'], $action['fields']);
     if ($closingMessageId !== null) {
         $payload['result']['closing_message_id'] = $closingMessageId;
+    }
+    if (isset(RechatActions::FLAGS[$action['action']]) && ($input['type'] ?? null) === 'dialogue.rechat') {
+        // The continuation's speech is already out. The permission or the mood pin, the negotiated flag and the
+        // responder are checked again; a failed recheck cancels only this action message.
+        $parent = is_string($input['parent_request_id'] ?? null) ? $input['parent_request_id'] : '';
+        $publish = $actionReceipts && in_array($action['action'], RechatActions::offered($input) ?? [], true)
+            && ($origin['chain_id'] ?? null) === ($input['chain_id'] ?? null)
+            && ($origin['owner_rid'] ?? null) === listenerRid($input)
+            && (CompanionOrders::rechatActionsPermitted($npcId) || SceneMoodActions::stillPinned($action['action']))
+            && rechatActionActorStillBound($input, $request->requestId, (string) ($origin['owner_rid'] ?? ''), $npcId);
+        $finished = RechatActions::finish($payload, $parent, $publish);
+        if ($finished === null) {
+            cancelDialogueMessage($messages, $messageId);
+            Logger::log(Logger::INFO, 'DialogueApi', "Request {$request->requestId}: {$action['action']} not sent: the Rechat offer is no longer allowed");
+
+            return;
+        }
+        $messages->complete($messageId, $finished);
+        Logger::log(Logger::INFO, 'DialogueApi', "Request {$request->requestId}: action '{$action['action']}' sent as message #{$messageId}");
+
+        return;
     }
     // Only a core inspect or companion order of a line that still holds the original offer is marked.
     if ($actionReceipts && ActionReceipt::covers($action)) {
@@ -12472,6 +12683,25 @@ function withMovementRows(array $rows, array $choices): array
     }
 
     return $rows;
+}
+
+/**
+ * The reply fields of an order ActionResolver::agreedOrder() returned: consume with the carried item it picked, go_through
+ * with its entrance, or the order itself.
+ *
+ * @param array<string, list<mixed>> $movementChoices
+ * @param list<array{base_rid: string, base_plugin: string, consume_kind: string, name: string}> $consumeForms The forms this
+ *     line offered to consume; empty when consume was not offered.
+ * @return array<string, string>
+ */
+function agreedOrderReply(string $order, array $movementChoices, array $consumeForms, array $input = [], array $reply = []): array
+{
+    // A seated toast drinks the drink the player's line or the reply names, else the first one carried.
+    $said = (is_string($input['dialogue']['text'] ?? null) ? $input['dialogue']['text'] : '') . ' '
+        . (is_string($reply['message'] ?? null) ? $reply['message'] : '');
+
+    return ConsumeAction::agreedReply($order, $consumeForms, $said)
+        ?? GoThroughAction::agreedReply($order, $movementChoices[GoThroughAction::ACTION] ?? []);
 }
 
 /**
@@ -12644,7 +12874,7 @@ function publishCooldownAction(
                 && ToastAction::rechatOffer($input) === true
                 && ($origin['chain_id'] ?? null) === ($input['chain_id'] ?? null)
                 && ($origin['owner_rid'] ?? null) === listenerRid($input)
-                && CompanionOrders::rechatActionsPermitted($npcId)
+                && (CompanionOrders::rechatActionsPermitted($npcId) || SceneMoodActions::stillPinned(ToastAction::ACTION))
                 && rechatActionActorStillBound($input, $request->requestId, $origin['owner_rid'], $npcId);
             $payload = ToastAction::finishRechatToast($payload, is_string($parent) ? $parent : '', $stillAllowed);
             if ($payload === null) {

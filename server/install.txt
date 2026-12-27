@@ -309,11 +309,17 @@ Logs and retention:
   supervisor) are not rotated by chim. Install
   examples/services/chim-logrotate as /etc/logrotate.d/chim, adjusting the
   directory to your runtime.
-- LLM request log: set 'llm_request_log_retention_days' to delete older
-  entries, and run bin/log-maintenance.php daily
-  (examples/services/chim-log-maintenance.cron). 0, the default, keeps every
-  entry, because the AI Responses page, ratings and replays read them; rated
-  entries are always kept.
+- On DwemerDistro, the CHIM service checks both jobs in the background at
+  startup. Cron also checks the logs at 04:17 and the queue at 04:37.
+  Each job runs once per local calendar day. A failed job can retry at the
+  next start or scheduled check. Both use the same writable cache directory.
+- LLM request log: bin/log-maintenance.php deletes entries older than
+  'llm_request_log_retention_days' (30 by default). Run it daily
+  (examples/services/chim-log-maintenance.cron). 0 keeps every entry for the
+  AI Responses page, ratings and replays; rated entries are always kept.
+- Message queue: run bin/message-maintenance.php daily
+  (examples/services/chim-message-maintenance.cron) to delete finished
+  messages older than 'message_retention_days'.
 - Apache access log: static UI assets make up most of its lines. To leave them
   out, mark them and log everything else:
 

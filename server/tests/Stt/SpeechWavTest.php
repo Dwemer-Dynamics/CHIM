@@ -113,7 +113,7 @@ final class SpeechWavTest extends TestCase
             'trailing hidden chunk' => [self::wav($second) . 'LIST' . pack('V', 4) . 'INFO'],
             'odd data length' => [self::wav($second . "\x00")],
             'too short' => [self::wav(substr($second, 0, 9598))],
-            'too long' => [self::wav(str_repeat($second, 15) . "\x00\x00")],
+            'too long' => [self::wav(str_repeat($second, 30) . "\x00\x00")],
         ];
     }
 
@@ -136,7 +136,7 @@ final class SpeechWavTest extends TestCase
         $second = self::second(1000);
 
         self::assertSame(0.3, SpeechWav::fromBytes(self::wav(substr($second, 0, 9600)))->seconds);
-        self::assertSame(15.0, SpeechWav::fromBytes(self::wav(str_repeat($second, 15)))->seconds);
-        self::assertSame(SpeechWav::MAX_BYTES, strlen(self::wav(str_repeat($second, 15))));
+        self::assertSame(30.0, SpeechWav::fromBytes(self::wav(str_repeat($second, 30)))->seconds);
+        self::assertSame(SpeechWav::MAX_BYTES, strlen(self::wav(str_repeat($second, 30))));
     }
 }

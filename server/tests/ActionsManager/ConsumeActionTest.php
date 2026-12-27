@@ -166,7 +166,8 @@ final class ConsumeActionTest extends TestCase
             [],
             $forms
         ));
-        $this->assertSame(['action' => ''], ActionResolver::fieldsFor(
+        // A target or an amount is not used and is ignored: one item is consumed.
+        $this->assertSame(['action' => $name, 'action_item' => '0x00064B2E'], ActionResolver::fieldsFor(
             ['action' => $name, 'target' => 'me', 'item' => '00064B2E', 'amount' => 0],
             $offered,
             [],
@@ -182,7 +183,8 @@ final class ConsumeActionTest extends TestCase
             [],
             $forms
         ));
-        $this->assertSame(['action' => ''], ActionResolver::fieldsFor(
+        // A target or an amount is not used and is ignored: one item is consumed.
+        $this->assertSame(['action' => $name, 'action_item' => '0x00064B2E'], ActionResolver::fieldsFor(
             ['action' => $name, 'target' => '', 'item' => '00064B2E', 'amount' => 1],
             $offered,
             [],

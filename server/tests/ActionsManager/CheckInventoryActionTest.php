@@ -72,7 +72,7 @@ final class CheckInventoryActionTest extends TestCase
             $this->assertSame(['action' => ''], ActionResolver::fieldsFor($answer, $offered, [], []));
         }
         $this->assertSame(
-            ['action' => ''],
+            ['action' => CheckInventoryAction::ACTION],
             ActionResolver::fieldsFor(
                 ['action' => CheckInventoryAction::ACTION, 'target' => '', 'item' => '', 'amount' => 1],
                 $offered,

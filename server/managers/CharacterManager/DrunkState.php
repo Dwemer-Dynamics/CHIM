@@ -80,6 +80,9 @@ final class DrunkState
         . 'quick to overshare, losing your thread, your guard down. Slur a word now and then, but keep your words readable. '
         . 'It wears off in a few hours.';
 
+    /** The reminder that ends a drunk NPC's dialogue turn, unless the Prompts Manager wording npc_drunk_turn replaces it. */
+    public const DEFAULT_TURN_REMINDER = '{{npc}} is drunk right now: write the line the way a drunk {{npc}} would say it.';
+
     /** Writes what a drunk NPC is told about itself: the npc_drunk wording, edited in the Prompts Manager. */
     public static function describe(): string
     {

@@ -228,6 +228,10 @@ namespace chim {
         // Wait menu. Answered like a sent line; a refusal keeps the chat open, the text and says why.
         static void onSmartWait(const std::string& argPage, std::uint64_t argRequest, const std::string& argText, std::uint64_t argToken,
             std::uint64_t argOriginEpoch);
+        // Perform from the page (game thread): asks the server for a song about argText and closes the chat. Answered
+        // like a sent line; a refusal keeps the chat open, the text and says why.
+        static void onPerform(const std::string& argPage, std::uint64_t argRequest, const std::string& argText, std::uint64_t argToken,
+            std::uint64_t argOriginEpoch);
         // The Speech and Mood controls (game thread): uses each value that is valid and tells the page what is in use.
         static void onLineDeliveryCommand(const std::string& argSpeech, const std::string& argMood, const std::string& argCustomMood);
         // The LLM Model control (game thread). readModelMode asks the server for the mode in use for this

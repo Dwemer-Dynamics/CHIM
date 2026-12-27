@@ -50,7 +50,7 @@ turns open mic off.
   first candidate frame (pre-roll), so the first word is kept.
 - **End.** `end_delay_ms` (default 800) of non-speech frames. 200 ms of that quiet is kept; the
   rest is trimmed. Less than `min_speech_ms` (default 400) of speech is dropped without a word.
-- **Length.** At 15 s the utterance is ended and **sent** (nobody is holding a key by mistake).
+- **Length.** At 30 s the utterance is ended and **sent** (nobody is holding a key by mistake).
 - **CPU.** One RMS and one libfvad call per 20 ms frame: well under 1% of one core.
 
 ## Not hearing NPCs or the game

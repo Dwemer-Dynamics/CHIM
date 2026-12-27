@@ -232,22 +232,27 @@ action readings, companion comments and unresolved listeners get no cue, and
 side-by-side replays (`ReplyReview`) never run it. The model reads:
 
 - the player's current line (none for a Rechat follow-up);
-- the newest 8 delivered lines of the same conversation from the history the
-  prompt already loaded (`SceneClassifier::dialogueLines()`): spoken
-  `dialogue` events with the same `conversation_id`, not companion comments,
+- the newest 10 delivered lines of the history the prompt already loaded,
+  from any conversation (`SceneClassifier::toneLines()`), so a tavern or a
+  campfire where the player just turned to another NPC still has context:
+  spoken `dialogue` events, not companion comments,
   not the current request, with a known speaker, and only those the NPC's
   history shows, so `context.history_excluded_event_types` and the presence
   rules apply. Pending lines, observations, books and other events are never
   read, and no extra query is made.
 
 Each line is cut to 300 characters and everything, the player's line
-included, to 3 KB (the oldest lines give way). With nothing to read, nothing
+included, to 4 KB (the oldest lines give way). Direct action resolution keeps
+reading only the same conversation (`SceneClassifier::dialogueLines()`, also up
+to 10 lines). With nothing to read, nothing
 is asked.
 
 **The choice.** One `ChoiceQuestion` with purpose `scene.classifier`: the
 genres `horror`, `action`, `thriller`, `mystery`, `romance`, `comedy`,
-`drama` and `nsfw`, plus `none` (the donor's neutral "default"), with
-fallback `none`. The time limit is 1000 ms, shorter than the built-in choice
+`chill`, `drama` and `nsfw`, plus `none` (the donor's neutral "default"), with
+fallback `none`. `chill` is CHIM's own addition to the donor's list: relaxed
+downtime such as tavern talk or a rest by the campfire, which gets an
+unhurried, easygoing cue, while `none` stays for talk with no clear tone. The time limit is 1000 ms, shorter than the built-in choice
 limit, and the floor and tie rule apply. Only a model answer that names a listed
 genre gives a cue; every fallback reason gives none.
 
@@ -263,14 +268,22 @@ message before the answer format, after every plugin hook:
 Scene tone for this reply, a hint and not story data: The mood is urgent and physical: keep the reply brief, alert and decisive.
 ```
 
+The user's own instructions for the genre, `scene.mood.instructions.<genre>`
+(Settings → Conversations → Scene mood), follow the sentence on a new line
+as `Instructions for this scene: …`. Blank adds nothing. `chill` ships with one:
+NPCs tend to pick up and enjoy the food and drink around them.
+
 **When it runs.** An ordinary reply never waits for it. Once the NPC's lines and
 action are with the game, `SceneClassifier::genreAfterReply()` reads the
 player's line, the delivered lines and the reply just given. The genre, or
 `none` when no genre is sure, is kept as `scene_genre` in the
-`context_metadata` of the reply's first event. The next turn of the same
-conversation takes its cue from the newest spoken line that has one
-(`storedCue()`), without another query, so the first reply of a conversation
-has no cue. A failed or cancelled call stores nothing and the earlier genre
+`context_metadata` of the reply's first event. The mood belongs to the place, not to
+the conversation: the next reply, to any NPC, takes its cue from the newest
+genre of the playthrough (`ContextEvent::latestSceneGenre()`, one indexed
+query) while the player is at the same `location_id` as that reply and for
+`scene.mood.expiry_minutes` game minutes after it (`storedCue()`). Another
+place, an expired mood or a mood from a later game time (an older save) gives
+no cue, and so does the first reply of a playthrough. A failed or cancelled call stores nothing and the earlier genre
 stays in use. A Multichat follow-up is the exception: it still asks before the
 reply, because the same decision says whether the NPC cuts in or overlaps.
 

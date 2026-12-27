@@ -2305,7 +2305,7 @@
                 {kind: 'flag', label: 'Pause In Menus', setting: 'Audio.PauseWithMenus', help: 'Pauses speech while a menu pauses the game.'}
             ]},
             {title: 'Voice & Face', rows: [
-                {kind: 'number', label: 'Max Recording Time', setting: 'Voice.MaxSeconds', min: 1, max: 15, step: 0.5, decimals: 1, unit: ' s', zero: '', help: 'Longer push-to-talk recordings are discarded.'},
+                {kind: 'number', label: 'Max Recording Time', setting: 'Voice.MaxSeconds', min: 1, max: 30, step: 0.5, decimals: 1, unit: ' s', zero: '', help: 'Longer push-to-talk recordings are discarded.'},
                 {kind: 'number', label: 'Lip-Sync Intensity', setting: 'LipSync.Intensity', min: 0, max: 5, step: 0.1, decimals: 1, unit: '', zero: '', help: 'Strength of mouth movement while NPCs speak.'},
                 {kind: 'flag', label: 'Better Facial Animations', setting: 'LipSync.BetterFacialAnimations', help: 'Lets Better Facial Animations animate faces when installed.'},
                 {kind: 'flag', label: 'DCMF Emotions', setting: 'LipSync.DCMFEmotions', help: 'Lets DCMF show NPC emotions. Needs DCMF; not in VR.'}

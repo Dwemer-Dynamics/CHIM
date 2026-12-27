@@ -292,6 +292,45 @@ final class PromptManagerTest extends TestCase
     }
 
     /**
+     * A drunk NPC is told so near the top of its character section and again right after its speech style.
+     */
+    public function testDrunkTextFollowsTheSpeechStyle(): void
+    {
+        $character = ['name' => 'Rebecca', 'prompt_head' => null, 'personality' => 'Pragmatic.', 'speech_style' => 'SPEECH-TOKEN',
+            'occupation' => 'Steward', 'equipment' => [], 'condition' => [], 'spells' => []];
+        $joined = fn (array $character): string => implode("\n", array_column(
+            (new PromptManager())->render($this->context(['character' => $character]), 'Rebecca'),
+            'content'
+        ));
+
+        $drunk = $joined([...$character, 'drunk' => 'DRUNK-TOKEN']);
+        $this->assertSame(2, substr_count($drunk, 'DRUNK-TOKEN'));
+        $this->assertStringContainsString("<speech_style>SPEECH-TOKEN</speech_style>\n<drunk>DRUNK-TOKEN</drunk>", $drunk);
+        $this->assertLessThan(strpos($drunk, 'SPEECH-TOKEN'), strpos($drunk, 'DRUNK-TOKEN'));
+
+        $this->assertStringNotContainsString('<drunk>', $joined($character));
+    }
+
+    /**
+     * The dialogue turn of a drunk NPC ends with a reminder that it is drunk; a sober NPC's turn has none.
+     */
+    public function testDrunkNpcTurnEndsWithAReminder(): void
+    {
+        $character = ['name' => 'Rebecca', 'prompt_head' => null, 'speech_style' => 'SPEECH-TOKEN', 'equipment' => [], 'condition' => [], 'spells' => []];
+        $turn = function (array $character): string {
+            $manager = new PromptManager();
+            $manager->render($this->context(['character' => $character]), 'Rebecca', answering: ['speaker' => 'Varek', 'text' => 'I have no more drinks.']);
+
+            return $manager->lastRenderParts()['turn'];
+        };
+
+        $drunk = $turn([...$character, 'drunk' => 'DRUNK-TOKEN']);
+        $this->assertStringContainsString('Answer this line from Varek', $drunk);
+        $this->assertStringEndsWith("\nRebecca is drunk right now: write the line the way a drunk Rebecca would say it.", $drunk);
+        $this->assertStringNotContainsString(' is drunk right now', $turn($character));
+    }
+
+    /**
      * After the history the turn repeats the present time, so an old time skip there does not set the time of day.
      */
     public function testTurnRepeatsThePresentTimeAfterTheHistory(): void
@@ -551,6 +590,30 @@ final class PromptManagerTest extends TestCase
             . "- Nodie: Greetings!\n- Varek arrived at Rorikstead.\n</conversation_history>"], $messages[1]);
         $this->assertStringContainsString('Dialogue turn for Nodie', $messages[3]['content']);
         $this->assertNotContains('assistant', array_column($messages, 'role'));
+    }
+
+    /**
+     * A compact line of the NPC's own that sent an action says so; an older consume line keeps no base id in either mode.
+     */
+    public function testCompactHistoryShowsTheActionAnOwnLineSent(): void
+    {
+        $history = ['history' => [
+            ['event_type' => 'dialogue', 'speaker' => 'Varek', 'listener' => 'Janich', 'text' => 'To the Dragon!', 'own' => false],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'To the Dragon!', 'own' => true, 'action' => 'toast'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'A sip, then.', 'own' => true,
+                'action' => 'consume', 'action_item' => 'Wine'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'Another.', 'own' => true,
+                'action' => 'consume', 'action_item' => '0x0003133C'],
+            ['event_type' => 'dialogue', 'speaker' => 'Janich', 'listener' => 'Varek', 'text' => 'Aye.', 'own' => true],
+        ]];
+        $messages = (new PromptManager())->render($this->context($history), 'Janich', historyMode: 'compact');
+        $this->assertSame(['role' => 'user', 'content' => "<conversation_history>\n- Varek: To the Dragon! (talking to Janich)\n"
+            . "- Janich: To the Dragon! (action: toast)\n- Janich: A sip, then. (action: consume Wine)\n"
+            . "- Janich: Another. (action: consume)\n- Janich: Aye.\n</conversation_history>"], $messages[1]);
+
+        $standard = json_encode((new PromptManager())->render($this->context($history), 'Janich', historyMode: 'standard'), JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString('\"action\":\"consume\",\"action_item\":\"Wine\"', $standard);
+        $this->assertStringNotContainsString('0x0003133C', $standard);
     }
 
     /**

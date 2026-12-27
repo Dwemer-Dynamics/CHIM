@@ -32,9 +32,14 @@ final class ActionResolutionParser extends ResponseParser
      *
      * @param list<string> $actionNames
      * @param string|list<string>|null $noExtraFieldsAction
+     * @param bool $withRequest Ask first for "request", the exact words of the line that ask for or say the action. The
+     *     agreed-mode chat prompt (ActionResolver::resolve() with agreed) checks them against the line.
      */
-    public function __construct(private readonly array $actionNames, string|array|null $noExtraFieldsAction = null)
-    {
+    public function __construct(
+        private readonly array $actionNames,
+        string|array|null $noExtraFieldsAction = null,
+        private readonly bool $withRequest = false,
+    ) {
         if ($actionNames === []) {
             throw new InvalidArgumentException('An action resolution needs at least one action.');
         }
@@ -83,14 +88,18 @@ final class ActionResolutionParser extends ResponseParser
     }
 
     /**
-     * Returns the four fields. Only "action" must be in the reply: a model without schema support often
+     * Returns the four fields, after "request" when it is asked for. Only "action" must be in the reply: a model without schema support often
      * leaves out the arguments it does not use, and ActionResolver::fieldsFor() checks each action's own.
      *
      * @return array<string, FieldDefinition>
      */
     public function getFieldDefinitions(): array
     {
-        return [
+        $request = $this->withRequest
+            ? ['request' => FieldDefinition::optionalString('The exact words of the line that ask for or say the action, copied from the data, or an empty string.')]
+            : [];
+
+        return $request + [
             'action' => FieldDefinition::requiredString(
                 'The one action that carries out the intent, or "none".',
                 false,
