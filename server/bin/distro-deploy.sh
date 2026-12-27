@@ -152,6 +152,12 @@ fi
 install -m 0755 "${deployed_root}/examples/services/chim-init" /etc/init.d/chim
 sed "s#/opt/chim-runtime/log/#${deployed_root}/log/#g" "${deployed_root}/examples/services/chim-logrotate" > /etc/logrotate.d/chim
 chmod 0644 /etc/logrotate.d/chim
+# Daily log retention and message queue cleanup, run with this distro's PHP from the deployed folder.
+for job in chim-log-maintenance chim-message-maintenance; do
+    sed -e "s#/opt/chim-runtime/php-8.4.27/bin/php#$(command -v php)#" -e "s#cd /opt/chim #cd ${deployed_root} #" \
+        "${deployed_root}/examples/services/${job}.cron" > "/etc/cron.d/${job}"
+    chmod 0644 "/etc/cron.d/${job}"
+done
 command -v update-rc.d >/dev/null && update-rc.d chim defaults >/dev/null
 service chim start
 sleep 1
