@@ -26,7 +26,7 @@ class NpcBiographyImportDAO
     // core_npc column => how its value is taken from the catalog row (see sourceValue()).
     public const FIELDS = [
         'core' => 'core',
-        'npc_static_bio' => 'npc_static_bio+skills',
+        'npc_static_bio' => 'npc_static_bio',
         'personality' => 'personality',
         'speechstyle' => 'speechstyle',
         'appearance' => 'appearance',
@@ -37,7 +37,7 @@ class NpcBiographyImportDAO
         'oghma_knowledge_tags' => 'oghma_knowledge_tags',
     ];
 
-    public const CATALOG_COLUMNS = ['core', 'npc_static_bio', 'skills', 'personality', 'speechstyle', 'appearance', 'occupation', 'goals', 'voiceid', 'oghma_knowledge_tags'];
+    public const CATALOG_COLUMNS = ['core', 'npc_static_bio', 'personality', 'speechstyle', 'appearance', 'occupation', 'goals', 'voiceid', 'oghma_knowledge_tags'];
 
     private static ?self $instance = null;
 
@@ -150,7 +150,7 @@ class NpcBiographyImportDAO
         $space = "U&' \\0009\\000A\\000B\\000C\\000D\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005"
             . "\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF'";
         $filled = [];
-        foreach (['npc_static_bio', 'personality', 'appearance', 'sentiments', 'occupation', 'skills', 'speechstyle', 'goals'] as $column) {
+        foreach (['npc_static_bio', 'personality', 'appearance', 'sentiments', 'occupation', 'speechstyle', 'goals'] as $column) {
             // A seed counts when it names at least one target.
             $present = $column === 'sentiments'
                 ? "coalesce(CAST({$column} AS jsonb) -> 'targets', '{}') <> '{}'"
@@ -161,7 +161,7 @@ class NpcBiographyImportDAO
             "SELECT npc_name, left(coalesce(core, ''), 400) AS preview, oghma_knowledge_tags, "
             . '(' . implode(' + ', $filled) . ')::integer AS profile_field_count FROM core_npc_biography_name
                CROSS JOIN LATERAL jsonb_to_record(fields) AS b(core text, oghma_knowledge_tags text, npc_static_bio text,
-                   personality text, appearance text, sentiments text, occupation text, skills text, speechstyle text, goals text)
+                   personality text, appearance text, sentiments text, occupation text, speechstyle text, goals text)
                WHERE npc_name IN (:names)',
             ['names' => $names],
             ['names' => ArrayParameterType::STRING]
@@ -419,7 +419,7 @@ class NpcBiographyImportDAO
 
         $columns = implode(', ', array_keys(self::FIELDS));
         $npc = $connection->fetchAssociative(
-            "SELECT canonical_name, lock_profile, skills, {$columns} FROM core_npc WHERE character_id = :characterId FOR UPDATE",
+            "SELECT canonical_name, lock_profile, {$columns} FROM core_npc WHERE character_id = :characterId FOR UPDATE",
             ['characterId' => $characterId]
         );
         if ($npc === false) {
@@ -447,10 +447,6 @@ class NpcBiographyImportDAO
             return ['outcome' => 'rejected', 'reason' => 'profile_locked'];
         }
 
-        // NPC prompts already append stored legacy skills after the background.
-        if (trim((string) $npc['skills']) !== '') {
-            $catalogRow['skills'] = null;
-        }
         $fields = [];
         $fill = [];
         $kept = [];
@@ -513,9 +509,7 @@ class NpcBiographyImportDAO
      */
     private static function sourceValue(array $row, string $source): ?string
     {
-        $value = $source === 'npc_static_bio+skills'
-            ? NpcProfileValues::withExpertise($row['npc_static_bio'], $row['skills'])
-            : $row[$source];
+        $value = $row[$source];
 
         return $value === null || trim($value) === '' ? null : $value;
     }

@@ -1372,7 +1372,6 @@ window.ChimSettings = (() => {
             ['character.occupation','Occupation','The NPC\'s occupation.'],
             ['character.home','Home','The NPC\'s home, as set in Background Life.'],
             ['character.groups','Factions','The factions the game says the NPC belongs to.'],
-            ['character.skills','Skills','Authored skills text stored apart from the background. The background stays.'],
             ['character.listener_skills','Level and skills reading','The game\'s private reading of the NPC\'s own level and skills.'],
             ['character.speech_style','Speech style','The NPC\'s speech style.'],
             ['character.goals','Goals','The NPC\'s goals.'],

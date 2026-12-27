@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Validates and renders the NPC profile values that have rules beyond plain text: goals, expertise and Custom.
+ * Validates and renders the NPC profile values that have rules beyond plain text: goals and Custom.
  *
  * Goals are stored in core_npc.goals (JSONB) as a list of objects
  * {"id": "...", "text": "...", "status": "active|completed|abandoned"}.
  * Free text stored as a JSON string is never split into goals or given a
  * status, it is only shown as it was. Catalog goals are read only from an
  * explicit bullet list (parseCatalogGoals()). Only active goals reach the
- * prompt. The retired skills column is not
- * edited any more; text still stored there is shown as expertise after the
- * background, the same form the biography import writes into the background.
+ * prompt.
  * Custom is the author's own guidance for one NPC (core_npc_custom, see
  * validateCustom()). Background Life goals are a separate text column
  * (validateBackgroundLifeGoals()); they are not dialogue goals. A copy of
@@ -32,8 +30,6 @@ final class NpcProfileValues
     public const GOAL_STATUSES = ['active', 'completed', 'abandoned'];
     public const MAX_GOALS = 20;
     public const MAX_GOAL_TEXT_LENGTH = 500;
-    // The line that introduces expertise after the background; the expertise text follows on the next line.
-    public const EXPERTISE_HEADING = 'Expertise:';
 
     // The longest Custom text, in characters.
     public const MAX_CUSTOM_LENGTH = 4000;
@@ -267,21 +263,6 @@ final class NpcProfileValues
         }
 
         return $lines === [] ? null : implode("\n", $lines);
-    }
-
-    /**
-     * Returns the background followed by expertise, or the background alone when there is no expertise text.
-     *
-     * Blank expertise adds nothing; a blank or missing background gives the expertise alone.
-     */
-    public static function withExpertise(?string $background, ?string $expertise): ?string
-    {
-        if ($expertise === null || trim($expertise) === '') {
-            return $background;
-        }
-        $line = self::EXPERTISE_HEADING . "\n" . trim($expertise);
-
-        return $background === null || trim($background) === '' ? $line : rtrim($background) . "\n\n" . $line;
     }
 
     /**

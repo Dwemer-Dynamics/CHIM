@@ -60,15 +60,6 @@ final class NpcCatalogImport
             }
         }
 
-        // Legacy skills become backstory expertise through the same mapping as biography application.
-        if (isset($document['skills'])) {
-            $background = $values['npc_static_bio'] ?? null;
-            $withExpertise = NpcProfileValues::withExpertise($background, self::text($document['skills'], 'skills'));
-            if ($withExpertise !== $background) {
-                $values['npc_static_bio'] = self::text($withExpertise, 'npc_static_bio');
-                $warnings[] = 'Skills will be added to Backstory under Expertise.';
-            }
-        }
         $goals = self::goals($document, $warnings);
         if ($goals !== null) {
             $values['goals'] = $goals;

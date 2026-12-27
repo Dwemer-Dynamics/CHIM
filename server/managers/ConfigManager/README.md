@@ -576,9 +576,7 @@ the answering NPC gives, apart from `current_quest`), `inventory` (also its desc
 form), `character.group` (the `<group>` block of the NPC's profile guidance)
 and `character.basic_summary`, `character.personality`, `character.appearance`,
 `character.speech_style`, `character.equipment`, `character.activity`,
-`character.condition`, `character.spells`, `character.skills` (only the
-retired skills text stored apart from the background; the background and a
-generated expertise note stay), `character.listener_skills` (only the private
+`character.condition`, `character.spells`, `character.listener_skills` (only the private
 current-turn level and skills message; the turn stays private),
 `character.occupation`, `character.home`, `character.groups`, `character.goals`, `character.recent_developments`
 (what has changed lately, noted from the NPC's memories), and `character.observed_appearance` (the stored look,

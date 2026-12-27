@@ -2,9 +2,9 @@
 window.ChimBiographyTransfer = (() => {
     'use strict';
     const FORMAT = 'chim-npc-biography-templates-1', MAX_BYTES = 4194304, MAX_ROWS = 2000;
-    const COLUMNS = ['npc_name','core','oghma_knowledge_tags','npc_static_bio','personality','appearance','sentiments','occupation','skills','speechstyle','goals','voiceid','gender','race','refid'];
-    // A donor CSV has relationships text where CHIM has sentiments; it is read and dropped.
-    const DONOR_COLUMNS = COLUMNS.map(column=>column === 'sentiments' ? 'relationships' : column);
+    const COLUMNS = ['npc_name','core','oghma_knowledge_tags','npc_static_bio','personality','appearance','sentiments','occupation','speechstyle','goals','voiceid','gender','race','refid'];
+    // Headerless files use the legacy layout. Keep the old slot so later fields stay aligned.
+    const LEGACY_COLUMNS = [...COLUMNS.slice(0,8),'skills',...COLUMNS.slice(8),'tts_filter_preset'];
     const CSV_WARNING = 'CSV leaves out some fields, such as which NPC a biography is set for, whether it is enabled, voice filters and goal status. Use JSON for a full backup.';
     const goalId = () => 'goal-' + [...crypto.getRandomValues(new Uint8Array(16))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
     const size = text => new TextEncoder().encode(text).length;
@@ -42,6 +42,7 @@ window.ChimBiographyTransfer = (() => {
             if (!item || Array.isArray(item) || typeof item !== 'object' || Object.keys(item).some(key=>!['name','target','fields','enabled'].includes(key))) throw new Error('Native biographies must contain documents, without local IDs or revisions.');
             if (typeof item.name !== 'string' || typeof item.enabled !== 'boolean' || !item.fields || typeof item.fields !== 'object'
                 || (Array.isArray(item.fields) && item.fields.length) || (item.target !== null && (!item.target || typeof item.target !== 'object' || Array.isArray(item.target)))) throw new Error('Native biographies need name, target, fields and boolean enabled state.');
+            delete item.fields.skills;
         }
         return {kind:'native',items:structuredClone(value.items),warnings:[]};
     }
@@ -63,11 +64,12 @@ window.ChimBiographyTransfer = (() => {
         let names;
         if (header) {
             names = rows.shift().map(name=>name.trim().toLowerCase());
-            if (new Set(names).size !== names.length || names.some(name=>![...COLUMNS,'relationships','tts_filter_preset'].includes(name))) throw new Error('CSV has an unknown or repeated column.');
+            if (new Set(names).size !== names.length || names.some(name=>![...LEGACY_COLUMNS,'relationships'].includes(name))) throw new Error('CSV has an unknown or repeated column.');
         }
         rows.forEach((row,index)=>{ rows[index] = row.map(window.ChimConnectorCSV.unprefix); });
         // Without a header, column 7 is CHIM sentiment seed JSON when any row starts it with '{', else donor relationships text.
-        if (!header) names = [...(rows.some(row=>(row[6] ?? '').trim().startsWith('{')) ? COLUMNS : DONOR_COLUMNS),'tts_filter_preset'];
+        if (!header) names = rows.some(row=>(row[6] ?? '').trim().startsWith('{')) ? LEGACY_COLUMNS
+            : LEGACY_COLUMNS.map(column=>column === 'sentiments' ? 'relationships' : column);
         checkRows(rows);
         if (!rows.length) throw new Error('CSV has no biography rows.');
         const seen = new Set();
@@ -78,7 +80,7 @@ window.ChimBiographyTransfer = (() => {
             if (!name || name !== name.trim() || seen.has(name.toLowerCase())) throw new Error('CSV needs distinct nonblank names without surrounding whitespace.');
             seen.add(name.toLowerCase());
             const fields = {};
-            for (const [key,value] of Object.entries(source)) if (key !== 'npc_name' && key !== 'relationships') fields[key] = value === '' ? null : value;
+            for (const [key,value] of Object.entries(source)) if (key !== 'npc_name' && key !== 'relationships' && key !== 'skills') fields[key] = value === '' ? null : value;
             if (fields.goals !== null && fields.goals !== undefined) {
                 // A line that does not start a new '* ' bullet continues the goal before it, so goal line breaks survive.
                 let texts;

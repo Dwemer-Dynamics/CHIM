@@ -99,7 +99,7 @@ final class Quickstart
             ConfigManager::CONTEXT_MAX_EVENTS => 25, ConfigManager::CONTEXT_MAX_TOKENS => 2500,
             ConfigManager::MEMORY_COMPACT_SCENE_HISTORY => false,
             ConfigManager::MEMORY_GAP_MEMORIES_LIMIT => 0, ConfigManager::MEMORY_RECALL_LIMIT => 1,
-            ConfigManager::CONTEXT_PROMPT_EXCLUDED_SECTIONS => [...self::DEFAULT_SECTIONS, 'character.skills', 'character.appearance',
+            ConfigManager::CONTEXT_PROMPT_EXCLUDED_SECTIONS => [...self::DEFAULT_SECTIONS, 'character.appearance',
                 'character.observed_appearance', 'character.in_sight', 'points_of_interest', 'nearby_creatures', 'ground_items',
                 'nearby_items.item_descriptions', 'nearby_actors.equipment', 'nearby_actors.basic_summary', 'nearby_actors.appearance', 'quest_journal'],
             ...self::SIMPLE_EVENTS,

@@ -35,7 +35,7 @@ final class NpcDynamicBiographyDAO
     // Copies kept per NPC and playthrough for revert.
     public const MAX_COPIES = 10;
     // The authored columns the worker shows the model and compares before it writes.
-    private const AUTHORED_COLUMNS = ['core', 'npc_static_bio', 'personality', 'occupation', 'appearance', 'speechstyle', 'skills'];
+    private const AUTHORED_COLUMNS = ['core', 'npc_static_bio', 'personality', 'occupation', 'appearance', 'speechstyle'];
     // Middle-term keys are the gamets of the last memory they include; anything else in that object is ignored.
     private const MIDDLE_TERM_KEY_SQL = "COALESCE((SELECT MAX(k::bigint) FROM jsonb_object_keys("
         . "CASE WHEN jsonb_typeof(n.extended_data->'middle_term_memory') = 'object' "

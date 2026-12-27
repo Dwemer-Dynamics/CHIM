@@ -74,7 +74,7 @@ final class BiographyGenerator
     // How the current character sheet names each column in the prompt.
     private const SHEET_LABELS = [
         'core' => 'Short description', 'npc_static_bio' => 'Background', 'personality' => 'Personality',
-        'occupation' => 'Occupation', 'speechstyle' => 'Speech style', 'appearance' => 'Appearance', 'skills' => 'Skills',
+        'occupation' => 'Occupation', 'speechstyle' => 'Speech style', 'appearance' => 'Appearance',
     ];
 
     /**

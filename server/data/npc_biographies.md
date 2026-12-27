@@ -27,7 +27,8 @@ Update `CATALOG_VERSION`, `CATALOG_ROWS` and `CATALOG_DIGEST` in
 `IDENTITY_DIGEST` from the finished map. Both SHA-256 values cover the whole
 corresponding file with LF line endings, including the final newline. Run
 verification and test a fresh install and a repeat update on a disposable copy.
-After release, schema changes require a new forward migration.
+The upgrade drops the old NPC skills column and removes imported Expertise
+suffixes that match the NPC's recorded stock or template import. It preserves edited prose and game readings.
 
 ## Registration and editing
 
@@ -86,8 +87,7 @@ prints one JSON line per considered placement or unmatched key, and a summary. O
   The dry run shows the proposed match and the command reports rejections.
 - **Fields:** only NULL columns are filled, and each NPC is imported once
   (`core_npc_biography_import`), so a field cleared later, or rewound by a
-  load, is never filled again. The columns are `core`, `npc_static_bio` (with
-  `skills` as expertise), `personality`, `speechstyle`, `appearance`,
+  load, is never filled again. The columns are `core`, `npc_static_bio`, `personality`, `speechstyle`, `appearance`,
   `occupation`, `goals`, `sentiments`, `oghma_knowledge_tags` and `voiceid`. `voiceid` is NULL in every shipped row,
   so the current catalog assigns no voices. `sentiments` is a JSON text in the
   `chim-sentiment-seed-1` format (`NpcProfileValues::validateSentimentSeed()`):
@@ -118,10 +118,10 @@ php bin/npc-biographies.php import --csv=bios.csv --fill-null --apply [--only=hu
 A small `bios.csv`:
 
 ```
-npc_name,core,npc_static_bio,skills,personality,speechstyle,goals,voiceid
+npc_name,core,npc_static_bio,personality,speechstyle,goals,voiceid
 hulda,Owner of the Bannered Mare.,"Runs the inn in Whiterun.
-Knows every regular by name.","Brewing, haggling.","Warm, shrewd.",Plain and friendly.,Keep the Bannered Mare full.,femalenord
-lydia,Housecarl of Whiterun.,,,"Loyal, dry.",Blunt.,"* Protect the Thane
+Knows every regular by name.","Warm, shrewd.",Plain and friendly.,Keep the Bannered Mare full.,femalenord
+lydia,Housecarl of Whiterun.,,"Loyal, dry.",Blunt.,"* Protect the Thane
 * Carry the Thane's burdens",
 ```
 
@@ -138,7 +138,7 @@ lydia,Housecarl of Whiterun.,,,"Loyal, dry.",Blunt.,"* Protect the Thane
   identifies nothing. Rows the map does not map, including its `unmatched`
   rows, are reported as `unmapped` and never written.
 - **Fields:** the same columns as the catalog import, read the same way (empty
-  is no value; `skills` becomes expertise in the background). A one-line
+  is no value). Legacy `skills` columns are ignored. A one-line
   plain-text `goals` is one active goal; several goals must be `* text`
   bullets, and anything else is `unusual_catalog_value`. Goals are never
   marked complete. `oghma_knowledge_tags` fills only NULL values.

@@ -655,7 +655,7 @@ final class ContextManager
     private function buildSections(DialogueContextRequest $request, array $recent, array $pending, bool $includeSceneHistory): array
     {
         $npcId = $request->npcCharacterId;
-        $profile = $npcId === null ? null : $this->characters->profile($npcId, $request->includeAuthoredSkills);
+        $profile = $npcId === null ? null : $this->characters->profile($npcId);
         $profile = $profile === null ? null : self::withLiveState($profile, $request);
         // Reanimated corpses are marked while the magic lasts: the answering NPC about itself, and those near it.
         $raised = self::reanimated($request);
@@ -826,7 +826,7 @@ final class ContextManager
     public function sceneSections(DialogueContextRequest $request): array
     {
         $npcId = $request->npcCharacterId;
-        $profile = $npcId === null ? null : $this->characters->profile($npcId, $request->includeAuthoredSkills);
+        $profile = $npcId === null ? null : $this->characters->profile($npcId);
         $raised = self::reanimated($request);
         if ($profile !== null && isset($raised[$npcId])) {
             $profile['reanimated'] = ReanimationState::describe($raised[$npcId]);
