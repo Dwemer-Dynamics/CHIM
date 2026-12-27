@@ -211,7 +211,7 @@ final class SpeechTarget
             if (in_array(mb_strtolower(trim($alias)), $known, true)) {
                 continue;
             }
-            $text = (string) preg_replace('/(?<![\p{L}\p{N}\'-])' . preg_quote(trim($alias), '/') . '(?![\p{L}\p{N}\'-])/iu', $name, $text, -1, $count);
+            $text = (string) preg_replace('/(?<![\p{L}\p{N}\'-])' . preg_quote(trim($alias), '/') . '(?![\p{L}\p{N}\'-])/iu', addcslashes($name, '\\$'), $text, -1, $count);
             $corrections += $count;
         }
         foreach (self::actionNames($text, $names)['hints'] as $hint) {

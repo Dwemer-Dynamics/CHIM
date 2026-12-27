@@ -714,6 +714,8 @@
                 try { const value = JSON.parse(text); return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
                 catch { return null; }
             };
+            const sorted = value => JSON.stringify(value,(key,entry) => entry && typeof entry === 'object' && !Array.isArray(entry)
+                ? Object.fromEntries(Object.keys(entry).sort().map(name => [name,entry[name]])) : entry);
             const listOf = metadata => Array.isArray(metadata?.heard_as) ? metadata.heard_as.filter(entry => typeof entry === 'string' && entry.trim()) : [];
             const cell = document.createElement('div'); cell.className = 'npc-field-cell'; cell.dataset.npcHeardAs = '';
             const label = document.createElement('label'); label.htmlFor = 'npc-heard-as';
@@ -736,7 +738,7 @@
                 if (loaded && JSON.stringify(listOf(loaded)) === JSON.stringify(list)) {
                     if (Object.hasOwn(loaded,'heard_as')) draft.heard_as = loaded.heard_as; else delete draft.heard_as;
                 } else if (list.length) draft.heard_as = list; else delete draft.heard_as;
-                metadataControl.value = loaded && JSON.stringify(loaded) === JSON.stringify(draft) ? metadataControl.defaultValue : JSON.stringify(draft,null,2);
+                metadataControl.value = loaded && sorted(loaded) === sorted(draft) ? metadataControl.defaultValue : JSON.stringify(draft,null,2);
                 metadataControl.dispatchEvent(new Event('input',{bubbles:true}));
             });
             for (const type of ['input','change']) metadataControl.addEventListener(type,sync);
