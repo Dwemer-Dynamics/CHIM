@@ -257,7 +257,7 @@
             const cardArt = page.ownerDocument.querySelector(`.npc-card[data-character-id="${CSS.escape(String(saved.character_id))}"] img.npc-race-art`);
             let source = cardArt?.getAttribute('src') || fallback;
             if (typeof saved.portrait_image_id === 'string' && /^[0-9a-f-]{36}$/.test(saved.portrait_image_id) && bases.apiRoot) {
-                source = soulgazePortrait = bases.apiRoot + '/gallery/file/' + saved.portrait_image_id;
+                source = soulgazePortrait = bases.apiRoot + '/gallery/file/' + saved.portrait_image_id + '?npc_portrait=1';
             }
             const portrait = document.createElement('img');
             portrait.className = 'npc-editor-portrait'; portrait.alt = ''; portrait.width = 52; portrait.height = 52; portrait.decoding = 'async';

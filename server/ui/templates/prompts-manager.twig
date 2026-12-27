@@ -35,6 +35,16 @@
             <button type="button" class="btn btn-edit" id="pm-reload-page">Reload page</button>
         </div>
 
+        <dialog id="pm-csv-dialog" aria-labelledby="pm-csv-title">
+            <h2 id="pm-csv-title">Import Prompts</h2>
+            <p id="pm-csv-status" role="status"></p>
+            <div id="pm-csv-rows"></div>
+            <div class="pm-actions">
+                <button type="button" class="btn btn-save" id="pm-csv-apply" disabled>Import Selected</button>
+                <button type="button" class="btn btn-cancel" id="pm-csv-cancel">Cancel</button>
+            </div>
+        </dialog>
+
         <div class="pm-layout" id="pm-layout" data-pane="list">
             <div class="pm-list-pane" id="pm-list-pane">
                 <div class="pm-search">
@@ -46,6 +56,12 @@
                     </div>
                     <p class="visually-hidden" id="pm-search-help">Searches names, features, keys, uses and status. Prompt text is not searched.</p>
                     <p class="pm-count" id="pm-count" role="status" aria-live="polite"></p>
+                    <div class="pm-actions pm-csv-actions">
+                        <button type="button" class="btn btn-edit" id="pm-csv-export" title="Download defaults and saved custom wording">Export CSV</button>
+                        <button type="button" class="btn btn-edit" id="pm-csv-import" title="Review changes before importing">Import CSV</button>
+                        <input type="file" id="pm-csv-file" accept=".csv,text/csv" hidden>
+                    </div>
+                    <p class="pm-count" id="pm-csv-note" role="status"></p>
                     <p class="pm-access" id="pm-access" data-kind="muted" hidden><span id="pm-access-text"></span> <button type="button" class="pm-link-button" id="pm-access-retry" hidden>Check again</button></p>
                 </div>
                 <div class="pm-empty" id="pm-empty" hidden>

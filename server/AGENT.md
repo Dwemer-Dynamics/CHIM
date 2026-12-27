@@ -11,6 +11,8 @@ component you work on.
 
 ## Core, API and UI
 
+- [Assistant guide](ASSISTANT_GUIDE.md) and [AssistantManager](managers/AssistantManager/README.md) cover the shared mod reference, web chat and in-game Assistant.
+
 - [`api/v1/tts/README.md`](./api/v1/tts/README.md): **Voice samples and preview API.** `POST /api/v1/tts/voice-sample` from the DLL's voice export, conversion to WAV and how cloning TTS providers use the samples; `/api/v1/tts/voice-preview` for hearing an NPC's saved voice from the UI.
 - [`core/entities/GESTURE_CATALOG.md`](./core/entities/GESTURE_CATALOG.md): **Gesture catalog.** Global `core_gesture_variant`: the 36 shipped Skyrim gesture variants and their Enabled switches.
 - [`core/entities/NPC_TASKS.md`](./core/entities/NPC_TASKS.md): **NPC persistent tasks.** Reminder or destination tasks per NPC and playthrough: authored definitions kept across loads, explicit completions rewound to the loaded save, the published local `/api/v1/edit/npc-tasks` route, the NPC's own `create_task` / `resolve_task` dialogue actions and the same-time save limits.

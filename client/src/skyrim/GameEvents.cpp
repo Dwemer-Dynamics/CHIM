@@ -26,6 +26,7 @@
 #include "features/plugins/ChimCppApi.h"
 #include "features/plugins/PluginApi.h"
 #include "features/plugins/PluginSync.h"
+#include "features/imports/AutoImportSync.h"
 #include "features/plugins/PluginTurns.h"
 #include "features/plugins/NpcOverrides.h"
 #include "features/books/BookReads.h"
@@ -560,7 +561,7 @@ namespace chim {
         void addNpcKeySink(RE::BSInputDeviceManager& argInput, Hotkey argKey, const char* argKeyName, void (*argAction)()) {
             argInput.AddEventSink<RE::InputEvent*>(new CallbackEventSink<RE::InputEvent*>([argKey, argKeyName, argAction](RE::InputEvent* const& argEvents) {
                 const auto code = Config::key(argKey);
-                if (code == 0) {
+                if (code == 0 || ChatView::isVisible()) {
                     return;
                 }
                 for (auto* event = argEvents; event; event = event->next) {
@@ -619,6 +620,8 @@ namespace chim {
 
         // Holding [Voice] OpenMicKey this long (seconds) calibrates the microphone instead of muting.
         constexpr float OPEN_MIC_CALIBRATE_HOLD_SECONDS = 1.5f;
+        // Open mic acts on release. Opening chat disarms a keyboard press even if its release is missed.
+        std::atomic_uint32_t openMicPress{0};
 
         // An empty batch may still service pending dialogue work. Process keys first so a
         // new press can invalidate an earlier exchange.
@@ -716,9 +719,19 @@ namespace chim {
                         }
                         up = button->IsUp();
                         held = button->HeldDuration();
+                        // Keep releases for an existing take and still service dialogue after the batch.
+                        if (ChatView::isVisible() && !(up && key == talkKey)) {
+                            continue;
+                        }
                     } else {
                         const auto& press = argKeys.front();
                         argKeys = argKeys.subspan(1);
+                        // Chat may have opened since the keyboard event was queued. Controllers keep
+                        // their own bindings, including the shortcut that dismisses chat.
+                        if (press.code < Config::FIRST_VR_KEY && ChatView::isVisible() &&
+                            !(press.binding == Hotkey::PushToTalk && press.up)) {
+                            continue;
+                        }
                         if (press.wheelAction) {
                             if (const auto epoch = LoadEpoch::ready(); epoch && PushToTalk::gameInForeground()) {
                                 dispatchVrAction(press.wheelAction, epoch);
@@ -761,6 +774,14 @@ namespace chim {
                         deferDelivery = true;
                     }
                     if ((desktop || binding == Hotkey::OpenMic) && openMicKey != 0 && key == openMicKey) {
+                        if (key < Config::FIRST_VR_KEY) {
+                            if (down) {
+                                openMicPress = key;
+                            }
+                            if (!up || openMicPress.exchange(0) != key) {
+                                continue;
+                            }
+                        }
                         // Acted on at release: a short press mutes or unmutes, a long hold calibrates. Both run on
                         // the game thread, where menus and the chat can be checked.
                         const auto* tasks = up ? SKSE::GetTaskInterface() : nullptr;
@@ -1020,6 +1041,8 @@ namespace chim {
                 GameTask::installVrPump();
                 // Plugin folders are scanned and hashed on a background thread; the sync waits for that scan.
                 PluginSync::get().startScan();
+                // Loose Data/CHIM/ CSV and JSON packs are scanned on a background thread too.
+                AutoImportSync::get().startScan();
                 // Vanilla quest dialogue: groups every topic by its owner quest now, and indexes the plugins'
                 // INFO records on a background thread, so no listing ever scans a file on the game thread.
                 QuestDialogue::get().buildIndex();
@@ -1084,6 +1107,7 @@ namespace chim {
                         }
                     },
                     []() {
+                        openMicPress = 0;
                         Soulgaze::get().cancel();
                         PushToTalk::get().cancel("chat_opened");
                         ConnectionNotice::get().checkNow();
@@ -1626,7 +1650,7 @@ namespace chim {
         if (input && !Config::get().vr) {
             input->AddEventSink<RE::InputEvent*>(new CallbackEventSink<RE::InputEvent*>([](RE::InputEvent* const& argEvents) {
                 const auto interactKey = Config::key(Hotkey::Interact);
-                if (interactKey == 0) {
+                if (interactKey == 0 || ChatView::isVisible()) {
                     return;
                 }
                 for (auto* event = argEvents; event; event = event->next) {
@@ -1644,7 +1668,7 @@ namespace chim {
         if (input) {
             input->AddEventSink<RE::InputEvent*>(new CallbackEventSink<RE::InputEvent*>([](RE::InputEvent* const& argEvents) {
                 const auto grabKey = static_cast<std::uint32_t>(Config::get().inventoryGrabKey);
-                if (grabKey == 0) {
+                if (grabKey == 0 || ChatView::isVisible()) {
                     return;
                 }
                 for (auto* event = argEvents; event; event = event->next) {
@@ -1666,7 +1690,7 @@ namespace chim {
         if (input && !Config::get().vr) {
             input->AddEventSink<RE::InputEvent*>(new CallbackEventSink<RE::InputEvent*>([](RE::InputEvent* const& argEvents) {
                 const auto visionKey = Config::key(Hotkey::Soulgaze);
-                if (visionKey == 0) {
+                if (visionKey == 0 || ChatView::isVisible()) {
                     return;
                 }
                 for (auto* event = argEvents; event; event = event->next) {

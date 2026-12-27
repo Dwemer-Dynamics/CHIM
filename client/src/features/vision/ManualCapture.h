@@ -1,9 +1,8 @@
 // The chat's Soulgaze menu actions that store a look instead of describing a scene: Capture Visual
 // Description (the player's current location) and Update Targeted NPC Portrait (the NPC the chat would
-// talk to). One frame of the game window is sent to the server's vision/describe route in its manual
-// mode; the server describes it, keeps the short text for later replies and never sends it back. The
-// frame stays in memory and is never written to disk. The player is told the outcome in a notification.
-// It also renders the automatic NPC headshots (see AutoPortraits.h), which are stored without a vision model.
+// talk to). The server describes one window frame or the headshot from a rendered NPC pair.
+// The client keeps the images in memory only. The player is told the outcome in a notification.
+// Automatic NPC portraits and refreshes use the same paired render (see AutoPortraits.h).
 
 #pragma once
 

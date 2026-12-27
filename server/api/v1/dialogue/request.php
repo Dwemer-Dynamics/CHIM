@@ -3113,6 +3113,7 @@ function unpromptedLinePrompt(
         includeMiddleTermMemory: !$selection->excludes('character.middle_term_memory'),
         includeLetterCorrespondence: false,
         withoutIdleActions: $withoutIdleActions,
+        talksToPlayer: $turnKind === TurnKind::GREETING,
     ), $historyMode === 'compact' && $config->isOn(ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, $npcId));
     $plugins = PluginHost::shared();
     if ($plugins->isUsed(Hooks::DIALOGUE_CONTEXT_SECTIONS)) {

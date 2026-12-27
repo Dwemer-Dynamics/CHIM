@@ -782,6 +782,7 @@ final class ConfigManager
     // Item descriptions from Phantasm pictures of items the player looks at, for items no catalog or game text describes.
     public const VISION_ITEMS_ENABLED = 'vision.items.enabled';
     public const VISION_ITEMS_CALLS_PER_HOUR = 'vision.items.calls_per_hour';
+    public const VISION_NPC_PORTRAIT_STYLE = 'vision.npc_portrait_style';
     // Portrait appearance: an empty NPC appearance described from the NPC's new automatic portrait (PortraitAppearance).
     public const VISION_PORTRAIT_APPEARANCE_MODE = 'vision.portrait_appearance.mode';
     public const VISION_PORTRAIT_APPEARANCE_CALLS_PER_HOUR = 'vision.portrait_appearance.calls_per_hour';
@@ -2750,6 +2751,11 @@ final class ConfigManager
             'unit' => 'count',
             'type' => 'int', 'range' => [1, 120], 'default' => 20, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Most items described from pictures per real hour.',
+        ],
+        self::VISION_NPC_PORTRAIT_STYLE => [
+            'type' => 'choice', 'choices' => ['headshot', 'full_body'], 'choice_labels' => ['Headshot', 'Full Body'],
+            'default' => 'headshot', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Choose which saved picture CHIM shows for NPCs. Appearance descriptions always use the headshot.',
         ],
         // all by default: every NPC with an empty appearance gets one, held to calls_per_hour.
         self::VISION_PORTRAIT_APPEARANCE_MODE => [

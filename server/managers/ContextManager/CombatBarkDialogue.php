@@ -497,7 +497,7 @@ final class CombatBarkDialogue
                 . 'Nobody has said anything to you. '
                 . 'Do not claim a victory, a kill, a death, an injury, or facts about any opponent. '
                 . PromptManager::replyInstructions($language, self::MAX_WORDS)],
-            ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input)],
+            ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input, talksToPlayer: true)],
             ['role' => 'user', 'content' => '[Game event: You are fighting. Call out your brief line now.]'],
         ];
         // The every-turn hooks see the bark as turnKind bark.

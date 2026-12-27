@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Stores an NPC headshot the plugin rendered by itself and links it as that NPC's portrait, without describing it.
+ * Stores the rendered NPC pictures together. Only the headshot can supply an appearance.
  *
  * Included by describe.php for a checked JPEG ($image) with X-Chim-Vision-Mode: portrait. Headers:
  * X-Chim-Playthrough-Id (UUID), X-Chim-Subject-Rid (the NPC) and optionally X-Chim-Portrait-Refresh: 1. The plugin
@@ -66,15 +66,11 @@ if ($existing !== null && !$refresh) {
     return;
 }
 try {
-    $imageId = Gallery::store(Gallery::portraitFrame($image), 'portrait', ['playthrough_id' => $playthroughId,
+    $imageId = Gallery::storePortrait($image, $fullBody, ['playthrough_id' => $playthroughId,
         'subject_kind' => 'npc', 'subject_id' => $npc['id'], 'subject_name' => $npc['name']]);
 } catch (Throwable $error) {
     Logger::log(Logger::WARN, 'NpcPortraitApi', 'An NPC headshot was not stored (' . $error::class . ': ' . $error->getMessage() . ').');
     sendJsonResponse(503, ['error' => 'The portrait could not be stored.']);
-    return;
-}
-if (!SoulgazeImageDAO::setPortrait($npc['id'], $imageId)) {
-    sendJsonResponse(200, ['type' => 'npc.portrait', 'outcome' => 'unknown_npc']);
     return;
 }
 $answer = ['type' => 'npc.portrait', 'outcome' => 'stored', 'portrait_image_id' => $imageId];

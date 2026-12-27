@@ -963,6 +963,18 @@ for Global or a named profile; a wording kept on the protected record is
 offered as **Kept NPC exception** so it can be reviewed or cleared. Shared Prompt head is in
 Global Settings. NPC, profile and narrator wording uses its own editor.
 
+**Export CSV** downloads `CHIM_prompts.csv` in UTF-8. Keep the header
+`id,name,default_prompt,custom_prompt` and edit only `custom_prompt`. Keep the original
+default so CHIM can detect outdated packs. You can remove rows you do not need.
+**Import CSV** previews changes and saves the checked rows together. Blank or
+unchanged wording leaves saved prompts alone. The file covers editable defaults
+and active custom replacements. Fixed instructions, token limits, old additions,
+inactive overrides and profile settings stay separate.
+
+For automatic import, put `<Pack>_prompts.csv` directly in `Data/CHIM/` (4 MiB maximum).
+CHIM skips unchanged files. A changed file can update its own previous wording
+until someone edits or clears it. Use the manual preview to replace those edits.
+
 The revisioned wording API is at `api_root_path` + `/prompt-templates`.
 Saved first-meeting additions retain their original scope until edited or
 reset. A subpath install serves the page at

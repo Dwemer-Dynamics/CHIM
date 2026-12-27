@@ -250,6 +250,12 @@ final class AssistantStore
         return AssistantDAO::readQuery($sql, $maxRows, $timeoutSeconds);
     }
 
+    /** Yields a read-only report with its column headings first. */
+    public static function exportRows(string $sql, int $timeoutSeconds): \Generator
+    {
+        return AssistantDAO::exportRows($sql, $timeoutSeconds);
+    }
+
     /**
      * Runs one data change for the assistant, commits it and returns the affected row count.
      */

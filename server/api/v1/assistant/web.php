@@ -14,6 +14,7 @@
  *   GET  conversations | POST conversations   list | create a web conversation
  *   GET  conversations/{id}?after=N           messages after N and the open turn
  *   POST conversations/{id}/messages {text, page?}   start a turn (202 {turn_id})
+ *   POST conversations/{id}/csv {token}       download a recent report from this chat
  *   POST conversations/{id}/archive
  *   POST turns/{id}/cancel
  *   GET  audit                                last changes (no prompts or answers)
@@ -26,6 +27,7 @@ use Chim\Lib\LocalAccess;
 use Chim\Lib\Logger;
 use Chim\Lib\RequestBody;
 use Chim\Lib\SameOriginRequest;
+use Chim\Managers\AssistantManager\AssistantCsv;
 use Chim\Managers\AssistantManager\AssistantRelay;
 use Chim\Managers\AssistantManager\AssistantRunner;
 use Chim\Managers\AssistantManager\AssistantSettings;
@@ -90,6 +92,7 @@ function handleAssistantWeb(string $method, string $route): void
             $resource === 'conversations' && $id === null && $method === 'POST' => sendJsonResponse(201, ['conversation' => AssistantStore::startConversation('web', null)]),
             $resource === 'conversations' && $action === null && $method === 'GET' => assistantConversation($id),
             $resource === 'conversations' && $action === 'messages' && $method === 'POST' => assistantSend($id, $body),
+            $resource === 'conversations' && $action === 'csv' && $method === 'POST' => assistantDownloadCsv($id, $body['token'] ?? null),
             $resource === 'conversations' && $action === 'archive' && $method === 'POST' => sendJsonResponse(200, ['archived' => AssistantStore::archive($id)]),
             $resource === 'turns' && $action === 'cancel' && $method === 'POST' => sendJsonResponse(200, ['cancelled' => AssistantRunner::cancel($id)]),
             $resource === 'audit' && $method === 'GET' && $id === null => sendJsonResponse(200, ['audit' => AssistantStore::auditRows(50)]),
@@ -128,6 +131,25 @@ function assistantStatus(): void
     ]);
 }
 
+/** Send a saved snapshot. The download request never supplies or reruns SQL. */
+function assistantDownloadCsv(string $id, mixed $token): void
+{
+    $path = AssistantCsv::download($id, $token);
+    if ($path === null || ($stream = @fopen($path, 'rb')) === false) {
+        sendJsonResponse(404, ['error' => 'report_unavailable']);
+        return;
+    }
+    try {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="chim-report.csv"');
+        header('Content-Length: ' . fstat($stream)['size']);
+        header('X-Content-Type-Options: nosniff');
+        fpassthru($stream);
+    } finally {
+        fclose($stream);
+    }
+}
+
 /**
  * Answers a conversation's messages after ?after=N and its open turn.
  */
@@ -139,12 +161,19 @@ function assistantConversation(string $id): void
         return;
     }
     $after = isset($_GET['after']) && is_string($_GET['after']) && ctype_digit($_GET['after']) ? (int) $_GET['after'] : 0;
+    if ($after === 0) {
+        AssistantCsv::sweep();
+    }
     $messages = AssistantStore::messages($id, $after);
     sendJsonResponse(200, [
         'conversation' => $conversation,
         'messages' => array_map(static fn (array $m): array => [
             'id' => (int) $m['id'], 'role' => $m['role'], 'text' => $m['text'], 'turn_id' => $m['turn_id'],
             'source' => is_array($m['data'] ?? null) ? ($m['data']['source'] ?? null) : null,
+            'csv' => $m['role'] === 'tool' && isset($m['data']['csv']) ? [
+                'token' => $m['data']['csv']['token'],
+                'seconds_left' => max(0, $m['data']['csv']['expires'] - time()),
+            ] : null,
             'failed' => is_array($m['data'] ?? null) && ($m['data']['failed'] ?? false) === true,
             'created_at' => $m['created_at'],
         ], $messages),

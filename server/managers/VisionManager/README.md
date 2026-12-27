@@ -128,10 +128,27 @@ Any other mode remains a background frame. The key-press lock is
 `cache/itt.lock`, taken before the claim so a busy lock does not consume the
 message.
 
+## NPC Portrait Style
+
+The game sends an NPC headshot followed by the full-body JPEG in one
+`application/x-chim-portrait-pair` request to `vision/describe`. `X-Chim-Headshot-Bytes` gives the
+first file's length. Each file is limited to 512 KiB. This applies to automatic and refreshed
+portraits and targeted manual NPC renders. Window captures, players, items and older clients
+still use one JPEG. Rendered pairs are saved together independently of the screenshot preference.
+
+The NPC keeps the headshot ID. The headshot row has source `portrait` and names the full figure
+in `parent_image_id`. Both remain available in the gallery. Only NPC display requests add
+`?npc_portrait=1` to the file URL. The server resolves `vision.npc_portrait_style` on each such
+request and redirects to the selected file. **Headshot** is the default and the fallback for a
+missing full-body picture. Refresh a legacy portrait to capture both. Switching styles never
+runs vision or rewrites a saved appearance. The full figure has extra sky on either side so
+square cards can show it from head to feet.
+
 ## Appearance from portraits
 
 `PortraitAppearance` fills an empty NPC `appearance` (the profile field in `core_npc`) from the automatic
-portrait the game just rendered of that NPC (`X-Chim-Vision-Mode: portrait`, `api/v1/vision/portrait.php`).
+headshot the game just rendered of that NPC (`X-Chim-Vision-Mode: portrait`, `api/v1/vision/portrait.php`).
+The description covers visible physical features and excludes clothes, armour and carried items.
 It writes no other store: the background look in `core_vision_description` is a separate, per-playthrough
 description of how the NPC looks right now, and both can reach a prompt.
 

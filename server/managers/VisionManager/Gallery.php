@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Chim\Managers\VisionManager;
 
 use Chim\Core\DbManager\Dao\SoulgazeImageDAO;
+use Chim\Core\DbManager\Database;
 use Chim\Drivers\Itt\ImagePreparation;
 use Chim\Lib\Logger;
 use Chim\Managers\ConfigManager\ConfigManager;
@@ -131,6 +132,41 @@ final class Gallery
         }
 
         return $id;
+    }
+
+    /**
+     * Keep the headshot as the NPC link and the full figure as its parent. A refresh replaces the link only
+     * once both files and rows exist. An older client can still send just the headshot.
+     *
+     * @param array<string, mixed> $meta See store().
+     */
+    public static function storePortrait(string $headshot, ?string $fullBody, array $meta): string
+    {
+        $files = [];
+        $db = Database::getEntityManager()->getConnection();
+        try {
+            return $db->transactional(static function () use ($headshot, $fullBody, $meta, &$files): string {
+                if ($fullBody !== null) {
+                    $meta['parent_image_id'] = self::store($fullBody, 'portrait', ['description' => null] + $meta);
+                    $files[] = $meta['parent_image_id'];
+                }
+                $id = self::store(self::portraitFrame($headshot), 'portrait', $meta);
+                $files[] = $id;
+                if (!SoulgazeImageDAO::setPortrait($meta['subject_id'], $id)) {
+                    throw new RuntimeException('The NPC is no longer available.');
+                }
+
+                return $id;
+            });
+        } catch (Throwable $error) {
+            // The database rolls back the links and rows, but the files need separate cleanup.
+            foreach ($files as $id) {
+                if (!@unlink(self::directory() . '/' . $id . '.jpg')) {
+                    Logger::log(Logger::WARN, 'SoulgazeGallery', 'Could not remove an incomplete NPC portrait.');
+                }
+            }
+            throw $error;
+        }
     }
 
     /**

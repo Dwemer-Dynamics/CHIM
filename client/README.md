@@ -238,12 +238,19 @@ with `Gestures=0`). The client sends one JPEG from the foreground Skyrim window 
 vision connector. Skyrim's own interface (HUD, compass, crosshair, subtitles: what the console's
 `tm` toggles) is hidden for about a fifth of a second around the capture and comes back by itself;
 this applies to the Soulgaze key, the chat menu captures and the Use Soul Gaze action. If you had
-already hidden it with `tm`, it stays hidden. An NPC portrait capture (double-tap or Update
-Targeted NPC Portrait) also narrows the field of view to 60 for that moment (written to the camera, as `fov 60` did in the
+already hidden it with `tm`, it stays hidden. When the actor renderer is unavailable, an NPC portrait
+capture (double-tap or Update Targeted NPC Portrait) also narrows the field of view to 60 for that moment (as `fov 60` did in the
 original plugin) so the NPC fills more of the frame, then puts your own field of view back; a
 field of view already at or below 60 is left alone. Other overlays (Steam, ENB, other mods' windows) can
 still appear in that frame. Use windowed or borderless mode and close any overlays you do not want
 to share.
+
+When the actor renderer is available, automatic NPC portraits, refreshes and targeted Soulgaze
+captures take a headshot and a full-body picture together. In the server's **Settings → World & Lore →
+Portrait Appearance**, use **NPC Portrait Style** to show **Headshot** (default) or **Full Body**.
+The next portrait load uses the selected picture. Refresh an older single portrait to get both.
+Appearance descriptions use the headshot in either style. Player and item pictures are unchanged.
+
 With accelerated Magelight UI, an NPC portrait accepted by the gallery also supplies a
 192 × 256 local texture. The next chat with that target, Diaries, Background Life and NPC
 cards and profiles use the captured portrait. Up to eight recent portraits stay in memory

@@ -790,7 +790,7 @@ final class ContextManager
             'locationBeforeHistory' => in_array(ContextEventType::Location->value, $excluded, true)
                 ? null
                 : self::locationBefore($request->playthroughId, $history),
-            'newAcquaintance' => $this->newAcquaintance($request),
+            'newAcquaintance' => self::newAcquaintance($request),
             // Lasting orders the player gave this NPC, which Background Life read from its history and keeps until done.
             'standingOrders' => $npcId === null ? [] : array_column(BglTask::findOpenOrders($request->playthroughId, $npcId), 'text'),
             // Letters between the player and this NPC not yet talked through face to face; showing them marks them discussed.
@@ -1209,7 +1209,7 @@ final class ContextManager
      * Leaving first_meeting out of the NPC's Prompt sections list turns the
      * note off, for NPCs the player knew before anything was recorded.
      */
-    private function newAcquaintance(DialogueContextRequest $request): ?int
+    public static function newAcquaintance(DialogueContextRequest $request): ?int
     {
         $npcId = $request->npcCharacterId;
         $config = new ConfigManager();

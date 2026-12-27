@@ -59,7 +59,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
     const creating = params.get('new') === '1';
     const requested = Number(params.get('record'));
     const requestedOffset = Number(params.get('offset'));
-    const offset = Number.isSafeInteger(requestedOffset) && requestedOffset >= 0 ? requestedOffset : 0;
+    const offset = !isLlm && Number.isSafeInteger(requestedOffset) && requestedOffset >= 0 ? requestedOffset : 0;
     const query = params.get('q') || '';
     let dirty = false;
     let pending = false;
@@ -69,7 +69,8 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
     const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
     const url = (values) => root.dataset.uiBase + '/configuration?' + new URLSearchParams({tab,...values});
     // Catalog links keep the current search and page.
-    const listUrl = (values = {}) => url({...(query ? {q:query} : {}),...(offset ? {offset:String(offset)} : {}),...values});
+    const filters = new URLSearchParams(query ? {q:query} : {});
+    const listUrl = (values = {}) => url({...Object.fromEntries(filters),...(offset ? {offset:String(offset)} : {}),...values});
     const settingsUrl = url({tab:'settings',settings_tab:'global-connectors'});
 
     // The donor page was an iframe: its 100vh rules (sticky list height) now measure the pilot frame.
@@ -293,6 +294,15 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
         }
         return uses;
     };
+    // Keep personal stars separate from the shared connector settings. Store only saved record IDs.
+    const favoriteKey = 'chim.llm.favorites:' + root.dataset.apiBase;
+    const favorites = new Set();
+    if (isLlm) {
+        try {
+            const ids = JSON.parse(localStorage.getItem(favoriteKey) || '[]');
+            if (Array.isArray(ids)) ids.filter(validId).forEach((id) => favorites.add(id));
+        } catch { /* Storage may be disabled. Stars still work until navigation. */ }
+    }
     const cardHtml = (record,currentId,uses) => {
         const active = record.id === currentId;
         const link = `href="${escape(listUrl({record:String(record.id)}))}"${active ? ' aria-current="page"' : ''}`;
@@ -300,7 +310,9 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
         const known = !record.driver || serverDrivers.includes(record.driver);
         if (isLlm) {
             return `<div class="conn-li${active ? ' active' : ''}" data-id="${record.id}" data-label="${escape(record.label || '')}">
-                <div class="head"><a class="conn-link title" ${link}>${escape((record.label || (record.model || record.driver ? 'Unnamed · ' + (record.model || record.driver) : 'Unnamed connector')))}</a><div class="badge" data-cw-service data-driver="${escape(record.driver || '')}" data-url="${escape(record.url || '')}" data-known="${known ? 1 : 0}">${escape(record.driver || '')}</div></div>
+                <div class="head">
+                    <button type="button" class="llm-star" aria-pressed="${favorites.has(record.id)}" aria-label="Favorite ${escape(record.label || record.model || record.id)}" title="Favorite In This Browser"></button>
+                    <a class="conn-link title" ${link}>${escape((record.label || (record.model || record.driver ? 'Unnamed · ' + (record.model || record.driver) : 'Unnamed connector')))}</a><div class="badge" data-cw-service data-driver="${escape(record.driver || '')}" data-url="${escape(record.url || '')}" data-known="${known ? 1 : 0}">${escape(record.driver || '')}</div></div>
                 ${record.model && record.model !== record.label ? `<div class="sub">${escape(record.model)}</div>` : ''}
                 ${used ? `<div class="sub conn-usage in-use">Settings: ${escape(used.join(' · '))}</div>` : ''}
             </div>`;
@@ -314,6 +326,124 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
             ${used ? `<div class="conn-usage in-use">${single ? 'In use: ' : 'Settings: '}${escape(used.join(' · '))}</div>` : ''}
         </div>`;
     };
+    // Filter the whole LLM catalog in place so typing or starring never reloads an unsaved editor.
+    const bindLlmFilters = (items,search) => {
+        const form = search.form;
+        const clear = form.querySelector('button');
+        clear.type = 'button';
+        clear.textContent = 'Clear';
+        clear.setAttribute('aria-label','Clear Filters');
+        search.placeholder = 'Search Name Or Model';
+        form.insertAdjacentHTML('afterend',`<div class="list-filters llm-filters">
+            <select aria-label="Filter By Model Maker Or Service"><option value="">All Models</option></select>
+            <button type="button" class="btn-secondary" aria-pressed="false">★ Favorites</button>
+        </div>`);
+        const service = form.nextElementSibling.querySelector('select');
+        const starred = form.nextElementSibling.querySelector('button');
+        const records = new Map();
+        const cards = [...listBox.querySelectorAll('.conn-li')];
+        const empty = document.createElement('p');
+        empty.className = 'connector-list-status';
+        empty.setAttribute('role','status');
+        listBox.append(empty);
+        // Routed model IDs include the maker (e.g. google/gemma) even when every connector uses one service.
+        const index = (item) => {
+            const source = llmServiceFor(item.url,item.driver);
+            const maker = item.model?.match(/^([^/]+)\//)?.[1].toLowerCase();
+            const name = llmServices.find((entry) => entry.id === source)?.name;
+            const text = [item.label,item.model,item.provider,item.driver,name].join(' ').toLowerCase();
+            records.set(item.id,{source,maker,text});
+        };
+        items.forEach(index);
+        const updateOptions = (selected) => {
+            const rows = [...records.values()];
+            const makers = [...new Set(rows.map((row) => row.maker).filter(Boolean))].sort();
+            const sources = new Set(rows.map((row) => row.source));
+            service.replaceChildren(service.options[0]);
+            if (makers.length) {
+                const group = document.createElement('optgroup');
+                group.label = 'Model Makers';
+                for (const maker of makers) group.append(new Option(maker,'maker:' + maker));
+                service.append(group);
+            }
+            if (sources.size > 1) {
+                const group = document.createElement('optgroup');
+                group.label = 'Services';
+                for (const entry of llmServices) {
+                    if (sources.has(entry.id)) group.append(new Option(entry.name,entry.id));
+                }
+                service.append(group);
+            }
+            service.disabled = service.length === 1;
+            service.value = selected || '';
+            if (service.selectedIndex < 0) service.selectedIndex = 0;
+        };
+        updateOptions(params.get('filter'));
+        starred.setAttribute('aria-pressed',String(params.get('favorites') === '1'));
+        const apply = () => {
+            const onlyFavorites = starred.getAttribute('aria-pressed') === 'true';
+            const words = search.value.trim().toLowerCase().split(/\s+/);
+            const current = new URL(window.location.href);
+            for (const [key,value] of Object.entries({q:search.value.trim(),filter:service.value,favorites:onlyFavorites ? '1' : ''})) {
+                if (value) {
+                    filters.set(key,value);
+                    current.searchParams.set(key,value);
+                } else {
+                    filters.delete(key);
+                    current.searchParams.delete(key);
+                }
+            }
+            if (current.href !== window.location.href) window.history.replaceState(window.history.state,'',current);
+            clear.disabled = !filters.size;
+            let count = 0;
+            for (const card of cards) {
+                const id = Number(card.dataset.id);
+                const {source,maker,text} = records.get(id);
+                const matches = !service.value || service.value === source || service.value === 'maker:' + maker;
+                card.hidden = (onlyFavorites && !favorites.has(id)) || !matches || !words.every((word) => text.includes(word));
+                if (!card.hidden) {
+                    count++;
+                    card.querySelector('.conn-link').href = listUrl({record:id});
+                }
+            }
+            empty.hidden = count > 0;
+            empty.textContent = onlyFavorites && filters.size === 1 ? 'No favorites yet. Select a star to add one.' : 'No connectors match these filters.';
+        };
+        form.addEventListener('submit',(event) => event.preventDefault());
+        search.addEventListener('input',apply);
+        service.addEventListener('change',apply);
+        starred.addEventListener('click',() => {
+            starred.setAttribute('aria-pressed',String(!filters.has('favorites')));
+            apply();
+        });
+        clear.addEventListener('click',() => {
+            search.value = service.value = '';
+            starred.setAttribute('aria-pressed','false');
+            apply();
+            search.focus();
+        });
+        listBox.addEventListener('click',(event) => {
+            const star = event.target.closest('.llm-star');
+            if (!star) return;
+            const card = star.closest('.conn-li');
+            const id = Number(card.dataset.id);
+            if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+            star.setAttribute('aria-pressed',String(favorites.has(id)));
+            try { localStorage.setItem(favoriteKey,JSON.stringify([...favorites])); }
+            catch { transferStatus.textContent = 'This browser could not save favorites. Changes last until you leave this page.'; }
+            if (filters.has('favorites')) {
+                apply();
+                if (card.hidden) starred.focus();
+            }
+        });
+        apply();
+        return (saved) => {
+            index(saved);
+            updateOptions(service.value);
+            apply();
+        };
+    };
+    let updateLlmFilters;
     const renderList = (list,currentId,uses) => {
         const items = isLlm ? [...list.items].sort((a,b) => (a.label || '').toLowerCase().localeCompare((b.label || '').toLowerCase())) : list.items;
         let html = '';
@@ -394,9 +524,11 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                 if (disposed) return;
                 status.textContent = `Saved “${fresh.label || 'Connector'}” cloned. Unsaved edits were not copied. `;
                 const link = document.createElement('a');
-                link.href = listUrl({record:String(result.item.id)});
+                link.href = isLlm ? url({record:result.item.id}) : listUrl({record:String(result.item.id)});
                 link.textContent = 'Open cloned connector';
                 status.append(link);
+                // A copy has no star and may be hidden by the source filters. Keep unsaved drafts open.
+                if (isLlm && !dirty) window.location.assign(link.href);
             } catch (error) {
                 uncertain = !error.status || error.status >= 500;
                 status.textContent = uncertain ? 'Clone outcome unknown. Reload the connector list before trying again. No automatic retry.' : error.message;
@@ -451,8 +583,14 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
     const render = async () => {
         const assignedPromise = readAssignments();
         const [schema,setup,list] = await Promise.all([
-            api('/_schema'),api('/_setup'),api('?' + new URLSearchParams({limit:'50',offset:String(offset),q:query})),
+            api('/_schema'),api('/_setup'),api(isLlm ? '?limit=500' : '?' + new URLSearchParams({limit:'50',offset:String(offset),q:query})),
         ]);
+        while (isLlm && list.items.length < list.total && !disposed) {
+            const page = await api('?limit=500&offset=' + list.items.length);
+            if (!page.items.length) break;
+            list.items.push(...page.items);
+            list.total = page.total;
+        }
         schemaCache = schema;
         serverDrivers = Array.isArray(setup.drivers) ? setup.drivers : [];
         decisionModels = Array.isArray(setup.decision_models) ? setup.decision_models.filter((entry) => typeof entry?.id === 'string') : [];
@@ -484,6 +622,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
         if (autoOpen && id) window.history.replaceState(window.history.state,'',url({record:String(id)}));
         const uses = usesFrom(assigned);
         renderList(list,id,uses);
+        if (isLlm && list.items.length) updateLlmFilters = bindLlmFilters(list.items,search);
         if (!(isStt || isItt)) assignedPromise.then((late) => { if (!disposed && late) decorateUses(usesFrom(late)); });
         if (isStt || isItt) {
             const activeLabel = active?.id ? list.items.find((record) => record.id === active.id)?.label || (active.id === item.id ? item.label : '') : '';
@@ -1151,6 +1290,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                     if (card) card.textContent = (item.label || (item.model || item.driver ? 'Unnamed · ' + (item.model || item.driver) : 'Unnamed connector'));
                     const serviceBadge = listBox.querySelector(`[data-id="${currentId}"] [data-cw-service]`);
                     if (serviceBadge) Object.assign(serviceBadge.dataset,{driver:String(item.driver || ''),url:String(item.url || ''),known:!item.driver || serverDrivers.includes(item.driver) ? '1' : '0'});
+                    updateLlmFilters?.(item);
                     updateKeyState();
                     feedback.textContent = 'Saved.';
                     root.dispatchEvent(new Event('connector-saved'));

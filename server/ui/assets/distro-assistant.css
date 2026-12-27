@@ -117,7 +117,7 @@
 .da-empty { margin: auto 8px; color: var(--chim-text-muted, #aaa69e); font-size: 0.86rem; text-align: center; }
 .da-empty strong { display: block; margin-bottom: 6px; color: var(--chim-text, #f5f1e8); font-weight: 600; }
 .da-suggest { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
-.da-suggest button {
+.da-suggest button, .da-csv {
     padding: 4px 10px;
     border: 1px solid var(--chim-border, #404040);
     border-radius: 999px;
@@ -126,7 +126,9 @@
     font-size: 0.8rem;
     cursor: pointer;
 }
-.da-suggest button:hover { border-color: var(--chim-accent, #f27c11); }
+.da-suggest button:hover, .da-csv:enabled:hover { border-color: var(--chim-accent, #f27c11); }
+.da-csv { display: block; margin-top: 4px; min-height: 30px; }
+.da-csv:disabled { opacity: 0.7; cursor: default; }
 
 .da-msg {
     max-width: 88%;

@@ -210,6 +210,28 @@ final class SoulgazeImageDAO
         ) > 0;
     }
 
+    /** Resolve by primary key on each display request. Only a portrait can point to a full figure. */
+    public static function fullBodyFor(string $headshot): ?string
+    {
+        $id = self::getInstance()->connection()->fetchOne(
+            "SELECT parent_image_id FROM core_soulgaze_image WHERE image_id = ? AND source = 'portrait'",
+            [$headshot]
+        );
+
+        return is_string($id) ? $id : null;
+    }
+
+    /** A gallery user can select either member of the pair. Older and uploaded pictures stand alone. */
+    public static function headshotFor(string $imageId): string
+    {
+        $id = self::getInstance()->connection()->fetchOne(
+            "SELECT image_id FROM core_soulgaze_image WHERE source = 'portrait' AND parent_image_id = ? LIMIT 1",
+            [$imageId]
+        );
+
+        return is_string($id) ? $id : $imageId;
+    }
+
     /**
      * Returns the portrait image id of each given NPC that has one.
      *
