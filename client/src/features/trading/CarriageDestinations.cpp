@@ -247,11 +247,21 @@ namespace chim {
                 marker, argReference->GetFormID(), worldspace->GetFormID(), position};
         }
 
+        // Reads the stored auto property first; the VM call did not return values on SE 1.5.97.
+        bool readProperty(RE::BSScript::Internal::VirtualMachine& argVm, RE::BSTSmartPointer<RE::BSScript::Object>& argScript,
+            const char* argProperty, RE::BSScript::Variable& argValue) {
+            if (const auto* stored = argScript->GetProperty(RE::BSFixedString(argProperty))) {
+                argValue = *stored;
+                return true;
+            }
+            return argVm.GetPropertyValue(argScript, argProperty, argValue);
+        }
+
         // The placed enabled marker argProperty names, with the worldspace and position it has now.
         std::optional<CarriageDestinations::Destination> readMarker(RE::BSScript::Internal::VirtualMachine& argVm,
             RE::BSTSmartPointer<RE::BSScript::Object>& argScript, const char* argProperty, RE::FormID argStockDock = 0) {
             RE::BSScript::Variable markerValue;
-            if (!argProperty || !argVm.GetPropertyValue(argScript, argProperty, markerValue) || !markerValue.IsObject() ||
+            if (!argProperty || !readProperty(argVm, argScript, argProperty, markerValue) || !markerValue.IsObject() ||
                 markerValue.IsNoneObject()) {
                 return std::nullopt;
             }
@@ -267,7 +277,7 @@ namespace chim {
         bool currentDriverClear(RE::BSScript::Internal::VirtualMachine& argVm,
             RE::BSTSmartPointer<RE::BSScript::Object>& argScript) {
             RE::BSScript::Variable driver;
-            return argVm.GetPropertyValue(argScript, "currentDriver", driver) &&
+            return readProperty(argVm, argScript, "currentDriver", driver) &&
                    (driver.IsNoneObject() || (driver.IsObject() && !driver.GetObject()));
         }
 

@@ -213,11 +213,15 @@ namespace chim {
             if (!vm || !formsReady(argForms) || argToken.empty()) {
                 return false;
             }
-            auto* innkeeper = argForms.innkeeper;
-            auto* bed = argForms.bed;
-            auto* playerBase = argForms.playerBase;
-            auto* oldActor = argForms.oldActor;
-            auto* oldFaction = argForms.oldFaction;
+            // FormIDs only: this VM rejects the call when object or None arguments are packed (0 is None).
+            const auto idOf = [](const RE::TESForm* argForm) {
+                return argForm ? static_cast<std::int32_t>(argForm->GetFormID()) : 0;
+            };
+            auto innkeeper = idOf(argForms.innkeeper);
+            auto bed = idOf(argForms.bed);
+            auto playerBase = idOf(argForms.playerBase);
+            auto oldActor = idOf(argForms.oldActor);
+            auto oldFaction = idOf(argForms.oldFaction);
             RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> noResult;
             auto* args = RE::MakeFunctionArguments(std::move(innkeeper), std::move(bed), std::move(playerBase), std::move(oldActor), std::move(oldFaction),
                 RE::BSFixedString(argToken));
