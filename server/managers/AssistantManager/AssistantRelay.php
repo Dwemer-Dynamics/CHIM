@@ -113,6 +113,11 @@ final class AssistantRelay
         if (!is_string($turn['core_request_id'] ?? null)) {
             return false;
         }
+        if (isset($turn['data']['tool_blocker'])) {
+            self::finish($turn, 'failed', $turn['data']['tool_blocker']);
+
+            return true;
+        }
         $request = CoreOperations::request($turn['core_request_id']);
         if (in_array($request['state'], ['queued', 'running'], true)) {
             if ($request['state'] === 'queued') {
@@ -196,6 +201,17 @@ final class AssistantRelay
     private static function finish(array $turn, string $coreState, string $answer): void
     {
         $turnId = (string) $turn['id'];
+        // A turn cancelled meanwhile (new message, cell change, Cancel) keeps no answer and runs nothing.
+        $current = is_string($turn['core_request_id'] ?? null) ? AssistantStore::turnByCoreRequest($turn['core_request_id']) : null;
+        $current ??= ['state' => AssistantStore::turn($turnId)['state'] ?? null, 'data' => $turn['data']];
+        if (!in_array($current['state'], ['queued', 'running'], true)) {
+            return;
+        }
+        // A callback can stop a loop while this worker is polling Core. Keep the reason even if Core reports cancellation.
+        if (isset($current['data']['tool_blocker'])) {
+            $coreState = 'failed';
+            $answer = $current['data']['tool_blocker'];
+        }
         $completed = $coreState === 'completed' && trim($answer) !== '';
         $text = match (true) {
             $completed => $answer,
@@ -204,12 +220,6 @@ final class AssistantRelay
             default => 'The DwemerDistro assistant could not answer. Please try again.',
         };
         $result = AssistantService::answer($text, null);
-        // A turn cancelled meanwhile (new message, cell change, Cancel) keeps no answer and runs nothing.
-        $current = is_string($turn['core_request_id'] ?? null) ? AssistantStore::turnByCoreRequest($turn['core_request_id']) : null;
-        $current ??= ['state' => AssistantStore::turn($turnId)['state'] ?? null, 'data' => $turn['data']];
-        if (!in_array($current['state'], ['queued', 'running'], true)) {
-            return;
-        }
         if ($result['text'] !== '') {
             AssistantStore::addMessage((string) $turn['conversation_id'], $turnId, 'assistant', $result['text'], ['spoken' => $result['spoken'], 'failed' => !$completed]);
         }
@@ -263,9 +273,38 @@ final class AssistantRelay
         if ($conversation === null || ($conversation['core_conversation_id'] ?? null) !== ($body['conversation'] ?? null)) {
             throw new InvalidArgumentException('no_turn');
         }
+        if (isset($turn['data']['tool_blocker'])) {
+            return ['success' => false, 'text' => $turn['data']['tool_blocker']];
+        }
         $context = is_array($turn['data']['context'] ?? null) ? $turn['data']['context'] : ['surface' => 'web'];
         $before = ($turn['data']['collected'] ?? []) + self::EMPTY_COLLECTED;
         $step = AssistantTools::step((string) $turn['conversation_id'], (string) $turn['id'], $tool, $args, $context, $before);
+        if (!$step['ok']) {
+            // Keep only fingerprints in the locked turn row. An intervening lookup must not restart a failing loop.
+            $key = hash('sha256', serialize([$tool, self::orderedArguments($args), $step['text']]));
+            $status = $tool === 'chim_api' ? (json_decode($step['text'], true)['status'] ?? null) : null;
+            $reason = match ($status) {
+                412 => 'The saved version changed. Review it before saving.',
+                428 => 'The current revision is required.',
+                default => is_int($status) ? "The server returned HTTP {$status}." : 'Check the failed step in the conversation.',
+            };
+            $name = preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $tool) ? $tool : 'tool';
+            $blocker = null;
+            AssistantStore::changeTurnData((string) $turn['id'], static function (array $data) use ($key, $name, $reason, &$blocker): array {
+                if (isset($data['failed_calls'][$key]) && !isset($data['tool_blocker'])) {
+                    $blocker = $data['tool_blocker'] = "Stopped because the same {$name} call failed twice. {$reason}";
+                }
+                $data['failed_calls'][$key] = true;
+
+                return $data;
+            });
+            if ($blocker !== null) {
+                // Interrupt before the model starts another round. The worker delivers the failure on both surfaces.
+                self::cancelCore($turn);
+            }
+
+            return ['success' => false, 'text' => $blocker ?? $step['text']];
+        }
         // Parallel calls of one turn each add only what this call collected; the row lock keeps both.
         $action = $before['game_action'] === null ? $step['collected']['game_action'] : null;
         $commands = array_slice($step['collected']['console'], count($before['console']));
@@ -282,31 +321,47 @@ final class AssistantRelay
         return ['success' => $step['ok'], 'text' => $step['text']];
     }
 
+    /** Object key order may change between attempts. Preserve the order of lists such as script steps. */
+    private static function orderedArguments(array $args): array
+    {
+        if (!array_is_list($args)) {
+            ksort($args);
+        }
+        foreach ($args as $key => $value) {
+            if (is_array($value)) {
+                $args[$key] = self::orderedArguments($value);
+            }
+        }
+
+        return $args;
+    }
+
     /**
      * The CHIM instructions Core gives its model beside the tools (Codex developer instructions, OpenRouter turn
      * instructions).
      */
     private static function instructions(): string
     {
-        return <<<TEXT
+        $interface = <<<TEXT
+CHIM interface rules
 These tools belong to CHIM, an AI NPC mod for Skyrim whose server runs in this DwemerDistro. With them you read and manage the user's CHIM settings, connectors, database and logs, do anything the CHIM web pages can do (chim_api), restart distro services, and act in the player's game.
 Each user message starts with where the user is and, when there is one, the active playthrough id. Many routes and rows are per playthrough: pass that id (playthrough_id or playthrough, as the page does) when you read or change them, because a list without it may show only built-in previews. [Web page: name] comes from the CHIM web pages: plain text, short paragraphs or short lists. [In game] comes from inside Skyrim, by text or voice: answer in two or three short plain sentences, because the first ones are spoken aloud; never roleplay and never mention NPC private thoughts. game_action and console work only for [In game] messages; they run as your answer is shown, with no confirmation, so say them as done.
-Rules:
-- npc_plan, npc_script and npc_trigger take an action argument: "npc_script save {name, ...}" means npc_script with action "save" and those arguments.
+- For a requested CSV file use export_csv in web chat. The chat adds Download CSV itself. Report the row count and 15-minute expiry, never invent a link. In game, direct the player to ask in the CHIM web Assistant.
 - When the user asks for a change, make it with the change tool (set_setting, chim_api, sql_write, service_operation, game_action, console, npc_plan create or cancel, npc_script run, cancel, save or delete, npc_trigger add, edit or remove), then say plainly what you did and the result. Never say you changed something unless a tool did it in this turn.
-- Never give up because a value is not in chim_settings or the database. Many things are page records (narrators, NPC profiles, connectors, prompts, locations) or built-in defaults that are not stored until saved. Find the page with chim_pages, learn its API call with chim_source, read it with chim_api GET, then make the change with chim_api the way the page does. Prefer that over sql_write: it runs the page's own checks and side effects.
-- Before changing database rows, check the table with db_schema and the rows with sql_read, and use a WHERE clause that hits only the rows meant. sql_write never creates, alters, drops or truncates tables.
+- If a tool fails, correct the cause or report the blocker and any changes already made. Do not repeat a failed call unchanged.
 - Settings, connectors and database rows are shown as stored, API keys included; show them when the user asks.
 - Before any additem or placeatme of an item, look its form ID up with sql_read as the console tool says; guess a vanilla ID only when the lookup finds nothing. Useful console commands: coc <cell editor ID>, killall, psb, fw <weather ID>, tgm, tcl, player.additem <form ID> <count>, player.placeatme <form ID> <count>, set gamehour to <0-23>, player.setlevel <n>, setav and modav.
-- For DwemerDistro state and logs (including CHIM's own logs with product chim) use ddistro_read; server_logs adds CHIM's request traces and LLM request logs.
-- Only name CHIM pages that exist (chim_pages). Service updates and installs are done in the DwemerDistro Launcher.
-- When the user wants an NPC to do something in the game (an errand: go somewhere, say or deliver something, come back), build it with npc_plan create, tell them the plan in a sentence or two, and follow it with npc_plan status.
-- For anything scripted beyond one errand (several NPCs at once, Papyrus or console effects, conditions, loops, summoned NPCs, timed scenes), read npc_script help, write the script, run it with npc_script run and follow it with npc_script status.
-- To keep a script for later or start it when something happens in the game (the player arrives somewhere, a time of day, a fight, an NPC seeing the player, a line the player says), save it with npc_script save and add a trigger with npc_trigger add (npc_script help topics saved and triggers).
-- When the user wants a plugin (such as "guards remark on stolen goods"), build a content-only draft with chim_api: POST plugins/drafts {id, name, description}, then PUT plugins/drafts/<id>/files {path, content} for each assets/*.json file and for plugin.json, naming each file in its "content" object (lore {"articles": [{topic, basic_text, basic_tags, advanced_text, advanced_tags}]}, bios, world_rules, scripts {"scripts": [npc_script save's {name, description, params, program}]}, triggers {"triggers": [npc_trigger add's {script, event, filter, args, cooldown_minutes, once}]} naming those scripts; actions also need the author's own Papyrus script). Formats: chim_source managers/PluginManager/ManifestReader.php and https://github.com/Dwemer-Dynamics/CHIM/blob/dev/client/docs/plugins/layout.md#content. Fix every problem GET plugins/drafts/<id>/check lists, POST plugins/drafts/<id>/enable so the player can test it, and give the user the download link: the CHIM web address with /api/v1/plugins/drafts/<id>/export after the install folder. Drafts never hold PHP.
-- To change a trigger or saved script the user names ("Change my trigger "..." (trigger id <id>)" or "Change my saved script "<name>""), change that one and add no other: save the script again with npc_script save replace true; change a trigger with npc_trigger edit {trigger_id, args, once, cooldown_minutes, filter} (only what changes), which keeps its id, runs and history. Only for a different event, npc_trigger add the new one, then npc_trigger remove the old id. A plugin's script or trigger is never changed in place: npc_script show it, save the user's own copy under a name without a dot, add a trigger for the copy, and npc_trigger remove the plugin's trigger id (that only switches it off in this save).
-- To turn the user's saved scripts and triggers into a plugin ("make my tavern brawl a plugin"), create the draft, then POST plugins/drafts/<id>/from-library {scripts: [names], triggers: [trigger ids]} copies them in with the scripts they need; enable it and give the export link (npc_script help topic share).
 TEXT;
+        // A missing or incomplete guide must not disable chat or displace the interface rules.
+        $limit = AssistantTools::MAX_CORE_INSTRUCTIONS - strlen($interface) - 2;
+        $path = __DIR__ . '/../../ASSISTANT_GUIDE.md';
+        $guide = $limit > 0 && is_file($path) && !is_link($path)
+            ? @file_get_contents($path, false, null, 0, $limit + 1) : false;
+        if (!is_string($guide) || strlen($guide) > $limit || !mb_check_encoding($guide, 'UTF-8') || str_contains($guide, "\0")) {
+            return $interface;
+        }
+
+        return trim($guide) . "\n\n" . $interface;
     }
 
     /**

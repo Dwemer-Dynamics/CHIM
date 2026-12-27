@@ -26,7 +26,8 @@ namespace chim {
         static std::string homeUrl() { return serverUrl(Page::HOME); }
         // Resolve a server NPC portrait without accepting arbitrary image URLs.
         static std::string livePortrait(const nlohmann::json& argItem);
-        static std::string portraitUrl(const nlohmann::json& argItem, std::string_view argRace = {});
+        // NPC display follows the server style. The player's gallery selection always names the original file.
+        static std::string portraitUrl(const nlohmann::json& argItem, std::string_view argRace = {}, bool argPlayer = false);
         // For a window that has already closed itself and given up focus, such as Background Life.
         static void openAfterHandoff(Page argPage, std::int64_t argRecord = 0);
         // Opens a plugin's own web page after the Plugins window closed itself. argPath is the server's

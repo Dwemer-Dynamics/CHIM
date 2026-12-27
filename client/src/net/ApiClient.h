@@ -166,6 +166,9 @@ namespace chim {
         // Uploads one bounded image without delaying queued game events.
         ApiResponse postJpeg(const std::string& argPath, const std::string& argImage, std::stop_token argStop, const Headers& argHeaders) const;
 
+        // One bounded upload keeps both NPC pictures under the same subject and refresh decision.
+        ApiResponse postPortraitPair(const std::string& argHead, const std::string& argBody, std::stop_token argStop, Headers argHeaders) const;
+
         // Sends a short JSON request independently of the ordered dialogue queue.
         ApiResponse postSpeechTarget(const std::string& argBody, std::stop_token argStop) const;
 
@@ -236,6 +239,15 @@ namespace chim {
         // worker thread. argStop cancels it as for postWav().
         ApiResponse postNavGraph(const std::string& argBody, std::stop_token argStop) const;
         static constexpr int NAV_GRAPH_TIMEOUT_SECONDS = 60;
+
+        // Sends the Data/CHIM/ auto-import file hash list (POST /api/v1/imports/sync) outside the ordered queue.
+        ApiResponse postAutoImportSync(const std::string& argBody, std::stop_token argStop) const;
+        static constexpr int AUTO_IMPORT_SYNC_TIMEOUT_SECONDS = 15;
+
+        // Uploads one Data/CHIM/ CSV or JSON file (POST /api/v1/imports/upload?...) outside the ordered queue.
+        ApiResponse postAutoImportFile(const std::string& argPath, const std::string& argBytes, const char* argMime,
+            std::stop_token argStop) const;
+        static constexpr int AUTO_IMPORT_UPLOAD_TIMEOUT_SECONDS = 60;
 
     private:
         // Sends argBytes as one POST, or a PUT when argPut is set, on its own connection (see postWav()).

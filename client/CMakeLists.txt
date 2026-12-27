@@ -425,6 +425,7 @@ target_sources(chim PRIVATE src/features/assistant/AssistantDialogue.cpp src/fea
 	src/features/assistant/ConsoleCommand.cpp src/features/assistant/ConsoleCommand.h)
 target_sources(chim PRIVATE src/features/plugins/PluginScan.cpp src/features/plugins/PluginScan.h
 	src/features/plugins/PluginSync.cpp src/features/plugins/PluginSync.h
+	src/features/imports/AutoImportSync.cpp src/features/imports/AutoImportSync.h
 	src/features/plugins/PluginApi.cpp src/features/plugins/PluginApi.h
 	src/features/plugins/PluginActions.cpp src/features/plugins/PluginActions.h
 	src/features/plugins/PluginRpc.cpp src/features/plugins/PluginRpc.h

@@ -5,6 +5,7 @@
 
 #include "core/Config.h"
 #include "skyrim/GameTask.h"
+#include "ui/ChatView.h"
 #include "ui/UiHost.h"
 
 #include <cstdint>
@@ -76,10 +77,10 @@ namespace chim {
         public:
             explicit KeySink(std::function<void(std::uint32_t, bool, bool, float)> argOnKey) : onKey(std::move(argOnKey)) {}
 
-            // Passes on each key event and lets the game handle the events as usual. A held key repeats
-            // every frame with a growing hold time.
+            // A key can open chat mid-batch. Leave the remaining events for the page, including the
+            // chat shortcut itself when it is bound to a printable character.
             RE::BSEventNotifyControl ProcessEvent(RE::InputEvent* const* argEvents, RE::BSTEventSource<RE::InputEvent*>*) override {
-                for (auto* event = argEvents ? *argEvents : nullptr; event; event = event->next) {
+                for (auto* event = argEvents ? *argEvents : nullptr; event && !ChatView::isVisible(); event = event->next) {
                     const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
                     // A press and release in the same poll arrives as a release with no hold time, which IsUp() does
                     // not count; it is still a release.

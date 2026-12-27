@@ -5,6 +5,7 @@
 #include "core/Config.h"
 #include "core/LoadEpoch.h"
 #include "skyrim/GameTask.h"
+#include "ui/ChatView.h"
 
 #include <Windows.h>
 
@@ -76,7 +77,7 @@ namespace chim {
                     });
                 }
                 // The preset sends virtual keys. Translate each to the scan codes seen by Skyrim.
-                if (wheelInstalled() && foreground()) {
+                if (wheelInstalled() && foreground() && !ChatView::isVisible()) {
                     static constexpr const char* ACTIONS[] = {
                         "CHIM_VoiceChat",
                         "CHIM_OpenMic",
@@ -223,6 +224,12 @@ namespace chim {
                 return;
             }
             argState.held = argPressed;
+            // Track physical holds even while typing so a key still down at chat close is not a new
+            // press. Let an existing microphone take receive its release.
+            if (argState.code < Config::FIRST_VR_KEY && ChatView::isVisible() &&
+                !(argBinding == Hotkey::PushToTalk && !argPressed)) {
+                return;
+            }
             // A stalled game thread must never leave the microphone held or replay an unbounded input history.
             if (pending.size() == MAX_EVENTS) {
                 pending.clear();

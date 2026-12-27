@@ -120,16 +120,24 @@ final class AssistantTools
             'chim_api' => [
                 'description' => 'CHANGE (except GET): calls any CHIM web API route exactly as a CHIM web page does, so you can do anything the pages can:'
                     . ' read a page\'s data with GET, then save, create, delete, test, generate or import with the method and body the page uses.'
-                    . ' Find the route, method, body and marker with chim_source first, and read the current state with GET before changing it.',
+                    . ' Read current state with GET before changes. For prompts use GET prompt-templates (search with query, follow next_offset), then GET prompt-templates/<id>.'
+                    . ' For other pages find the route, method, body and marker with chim_source first.',
                 'args' => [
                     'method' => 'GET, POST, PUT, PATCH or DELETE (GET when left out without a body)',
                     'path' => 'route after /api/v1/, with any query string, such as edit/narrators?playthrough=<id>',
                     'body' => 'optional JSON object, exactly as the page sends it',
+                    'query' => 'optional search text for GET prompt-templates (id, name, feature or purpose)',
+                    'offset' => 'continue a prompt list or long detail at next_offset with the same path and query',
+                    'if_match' => 'exact quoted etag from the matching prompt slot for PUT or DELETE',
                     'marker' => 'the X-Chim-Request value the page sends for this route, when it sends one',
                 ],
             ],
             'db_schema' => ['description' => 'The CHIM database: every table with its column count, or the columns of one table.', 'args' => ['table' => 'optional table name, to list its columns (name, type, nullable, default)']],
             'sql_read' => ['description' => 'Runs one read-only query (SELECT) on the CHIM PostgreSQL database and returns up to ' . self::MAX_QUERY_ROWS . ' rows. Check column names with db_schema first.', 'args' => ['sql' => 'one SELECT statement']],
+            'export_csv' => [
+                'description' => 'On the web, attach a requested CSV report to this chat. Use db_schema first and select only the requested columns and rows. Up to 50,000 rows and 16 MiB. Returns a count, not the data.',
+                'args' => ['sql' => 'one read-only SELECT statement with descriptive column aliases'],
+            ],
             'set_setting' => ['description' => 'CHANGE: sets any CHIM setting, at once.', 'args' => ['key' => 'setting key from chim_settings', 'value' => 'new value of the setting\'s type; null removes the stored value']],
             'sql_write' => ['description' => 'CHANGE: runs one INSERT, UPDATE or DELETE on the CHIM database, at once, and returns the affected row count. Never CREATE, ALTER, DROP or TRUNCATE.', 'args' => ['sql' => 'one INSERT, UPDATE or DELETE statement']],
             'service_operation' => ['description' => 'CHANGE: restarts, starts or stops a distro service or component through DwemerDistro, at once (use operation_targets first).', 'args' => ['target' => 'target id from operation_targets', 'verb' => 'restart, start or stop']],
@@ -233,7 +241,7 @@ final class AssistantTools
      * @param array<mixed> $args
      * @param array{surface: string, game_actions?: bool, console?: bool} $context
      * @param array{game_action: ?array<string, mixed>, console: list<string>, changed: bool} $collected
-     * @param (\Closure(string, array<mixed>, array<string, mixed>): array{summary: string, text: string, game_action?: array<string, mixed>, console?: list<string>})|null $call Replaces call() in tests.
+     * @param (\Closure(string, array<mixed>, array<string, mixed>): array{summary: string, text: string, ok?: bool, game_action?: array<string, mixed>, console?: list<string>})|null $call Replaces call() in tests.
      * @return array{ok: bool, text: string, collected: array{game_action: ?array<string, mixed>, console: list<string>, changed: bool}}
      */
     public static function step(string $conversationId, string $turnId, string $tool, array $args, array $context, array $collected, ?\Closure $call = null): array
@@ -255,7 +263,7 @@ final class AssistantTools
             return ['ok' => false, 'text' => 'Refused: at most ' . self::MAX_CONSOLE_COMMANDS . ' console commands per answer; ' . count($collected['console']) . ' are already sent.', 'collected' => $collected];
         }
         try {
-            $result = $call !== null ? $call($tool, $args, $context) : self::call($tool, $args, $context);
+            $result = $call !== null ? $call($tool, $args, $context) : self::call($tool, $args, $context, $conversationId);
         } catch (InvalidArgumentException $exception) {
             AssistantStore::addMessage($conversationId, $turnId, 'tool', 'Refused: ' . mb_substr($exception->getMessage(), 0, 200, 'UTF-8'));
 
@@ -265,6 +273,11 @@ final class AssistantTools
             AssistantStore::addMessage($conversationId, $turnId, 'tool', 'Could not read ' . $tool);
 
             return ['ok' => false, 'text' => 'The tool could not be read right now.', 'collected' => $collected];
+        }
+        if (($result['ok'] ?? true) === false) {
+            AssistantStore::addMessage($conversationId, $turnId, 'tool', 'Failed: ' . mb_substr($result['summary'], 0, 200, 'UTF-8'), ['tool' => $tool]);
+
+            return ['ok' => false, 'text' => $result['text'], 'collected' => $collected];
         }
         // A GET through chim_api only reads (a method left out without a body is a GET).
         $apiMethod = strtoupper(trim((string) ($args['method'] ?? '')));
@@ -277,7 +290,12 @@ final class AssistantTools
         if (isset($result['console'])) {
             $collected['console'] = [...$collected['console'], ...$result['console']];
         }
-        AssistantStore::addMessage($conversationId, $turnId, 'tool', ($change ? 'Did: ' : 'Checked: ') . mb_substr($result['summary'], 0, 200, 'UTF-8'), ['tool' => $tool]);
+        $data = ['tool' => $tool];
+        if (isset($result['csv'])) {
+            $data['csv'] = $result['csv'];
+        }
+        $prefix = isset($data['csv']) ? '' : ($change ? 'Did: ' : 'Checked: ');
+        AssistantStore::addMessage($conversationId, $turnId, 'tool', $prefix . mb_substr($result['summary'], 0, 200, 'UTF-8'), $data);
 
         return ['ok' => true, 'text' => $result['text'], 'collected' => $collected];
     }
@@ -322,7 +340,9 @@ final class AssistantTools
                     + ['description' => $description];
             }
             $schema = ['type' => 'object', 'properties' => $properties === [] ? new \stdClass() : $properties];
-            if (isset(self::ACTIONS[$tool])) {
+            if ($tool === 'export_csv') {
+                $schema['required'] = ['sql'];
+            } elseif (isset(self::ACTIONS[$tool])) {
                 $schema['required'] = ['action'];
             }
             $schemas[] = [
@@ -364,10 +384,10 @@ final class AssistantTools
      *
      * @param array<mixed> $args
      * @param array{surface: string, game_actions?: bool, console?: bool} $context
-     * @return array{summary: string, text: string, game_action?: array<string, mixed>, console?: list<string>}
+     * @return array{summary: string, text: string, ok?: bool, csv?: array, game_action?: array<string, mixed>, console?: list<string>}
      * @throws InvalidArgumentException For an unknown tool or bad arguments.
      */
-    public static function call(string $tool, array $args, array $context): array
+    public static function call(string $tool, array $args, array $context, ?string $conversationId = null): array
     {
         // An action tool runs the handler of its action, with the same arguments.
         if (isset(self::ACTIONS[$tool])) {
@@ -395,6 +415,7 @@ final class AssistantTools
             'chim_api' => self::api($args, $context['surface']),
             'db_schema' => self::schema($args['table'] ?? null),
             'sql_read' => self::sqlRead($args['sql'] ?? null),
+            'export_csv' => self::exportCsv($args['sql'] ?? null, $context['surface'], $conversationId),
             'set_setting' => self::setSetting($args, $context['surface']),
             'sql_write' => self::sqlWrite($args['sql'] ?? null, $context['surface']),
             'service_operation' => self::serviceOperation($args, $context['surface']),
@@ -424,17 +445,17 @@ final class AssistantTools
      * Runs a ddistro read.
      *
      * @param list<string> $rest
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function distro(string $command, array $rest, string $summary): array
     {
         if (!DistroCli::available()) {
-            return ['summary' => ucfirst($summary) . ' (DwemerDistro tools not found)', 'text' => 'DwemerDistro Core tools are not installed here, so distro state cannot be read. Answer from the CHIM tools or tell the user to update DwemerDistro.'];
+            return ['ok' => false, 'summary' => ucfirst($summary) . ' (DwemerDistro tools not found)', 'text' => 'DwemerDistro Core tools are not installed here, so distro state cannot be read. Answer from the CHIM tools or tell the user to update DwemerDistro.'];
         }
         try {
             $data = DistroCli::read([$command, ...$rest]);
         } catch (RuntimeException $exception) {
-            return ['summary' => ucfirst($summary) . ' (failed)', 'text' => 'The distro read failed: ' . $exception->getMessage()];
+            return ['ok' => false, 'summary' => ucfirst($summary) . ' (failed)', 'text' => 'The distro read failed: ' . $exception->getMessage()];
         }
 
         return ['summary' => ucfirst($summary), 'text' => DistroCli::forModel($data)];
@@ -444,7 +465,7 @@ final class AssistantTools
      * Reads recent log lines of a server or shared log.
      *
      * @param array<mixed> $args
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function logs(array $args): array
     {
@@ -472,7 +493,7 @@ final class AssistantTools
     /**
      * Lists change targets from Core's typed operations, or explains why service changes are unavailable.
      *
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function targets(): array
     {
@@ -480,12 +501,12 @@ final class AssistantTools
             try {
                 return ['summary' => 'Changeable targets', 'text' => DistroCli::forModel(CoreOperations::targets())];
             } catch (RuntimeException $exception) {
-                return ['summary' => 'Changeable targets (failed)', 'text' => 'Could not list targets: ' . $exception->getMessage()];
+                return ['ok' => false, 'summary' => 'Changeable targets (failed)', 'text' => 'Could not list targets: ' . $exception->getMessage()];
             }
         }
 
         return [
-            'summary' => 'Changeable targets (distro changes unavailable)',
+            'ok' => false, 'summary' => 'Changeable targets (distro changes unavailable)',
             'text' => 'This DwemerDistro does not offer the typed operations endpoint for CHIM yet (' . (CoreOperations::unavailableReason() ?? 'unknown')
                 . '). Settings and database rows can still be changed. For services, tell the user to update DwemerDistro or use the DwemerDistro launcher.',
         ];
@@ -580,7 +601,7 @@ final class AssistantTools
     /**
      * Lists the database tables, or the columns of one table, from information_schema.
      *
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function schema(mixed $table): array
     {
@@ -592,16 +613,36 @@ final class AssistantTools
         }
         $columns = AssistantStore::schemaColumns($table);
         if ($columns === []) {
-            return ['summary' => "Table {$table} (not found)", 'text' => 'No table with that name. Call db_schema without a table to list them.'];
+            return ['ok' => false, 'summary' => "Table {$table} (not found)", 'text' => 'No table with that name. Call db_schema without a table to list them.'];
         }
 
         return ['summary' => "Table {$table}", 'text' => self::forModel(['table' => $table, 'columns' => $columns])];
     }
 
+    /** Keep the download token in the widget's tool message, separate from the response sent to Core. */
+    private static function exportCsv(mixed $sql, string $surface, ?string $conversationId): array
+    {
+        if ($surface !== 'web' || $conversationId === null) {
+            throw new InvalidArgumentException('Request the CSV in the CHIM web Assistant to download it.');
+        }
+        try {
+            $csv = AssistantCsv::create($conversationId, self::statement($sql), self::QUERY_TIMEOUT_SECONDS);
+        } catch (DbalException $exception) {
+            // Database error details can contain values from the report. Keep them out of chat and Core.
+            $reason = str_contains($exception->getMessage(), 'SQLSTATE[57014]')
+                ? 'CSV export timed out. Narrow the query.'
+                : 'The database refused the CSV query. Check table and column names with db_schema and use one read-only SELECT.';
+            throw new InvalidArgumentException($reason, 0, $exception);
+        }
+        $summary = 'CSV report · ' . $csv['rows'] . ($csv['rows'] === 1 ? ' row' : ' rows');
+
+        return ['csv' => $csv, 'summary' => $summary, 'text' => $summary . '. Download CSV is available in this chat for 15 minutes.'];
+    }
+
     /**
      * Runs the model's query read-only and returns its first rows; a database error goes back to the model.
      *
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function sqlRead(mixed $sql): array
     {
@@ -609,7 +650,7 @@ final class AssistantTools
         try {
             $result = AssistantStore::readQuery($sql, self::MAX_QUERY_ROWS, self::QUERY_TIMEOUT_SECONDS);
         } catch (DbalException $exception) {
-            return ['summary' => 'Query failed', 'text' => 'The database refused the query: ' . mb_substr($exception->getMessage(), 0, 600, 'UTF-8')];
+            return ['ok' => false, 'summary' => 'Query failed', 'text' => 'The database refused the query: ' . mb_substr($exception->getMessage(), 0, 600, 'UTF-8')];
         }
         $count = count($result['rows']) . ($result['more'] ? '+' : '');
 
@@ -621,7 +662,7 @@ final class AssistantTools
     /**
      * Runs the model's INSERT, UPDATE or DELETE at once and audits it; DDL and other statements are refused.
      *
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function sqlWrite(mixed $sql, string $surface): array
     {
@@ -635,7 +676,7 @@ final class AssistantTools
         } catch (DbalException $exception) {
             AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'sql_write', 'target' => $sql, 'outcome' => 'failed']);
 
-            return ['summary' => 'Database change failed', 'text' => 'The database refused it; nothing changed: ' . mb_substr($exception->getMessage(), 0, 600, 'UTF-8')];
+            return ['ok' => false, 'summary' => 'Database change failed', 'text' => 'The database refused it; nothing changed: ' . mb_substr($exception->getMessage(), 0, 600, 'UTF-8')];
         }
         AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'sql_write', 'target' => $sql, 'outcome' => "{$affected} rows"]);
 
@@ -671,7 +712,7 @@ final class AssistantTools
      * cannot start or wait on another turn.
      *
      * @param array<mixed> $args
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok: bool}
      */
     private static function api(array $args, string $surface): array
     {
@@ -707,6 +748,22 @@ final class AssistantTools
         if (is_string($marker) && $marker !== '') {
             $headers[] = 'X-Chim-Request: ' . $marker;
         }
+        $endpoint = explode('?', $path, 2)[0];
+        $prompt = $endpoint === 'prompt-templates' || str_starts_with($endpoint, 'prompt-templates/');
+        $offset = $args['offset'] ?? 0;
+        $query = $args['query'] ?? '';
+        if ($prompt && (!is_int($offset) || $offset < 0 || !is_string($query))) {
+            throw new InvalidArgumentException('Use a text query and a nonnegative integer offset.');
+        }
+        // Forward only the single strong tag the editor read. The endpoint checks the slot, digest and revision.
+        if (isset($args['if_match'])) {
+            $etag = $args['if_match'];
+            if (!$prompt || !in_array($method, ['PUT', 'DELETE'], true)
+                || !is_string($etag) || preg_match('/^"pt[0-9]+-[a-z0-9_-]{1,128}"$/D', $etag) !== 1) {
+                throw new InvalidArgumentException('if_match requires the quoted etag of the prompt slot being saved or reset.');
+            }
+            $headers[] = 'If-Match: ' . $etag;
+        }
         $handle = curl_init($base . '/' . $path);
         curl_setopt_array($handle, [
             CURLOPT_CUSTOMREQUEST => $method,
@@ -729,20 +786,82 @@ final class AssistantTools
                 AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'chim_api', 'target' => $route, 'outcome' => 'unreachable']);
             }
 
-            return ['summary' => "{$route} (no answer)", 'text' => 'The CHIM server did not answer: ' . mb_substr($error, 0, 200, 'UTF-8')];
+            return ['ok' => false, 'summary' => "{$route} (no answer)", 'text' => 'The CHIM server did not answer: ' . mb_substr($error, 0, 200, 'UTF-8')];
         }
         if ($method !== 'GET') {
             AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'chim_api', 'target' => $route, 'outcome' => (string) $status]);
         }
         $decoded = json_decode($response, true);
         $note = match (true) {
+            $prompt && $status === 412 => 'The prompt changed. Stop and report the conflict. Never retry with a fresh tag automatically.',
+            $prompt && $status === 428 => 'Read the template and send the matching slot etag in if_match.',
             $status === 403 => 'Forbidden: the route most likely needs the page\'s X-Chim-Request marker. Find it with chim_source (search the route or "X-Chim-Request" in the page script).',
             $status === 404 || $status === 405 => 'No such route or method. Check api/routes.php and the page script with chim_source.',
             $status >= 400 => 'The route refused the request; read its error and fix the body.',
             default => null,
         };
 
-        return ['summary' => "{$route}: {$status}", 'text' => self::forModel(['status' => $status, 'response' => is_array($decoded) ? $decoded : mb_substr($response, 0, 2000, 'UTF-8'), 'note' => $note])];
+        if ($prompt && $status === 200 && is_array($decoded)) {
+            $decoded = self::promptResponse($decoded, trim($query), $offset);
+        }
+
+        return ['ok' => $status >= 200 && $status < 300, 'summary' => "{$route}: {$status}",
+            'text' => self::forModel(['status' => $status, 'response' => is_array($decoded) ? $decoded : mb_substr($response, 0, 2000, 'UTF-8'), 'note' => $note])];
+    }
+
+    /** Keep prompt results complete within the tool limit, without changing what the editor receives. */
+    private static function promptResponse(array $catalog, string $query, int $offset): array
+    {
+        if (isset($catalog['written'])) {
+            // Never suggest repeating a write to read the rest of its result.
+            return ['written' => $catalog['written'], 'id' => $catalog['template']['id']];
+        }
+        if (isset($catalog['template'])) {
+            // Keep the current wording and each slot's tag. Omit history and duplicate rendered text.
+            foreach (['override', 'fixed', 'token_limit'] as $slot) {
+                unset($catalog[$slot]['previous'], $catalog[$slot]['previous_wording_mode'], $catalog[$slot]['effective_block']);
+            }
+            $json = json_encode($catalog, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            if ($offset === 0 && mb_strlen($json) <= self::MAX_TEXT_CHARS - 100) {
+                return $catalog;
+            }
+            // A quote or backslash can double in size inside the outer JSON string.
+            $chunk = mb_substr($json, $offset, intdiv(self::MAX_TEXT_CHARS - 200, 2));
+            $next = $offset + mb_strlen($chunk);
+
+            return ['detail_json' => $chunk, 'next_offset' => $next < mb_strlen($json) ? $next : null];
+        }
+
+        // Search the editor's catalog, including enabled plugin prompts.
+        $matches = [];
+        foreach ($catalog['templates'] as $entry) {
+            $row = array_intersect_key($entry, array_flip(['id', 'label', 'feature', 'use', 'setting_key', 'owner_label']));
+            if ($query !== '' && mb_stripos(implode(' ', $row), $query) === false) {
+                continue;
+            }
+            $row['editable'] = $entry['editable'];
+            $row['scope'] = isset($entry['setting_key']) ? 'global or profile' : ($entry['editable'] ? 'server' : 'read only');
+            $row['override'] = $entry['override']['state'] ?? null;
+            $row['fixed'] = $entry['fixed']['state'] ?? null;
+            $matches[] = $row;
+        }
+        // Bound by encoded size as well as count so long descriptions cannot hide the continuation.
+        $page = [];
+        $remaining = self::MAX_TEXT_CHARS - 500;
+        foreach (array_slice($matches, $offset, 20) as $row) {
+            $remaining -= strlen(json_encode($row, JSON_THROW_ON_ERROR)) + 1;
+            if ($remaining < 0) {
+                if ($page === []) {
+                    // Even an oversized plugin description must advance the cursor. Its detail has the full text.
+                    $page[] = ['id' => $row['id']];
+                }
+                break;
+            }
+            $page[] = $row;
+        }
+        $next = $offset + count($page);
+
+        return ['total' => count($matches), 'next_offset' => $next < count($matches) ? $next : null, 'templates' => $page];
     }
 
     /**
@@ -835,7 +954,7 @@ final class AssistantTools
      * Restarts, starts or stops a distro target through Core at once and waits a while for the outcome.
      *
      * @param array<mixed> $args
-     * @return array{summary: string, text: string}
+     * @return array{summary: string, text: string, ok?: bool}
      */
     private static function serviceOperation(array $args, string $surface): array
     {
@@ -863,7 +982,7 @@ final class AssistantTools
         } catch (RuntimeException $exception) {
             AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'service_operation', 'target' => "{$verb} {$target}", 'outcome' => mb_substr($exception->getMessage(), 0, 40)]);
 
-            return ['summary' => ucfirst($verb) . " {$target} failed", 'text' => 'DwemerDistro refused or failed: ' . $exception->getMessage()];
+            return ['ok' => false, 'summary' => ucfirst($verb) . " {$target} failed", 'text' => 'DwemerDistro refused or failed: ' . $exception->getMessage()];
         }
         AssistantStore::audit($surface, 'assistant', 'executed', ['kind' => 'service_operation', 'target' => "{$verb} {$target}", 'outcome' => $outcome['state']]);
 

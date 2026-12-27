@@ -1,6 +1,6 @@
 <?php
 
-/** Describes a single game image for the selected listener without creating dialogue. */
+/** Accepts a game image or an NPC portrait pair. Only one picture can be described per request. */
 declare(strict_types=1);
 
 use Chim\Core\DbManager\Database;
@@ -20,7 +20,12 @@ use Chim\Managers\VisionManager\ItemVision;
 
 try {
     $mime = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
-    if ($mime !== 'image/jpeg') {
+    $mode = $_SERVER['HTTP_X_CHIM_VISION_MODE'] ?? null;
+    $pair = $mime === 'application/x-chim-portrait-pair';
+    if ($pair && $mode !== 'portrait' && !($mode === 'manual' && ($_SERVER['HTTP_X_CHIM_SUBJECT'] ?? '') === 'npc')) {
+        throw new InvalidArgumentException('Only NPC portraits accept a pair of pictures.');
+    }
+    if (!$pair && $mime !== 'image/jpeg') {
         sendJsonResponse(415, ['error' => 'The image must be sent as image/jpeg.']);
         return;
     }
@@ -28,9 +33,18 @@ try {
     if (!is_string($image)) {
         throw new InvalidArgumentException('The image could not be read.');
     }
+    $fullBody = null;
+    if ($pair) {
+        // Only the first JPEG is ever passed to a vision connector.
+        $length = (string) ($_SERVER['HTTP_X_CHIM_HEADSHOT_BYTES'] ?? '');
+        if (!ctype_digit($length) || (int) $length < 1 || (int) $length > SceneDescription::MAX_IMAGE_BYTES) {
+            throw new InvalidArgumentException('A valid headshot length is required.');
+        }
+        $fullBody = substr($image, (int) $length);
+        $image = substr($image, 0, (int) $length);
+        SceneDescription::validateImage($fullBody);
+    }
     SceneDescription::validateImage($image);
-    // A request that names a mode is a background or manual frame; without one it is the key-press observation below, unchanged.
-    $mode = $_SERVER['HTTP_X_CHIM_VISION_MODE'] ?? null;
     if ($mode === UseSoulGazeAction::VISION_MODE) {
         require __DIR__ . '/soulgaze-action.php';
         return;

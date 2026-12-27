@@ -343,6 +343,17 @@
     margin: 0 !important; padding: 0 14px !important; font-size: 14px !important; line-height: 1.1; }
 .connectors-page .connector-list-panel .list-filters { margin: 0 0 10px; gap: 8px; }
 .connectors-page .connector-list-panel .list-filters input[type="text"] { box-sizing: border-box; height: 36px; padding: 0 12px; }
+.connectors-page .llm-filters select { flex: 1 1 0; min-width: 0; height: 36px; margin: 0; padding: 0 8px; font-size: 14px; }
+.connectors-page .llm-filters button { flex: none; white-space: nowrap; }
+.connectors-page .llm-filters button[aria-pressed="true"] { color: #ffd38c !important; border-color: #edaa53 !important; background: #49331e !important; }
+/* Sit above the full-card link so the star can be toggled without opening the editor. */
+.connectors-page .conn-li button.llm-star { position: relative; z-index: 1; flex: 0 0 32px; min-height: 32px !important; margin: 0 !important; padding: 0 !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important; color: #afbed1 !important; font: 22px/1 system-ui, sans-serif !important; cursor: pointer; }
+.connectors-page .llm-star::before { content: '☆'; }
+.connectors-page .llm-star[aria-pressed="true"]::before { content: '★'; }
+.connectors-page .conn-li button.llm-star:is(:hover, [aria-pressed="true"]) { color: #ffc364 !important; }
+.connectors-page .llm-star:focus-visible { outline: 2px solid #ffc364; }
+.connectors-page .connector-list > [hidden] { display: none !important; }
 
 /* Rows: one card shape, the name in the body font, the service icon at the right edge on every row. */
 .connectors-page .connector-list-panel :is(.conn-li, .conn-card) { padding: 8px 12px; border-radius: 10px; }

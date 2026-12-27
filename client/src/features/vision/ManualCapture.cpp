@@ -1,4 +1,4 @@
-// One frame per Capture Visual Description or Update Targeted NPC Portrait press. See ManualCapture.h.
+// Capture a window frame or a rendered NPC portrait pair. See ManualCapture.h.
 #include "features/vision/ManualCapture.h"
 #include "skyrim/GameTask.h"
 
@@ -10,6 +10,7 @@
 #include "features/context/ContextEvents.h"
 #include "features/references/ReferenceResolver.h"
 #include "features/saves/SaveState.h"
+#include "features/vision/AutoPortraits.h"
 #include "features/vision/BackgroundVision.h"
 #include "features/vision/Soulgaze.h"
 #include "features/vision/UseSoulGaze.h"
@@ -128,7 +129,8 @@ namespace chim {
 
         // Both attempts share one deadline. Late callbacks cannot satisfy another request.
         std::optional<std::string> actorStill(const ph::Interface1& argApi, RE::FormID argActor, RE::ActorHandle argHandle,
-            std::stop_token argStop, PortraitPixels* argPreview, RE::FormID argItemBase = 0, bool argCreature = false) {
+            std::stop_token argStop, PortraitPixels* argPreview, RE::FormID argItemBase, bool argCreature,
+            bool argFullBody, std::chrono::steady_clock::time_point argDeadline) {
             const auto client = Phantasm::client();
             if (!client) {
                 return std::nullopt;
@@ -136,11 +138,10 @@ namespace chim {
             // Portrait plays a standing idle when available and removes speech, expression, blink and gaze
             // from the drawn copy. A positive orbit around the level head points the nose to the viewer's left.
             const auto angle = "aim=face;pitch=0;turn=" + std::to_string(PORTRAIT_TURN_DEGREES);
-            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
-            for (int attempt = 0; attempt < 2 && !argStop.stop_requested(); ++attempt) {
+            for (int attempt = 0; attempt < 2 && !argStop.stop_requested() && std::chrono::steady_clock::now() < argDeadline; ++attempt) {
                 // The head-and-shoulders framing is sized for a person, so a creature starts at the widest zoom and,
                 // if its head still runs off the frame, is retaken as the whole figure.
-                const bool wholeFigure = argCreature && attempt != 0;
+                const bool wholeFigure = argFullBody || (argCreature && attempt != 0);
                 std::unique_lock lock(shot.mutex);
                 shot.handle = argHandle;
                 shot.actor = argActor;
@@ -151,11 +152,11 @@ namespace chim {
                 const auto result = argItemBase ?
                     argApi.RequestItemStill(client, argItemBase, 768, 768, "pitch=35;turn=15", receiveStill, nullptr, &shot.request) :
                     argApi.RequestStillHinted(client, argActor, 768, 1024, wholeFigure ? ph::Framing::Cutout : ph::Framing::Portrait,
-                    hints.c_str(), receiveStill, nullptr, &shot.request);
+                        argFullBody ? nullptr : hints.c_str(), receiveStill, nullptr, &shot.request);
                 if (result != ph::Result::Ok) {
                     return std::nullopt;
                 }
-                if (!shot.ready.wait_until(lock, argStop, deadline, [] { return !shot.request; })) {
+                if (!shot.ready.wait_until(lock, argStop, argDeadline, [] { return !shot.request; })) {
                     const auto id = std::exchange(shot.request, 0);
                     lock.unlock();
                     argApi.CancelStill(client, id);
@@ -170,15 +171,16 @@ namespace chim {
                 lock.unlock();
 
                 if (argItemBase || wholeFigure) {
-                    // Centre the fitted model inside the server's 3:4 crop before blending the stars.
-                    constexpr unsigned SIDE = 768;
+                    // Keep the entire 3:4 figure inside square avatar crops by extending the sky at both sides.
+                    // Items and the creature headshot retry still go through the server's 3:4 portrait crop.
                     constexpr unsigned HEIGHT = 1024;
-                    std::string frame(SIDE * HEIGHT * 4, '\0');
+                    const unsigned frameWidth = argFullBody ? HEIGHT : 768;
+                    std::string frame(frameWidth * HEIGHT * 4, '\0');
                     for (unsigned row = 0; row < height; ++row) {
-                        const auto offset = ((row + (HEIGHT - height) / 2) * SIDE + (SIDE - width) / 2) * 4;
+                        const auto offset = ((row + (HEIGHT - height) / 2) * frameWidth + (frameWidth - width) / 2) * 4;
                         rgba.copy(frame.data() + offset, width * 4, row * width * 4);
                     }
-                    return encodeActorStill(std::move(frame), SIDE, HEIGHT, argPreview);
+                    return encodeActorStill(std::move(frame), frameWidth, HEIGHT, argPreview);
                 }
                 if (argCreature) {
                     if (cutAtSides(rgba, width, height)) {
@@ -210,6 +212,25 @@ namespace chim {
                 return encodeActorStill(std::move(rgba), width, height, argPreview);
             }
             return std::nullopt;
+        }
+
+        // Render the same pinned NPC twice within the original deadline. Never upload a partial refresh.
+        ApiResponse uploadStill(const ph::Interface1& argApi, RE::FormID argActor, RE::ActorHandle argHandle,
+            std::stop_token argStop, PortraitPixels* argPreview, RE::FormID argItemBase, bool argCreature,
+            bool argPair, const LoadSession& argOrigin, const ApiClient::Headers& argHeaders) {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+            const auto head = actorStill(argApi, argActor, argHandle, argStop, argPreview, argItemBase, argCreature, false, deadline);
+            if (!head || head->empty() || argStop.stop_requested() || !LoadEpoch::matches(argOrigin)) {
+                return {};
+            }
+            if (!argPair) {
+                return ApiClient::get().postJpeg("/api/v1/vision/describe", *head, argStop, argHeaders);
+            }
+            const auto body = actorStill(argApi, argActor, argHandle, argStop, nullptr, 0, argCreature, true, deadline);
+            if (!body || body->empty() || argStop.stop_requested() || !LoadEpoch::matches(argOrigin)) {
+                return {};
+            }
+            return ApiClient::get().postPortraitPair(*head, *body, argStop, argHeaders);
         }
     }
 
@@ -297,6 +318,7 @@ namespace chim {
             }
         }
 
+        bool creature = false;
         RE::FormID subjectId = 0;
         std::string name;
         if (isPortrait) {
@@ -315,6 +337,7 @@ namespace chim {
                 return;
             }
             subjectId = argNpc->listenerId;
+            creature = renderer && !pinned->HasKeywordString("ActorTypeNPC");
         } else {
             const auto* location = player->GetCurrentLocation();
             if (!location) {
@@ -362,7 +385,6 @@ namespace chim {
         try {
             const auto handle = argNpc ? argNpc->listenerHandle : RE::ActorHandle{};
             const bool preview = isPortrait && UiHost::supportsPortraits();
-            const bool creature = isPortrait && argNpc && argNpc->listenerHandle.get() && !argNpc->listenerHandle.get()->HasKeywordString("ActorTypeNPC");
             std::thread([this, argSubject, name, headers, hwnd, token, tasks, origin = *session, handle, preview, renderer, subjectId, mirror, creature] {
                 PortraitPixels pixels;
                 std::string imageId;
@@ -370,27 +392,30 @@ namespace chim {
                 std::string type;
                 std::string reason;
                 try {
-                    // The frame lives only in this block: it is sent once and released, never written to disk.
-                    const auto image = renderer ? actorStill(*renderer, subjectId, handle, token, preview ? &pixels : nullptr, 0, creature) :
-                        mirror ? Soulgaze::captureMirror(tasks, hwnd, origin, token, subjectId, nullptr) :
-                        InterfaceHide::capture(tasks, hwnd, origin.localEpoch, token,
-                            argSubject == Subject::Portrait ? InterfaceHide::PORTRAIT_FOV : 0.0f, preview ? &pixels : nullptr);
-                    if (image && !image->empty() && !token.stop_requested() && LoadEpoch::matches(origin)) {
-                        const auto answer = ApiClient::get().postJpeg("/api/v1/vision/describe", *image, token, headers);
-                        status = answer.status;
-                        if (answer.body.is_object()) {
-                            const auto id = answer.body.find("portrait_image_id");
-                            if (preview && id != answer.body.end() && id->is_string() && id->get_ref<const std::string&>().size() == 36) {
-                                imageId = id->get<std::string>();
-                            }
-                            type = answer.body.value("type", std::string{});
-                            reason = answer.body.value("reason", answer.body.value("error", std::string{}));
+                    ApiResponse answer{};
+                    if (renderer) {
+                        answer = uploadStill(*renderer, subjectId, handle, token, preview ? &pixels : nullptr, 0, creature, true, origin, headers);
+                    } else {
+                        const auto image = mirror ? Soulgaze::captureMirror(tasks, hwnd, origin, token, subjectId, nullptr) :
+                            InterfaceHide::capture(tasks, hwnd, origin.localEpoch, token,
+                                argSubject == Subject::Portrait ? InterfaceHide::PORTRAIT_FOV : 0.0f, preview ? &pixels : nullptr);
+                        if (image && !image->empty() && !token.stop_requested() && LoadEpoch::matches(origin)) {
+                            answer = ApiClient::get().postJpeg("/api/v1/vision/describe", *image, token, headers);
                         }
+                    }
+                    status = answer.status;
+                    if (answer.body.is_object()) {
+                        const auto id = answer.body.find("portrait_image_id");
+                        if (id != answer.body.end() && id->is_string() && id->get_ref<const std::string&>().size() == 36) {
+                            imageId = id->get<std::string>();
+                        }
+                        type = answer.body.value("type", std::string{});
+                        reason = answer.body.value("reason", answer.body.value("error", std::string{}));
                     }
                 } catch (...) {
                     spdlog::warn("manual_capture_failed reason=worker");
                 }
-                GameTask::add(tasks, [this, argSubject, name, status, type, reason, token, origin, handle,
+                GameTask::add(tasks, [this, argSubject, name, status, type, reason, token, origin, handle, subjectId, preview,
                     imageId = std::move(imageId), pixels = std::move(pixels)] {
                     busy.store(false);
                     // A capture stopped by a menu or of a game no longer played tells nothing.
@@ -398,8 +423,11 @@ namespace chim {
                         spdlog::info("manual_capture_dropped reason=cancelled");
                         return;
                     }
-                    if (argSubject == Subject::Portrait && status == 200 && type == "vision.stored" && handle.get()) {
-                        UiHost::updatePortrait(handle.native_handle(), imageId, pixels);
+                    if (argSubject == Subject::Portrait && status == 200 && type == "vision.stored" && handle.get() && !imageId.empty()) {
+                        AutoPortraits::get().onManaged(ReferenceResolver::toRid(subjectId), origin.sessionId, imageId);
+                        if (preview) {
+                            UiHost::updatePortrait(handle.native_handle(), imageId, pixels);
+                        }
                     }
                     report(argSubject, name, status, type, reason);
                 });
@@ -450,23 +478,20 @@ namespace chim {
         try {
             const bool preview = UiHost::supportsPortraits();
             const bool creature = actor && !actor->HasKeywordString("ActorTypeNPC");
-            std::thread([this, renderer, formId, itemBase, handle, headers, token, tasks, origin = *session, preview, creature, argDone = std::move(argDone)] {
+            const bool pair = actor && !actor->IsPlayerRef() && argPlayerSignature.empty();
+            std::thread([this, renderer, formId, itemBase, handle, headers, token, tasks, origin = *session, preview, creature, pair, argDone = std::move(argDone)] {
                 PortraitPixels pixels;
                 std::string imageId;
                 std::string outcome;
                 int status = 0;
                 try {
-                    // The render lives only in this block: it is sent once and released, never written to disk.
-                    const auto image = actorStill(*renderer, formId, handle, token, preview ? &pixels : nullptr, itemBase, creature);
-                    if (image && !image->empty() && !token.stop_requested() && LoadEpoch::matches(origin)) {
-                        const auto answer = ApiClient::get().postJpeg("/api/v1/vision/describe", *image, token, headers);
-                        status = answer.status;
-                        if (answer.body.is_object()) {
-                            outcome = answer.body.value("outcome", std::string{});
-                            const auto id = answer.body.find("portrait_image_id");
-                            if (id != answer.body.end() && id->is_string() && id->get_ref<const std::string&>().size() == 36) {
-                                imageId = id->get<std::string>();
-                            }
+                    const auto answer = uploadStill(*renderer, formId, handle, token, preview ? &pixels : nullptr, itemBase, creature, pair, origin, headers);
+                    status = answer.status;
+                    if (answer.body.is_object()) {
+                        outcome = answer.body.value("outcome", std::string{});
+                        const auto id = answer.body.find("portrait_image_id");
+                        if (id != answer.body.end() && id->is_string() && id->get_ref<const std::string&>().size() == 36) {
+                            imageId = id->get<std::string>();
                         }
                     }
                 } catch (...) {
