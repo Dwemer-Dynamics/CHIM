@@ -8,6 +8,10 @@
  * from push-to-talk; streaming tells a live stream from an uploaded recording. Private narrator speech never
  * reaches this filter.
  *
+ * chim has already fixed misheard names it was sure of: heardText is what speech-to-text wrote before that, or null
+ * when nothing changed. listenerName is the NPC the player spoke to, or null when the game did not say; knownNames
+ * are the names chim matched against (the listener, the party, nearby NPCs and the player), empty when unknown.
+ *
  * @api
  */
 declare(strict_types=1);
@@ -18,11 +22,17 @@ use InvalidArgumentException;
 
 final class SpeechTranscriptPayload
 {
+    /**
+     * @param list<string> $knownNames
+     */
     public function __construct(
         public readonly string $text,
         public readonly bool $openMic,
         public readonly bool $streaming,
         public readonly bool $dropped = false,
+        public readonly ?string $heardText = null,
+        public readonly ?string $listenerName = null,
+        public readonly array $knownNames = [],
     ) {
     }
 
@@ -37,7 +47,7 @@ final class SpeechTranscriptPayload
             throw new InvalidArgumentException('The transcript cannot be empty; use drop() to throw it away.');
         }
 
-        return new self($text, $this->openMic, $this->streaming);
+        return new self($text, $this->openMic, $this->streaming, false, $this->heardText, $this->listenerName, $this->knownNames);
     }
 
     /**
@@ -45,6 +55,6 @@ final class SpeechTranscriptPayload
      */
     public function drop(): self
     {
-        return new self($this->text, $this->openMic, $this->streaming, true);
+        return new self($this->text, $this->openMic, $this->streaming, true, $this->heardText, $this->listenerName, $this->knownNames);
     }
 }

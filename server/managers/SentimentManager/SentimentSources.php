@@ -142,7 +142,8 @@ final class SentimentSources
         $history = [];
         foreach ($item['lines'] as $line) {
             if (!($line['to_player'] && $line['by_npc'])) {
-                $history[] = ['speaker' => $line['speaker'], 'listener' => $line['listener'], 'text' => $line['text'], 'mood' => $line['mood']];
+                $history[] = ['speaker' => $line['speaker'], 'listener' => $line['listener'], 'text' => $line['text'], 'mood' => $line['mood']]
+                    + (($line['voice'] ?? false) ? ['speech_recognition' => true] : []);
             }
         }
         $mood = null;
@@ -209,6 +210,7 @@ final class SentimentSources
             'intensity' => $mood !== '' && isset($payload['emotion_intensity']) ? (string) $payload['emotion_intensity'] : null,
             'by_npc' => $speaker === $this->characterId,
             'to_player' => $listener === 'player',
+            'voice' => ($payload['input_mode'] ?? null) === 'voice',
             'context' => match ($row['event_type']) {
                 'menu_dialogue' => 'Real in-game menu dialogue' . ($topic === '' ? '.' : ' (topic: ' . $topic . ').'),
                 'bgl.conversation' => 'Real NPC-to-NPC conversation.',

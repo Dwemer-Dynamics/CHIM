@@ -14,6 +14,8 @@ final class SpeechTarget
     public const AMBIGUOUS = 'ambiguous';
     public const MAX_BODY_BYTES = 4096;
     public const MAX_TIMEOUT_MS = TypedChoice::TIMEOUT_MS;
+    /** The core_npc.metadata key that lists how speech recognition mishears the NPC's name ("Also Heard As"). */
+    public const HEARD_AS_KEY = 'heard_as';
 
     /** Rejects requests outside the pilot's closed, bounded wire format. */
     public static function parse(string $body): array
@@ -187,6 +189,42 @@ final class SpeechTarget
         }
 
         return ['hints' => $hints, 'ambiguous' => false];
+    }
+
+    /**
+     * Fixes names that speech recognition misheard in a transcript, using only the known names of this take.
+     *
+     * A "heard as" alias (alias => name) is replaced by its name as a whole word. Then each name actionNames() finds by
+     * sound alone is replaced by the first word of its name, which is what its strict sound rules compare: nothing
+     * changes when two names sound alike, when the line offers alternatives or when the word already is a known name.
+     *
+     * @param array<string, string> $names Known names by any key (the listener, the party, nearby NPCs, the player).
+     * @param array<string, string> $heardAs Exact misheard forms of those names, mapped to the name.
+     * @return array{text: string, corrections: int}
+     */
+    public static function correctNames(string $text, array $names, array $heardAs = []): array {
+        $corrections = 0;
+        $known = array_map(static fn (string $name): string => mb_strtolower(trim($name)), $names);
+        // Longest first, so "Mary Ann" is replaced before "Mary".
+        uksort($heardAs, static fn (string $left, string $right): int => mb_strlen($right) <=> mb_strlen($left));
+        foreach ($heardAs as $alias => $name) {
+            if (in_array(mb_strtolower(trim($alias)), $known, true)) {
+                continue;
+            }
+            $text = (string) preg_replace('/(?<![\p{L}\p{N}\'-])' . preg_quote(trim($alias), '/') . '(?![\p{L}\p{N}\'-])/iu', $name, $text, -1, $count);
+            $corrections += $count;
+        }
+        foreach (self::actionNames($text, $names)['hints'] as $hint) {
+            if (preg_match("/\\A\\s*([a-zA-Z'-]{4,32})(?=\\s|\\z)/u", $hint['name'], $first) !== 1
+                || strcasecmp($first[1], $hint['heard']) === 0) {
+                continue;
+            }
+            $heard = str_replace(' ', '\s+', preg_quote($hint['heard'], '/'));
+            $text = (string) preg_replace('/(?<![\p{L}\p{N}\'-])' . $heard . '(?![\p{L}\p{N}\'-])/u', $first[1], $text, -1, $count);
+            $corrections += $count;
+        }
+
+        return ['text' => $text, 'corrections' => $corrections];
     }
 
     /** Keep competing candidates for clarification, whether the name was spoken in one piece or two. */

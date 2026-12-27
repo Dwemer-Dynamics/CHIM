@@ -703,6 +703,46 @@
             }
             for (const type of ['input','change']) metadataControl.addEventListener(type,() => { for (const sync of syncs) sync(); });
         }
+        // Also Heard As: how speech recognition mishears this NPC's name, as a comma list in metadata.heard_as. A transcript
+        // spoken near this NPC has each one replaced by the name. Like Item NPC settings it edits only its own key inside
+        // the Metadata draft, so the ordinary Save stores it with expected_metadata; going back to the saved list puts
+        // back the saved text.
+        const nameCell = panels.get('general')?.querySelector(':scope > [data-npc-field="canonical_name"]');
+        if (nameCell && metadataControl?.tagName === 'TEXTAREA') {
+            const objectOf = text => {
+                if (text.trim() === '') return {};
+                try { const value = JSON.parse(text); return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
+                catch { return null; }
+            };
+            const listOf = metadata => Array.isArray(metadata?.heard_as) ? metadata.heard_as.filter(entry => typeof entry === 'string' && entry.trim()) : [];
+            const cell = document.createElement('div'); cell.className = 'npc-field-cell'; cell.dataset.npcHeardAs = '';
+            const label = document.createElement('label'); label.htmlFor = 'npc-heard-as';
+            label.append('Also Heard As ');
+            const input = document.createElement('input'); input.type = 'text'; input.id = 'npc-heard-as'; input.maxLength = 600;
+            input.placeholder = 'Mary, Neary';
+            const hint = document.createElement('p'); hint.className = 'muted npc-field-note'; hint.id = 'npc-heard-as-note';
+            hint.textContent = 'Words speech recognition writes instead of this name, separated by commas. They are replaced by the name when this NPC is nearby.';
+            input.setAttribute('aria-describedby',hint.id);
+            label.append(input); cell.append(label,hint); nameCell.after(cell);
+            const sync = () => {
+                const draft = objectOf(metadataControl.value);
+                input.disabled = mode === 'view' || metadataControl.readOnly || metadataControl.disabled || !draft;
+                if (document.activeElement !== input) input.value = listOf(draft).join(', ');
+            };
+            input.addEventListener('input',() => {
+                const draft = objectOf(metadataControl.value), loaded = objectOf(metadataControl.defaultValue);
+                if (!draft || input.disabled) return;
+                const list = [...new Set(input.value.split(',').map(entry => entry.trim()).filter(Boolean))];
+                if (loaded && JSON.stringify(listOf(loaded)) === JSON.stringify(list)) {
+                    if (Object.hasOwn(loaded,'heard_as')) draft.heard_as = loaded.heard_as; else delete draft.heard_as;
+                } else if (list.length) draft.heard_as = list; else delete draft.heard_as;
+                metadataControl.value = loaded && JSON.stringify(loaded) === JSON.stringify(draft) ? metadataControl.defaultValue : JSON.stringify(draft,null,2);
+                metadataControl.dispatchEvent(new Event('input',{bubbles:true}));
+            });
+            for (const type of ['input','change']) metadataControl.addEventListener(type,sync);
+            input.addEventListener('blur',sync);
+            sync();
+        }
         // Middle Term Memory and Auto Greeting, the donor's compact General toggles: Inherit, On or Off for this NPC's own
         // memory.middle_term.enabled and dialogue.auto_greeting.enabled in metadata.settings. Like Dynamic Profile fields
         // each edits only its own key inside the existing Metadata draft, so the ordinary Save sends it with
@@ -6709,6 +6749,7 @@
                 panel.append(layout,fold);
                 const routes = [
                     [field('canonical_name'),identity.body,fieldRow('canonical_name')],
+                    ['[data-npc-heard-as]',identity.body],
                     [field('profile_id'),identity.body,fieldRow('profile_id')],
                     ['[data-npc-profile-llms]',identity.body,cell => titled(cell.querySelector('.npc-llm-title'))],
                     [field('base'),identity.body,fieldRow('base')],

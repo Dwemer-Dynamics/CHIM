@@ -132,7 +132,7 @@ final class SentimentQuestions
     /**
      * The state of a dialogue evaluation: the NPC's combined lines of one chain toward the listener.
      *
-     * @param list<array{speaker: string, listener: string, text: string, mood?: ?string}> $history Other lines of the chain.
+     * @param list<array{speaker: string, listener: string, text: string, mood?: ?string, speech_recognition?: true}> $history Other lines of the chain.
      * @return array<string, mixed>
      */
     public static function dialogueState(string $speaker, string $listener, string $text, string $context, array $history, ?string $mood, ?string $intensity): array
@@ -163,6 +163,10 @@ final class SentimentQuestions
             $speaker,
             $listener
         );
+        if (in_array(true, array_column($history, 'speech_recognition'), true)) {
+            $state['instruction'] .= ' Lines marked speech_recognition were spoken aloud and written down by speech recognition. '
+                . 'A wrong or misspelled name in them is a mishearing, not disrespect: it must not lower trust or raise resentment.';
+        }
 
         return $state;
     }
