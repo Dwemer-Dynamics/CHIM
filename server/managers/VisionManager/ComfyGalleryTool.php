@@ -22,9 +22,10 @@ final class ComfyGalleryTool
     }
 
     /** Uploads the source, submits the workflow and retrieves its saved image.
+     * A $style replaces the workflow's own prompt text (Auto NPC Portraits).
      * @return array{bytes: string, prompt: string}
      */
-    public function run(string $source, string $mime, string $hint, string $traits): array
+    public function run(string $source, string $mime, string $hint, string $traits, ?string $style = null): array
     {
         $extension = match ($mime) {
             'image/jpeg' => 'jpg',
@@ -60,7 +61,7 @@ final class ComfyGalleryTool
         }
         $subfolder = $upload['subfolder'] ?? '';
         $workflow['76']['inputs']['image'] = ($subfolder !== '' ? $subfolder . '/' : '') . $name;
-        $prompt = trim($workflow['75:74']['inputs']['text'] . $traits . ($hint !== '' ? "\nNotes from the player: " . $hint : ''));
+        $prompt = trim(($style ?? $workflow['75:74']['inputs']['text']) . $traits . ($hint !== '' ? "\nNotes from the player: " . $hint : ''));
         $workflow['75:74']['inputs']['text'] = $prompt;
         $workflow['9']['inputs']['filename_prefix'] = 'chim-' . bin2hex(random_bytes(16));
         $submitted = $this->decode($this->request('POST', '/prompt', json_encode([

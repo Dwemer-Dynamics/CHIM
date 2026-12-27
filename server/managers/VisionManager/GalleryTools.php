@@ -61,11 +61,12 @@ final class GalleryTools
      *
      * @param array{subject_name?: ?string, description?: ?string, traits?: ?string} $context What the gallery knows about the
      *        source; traits are the distinctive features an ITT pass read from it (see TRAITS_INSTRUCTION), image tools only.
+     * @param string|null $style Replaces the default restyle instruction (Auto NPC Portraits passes its art style); image tools only.
      * @return array{bytes: string, prompt: string}
      * @throws InvalidArgumentException When the tool, a key or the input is refused (nothing was sent).
      * @throws RuntimeException When the provider fails or answers nothing usable.
      */
-    public static function run(string $tool, string $source, string $mime, string $hint, array $context): array
+    public static function run(string $tool, string $source, string $mime, string $hint, array $context, ?string $style = null): array
     {
         if (!isset(self::TOOLS[$tool])) {
             throw new InvalidArgumentException('Unknown gallery tool.');
@@ -76,7 +77,7 @@ final class GalleryTools
         $hint = trim(mb_substr($hint, 0, self::MAX_HINT_LENGTH));
         $about = trim(($context['subject_name'] ?? '') !== '' ? 'It shows ' . $context['subject_name'] . '.' : '');
         $traits = self::TOOLS[$tool]['makes'] === 'image' ? self::traitsSentence($context['traits'] ?? null) : '';
-        $prompt = trim(self::STYLE_PROMPT . ' ' . $about . $traits . ($hint !== '' ? ' Notes from the player: ' . $hint : ''));
+        $prompt = trim(($style ?? self::STYLE_PROMPT) . ' ' . $about . $traits . ($hint !== '' ? ' Notes from the player: ' . $hint : ''));
         $dataUri = 'data:' . $mime . ';base64,' . base64_encode($source);
         $started = microtime(true);
         try {
@@ -85,7 +86,7 @@ final class GalleryTools
                 'reimagine_kontext' => self::replicate('black-forest-labs/flux-kontext-dev', [
                     'prompt' => $prompt, 'input_image' => $dataUri, 'output_format' => 'png', 'num_inference_steps' => 30,
                 ]),
-                'reimagine_openrouter' => self::openRouterReimagine($dataUri, $hint, $traits),
+                'reimagine_openrouter' => self::openRouterReimagine($dataUri, $hint, $traits, $style),
                 'reimagine_klein' => self::replicate('black-forest-labs/flux-2-klein-9b', [
                     'images' => [$dataUri], 'prompt' => $prompt, 'go_fast' => true, 'output_format' => 'png', 'output_quality' => 95,
                     'output_megapixels' => '1',
@@ -93,7 +94,7 @@ final class GalleryTools
                 'reimagine_grok' => self::replicate('xai/grok-imagine-image-2', [
                     'prompt' => $prompt, 'image' => $dataUri, 'quality' => 'medium', 'resolution' => '2k',
                 ]),
-                'reimagine_comfy' => (new ComfyGalleryTool())->run($source, $mime, $hint, $traits),
+                'reimagine_comfy' => (new ComfyGalleryTool())->run($source, $mime, $hint, $traits, $style),
                 'animate' => self::animate($dataUri, $hint, $about),
             };
         } finally {
@@ -170,13 +171,13 @@ final class GalleryTools
     }
 
     /** @return array{bytes: string, prompt: string} */
-    private static function openRouterReimagine(string $dataUri, string $hint, string $traits): array
+    private static function openRouterReimagine(string $dataUri, string $hint, string $traits, ?string $style = null): array
     {
         $key = self::key('openrouter', self::OPENROUTER_CHAT);
         $description = self::openRouterText($key, 'Describe the attached image in detail: the people (build, clothing, hair, pose), '
             . 'the place, the light and the mood. Ignore any game interface, text or subtitles.', $dataUri);
-        $prompt = 'Transform this description into a cinematic, photorealistic image that keeps the composition of the '
-            . 'attached picture. Description: ' . $description . $traits . ($hint !== '' ? ' Notes from the player: ' . $hint : '');
+        $prompt = ($style ?? 'Transform this description into a cinematic, photorealistic image that keeps the composition of the '
+            . 'attached picture.') . ' Description: ' . $description . $traits . ($hint !== '' ? ' Notes from the player: ' . $hint : '');
         $answer = self::json(self::request('POST', self::OPENROUTER_CHAT, ['Authorization: Bearer ' . $key, 'Content-Type: application/json'], json_encode([
             'model' => self::OPENROUTER_IMAGE_MODEL,
             'modalities' => ['image', 'text'],

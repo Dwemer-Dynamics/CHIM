@@ -144,6 +144,31 @@ missing full-body picture. Refresh a legacy portrait to capture both. Switching 
 runs vision or rewrites a saved appearance. The full figure has extra sky on either side so
 square cards can show it from head to feet.
 
+## Auto NPC Portraits
+
+`AutoPortraits` and the `auto-portraits` worker draw a styled copy of the headshot the game took of an NPC
+(source `portrait`) with a Soulgaze gallery tool. Everything is off by default.
+
+- **Who.** `vision.auto_portrait.mode`: `favorites` only favourite NPCs, `all` every NPC with a game headshot
+  (favourites first, newest headshot first), `off` none. Objects are skipped. The settings page warns with the
+  waiting count, the hourly limit and whether the tool is paid before it saves `all`.
+- **How.** `vision.auto_portrait.tool` picks the gallery tool (`none` draws nothing); `GalleryTools::run()` gets the
+  art style from `vision.auto_portrait.style` (or `custom_prompt`) in place of its default restyle instruction. Every
+  style, custom included, ends with a fixed instruction for a tasteful, fully clothed head-and-shoulders portrait of
+  the same character. One NPC per worker run, one gallery tool at a time (`cache/gallery-tool.lock`, shared with the
+  Soulgaze page) and at most `vision.auto_portrait.per_hour` per real hour (`cache/vision-auto-portraits.json`). A
+  failed call waits 1, 2, 4… minutes; no key, no call.
+- **Never over a chosen portrait.** The styled copy is stored as `reimagine` with the headshot as
+  `parent_image_id`, and `core_npc_styled_portrait` links the headshot to it. `core_npc.portrait_image_id` is never
+  changed, so appearance descriptions keep reading the headshot. Display requests (`?npc_portrait=1`) show the
+  styled copy before the NPC Portrait Style choice, only while the NPC still shows that headshot; a chosen, uploaded
+  or tool-made portrait has another ID and always wins. An upload or tool result is never styled.
+- **Once.** Each headshot is styled at most once. Deleting the styled copy keeps its row with no image, so that NPC
+  stays on its game portrait. A refreshed headshot is a new picture and can be styled again. Changing the style
+  never redraws existing portraits.
+- **Status.** `GET /api/v1/edit/gallery/auto-portraits` returns the mode, tool, whether its key is present, the
+  hourly limit, the NPCs waiting for the current mode and for `all`, and the styled count.
+
 ## Appearance from portraits
 
 `PortraitAppearance` fills an empty NPC `appearance` (the profile field in `core_npc`) from the automatic

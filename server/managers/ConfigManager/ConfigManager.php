@@ -786,6 +786,12 @@ final class ConfigManager
     // Portrait appearance: an empty NPC appearance described from the NPC's new automatic portrait (PortraitAppearance).
     public const VISION_PORTRAIT_APPEARANCE_MODE = 'vision.portrait_appearance.mode';
     public const VISION_PORTRAIT_APPEARANCE_CALLS_PER_HOUR = 'vision.portrait_appearance.calls_per_hour';
+    // Auto NPC Portraits: styled copies of the game's NPC headshots made by a gallery tool (AutoPortraitsWorker).
+    public const VISION_AUTO_PORTRAIT_MODE = 'vision.auto_portrait.mode';
+    public const VISION_AUTO_PORTRAIT_TOOL = 'vision.auto_portrait.tool';
+    public const VISION_AUTO_PORTRAIT_STYLE = 'vision.auto_portrait.style';
+    public const VISION_AUTO_PORTRAIT_CUSTOM_PROMPT = 'vision.auto_portrait.custom_prompt';
+    public const VISION_AUTO_PORTRAIT_PER_HOUR = 'vision.auto_portrait.per_hour';
     // NPC perception: the game's point-of-view scan of what an NPC can see, read into that NPC's prompt.
     public const PERCEPTION_ENABLED = 'perception.enabled';
     public const PERCEPTION_MAX_AGE_MINUTES = 'perception.max_age_minutes';
@@ -2767,6 +2773,34 @@ final class ConfigManager
             'unit' => 'count',
             'type' => 'int', 'range' => [1, 120], 'default' => 20, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Most appearances described from portraits per real hour. An NPC over the limit keeps an empty appearance until its portrait is refreshed.',
+        ],
+        // Off by default: every styled portrait is one image tool call, usually paid.
+        self::VISION_AUTO_PORTRAIT_MODE => [
+            'type' => 'choice', 'choices' => ['off', 'favorites', 'all'], 'choice_labels' => ['Off', 'Favorites Only', 'All NPCs'],
+            'default' => 'off', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Makes a styled copy of the portrait the game takes of an NPC, with the Portrait Image Tool and Portrait Art Style. favorites: only favourite NPCs. all: every NPC with a game portrait, favourites first. One image call per NPC, held to the hourly limit. A portrait you chose or uploaded is never covered, and deleting a styled copy keeps that NPC on its game portrait.',
+        ],
+        self::VISION_AUTO_PORTRAIT_TOOL => [
+            'type' => 'choice',
+            'choices' => ['none', 'reimagine_comfy', 'reimagine_gpt', 'reimagine_kontext', 'reimagine_klein', 'reimagine_grok', 'reimagine_openrouter'],
+            'choice_labels' => ['None', 'ComfyUI (local)', 'GPT Image', 'Replicate FLUX Kontext', 'Replicate FLUX.2 Klein', 'Replicate Grok Imagine', 'OpenRouter Gemini'],
+            'default' => 'none', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Soulgaze gallery tool that draws Auto NPC Portraits. None: no portraits are made. ComfyUI runs on this server; the others are paid providers that need their API key.',
+        ],
+        self::VISION_AUTO_PORTRAIT_STYLE => [
+            'type' => 'choice', 'choices' => ['painted_fantasy', 'fantasy_cartoon', 'semi_realistic', 'ink_watercolour', 'custom'],
+            'choice_labels' => ['Painted Fantasy', 'Fantasy Cartoon', 'Semi-Realistic', 'Ink And Watercolour', 'Custom'],
+            'default' => 'painted_fantasy', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Art style of every Auto NPC Portrait. custom: uses Custom Style Prompt. Changing the style only affects portraits made afterwards.',
+        ],
+        self::VISION_AUTO_PORTRAIT_CUSTOM_PROMPT => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your art style instruction for Portrait Art Style custom, up to 4,000 characters. CHIM always adds that the picture is a tasteful head-and-shoulders portrait of the same character. Blank uses Painted Fantasy.',
+        ],
+        self::VISION_AUTO_PORTRAIT_PER_HOUR => [
+            'unit' => 'count',
+            'type' => 'int', 'range' => [1, 30], 'default' => 6, 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Most Auto NPC Portraits made per real hour. The rest wait for the next hour.',
         ],
         self::PERCEPTION_ENABLED => [
             'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,

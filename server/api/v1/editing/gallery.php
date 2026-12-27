@@ -6,6 +6,8 @@
  * - GET    /edit/gallery?limit=&offset=&source=<source>|captures|tools&media=image|video&playthrough=&q=
  *          {"items":[...], "total", "usage":{"count","bytes","max_bytes"}, "keep_images", "tools":{id:{label,makes,available}}}
  * - POST   /edit/gallery                          uploads one picture: the raw JPEG, PNG or WebP body (at most 7 MB).
+ * - GET    /edit/gallery/auto-portraits           Auto NPC Portraits status (AutoPortraits::status()): mode, tool, waiting
+ *          NPCs for the current mode and for All NPCs, styled portraits.
  * - GET    /edit/gallery/{id}                     one item.
  * - PATCH  /edit/gallery/{id}                     {"description": string|null}.
  * - DELETE /edit/gallery/{id}                     deletes the file and row; {"cleared_portraits": [NPC names]}.
@@ -41,6 +43,7 @@ use Chim\Lib\RequestBody;
 use Chim\Lib\SameOriginRequest;
 use Chim\Managers\CharacterManager\NpcVision;
 use Chim\Managers\ConfigManager\ConfigManager;
+use Chim\Managers\VisionManager\AutoPortraits;
 use Chim\Managers\VisionManager\Gallery;
 use Chim\Managers\VisionManager\GalleryTools;
 
@@ -73,6 +76,11 @@ function handleGallery(string $method, array $key): void
     if ($key === []) {
         requireEditMethod($method, ['GET', 'POST']);
         $method === 'GET' ? galleryList() : galleryUpload();
+        return;
+    }
+    if ($key === ['auto-portraits']) {
+        requireEditMethod($method, ['GET']);
+        sendJsonResponse(200, (new AutoPortraits())->status());
         return;
     }
     if (count($key) === 2 && $key[0] === 'player') {
