@@ -2053,6 +2053,11 @@ with instructions to refresh. No NPC is created, and lock/profile/bio/history
 fields are not submitted or changed. Locked NPCs may be favorited, matching the
 donor. The route preserves the existing editing API access boundary.
 
+The server also favorites an NPC once, the first time a game event lists it in
+the party (see `managers/ContextManager/README.md`). `core_npc.party_favorited`
+records that and is not shown or written through the editor, so an un-star here
+is kept.
+
 This guards the current flag value, not a full NPC revision or every intervening
 change. Generic NPC writes remain available under their existing contract.
 Unexpected failures use a fixed logging marker and a generic error. Do not

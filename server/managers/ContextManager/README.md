@@ -16,6 +16,8 @@ The ContextManager:
 - normalizes character references to stable `character_id` values;
 - keeps unresolved runtime references for later resolution;
 - tracks generated dialogue separately from its lifecycle;
+- favorites each NPC the first time an event lists it in `party` (`core_npc.party_favorited`
+  marks it, so an NPC the user un-stars later is never starred again);
 - selects recent and pending events for a dialogue context;
 - returns structured context data to `PromptManager`.
 

@@ -1,11 +1,12 @@
 <?php
 
-/** Changes only an NPC's favorite flag when it still matches the value reviewed by the caller. */
+/** Changes an NPC's favorite flag when it still matches the value reviewed by the caller, or once when it joins the party. */
 declare(strict_types=1);
 
 namespace Chim\Core\DbManager\Dao;
 
 use Chim\Core\DbManager\Editor\EditError;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
@@ -43,5 +44,24 @@ final class NpcFavoriteDAO
             return ['item' => ['character_id' => $id, 'npc_favorite' => (int) $favorite], 'changed' => false];
         }
         throw EditError::conflict('The favorite flag changed or is not a supported flag value. Refresh the NPC list before trying again.');
+    }
+
+    /**
+     * Favorites each NPC the first time it is seen in the party.
+     *
+     * party_favorited marks the NPC for good, so one the user un-stars later is never starred again.
+     *
+     * @param list<int> $ids
+     */
+    public static function favoriteNewPartyMembers(array $ids): void
+    {
+        if ($ids === []) {
+            return;
+        }
+        (self::$entityManager ?? throw new LogicException('Database::boot() must be called first.'))->getConnection()->executeStatement(
+            'UPDATE core_npc SET npc_favorite = 1, party_favorited = :marked WHERE character_id IN (:ids) AND party_favorited = :unmarked',
+            ['marked' => true, 'unmarked' => false, 'ids' => $ids],
+            ['marked' => ParameterType::BOOLEAN, 'unmarked' => ParameterType::BOOLEAN, 'ids' => ArrayParameterType::INTEGER]
+        );
     }
 }
