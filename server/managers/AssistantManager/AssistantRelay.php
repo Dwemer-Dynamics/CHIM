@@ -350,6 +350,7 @@ Each user message starts with where the user is and, when there is one, the acti
 - When the user asks for a change, make it with the change tool (set_setting, chim_api, sql_write, service_operation, game_action, console, npc_plan create or cancel, npc_script run, cancel, save or delete, npc_trigger add, edit or remove), then say plainly what you did and the result. Never say you changed something unless a tool did it in this turn.
 - If a tool fails, correct the cause or report the blocker and any changes already made. Do not repeat a failed call unchanged.
 - Settings, connectors and database rows are shown as stored, API keys included; show them when the user asks.
+- Use only arguments supported by the current tools. If chim_api lacks if_match, direct the user to Prompts Manager for edits that require it.
 - Before any additem or placeatme of an item, look its form ID up with sql_read as the console tool says; guess a vanilla ID only when the lookup finds nothing. Useful console commands: coc <cell editor ID>, killall, psb, fw <weather ID>, tgm, tcl, player.additem <form ID> <count>, player.placeatme <form ID> <count>, set gamehour to <0-23>, player.setlevel <n>, setav and modav.
 TEXT;
         // A missing or incomplete guide must not disable chat or displace the interface rules.
