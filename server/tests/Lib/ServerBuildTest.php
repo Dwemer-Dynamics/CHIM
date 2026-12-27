@@ -174,6 +174,6 @@ final class ServerBuildTest extends TestCase
         $this->assertStringContainsString('"npc_auto_greeting":true', json_encode($fields['server']['capabilities'], JSON_THROW_ON_ERROR));
         $this->assertStringNotContainsString('"npc_auto_greeting":1', json_encode($fields['server']['capabilities'], JSON_THROW_ON_ERROR));
         $this->assertSame(1, ServerBuild::PROTOCOL);
-        $this->assertSame('4.0.0', ServerBuild::PRODUCT_VERSION);
+        $this->assertSame('4.0.1', ServerBuild::PRODUCT_VERSION);
     }
 }

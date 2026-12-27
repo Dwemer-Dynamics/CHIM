@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(CHIM VERSION 4.0.0 LANGUAGES CXX)
+project(CHIM VERSION 4.0.1 LANGUAGES CXX)
 
 if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
 	message(FATAL_ERROR "Use a build directory outside the source tree.")
