@@ -1336,7 +1336,7 @@ namespace chim {
         std::string targetRid;
         const auto label = describeTarget ? describeTarget(targetHandle, targetRid) : std::string();
         const auto playerImage = AutoPortraits::get().playerImage();
-        nlohmann::json target{{"playerPortrait", playerImage.empty() ? "" : BrowserView::portraitUrl({{"portrait_image_id", playerImage}}, {})}, {"name", label}, {"livePortrait", UiHost::portraitFor({}, targetHandle)}, {"token", token}, {"page", domPageId},
+        nlohmann::json target{{"playerPortrait", playerImage.empty() ? "" : BrowserView::portraitUrl({{"portrait_image_id", playerImage}}, {}, true)}, {"name", label}, {"livePortrait", UiHost::portraitFor({}, targetHandle)}, {"token", token}, {"page", domPageId},
             {"opening", std::to_string(openingSequence)},
             {"soulgaze", {{"offered", offersSoulgaze}, {"reason", soulgazeProblem},
                              {"listener", soulgazeListener ? Text::limit(soulgazeListener->listenerName, MAX_LABEL_LENGTH) : std::string()},

@@ -204,6 +204,27 @@ final class NpcBiographyTemplate
         return $apply ? ['items' => NpcBiographyTemplateDAO::createBatch($normalized, 'import')] : ['items' => $normalized, 'preview_digest' => $digest, 'operation' => 'create_only'];
     }
 
+    /** Validates an automatic import batch and inserts only templates that do not already exist. */
+    public static function importAuto(array $items): array
+    {
+        if (!array_is_list($items) || count($items) < 1 || count($items) > self::MAX_BATCH) {
+            throw new InvalidArgumentException('Import needs between 1 and 2000 templates.');
+        }
+        $normalized = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                throw new InvalidArgumentException('Each template must be an object.');
+            }
+            $normalized[] = self::validate($item);
+        }
+        $encoded = json_encode($normalized, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        if (strlen($encoded) > self::MAX_TRANSFER_BYTES) {
+            throw new InvalidArgumentException('Normalized biography import exceeds 4 MiB.');
+        }
+
+        return NpcBiographyTemplateDAO::createMissingBatch($normalized);
+    }
+
     /** Exports one consistent set of saved, undeleted authored documents without local row IDs. */
     public static function export(): array
     {

@@ -113,6 +113,11 @@ final class AssistantRelay
         if (!is_string($turn['core_request_id'] ?? null)) {
             return false;
         }
+        if (isset($turn['data']['tool_blocker'])) {
+            self::finish($turn, 'failed', $turn['data']['tool_blocker']);
+
+            return true;
+        }
         $request = CoreOperations::request($turn['core_request_id']);
         if (in_array($request['state'], ['queued', 'running'], true)) {
             if ($request['state'] === 'queued') {
@@ -196,6 +201,17 @@ final class AssistantRelay
     private static function finish(array $turn, string $coreState, string $answer): void
     {
         $turnId = (string) $turn['id'];
+        // A turn cancelled meanwhile (new message, cell change, Cancel) keeps no answer and runs nothing.
+        $current = is_string($turn['core_request_id'] ?? null) ? AssistantStore::turnByCoreRequest($turn['core_request_id']) : null;
+        $current ??= ['state' => AssistantStore::turn($turnId)['state'] ?? null, 'data' => $turn['data']];
+        if (!in_array($current['state'], ['queued', 'running'], true)) {
+            return;
+        }
+        // A callback can stop a loop while this worker is polling Core. Keep the reason even if Core reports cancellation.
+        if (isset($current['data']['tool_blocker'])) {
+            $coreState = 'failed';
+            $answer = $current['data']['tool_blocker'];
+        }
         $completed = $coreState === 'completed' && trim($answer) !== '';
         $text = match (true) {
             $completed => $answer,
@@ -204,12 +220,6 @@ final class AssistantRelay
             default => 'The DwemerDistro assistant could not answer. Please try again.',
         };
         $result = AssistantService::answer($text, null);
-        // A turn cancelled meanwhile (new message, cell change, Cancel) keeps no answer and runs nothing.
-        $current = is_string($turn['core_request_id'] ?? null) ? AssistantStore::turnByCoreRequest($turn['core_request_id']) : null;
-        $current ??= ['state' => AssistantStore::turn($turnId)['state'] ?? null, 'data' => $turn['data']];
-        if (!in_array($current['state'], ['queued', 'running'], true)) {
-            return;
-        }
         if ($result['text'] !== '') {
             AssistantStore::addMessage((string) $turn['conversation_id'], $turnId, 'assistant', $result['text'], ['spoken' => $result['spoken'], 'failed' => !$completed]);
         }
@@ -263,9 +273,38 @@ final class AssistantRelay
         if ($conversation === null || ($conversation['core_conversation_id'] ?? null) !== ($body['conversation'] ?? null)) {
             throw new InvalidArgumentException('no_turn');
         }
+        if (isset($turn['data']['tool_blocker'])) {
+            return ['success' => false, 'text' => $turn['data']['tool_blocker']];
+        }
         $context = is_array($turn['data']['context'] ?? null) ? $turn['data']['context'] : ['surface' => 'web'];
         $before = ($turn['data']['collected'] ?? []) + self::EMPTY_COLLECTED;
         $step = AssistantTools::step((string) $turn['conversation_id'], (string) $turn['id'], $tool, $args, $context, $before);
+        if (!$step['ok']) {
+            // Keep only fingerprints in the locked turn row. An intervening lookup must not restart a failing loop.
+            $key = hash('sha256', serialize([$tool, self::orderedArguments($args), $step['text']]));
+            $status = $tool === 'chim_api' ? (json_decode($step['text'], true)['status'] ?? null) : null;
+            $reason = match ($status) {
+                412 => 'The saved version changed. Review it before saving.',
+                428 => 'The current revision is required.',
+                default => is_int($status) ? "The server returned HTTP {$status}." : 'Check the failed step in the conversation.',
+            };
+            $name = preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $tool) ? $tool : 'tool';
+            $blocker = null;
+            AssistantStore::changeTurnData((string) $turn['id'], static function (array $data) use ($key, $name, $reason, &$blocker): array {
+                if (isset($data['failed_calls'][$key]) && !isset($data['tool_blocker'])) {
+                    $blocker = $data['tool_blocker'] = "Stopped because the same {$name} call failed twice. {$reason}";
+                }
+                $data['failed_calls'][$key] = true;
+
+                return $data;
+            });
+            if ($blocker !== null) {
+                // Interrupt before the model starts another round. The worker delivers the failure on both surfaces.
+                self::cancelCore($turn);
+            }
+
+            return ['success' => false, 'text' => $blocker ?? $step['text']];
+        }
         // Parallel calls of one turn each add only what this call collected; the row lock keeps both.
         $action = $before['game_action'] === null ? $step['collected']['game_action'] : null;
         $commands = array_slice($step['collected']['console'], count($before['console']));
@@ -280,6 +319,21 @@ final class AssistantRelay
         }
 
         return ['success' => $step['ok'], 'text' => $step['text']];
+    }
+
+    /** Object key order may change between attempts. Preserve the order of lists such as script steps. */
+    private static function orderedArguments(array $args): array
+    {
+        if (!array_is_list($args)) {
+            ksort($args);
+        }
+        foreach ($args as $key => $value) {
+            if (is_array($value)) {
+                $args[$key] = self::orderedArguments($value);
+            }
+        }
+
+        return $args;
     }
 
     /**

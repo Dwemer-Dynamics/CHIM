@@ -3114,6 +3114,7 @@ function unpromptedLinePrompt(
         includeAuthoredSkills: !$selection->excludes('character.skills'),
         includeLetterCorrespondence: false,
         withoutIdleActions: $withoutIdleActions,
+        talksToPlayer: $turnKind === TurnKind::GREETING,
     ), $historyMode === 'compact' && $config->isOn(ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, $npcId));
     $plugins = PluginHost::shared();
     if ($plugins->isUsed(Hooks::DIALOGUE_CONTEXT_SECTIONS)) {

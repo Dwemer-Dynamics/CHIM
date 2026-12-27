@@ -307,6 +307,9 @@ final class Quickstart
                 $turbo = 0;
             }
             $tokens = self::MAX_TOKENS[$size];
+            if ($router) {
+                self::configureStarterModels($db, $editor, $badge, $turbo, $tokens);
+            }
             $standard = self::connector($db, $editor, $url, $driver, $model, $badge, $turbo, $tokens, $strict);
             $editor->update('chat-mode', [(string) $modes['standard']], ['connector_id' => $standard]);
             $powerful = isset($preset['powerful'])
@@ -643,6 +646,33 @@ final class Quickstart
             return $loaded;
         }
         return [];
+    }
+
+    /** Adapt pristine first-install rows once. Older installs have a boolean marker or none at all. */
+    private static function configureStarterModels(Connection $db, EntityEditor $editor, ?int $badge, int $turbo, int $tokens): void
+    {
+        $key = 'internal.quickstart.pending';
+        if (!is_array(ConfigSetting::findLockedValues([$key])[$key] ?? null)) {
+            return;
+        }
+        // Lock badges before connectors, without bumping revisions until the editor writes a change.
+        $badges = $db->fetchAllKeyValue("SELECT id, shared_key_id IS NULL AND btrim(api_key) = ''
+            FROM core_api_badge WHERE id IN (1, ?) ORDER BY id FOR UPDATE", [$badge]);
+        if ($badge !== 1 && !($badges[1] ?? false)) {
+            return; // A manually configured starter badge must stay attached.
+        }
+        $rows = $db->fetchAllAssociative('SELECT c.id, c.model FROM core_llm_connector c
+            JOIN core_config_setting s ON s.config_key = ? AND s.config_value -> c.id::text = to_jsonb(c)
+            WHERE c.api_badge_id = 1 ORDER BY c.id FOR UPDATE OF c', [$key]);
+        $preset = self::PRESETS['openrouter'];
+        foreach ($rows as $row) {
+            $chat = in_array($row['model'], [$preset['standard'], $preset['powerful']], true);
+            $editor->update('llm-connector', [(string) $row['id']], [
+                'api_badge_id' => $badge,
+                'turbo' => $chat ? $turbo : 0,
+                'max_tokens' => $chat ? $tokens : 500,
+            ]);
+        }
     }
 
     /**

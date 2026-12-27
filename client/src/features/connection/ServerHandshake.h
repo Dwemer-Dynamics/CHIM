@@ -236,6 +236,8 @@ namespace chim {
             bool        assistantProgress = false;
             // server.capabilities.plugin_sync, JSON true on its own: the server takes plugins/sync and uploads.
             bool        pluginSync = false;
+            // server.capabilities.csv_auto_import, JSON true on its own: the server takes Data/CHIM/ imports/sync and uploads.
+            bool        csvAutoImport = false;
         };
 
         // Whether this connection can apply web-authored narrator edits.

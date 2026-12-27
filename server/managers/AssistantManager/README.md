@@ -47,6 +47,18 @@ the reason, and the status route answers `no_distro` with that `reason`, shown o
 a new process and registers on its first turn, so a deploy's new tools reach Core with the next turn; Core raises the
 manifest revision only when they changed, and a new revision starts new Core threads.
 
+## Prompt editing and failed calls
+
+For a legacy prompt, the assistant separates shared and character guidance, inline narration, conditional Oghma knowledge
+and reply formatting. Its `chim_api` tool searches `GET prompt-templates` with an optional `query` argument. Follow
+`next_offset` with `offset` and the same query. Read `GET prompt-templates/<id>` for the current text and version tags.
+Long details return consecutive `detail_json` chunks. A save or reset passes the slot's quoted `etag` as `if_match`
+and the usual `prompt-templates` marker. The editor checks the revision and returns 412 on conflict.
+
+Within a turn, a second identical failed tool call with the same error stops further CHIM calls and requests cancellation
+from Core. The worker reports the failure to the user. Earlier successful edits remain saved. The turn stores hashes of
+failed calls so an intervening lookup cannot restart a loop. Successful reads can repeat.
+
 ## Pieces
 
 | File | Role |

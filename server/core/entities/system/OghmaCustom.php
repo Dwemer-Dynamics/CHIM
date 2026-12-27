@@ -307,6 +307,77 @@ class OghmaCustom extends AbstractOghmaCustom
     }
 
     /**
+     * Inserts new authored rows from an automatic Data/CHIM file without touching existing custom topics.
+     *
+     * Returns deferred true when the base Oghma catalog has not been imported yet so the file can retry later.
+     *
+     * @param list<array<string, mixed>> $articles Entries holding topic and any AUTHORED_FIELDS.
+     * @return array{deferred: bool, inserted: int, skipped: int, errors: list<string>}
+     */
+    public static function importAutoRows(array $articles, string $filename, DateTimeImmutable $now): array
+    {
+        if (OghmaCatalogState::current()?->getCatalogVersion() === null) {
+            return ['deferred' => true, 'inserted' => 0, 'skipped' => 0, 'errors' => []];
+        }
+
+        return OghmaCatalogStateDAO::withLock(static function () use ($articles, $filename, $now): array {
+            if (OghmaCatalogState::current()?->getCatalogVersion() === null) {
+                return ['deferred' => true, 'inserted' => 0, 'skipped' => 0, 'errors' => []];
+            }
+            $stored = [];
+            foreach (OghmaCustomDAO::all() as $row) {
+                $stored[(string) $row['topic']] = true;
+            }
+            $result = ['deferred' => false, 'inserted' => 0, 'skipped' => 0, 'errors' => []];
+            $count = count($stored);
+            $seen = [];
+            foreach ($articles as $index => $article) {
+                if (!is_array($article)) {
+                    $result['errors'][] = "row {$index}: expected object";
+                    continue;
+                }
+                try {
+                    $topic = OghmaValues::validateTopic($article['topic'] ?? null);
+                } catch (InvalidArgumentException) {
+                    $result['errors'][] = "row {$index}: invalid topic";
+                    continue;
+                }
+                if (isset($seen[$topic]) || isset($stored[$topic])) {
+                    $result['skipped']++;
+                    continue;
+                }
+                $seen[$topic] = true;
+                try {
+                    $kind = OghmaArticleDAO::exists($topic) ? self::KIND_ADDITION : self::KIND_CUSTOM_ONLY;
+                    $authored = self::validateAuthored(array_intersect_key($article, self::AUTHORED_FIELDS), $kind === self::KIND_CUSTOM_ONLY)
+                        + array_fill_keys(array_keys(self::AUTHORED_FIELDS), null);
+                    $row = self::withDefaultTags([
+                        'topic' => $topic,
+                        'kind' => $kind,
+                        'source' => self::SOURCE_IMPORT,
+                        'provenance' => ['auto_import' => $filename],
+                        'plugin_id' => null,
+                    ] + $authored);
+                    self::requireTextForCustomOnly($row);
+                } catch (InvalidArgumentException $exception) {
+                    $result['errors'][] = "topic '{$topic}': " . $exception->getMessage();
+                    continue;
+                }
+                if ($count >= self::MAX_ROWS) {
+                    $result['errors'][] = "topic '{$topic}': at most " . self::MAX_ROWS . ' topics can have additions';
+                    break;
+                }
+                OghmaCustomDAO::insert($row, $now, $now);
+                $stored[$topic] = true;
+                $count++;
+                $result['inserted']++;
+            }
+
+            return $result;
+        });
+    }
+
+    /**
      * Returns the plugin whose "content.lore" made a stored row, or null for any other row.
      *
      * Rows a plugin writes through core()->oghma() have its plugin_id but no such provenance, so syncing lore keeps them.

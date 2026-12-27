@@ -1,5 +1,12 @@
 # Agent instructions for CHIM
 
+## CHIM 4 Repository
+
+Use `Dwemer-Dynamics/CHIM` for both the client and server. Check the fetch and push URLs
+with `git remote -v` before editing or publishing. Start development from a freshly fetched
+`origin/unstable` and target `unstable` for feature PRs. If the remote resolves to a retired
+copy, preserve the checkout and switch to the maintained repository.
+
 This repository holds the CHIM client (`client/`) and server (`server/`). Read the root
 `README.md` first, then `server/AGENT.md` for server work or `client/AGENTS.md` for client work.
 Those files and their indexes apply in addition to this one.

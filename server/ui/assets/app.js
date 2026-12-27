@@ -179,7 +179,7 @@
         const id = typeof item.portrait_image_id === 'string' && /^[0-9a-f-]{36}$/.test(item.portrait_image_id) ? item.portrait_image_id : '';
         if (!id) return npcRaceArt(item.portrait_race);
         const fallback = npcRaceArt(item.portrait_race).match(/src="([^"]+)"/)?.[1] || `${uiBase}/assets/npc-default.png`;
-        return `<img class="npc-race-art npc-portrait" onload="this.classList.toggle('saved-headshot',(this.naturalWidth===768 || this.naturalWidth===576) &amp;&amp; this.naturalHeight===768)" src="${apiRoot}/gallery/file/${id}" data-fallback="${escapeHtml(fallback)}" onerror="this.onerror=null;this.src=this.dataset.fallback" width="140" height="140" alt="" loading="lazy" decoding="async">`;
+        return `<img class="npc-race-art npc-portrait" onload="this.classList.toggle('saved-headshot',(this.naturalWidth===768 || this.naturalWidth===576) &amp;&amp; this.naturalHeight===768)" src="${apiRoot}/gallery/file/${id}?npc_portrait=1" data-fallback="${escapeHtml(fallback)}" onerror="this.onerror=null;this.src=this.dataset.fallback" width="140" height="140" alt="" loading="lazy" decoding="async">`;
     };
     // The card's Race line, read from the same stored actor race: an editor ID such as "DarkElfRaceVampire" reads as
     // "Dark Elf (vampire)". Anything that is not a plain race ID, or no agreed race, shows no line.

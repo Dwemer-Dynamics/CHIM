@@ -688,8 +688,10 @@ namespace chim {
         if (argSample.facts && !argSample.facts->text.empty()) {
             body["reference_text"] = Text::limit(argSample.facts->text, MAX_REFERENCE_TEXT_BYTES);
         }
+        // Mod dialogue can contain invalid UTF-8. Replace malformed bytes before marking the upload busy.
+        auto payload = body.dump(-1, ' ', false, decltype(body)::error_handler_t::replace);
         npcBusy = true;
-        std::thread([voiceId = candidate.voiceId, body = body.dump()]() {
+        std::thread([voiceId = candidate.voiceId, body = std::move(payload)]() {
             const auto response = ApiClient::get().postVoiceSample(body, {});
             const auto type = response.body.is_object() ? response.body.value("type", std::string()) : std::string();
             auto       error = response.body.is_object() ? response.body.value("error", std::string()) : std::string();

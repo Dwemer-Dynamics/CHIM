@@ -120,7 +120,9 @@ function handleGallery(string $method, array $key): void
             throw EditError::invalid('A video cannot be a portrait.');
         }
         $characterId = galleryCharacterId(readEditBody(4096)['character_id'] ?? null);
-        if (!SoulgazeImageDAO::setPortrait($characterId, $imageId)) {
+        // Either member of a captured pair selects the same NPC portrait.
+        $portrait = $item['source'] === 'portrait' ? SoulgazeImageDAO::headshotFor($imageId) : $imageId;
+        if (!SoulgazeImageDAO::setPortrait($characterId, $portrait)) {
             throw EditError::notFound('NPC not found.');
         }
         sendJsonResponse(200, ['item' => SoulgazeImageDAO::find($imageId)]);
@@ -228,7 +230,12 @@ function galleryAppearance(array $item, int $characterId): void
     }
     $npc = Npc::findByCharacterId($characterId) ?? throw EditError::notFound('NPC not found.');
     $connector = galleryVisionConnector($npc) ?? throw EditError::unavailable('No vision connector is chosen for this NPC.');
-    $bytes = Gallery::bytes((string) $item['image_id']) ?? throw EditError::notFound('The gallery file is missing.');
+    // Even when the full figure is open in the gallery, only its headshot supplies physical traits.
+    $imageId = (string) $item['image_id'];
+    if ($item['source'] === 'portrait') {
+        $imageId = SoulgazeImageDAO::headshotFor($imageId);
+    }
+    $bytes = Gallery::bytes($imageId) ?? throw EditError::notFound('The gallery file is missing.');
     $name = $npc->getCanonicalName();
     $jpeg = galleryJpegFor($bytes);
     try {
