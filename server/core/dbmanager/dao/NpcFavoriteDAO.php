@@ -50,15 +50,17 @@ final class NpcFavoriteDAO
      * Favorites each NPC the first time it is seen in the party.
      *
      * party_favorited marks the NPC for good, so one the user un-stars later is never starred again.
+     * Returns how many NPCs were newly marked.
      *
      * @param list<int> $ids
      */
-    public static function favoriteNewPartyMembers(array $ids): void
+    public static function favoriteNewPartyMembers(array $ids): int
     {
         if ($ids === []) {
-            return;
+            return 0;
         }
-        (self::$entityManager ?? throw new LogicException('Database::boot() must be called first.'))->getConnection()->executeStatement(
+
+        return (int) (self::$entityManager ?? throw new LogicException('Database::boot() must be called first.'))->getConnection()->executeStatement(
             'UPDATE core_npc SET npc_favorite = 1, party_favorited = :marked WHERE character_id IN (:ids) AND party_favorited = :unmarked',
             ['marked' => true, 'unmarked' => false, 'ids' => $ids],
             ['marked' => ParameterType::BOOLEAN, 'unmarked' => ParameterType::BOOLEAN, 'ids' => ArrayParameterType::INTEGER]
