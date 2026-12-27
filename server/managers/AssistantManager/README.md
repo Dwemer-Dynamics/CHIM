@@ -7,8 +7,15 @@ The audit log records each change.
 
 ## One unified assistant
 
-The brain is always the DwemerDistro Launcher's assistant, run by DwemerDistro Core with the engine the user picked
-in the Launcher (ChatGPT/Codex or OpenRouter; Claude runs only inside the Launcher, so CHIM then says to open it).
+Core supplies the same base instructions to the Launcher and CHIM. The Launcher can look up
+[CHIM's installed guide](../../ASSISTANT_GUIDE.md) through `ddistro_read` with operation `guide` and id `chim`.
+CHIM includes the guide automatically for web and game turns, then adds its interface rules. Keep the guide
+and the interface rules together below the 16 KiB limit. The guide describes CHIM features, not the user's
+current settings. Keep private information and personal preferences out of it.
+
+Each interface keeps its tools and conversations. Only the Launcher can use Launcher memory.
+CHIM follows the engine chosen in the Launcher. For engines hosted only in the Launcher,
+CHIM directs users there instead of starting a model turn.
 CHIM has no model loop of its own and the assistant has no settings: it is always on, on the web pages and in game,
 is named `Assistant` and in game speaks with the NPC voice connector in the male Nord voice (`malenord`). CHIM supplies only its tools
 and the two front ends:
@@ -32,7 +39,7 @@ Update DwemerDistro state in the widget.
 
 Core takes at most 32 tools per web client (`AssistantTools::MAX_CORE_TOOLS`, ddistro_agent `CLIENT_TOOLS`), 4,096
 characters per description, 16 KB per argument schema and 16 KB of instructions; it refuses a bigger manifest with
-`invalid_manifest`. CHIM declares 25 tools. Related tools share one tool with an `action` argument (`npc_plan`,
+`invalid_manifest`. CHIM declares 26 tools. Related tools share one tool with an `action` argument (`npc_plan`,
 `npc_script`, `npc_trigger`; `AssistantTools::ACTIONS`), each action taking the arguments the old single tool took;
 add an action before adding a tool. The worker checks the manifest before registering
 (`AssistantTools::manifestProblem`): one that is too big logs `tool_manifest_refused (<reason>)`, fails the turn with
@@ -52,6 +59,23 @@ manifest revision only when they changed, and a new revision starts new Core thr
 | `DistroCli.php` | Runs only the any-user `ddistro` reads, without a shell, with a timeout and an output cap, and redacts the result. |
 | `AssistantSettings.php` | The fixed name (`Assistant`), the in-game TTS connector (the NPC voice connector) and the fixed `{enabled, in_game, name}` for `/api/v1/health`. The former `assistant.*` settings are retired (`ConfigManager::RETIRED_SETTING_KEYS`): rows an older install stored stay and are ignored. |
 | `AssistantAudio.php` | In-game speech, private like narrator audio (0700 directory, random tokens, 600 s, 4 MB). |
+| `AssistantCsv.php` | Web chat CSV snapshots with a private temporary directory and conversation-specific download tokens. |
+
+### CSV Reports
+
+In the web Assistant, ask “Export NPC names and biographies for this playthrough as CSV.”
+The `export_csv` tool runs one read-only query and attaches **Download CSV** to the tool
+message for 15 minutes. The model receives the row count. The browser sends the token to
+`POST assistant/conversations/{id}/csv` with the usual Assistant request marker. Downloads reuse the
+snapshot. Expired files are removed on the next export, initial conversation read or expired download.
+In game, the Assistant directs players to the web chat for downloads.
+
+Reports include column headers even for zero rows. The writer uses UTF-8 with a byte order mark,
+quotes multiline fields, leaves null cells empty and prefixes spreadsheet formulas with an apostrophe.
+Queries have 20 seconds. Reports over 50,000 data rows or 16 MiB fail without a partial download.
+Ask for a smaller range or fewer columns if a report exceeds either limit.
+
+### Storage
 
 Storage: `core_assistant_conversation`, `_turn`, `_message`, `_audit` (`AssistantStore` over `AssistantDAO`). The SQL tools run on the
 same explicit connection (role `chim_controller`), prepared, so one statement runs as written. Conversations beyond 200

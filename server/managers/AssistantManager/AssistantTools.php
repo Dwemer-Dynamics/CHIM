@@ -130,6 +130,10 @@ final class AssistantTools
             ],
             'db_schema' => ['description' => 'The CHIM database: every table with its column count, or the columns of one table.', 'args' => ['table' => 'optional table name, to list its columns (name, type, nullable, default)']],
             'sql_read' => ['description' => 'Runs one read-only query (SELECT) on the CHIM PostgreSQL database and returns up to ' . self::MAX_QUERY_ROWS . ' rows. Check column names with db_schema first.', 'args' => ['sql' => 'one SELECT statement']],
+            'export_csv' => [
+                'description' => 'On the web, attach a requested CSV report to this chat. Use db_schema first and select only the requested columns and rows. Up to 50,000 rows and 16 MiB. Returns a count, not the data.',
+                'args' => ['sql' => 'one read-only SELECT statement with descriptive column aliases'],
+            ],
             'set_setting' => ['description' => 'CHANGE: sets any CHIM setting, at once.', 'args' => ['key' => 'setting key from chim_settings', 'value' => 'new value of the setting\'s type; null removes the stored value']],
             'sql_write' => ['description' => 'CHANGE: runs one INSERT, UPDATE or DELETE on the CHIM database, at once, and returns the affected row count. Never CREATE, ALTER, DROP or TRUNCATE.', 'args' => ['sql' => 'one INSERT, UPDATE or DELETE statement']],
             'service_operation' => ['description' => 'CHANGE: restarts, starts or stops a distro service or component through DwemerDistro, at once (use operation_targets first).', 'args' => ['target' => 'target id from operation_targets', 'verb' => 'restart, start or stop']],
@@ -255,7 +259,7 @@ final class AssistantTools
             return ['ok' => false, 'text' => 'Refused: at most ' . self::MAX_CONSOLE_COMMANDS . ' console commands per answer; ' . count($collected['console']) . ' are already sent.', 'collected' => $collected];
         }
         try {
-            $result = $call !== null ? $call($tool, $args, $context) : self::call($tool, $args, $context);
+            $result = $call !== null ? $call($tool, $args, $context) : self::call($tool, $args, $context, $conversationId);
         } catch (InvalidArgumentException $exception) {
             AssistantStore::addMessage($conversationId, $turnId, 'tool', 'Refused: ' . mb_substr($exception->getMessage(), 0, 200, 'UTF-8'));
 
@@ -277,7 +281,12 @@ final class AssistantTools
         if (isset($result['console'])) {
             $collected['console'] = [...$collected['console'], ...$result['console']];
         }
-        AssistantStore::addMessage($conversationId, $turnId, 'tool', ($change ? 'Did: ' : 'Checked: ') . mb_substr($result['summary'], 0, 200, 'UTF-8'), ['tool' => $tool]);
+        $data = ['tool' => $tool];
+        if (isset($result['csv'])) {
+            $data['csv'] = $result['csv'];
+        }
+        $prefix = isset($data['csv']) ? '' : ($change ? 'Did: ' : 'Checked: ');
+        AssistantStore::addMessage($conversationId, $turnId, 'tool', $prefix . mb_substr($result['summary'], 0, 200, 'UTF-8'), $data);
 
         return ['ok' => true, 'text' => $result['text'], 'collected' => $collected];
     }
@@ -322,7 +331,9 @@ final class AssistantTools
                     + ['description' => $description];
             }
             $schema = ['type' => 'object', 'properties' => $properties === [] ? new \stdClass() : $properties];
-            if (isset(self::ACTIONS[$tool])) {
+            if ($tool === 'export_csv') {
+                $schema['required'] = ['sql'];
+            } elseif (isset(self::ACTIONS[$tool])) {
                 $schema['required'] = ['action'];
             }
             $schemas[] = [
@@ -364,10 +375,10 @@ final class AssistantTools
      *
      * @param array<mixed> $args
      * @param array{surface: string, game_actions?: bool, console?: bool} $context
-     * @return array{summary: string, text: string, game_action?: array<string, mixed>, console?: list<string>}
+     * @return array{summary: string, text: string, ok?: bool, csv?: array, game_action?: array<string, mixed>, console?: list<string>}
      * @throws InvalidArgumentException For an unknown tool or bad arguments.
      */
-    public static function call(string $tool, array $args, array $context): array
+    public static function call(string $tool, array $args, array $context, ?string $conversationId = null): array
     {
         // An action tool runs the handler of its action, with the same arguments.
         if (isset(self::ACTIONS[$tool])) {
@@ -395,6 +406,7 @@ final class AssistantTools
             'chim_api' => self::api($args, $context['surface']),
             'db_schema' => self::schema($args['table'] ?? null),
             'sql_read' => self::sqlRead($args['sql'] ?? null),
+            'export_csv' => self::exportCsv($args['sql'] ?? null, $context['surface'], $conversationId),
             'set_setting' => self::setSetting($args, $context['surface']),
             'sql_write' => self::sqlWrite($args['sql'] ?? null, $context['surface']),
             'service_operation' => self::serviceOperation($args, $context['surface']),
@@ -596,6 +608,26 @@ final class AssistantTools
         }
 
         return ['summary' => "Table {$table}", 'text' => self::forModel(['table' => $table, 'columns' => $columns])];
+    }
+
+    /** Keep the download token in the widget's tool message, separate from the response sent to Core. */
+    private static function exportCsv(mixed $sql, string $surface, ?string $conversationId): array
+    {
+        if ($surface !== 'web' || $conversationId === null) {
+            throw new InvalidArgumentException('Request the CSV in the CHIM web Assistant to download it.');
+        }
+        try {
+            $csv = AssistantCsv::create($conversationId, self::statement($sql), self::QUERY_TIMEOUT_SECONDS);
+        } catch (DbalException $exception) {
+            // Database error details can contain values from the report. Keep them out of chat and Core.
+            $reason = str_contains($exception->getMessage(), 'SQLSTATE[57014]')
+                ? 'CSV export timed out. Narrow the query.'
+                : 'The database refused the CSV query. Check table and column names with db_schema and use one read-only SELECT.';
+            throw new InvalidArgumentException($reason, 0, $exception);
+        }
+        $summary = 'CSV report · ' . $csv['rows'] . ($csv['rows'] === 1 ? ' row' : ' rows');
+
+        return ['csv' => $csv, 'summary' => $summary, 'text' => $summary . '. Download CSV is available in this chat for 15 minutes.'];
     }
 
     /**
