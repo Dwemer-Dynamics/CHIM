@@ -37,8 +37,8 @@ secrets_dir=/etc/chim
 site=chim.conf
 ports_conf=/etc/apache2/ports.conf
 
-for command in a2enmod a2ensite apache2ctl composer curl git install openssl php psql rsync runuser sed \
-    service setpriv setsid ss; do
+for command in a2enmod a2ensite apache2ctl composer curl flock git install openssl php psql rsync runuser sed \
+    service setpriv setsid ss timeout; do
     command -v "${command}" >/dev/null || fail "Missing required command: ${command}"
 done
 php -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);' \
@@ -152,6 +152,12 @@ fi
 install -m 0755 "${deployed_root}/examples/services/chim-init" /etc/init.d/chim
 sed "s#/opt/chim-runtime/log/#${deployed_root}/log/#g" "${deployed_root}/examples/services/chim-logrotate" > /etc/logrotate.d/chim
 chmod 0644 /etc/logrotate.d/chim
+# Daily log retention and message queue cleanup, run with this distro's PHP from the deployed folder.
+for job in chim-log-maintenance chim-message-maintenance; do
+    sed -e "s#/opt/chim-runtime/php-8.4.27/bin/php#$(command -v php)#" -e "s#cd /opt/chim #cd ${deployed_root} #" \
+        "${deployed_root}/examples/services/${job}.cron" > "/etc/cron.d/${job}"
+    chmod 0644 "/etc/cron.d/${job}"
+done
 command -v update-rc.d >/dev/null && update-rc.d chim defaults >/dev/null
 service chim start
 sleep 1
