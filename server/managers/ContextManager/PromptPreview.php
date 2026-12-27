@@ -150,7 +150,6 @@ final class PromptPreview
             intent: new DialogueIntent(actionTrigger: false),
             includePending: false,
             includeMiddleTermMemory: !$selection->excludes('character.middle_term_memory'),
-            includeAuthoredSkills: !$selection->excludes('character.skills'),
             // Showing letters marks them as talked through, so the preview leaves them out.
             includeLetterCorrespondence: false,
         ), $historyMode === 'compact' && $config->isOn(ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, $npcId));

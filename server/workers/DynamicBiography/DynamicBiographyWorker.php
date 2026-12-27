@@ -639,7 +639,7 @@ final class DynamicBiographyWorker implements WorkerInterface
             $value = is_string($current[$name] ?? null) ? trim($current[$name]) : '';
             $sheet .= "{$label}: " . ($value === '' ? '(not written)' : ($name === $field ? '(given below)' : $value)) . "\n";
         }
-        $backstory = trim((string) NpcProfileValues::withExpertise($authored['npc_static_bio'], $authored['skills']));
+        $backstory = trim((string) $authored['npc_static_bio']);
 
         $messages = [['role' => 'system', 'content' => PromptWording::worker('dynamic_biography', $this->template('system'), $values)]];
         $messages[] = ['role' => 'user', 'content' => "# Backstory (fixed, never changes)\n" . ($backstory === '' ? 'Nothing is written.' : $backstory)];

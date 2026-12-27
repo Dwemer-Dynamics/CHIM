@@ -26,11 +26,10 @@ final class CharacterManager implements CharacterManagerInterface
      *
      * groups are the factions the NPC knows it belongs to (NpcFactions::own()).
      *
-     * False $includeAuthoredSkills leaves the retired skills text out of bio (Npc::getPromptProfileTexts()).
      *
      * @return array<string, mixed>|null
      */
-    public function profile(int $characterId, bool $includeAuthoredSkills = true): ?array
+    public function profile(int $characterId): ?array
     {
         $npc = Npc::findByCharacterId($characterId);
         if ($npc === null) {
@@ -51,7 +50,7 @@ final class CharacterManager implements CharacterManagerInterface
             // A world object the player turned into an NPC: it can talk but cannot move or act.
             'is_object' => ($npc->getMetadata()['kind'] ?? null) === NpcDAO::OBJECT_KIND,
             // Authored texts plus, while the Dynamic profile flag is set, what the dynamic-biography worker generated.
-            ...$npc->getPromptProfileTexts($includeAuthoredSkills),
+            ...$npc->getPromptProfileTexts(),
             'equipment' => [
                 'slots' => is_array($equipment['slots'] ?? null) ? $equipment['slots'] : [],
                 'weapons' => is_array($equipment['weapons'] ?? null) ? $equipment['weapons'] : [],

@@ -46,7 +46,7 @@ final class NpcReader
      * are the game's own words for the first registered actor. isFollower means the NPC is in party(). isDead means
      * the game reported its death in the active playthrough.
      *
-     * It also gives the authored profile texts personality, occupation, appearance, speechStyle and skills ('' when
+     * It also gives the authored profile texts personality, occupation, appearance and speechStyle ('' when
      * none is stored; appearance and speechStyle are the fields profiles()->update() writes), plugin
      * and basePlugin (the plugin of the placed reference and of the NPC's base record, the mod it comes from; null
      * when the game never sent them), tasks (the open reminder tasks the NPC holds in the active playthrough, oldest
@@ -104,7 +104,8 @@ final class NpcReader
             'occupation' => is_string($texts['occupation'] ?? null) ? $texts['occupation'] : '',
             'appearance' => is_string($texts['appearance'] ?? null) ? $texts['appearance'] : '',
             'speechStyle' => is_string($texts['speech_style'] ?? null) ? $texts['speech_style'] : '',
-            'skills' => $npc->getLegacySkills() ?? '',
+            // Keep the published plugin response shape for older readers. Game skills are separate.
+            'skills' => '',
             'plugin' => $actor?->getPlugin(),
             'basePlugin' => $actor?->getBasePlugin(),
             'tasks' => $tasks,

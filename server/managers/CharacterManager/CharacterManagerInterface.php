@@ -12,9 +12,8 @@ interface CharacterManagerInterface
     /**
      * Returns the profile of an NPC, or null when the NPC does not exist.
      *
-     * False $includeAuthoredSkills leaves the retired skills text out of bio for this read only.
      *
      * @return array<string, mixed>|null
      */
-    public function profile(int $characterId, bool $includeAuthoredSkills = true): ?array;
+    public function profile(int $characterId): ?array;
 }

@@ -162,7 +162,7 @@ final class PromptManager
     {
         $id = (int) $npc->getCharacterId();
         $selection = PromptContextSelection::forCharacter($id);
-        $profile = $npc->getPromptProfileTexts(!$selection->excludes('character.skills'));
+        $profile = $npc->getPromptProfileTexts();
         $parts = [self::character($profile, $npc->getCanonicalName(), false, $selection)];
         $config = new ConfigManager();
         // Director lines and book reactions supply their own history. Other lines keep up to six recent

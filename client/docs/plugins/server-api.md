@@ -560,7 +560,7 @@ catch the error. Move slow queries to a deferred event or a worker, or add an in
 | `core()->playthrough()` | `{id, gamets, gametm}` of the active playthrough, or null |
 | `core()->requirePlaythrough()` | The same, but throws `\LogicException` when no save is loaded |
 | `core()->party()` | The player's party: `[{characterId, name, rid, order}]` |
-| `core()->npcs()->get($id)`, `byRid($rid)`, `byName($name)` | `{characterId, name, rid, race, gender, isFollower, isDead, isChild, isEssential, profileId, bio, personality, occupation, appearance, speechStyle, skills, plugin, basePlugin, tasks}`, or null. `profileId` is the NPC's chim profile, or null for the Global defaults. |
+| `core()->npcs()->get($id)`, `byRid($rid)`, `byName($name)` | `{characterId, name, rid, race, gender, isFollower, isDead, isChild, isEssential, profileId, bio, personality, occupation, appearance, speechStyle, skills, plugin, basePlugin, tasks}`, or null. The deprecated `skills` key always returns an empty string. `profileId` is the NPC's chim profile, or null for the Global defaults. |
 | `core()->npcs()->factions($id)` | Every faction the game reported for the NPC: `[{name, gameName, plugin, formId, rank, crime, vendor, visibility}]`. `visibility` is `public`, `secret` or `hidden`, as the Factions page sets it for prompts. |
 | `core()->npcs()->inventory($id)` | The NPC's last known inventory: `{items: [{name, count, equipped}], gold, truncated, gamets}`, or null. The game reads it when the player speaks to the NPC; at most 64 stacks. |
 | `core()->npcs()->list($nameContains, $limit, $offset)` | `[{characterId, name}]` by name |

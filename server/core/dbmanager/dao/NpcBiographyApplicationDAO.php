@@ -7,7 +7,6 @@ namespace Chim\Core\DbManager\Dao;
 
 use Chim\Core\DbManager\Editor\EditError;
 use Chim\Core\Entities\System\NpcBiographyTemplate;
-use Chim\Core\Entities\System\NpcProfileValues;
 use Chim\Drivers\Tts\Audio\VoiceFilterCatalog;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -97,10 +96,6 @@ final class NpcBiographyApplicationDAO
             } else {
                 $fields = $document['fields'];
                 $values = array_intersect_key($fields, array_flip($columns));
-                if (isset($fields['skills']) && trim($fields['skills']) !== '') {
-                    $values['npc_static_bio'] = NpcProfileValues::withExpertise($fields['npc_static_bio'] ?? null, $fields['skills']);
-                    $report['fields']['skills'] = 'combined_with_background';
-                }
                 foreach (['gender', 'race', 'refid'] as $field) {
                     if (array_key_exists($field, $fields)) {
                         $report['fields'][$field] = 'retained_template_metadata';

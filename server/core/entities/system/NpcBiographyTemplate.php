@@ -12,7 +12,7 @@ use InvalidArgumentException;
 final class NpcBiographyTemplate
 {
     public const TEXT_FIELDS = ['core', 'npc_static_bio', 'appearance', 'personality', 'sentiments', 'occupation',
-        'skills', 'speechstyle', 'voiceid', 'gender', 'race', 'refid', 'oghma_knowledge_tags', 'tts_filter_preset'];
+        'speechstyle', 'voiceid', 'gender', 'race', 'refid', 'oghma_knowledge_tags', 'tts_filter_preset'];
     public const MAX_BATCH = 2000;
     public const MAX_TRANSFER_BYTES = 4194304;
     public const TRANSFER_FORMAT = 'chim-npc-biography-templates-1';
@@ -78,6 +78,7 @@ final class NpcBiographyTemplate
         if (!is_array($fields)) {
             throw new InvalidArgumentException('fields must be an object.');
         }
+        unset($fields['skills']); // Ignore the retired field in older transfers.
         self::keys($fields, [...self::TEXT_FIELDS, 'goals']);
         foreach ($fields as $key => $value) {
             if ($key === 'goals') {

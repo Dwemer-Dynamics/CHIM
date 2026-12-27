@@ -1047,7 +1047,7 @@ final class EntityEditorTest extends TestCase
     }
 
     /**
-     * The retired skills column is kept in the table but never described, returned, searched, ordered on or written.
+     * Authored skills are absent from the NPC schema and cannot be edited.
      */
     public function testRetiredSkillsColumnIsInvisibleAndUnwritable(): void
     {
@@ -1058,23 +1058,16 @@ final class EntityEditorTest extends TestCase
         $created = $this->editor->create('npc', ['canonical_name' => 'Lydia']);
         $id = $created['character_id'];
         self::assertArrayNotHasKey('skills', $created);
-        $connection = Database::getEntityManager()->getConnection();
-        $connection->executeStatement("UPDATE core_npc SET skills = 'Legacy archery' WHERE character_id = :id", ['id' => $id]);
-        Database::getEntityManager()->clear();
+        self::assertNotContains('skills', Database::getEntityManager()->getConnection()->fetchFirstColumn(
+            "SELECT name FROM pragma_table_info('core_npc')"
+        ));
         self::assertArrayNotHasKey('skills', $this->editor->read('npc', [(string) $id]));
         self::assertArrayNotHasKey('skills', $this->editor->list('npc', [])['items'][0]);
-        self::assertSame(0, $this->editor->list('npc', ['q' => 'archery'])['total']);
 
         $this->assertEditError(400, fn () => $this->editor->create('npc', ['canonical_name' => 'B', 'skills' => 'x']));
         $this->assertEditError(400, fn () => $this->editor->update('npc', [(string) $id], ['skills' => null]));
         $this->assertEditError(400, fn () => $this->editor->list('npc', ['filter' => ['skills' => 'x']]));
         $this->assertEditError(400, fn () => $this->editor->list('npc', ['order' => 'skills']));
-
-        // Saving the whole record as read keeps the legacy text, which the prompt shows after the background.
-        $this->editor->update('npc', [(string) $id], ['personality' => 'Loyal'] + $this->editor->read('npc', [(string) $id]));
-        self::assertSame('Legacy archery', $connection->fetchOne('SELECT skills FROM core_npc WHERE character_id = :id', ['id' => $id]));
-        Database::getEntityManager()->clear();
-        self::assertSame("Expertise:\nLegacy archery", Npc::findByCharacterId($id)?->getProfileTexts()['bio']);
     }
 
     /**
@@ -1672,7 +1665,7 @@ final class EntityEditorTest extends TestCase
                 ConfigManager::CONTEXT_MAX_EVENTS, ConfigManager::CONTEXT_MAX_TOKENS, ConfigManager::OGHMA_ENABLED,
                 ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, ConfigManager::MEMORY_GAP_MEMORIES_LIMIT, ConfigManager::MEMORY_RECALL_LIMIT,
                 ConfigManager::OGHMA_MAX_ARTICLES, ConfigManager::MEMORY_COMPACT_SCENE_HISTORY_LIMIT, ConfigManager::QUICKSTART_PROMPT_SIZE]));
-            self::assertCount(15, $stored(ConfigManager::CONTEXT_PROMPT_EXCLUDED_SECTIONS));
+            self::assertCount(14, $stored(ConfigManager::CONTEXT_PROMPT_EXCLUDED_SECTIONS));
             self::assertSame([1, false, false, false, false, 20, 25, 2, 5, 45], array_map($stored, [
                 'conversations.generations', ConfigManager::BGL_LLM_ENABLED, ConfigManager::BGL_AUTO_ENROLL_ENABLED,
                 ConfigManager::SENTIMENTS_ENABLED, ConfigManager::OGHMA_GAMEPLAY_RUMORS_SCANNER_ENABLED, ConfigManager::MIDDLE_TERM_MIN_MEMORIES,

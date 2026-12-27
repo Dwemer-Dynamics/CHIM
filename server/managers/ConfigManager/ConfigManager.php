@@ -359,6 +359,7 @@ final class ConfigManager
     public const CONTEXT_PROMPT_EXCLUDED_SECTIONS = 'context.prompt_excluded_sections';
     // Sections that were once excludable and no longer exist; a stored list naming one drops it on read.
     private const RETIRED_PROMPT_SECTIONS = [
+        'character.skills',
         // Merged into quest_journal.
         'active_quests',
     ];
@@ -392,7 +393,6 @@ final class ConfigManager
         'character.activity' => 'what the NPC is doing',
         'character.condition' => "the NPC's health, stamina and magicka words",
         'character.spells' => "the NPC's stored spells",
-        'character.skills' => "the NPC's authored skills text stored apart from its background, keeping the background",
         'character.listener_skills' => "the game's private reading of the NPC's own level and skills on a typed line",
         'character.occupation' => "the NPC's occupation",
         'character.home' => "the NPC's home, as set in Background Life",

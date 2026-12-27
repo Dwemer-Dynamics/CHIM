@@ -1370,7 +1370,6 @@
                         ['character.occupation','Occupation','The NPC\'s occupation.'],
                         ['character.home','Home','The NPC\'s home, as set in Background Life.'],
                         ['character.groups','Factions','The factions the game says the NPC belongs to.'],
-                        ['character.skills','Skills','Authored skills text stored apart from the background. The background stays.'],
                         ['character.listener_skills','Level and skills reading','The game\'s private reading of the NPC\'s own level and skills.'],
                         ['character.speech_style','Speech style','The NPC\'s speech style.'],
                         ['character.goals','Goals','The NPC\'s goals.'],
@@ -2519,17 +2518,6 @@
                     if (control.maxLength > 0 && value.length > control.maxLength) throw new Error(nameOf(key)+' is longer than this field allows ('+control.maxLength+' characters).');
                     changes.push({key,value});
                 }
-                // The donor's retired Skills text follows the backstory as Expertise, as the server's biography import does.
-                if (typeof data.skills === 'string' && data.skills.trim() !== '' && !data.skills.includes('\0')) {
-                    if (controls.has('npc_static_bio') && usable('npc_static_bio')) {
-                        const entry = changes.find(change => change.key === 'npc_static_bio');
-                        const background = entry ? entry.value : controls.get('npc_static_bio').control.value;
-                        const line = 'Expertise:\n'+textOf(data.skills).trim();
-                        const value = background.includes(line) ? background : (background.trim() === '' ? line : background.replace(/\s+$/,'')+'\n\n'+line);
-                        if (entry) entry.value = value; else changes.push({key:'npc_static_bio',value});
-                        notes.push('Skills is added to Backstory under "Expertise:".');
-                    } else left.push('Skills');
-                }
                 if (Object.prototype.hasOwnProperty.call(data,'goals') || Object.prototype.hasOwnProperty.call(data,'chim_goals')) {
                     const control = controls.get('goals')?.control;
                     if (!control) left.push('Goals');
@@ -2707,10 +2695,9 @@
                     if (message) { say(message); return; }
                     const late = blocked();
                     if (late) { say(late); return; }
-                    // Only nonblank template text is offered; plan() applies the same checks and Skills/Goals rules as Import Bio.
+                    // Only nonblank template text is offered; plan() applies the same checks and goal rules as Import Bio.
                     const data = {};
                     for (const field of RESET_TEXT) if (filled(row[field])) data[field] = row[field];
-                    if (filled(row.skills)) data.skills = row.skills;
                     if (filled(row.goals)) data.goals = row.goals;
                     const kept = Object.keys(RESET_KEPT).filter(field => filled(row[field]) && !(field === 'sentiments' && row[field].includes('"targets":{}'))).map(field => RESET_KEPT[field]);
                     let result;
@@ -2907,7 +2894,6 @@
                     if (saved !== record) { say('Biography library: this NPC was saved or reloaded meanwhile. Nothing was changed; choose the entry again.'); return; }
                     const data = {};
                     for (const field of LIBRARY_TEXT) if (filledText(fields[field])) data[field] = fields[field];
-                    if (filledText(fields.skills)) data.skills = fields.skills;
                     if (Array.isArray(fields.goals) && fields.goals.length) data.chim_goals = fields.goals.map(goal => ({text:goal?.text,status:goal?.status}));
                     else if (filledText(fields.goals)) data.goals = fields.goals;
                     let result;
@@ -5520,7 +5506,7 @@
         // the verified active playthrough and this exact NPC, and shows only the latest digest (digestVersions order, even
         // when blank); the NPC record's own copy is never used.
         // The four folds show the saved record's extended_data.state (equipment, condition, activity) and
-        // extended_data.inventory as stored; skills have no stored producer, and authored expertise lives in Backstory.
+        // extended_data.inventory as stored, including skill readings from direct dialogue.
         let recollectionsMemory = null, renderInfoData = null;
         {
             const panel = panels.get('info');
@@ -6090,9 +6076,6 @@
                 const none = !saved ? 'A new NPC has no stored data yet.' : null;
 
                 // Skills: state.skills {skill: {base?, current?}}, kept from the last direct player line to this NPC.
-                const backstory = typeof saved?.npc_static_bio === 'string' && /^Expertise:/m.test(saved.npc_static_bio);
-                const toRoleplay = make('button',{type:'button',class:'secondary npc-info-jump','data-npc-info-backstory':'',text:'Open Backstory in Roleplay'});
-                toRoleplay.addEventListener('click',() => reveal('npc_static_bio'));
                 const reading = value => typeof value === 'number' && Number.isFinite(value) ? String(Math.round(value*100)/100) : null;
                 const skillRows = (plainObject(state.skills) ? Object.entries(state.skills) : []).filter(([,pair]) => plainObject(pair))
                     .map(([name,pair]) => {
@@ -6102,9 +6085,7 @@
                     }).filter(([,value]) => value !== null).sort(([left],[right]) => left.localeCompare(right));
                 set('skills',skillRows.length ? skillRows.length+' stored' : 'None yet',
                     skillRows.length ? pairs(skillRows.slice(0,ROWS_MAX))
-                        : empty(none || unreadable || 'No in-game skills are stored for this NPC yet. They are kept when the player speaks to it.'),
-                    controls.get('npc_static_bio') ? make('p',{class:'npc-info-authored','data-npc-info-authored':backstory ? 'present' : 'absent'},
-                        backstory ? 'Authored expertise is in Backstory (Roleplay), under "Expertise:". ' : 'Authored expertise, when written, is part of Backstory (Roleplay). ',toRoleplay) : null);
+                        : empty(none || unreadable || 'No in-game skills are stored for this NPC yet. They are kept when the player speaks to it.'));
 
                 // Current Equipment: state.equipment.slots {slot: item} and state.equipment.weapons [item].
                 const equipment = plainObject(state.equipment) ? state.equipment : {};

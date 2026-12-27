@@ -13,8 +13,7 @@
  * so without the opt-in a run only reports what it would fill. The import is
  * recorded once per NPC outside core_npc, so a later run, or a run after
  * loading an older save, never fills a field again. Fields: short
- * description (core), background (npc_static_bio, with the catalog's skills
- * text as expertise), personality, speech style, appearance, occupation,
+ * description (core), background (npc_static_bio), personality, speech style, appearance, occupation,
  * goals, sentiments, Oghma knowledge tags and voice (voiceid, NULL in every shipped row, so it is reported as
  * no_catalog_value and no voice is assigned). Catalog goals are filled only
  * when every line is an explicit "* text" bullet, as active goals with ids
@@ -31,7 +30,7 @@
  * catalog (runCsv()): its rows reach NPCs only through their npc_name in the
  * same identity map, by the same rules and into the same ledger, so it fills
  * only NPCs never imported before. Its voiceid and oghma_knowledge_tags are imported; its
- * tts_filter_preset, like its identity, sentiments and legacy relationships columns, is not.
+ * tts_filter_preset, like its identity, sentiments and legacy relationships and skills columns, is not.
  */
 declare(strict_types=1);
 
@@ -47,19 +46,20 @@ class NpcBiographyImport extends AbstractNpcBiographyImport
 {
     public const CATALOG_FILE = __DIR__ . '/../../../data/npc_biographies.json';
     public const IDENTITY_FILE = __DIR__ . '/../../../data/npc_biography_identities.json';
-    public const CATALOG_VERSION = '3';
+    public const CATALOG_VERSION = '4';
     public const CATALOG_ROWS = 1293;
-    public const CATALOG_DIGEST = '663e4f4e39ea4a8bab81a151be2696d4ae39e9b9ce8460c93adf11290a9b1c5b';
-    public const IDENTITY_DIGEST = '986cbfd2cef00768ee91f49e8f79c3cbec42dd1ea18e48b1df1141eb222fbff5';
+    public const CATALOG_DIGEST = '47388159cf1878cde1f85ea986c6442a074e907e22559a52f711bb54b45875d0';
+    public const IDENTITY_DIGEST = '20cb07381e1f880513e55a5410b63c1c21cc0d5ef5466bef89db30efeb8adc29';
     public const FIELDS = NpcBiographyImportDAO::FIELDS;
     // The fields of a catalog row and the columns a CSV may have: the donor's bio_templates CSV
     // (data/example_bios_format.csv at the pinned commit), with its relationships text replaced by sentiments.
     public const CSV_COLUMNS = [
         'npc_name', 'core', 'oghma_knowledge_tags', 'npc_static_bio', 'personality', 'appearance', 'sentiments', 'occupation',
-        'skills', 'speechstyle', 'goals', 'voiceid', 'gender', 'race', 'refid', 'tts_filter_preset',
+        'speechstyle', 'goals', 'voiceid', 'gender', 'race', 'refid', 'tts_filter_preset',
     ];
-    // A donor CSV column that is accepted and ignored.
-    public const CSV_LEGACY_COLUMNS = ['relationships'];
+    // Older 16-column files can still be read without importing retired fields.
+    public const CSV_LEGACY_COLUMNS = ['relationships', 'skills'];
+    private const MAX_CSV_COLUMNS = 16;
     public const MAX_CSV_BYTES = 4194304;
     public const MAX_CSV_ROWS = 2000;
     public const MAX_CSV_VALUE_LENGTH = 20000;
@@ -175,7 +175,6 @@ class NpcBiographyImport extends AbstractNpcBiographyImport
             if (!is_string($name) || !isset($names[$name]) || isset($rows[$name])
                 || array_diff(self::CSV_COLUMNS, array_keys($row)) !== [] || count($row) !== count(self::CSV_COLUMNS)
                 || array_filter($row, static fn ($value) => $value !== null && !is_string($value)) !== []
-                || !str_starts_with($row['skills'] ?? '', '* ')
                 || !str_starts_with($row['goals'] ?? '', '* ')
                 || NpcProfileValues::parseCatalogGoals($row['goals'] ?? '') === null
                 || !is_string($row['sentiments'])) {
@@ -213,7 +212,7 @@ class NpcBiographyImport extends AbstractNpcBiographyImport
      * Reads and checks a biography CSV in the original CHIM format; returns its rows by npc_name and the columns it ignores.
      *
      * The first line names the columns, in any order: npc_name and any of
-     * the other CSV_COLUMNS or the donor's relationships column, each once. The file is UTF-8 with an optional byte order mark,
+     * the other CSV_COLUMNS or the legacy relationships and skills columns, each once. The file is UTF-8 with an optional byte order mark,
      * comma separated, with RFC 4180 quoting ("" inside a quoted value, which
      * may span lines); every row needs exactly the header's fields and a
      * unique, non-empty npc_name. Anything else rejects the whole file. Empty
@@ -412,8 +411,8 @@ class NpcBiographyImport extends AbstractNpcBiographyImport
                 $field = $match[0];
             }
             $offset += strlen($match[0]);
-            if (count($record) === count(self::CSV_COLUMNS)) {
-                throw new InvalidArgumentException('CSV record ' . (count($records) + 1) . ' has more than ' . count(self::CSV_COLUMNS) . ' fields.');
+            if (count($record) === self::MAX_CSV_COLUMNS) {
+                throw new InvalidArgumentException('CSV record ' . (count($records) + 1) . ' has more than ' . self::MAX_CSV_COLUMNS . ' fields.');
             }
             $record[] = $field;
             if ($offset >= $length) {
@@ -422,8 +421,8 @@ class NpcBiographyImport extends AbstractNpcBiographyImport
             if ($csv[$offset] === ',') {
                 $offset++;
                 if ($offset === $length) {
-                    if (count($record) === count(self::CSV_COLUMNS)) {
-                        throw new InvalidArgumentException('CSV record ' . (count($records) + 1) . ' has more than ' . count(self::CSV_COLUMNS) . ' fields.');
+                    if (count($record) === self::MAX_CSV_COLUMNS) {
+                        throw new InvalidArgumentException('CSV record ' . (count($records) + 1) . ' has more than ' . self::MAX_CSV_COLUMNS . ' fields.');
                     }
                     $record[] = '';
                 }
