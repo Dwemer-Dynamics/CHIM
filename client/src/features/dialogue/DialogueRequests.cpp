@@ -178,17 +178,6 @@ namespace chim {
             ChatView::addLine({}, argText, "system");
         }
 
-        // Tells the player why a line was not sent. A spoken line is also shown on the HUD and logged, because a VR
-        // player never sees the chat.
-        void refuseLine(std::string_view argInputMode, const std::string& argText, std::string_view argReason, RE::FormID argListener) {
-            tellPlayer(argText);
-            if (argInputMode != "voice") {
-                return;
-            }
-            spdlog::info("dialogue_request_dropped reason={} listener={:08X}", argReason, argListener);
-            RE::SendHUDMessage::ShowHUDMessage(("CHIM: " + argText).c_str(), nullptr, false);
-        }
-
         // Returns the player conversation of argSession, the current server connection and the player's cell.
         // When any of them changed, a fresh conversation without an ID or members replaces the stored one, and
         // a group that was chosen is visibly ended. nullptr, with nothing stored, without a connection or cell.
@@ -1279,12 +1268,9 @@ namespace chim {
             if (auto named = namedListener(argText, argTarget.session)) {
                 const auto actor = named->handle.get();
                 if (!actor) {
-                    spdlog::info("dialogue_request_dropped reason=named_listener_unavailable listener={:08X}", argTarget.listenerId);
                     return false;
                 }
-                // sendTo shows its own refusal on the HUD, so a refused line is not reported again as out of hearing.
-                sendTo(actor.get(), "chosen", argText, "voice", argTarget.session, argTakeId, argTarget.heldAtStart);
-                return true;
+                return sendTo(actor.get(), "chosen", argText, "voice", argTarget.session, argTakeId, argTarget.heldAtStart);
             }
         }
         // An object NPC must still be the same reference within hearing or held; looking away does not matter. An object
@@ -1328,7 +1314,7 @@ namespace chim {
                 argTarget.groupJoined);
             return false;
         }
-        // A refusal is already shown on the HUD by sendTo; false here would wrongly say the NPC can
+        // A full queue is already told in the chat by sendTo; false here would wrongly say the NPC can
         // no longer hear the player, so the voice path keeps returning true.
         if (sendTo(listener.get(), argTarget.reason, argText, "voice", argTarget.session, argTakeId, argTarget.heldAtStart, argOpenMic) &&
             Config::get().vr && Config::get().vrTargetMode == 4 && !argTarget.groupJoined) {
@@ -1700,7 +1686,7 @@ namespace chim {
             DirectorSceneRequest::yieldSharedQueue();
         }
         if (ConversationRegistry::enabled() && DirectorSceneRequest::reservedForScene(ReferenceResolver::toRid(argListener->GetFormID()))) {
-            refuseLine(argInputMode, "This NPC is busy in a scene right now.", "scene_reserved", argListener->GetFormID());
+            tellPlayer("This NPC is busy in a scene right now.");
             return false;
         }
         // A comment whose chain has moved on must not cancel another observation, retire a companion
@@ -1732,9 +1718,9 @@ namespace chim {
         const bool directPlayerLine = inputMode == "standard" || inputMode == "voice";
         // A direct line to an NPC aimed at or picked; it never joins or extends the player's group.
         const bool targeted = directPlayerLine && !argPluginTurn && !argOpenMic && targetedReason(argReason);
-        // An NPC talking with others nearby answers only a line aimed at it or spoken with push-to-talk, which takes it out
-        // of that conversation. Open mic never breaks into it, so speech the player did not mean for them leaves it alone.
-        const bool addressesBackground = targeted || (inputMode == "voice" && !argPluginTurn && !argOpenMic);
+        // An NPC talking with others nearby answers a spoken line, or a typed one aimed at it, which takes it out of that
+        // conversation.
+        const bool addressesBackground = targeted || (inputMode == "voice" && !argPluginTurn);
         if (ConversationRegistry::enabled() && ActorCondition::onMainThread()) {
             for (std::size_t slot = 0; slot < sampling.background.size(); ++slot) {
                 auto& nearby = sampling.background[slot];
@@ -1742,9 +1728,7 @@ namespace chim {
                     continue;
                 }
                 if (!addressesBackground) {
-                    refuseLine(argInputMode, argOpenMic ? "This NPC is talking with someone else. Use push-to-talk to talk to them." :
-                                                          "Aim at this NPC to talk to them.",
-                        "background_conversation", listenerRef);
+                    tellPlayer("Aim at this NPC to talk to them.");
                     return false;
                 }
                 spdlog::info("background_ended reason=player_address conversation_id={} listener={:08X}", nearby.id, listenerRef);
@@ -3101,7 +3085,7 @@ namespace chim {
             CastSpellCapture::get().withdrawOffer(chainId);
             auto ticket = observationTicket;
             observationGeneration.compare_exchange_strong(ticket, observationTicket + 1);
-            refuseLine(argInputMode, "The server queue is full; try again.", "queue_full", listenerRef);
+            tellPlayer("The server queue is full; try again.");
         }
         return *queued;
     }

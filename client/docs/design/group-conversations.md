@@ -18,9 +18,8 @@ sending it:
   who heard it, as a line with no group chosen does. An order in it is that NPC's own. The plugin logs
   `dialogue_target listener=... reason=crosshair direct=true` (and `group_orders_skipped reason=targeted`
   when followers were nearby). An NPC talking with others nearby leaves that conversation when the player
-  speaks to it directly or with push-to-talk (`background_ended reason=player_address`). Open mic and an
-  unaimed typed line leave it talking; a dropped spoken line is shown on the HUD and logged
-  (`dialogue_request_dropped reason=background_conversation`).
+  speaks to it directly or by voice, push-to-talk or open mic (`background_ended reason=player_address`).
+  An unaimed typed line leaves it talking.
 - **Group line.** The player aims at nobody. With a group chosen, the nearest member
   answers, and only members may follow up (the roster). With no group chosen, the nearest
   NPC answers and the NPCs who heard the line may follow up (Rechat with an open audience). Collective orders
