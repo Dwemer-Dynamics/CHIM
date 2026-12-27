@@ -28,6 +28,9 @@ class AbstractNpc
     #[ORM\Column(name: 'npc_favorite', type: 'integer', options: ['default' => 0])]
     protected int $npcFavorite = 0;
 
+    #[ORM\Column(name: 'party_favorited', type: 'boolean', options: ['default' => false])]
+    protected bool $partyFavorited = false;
+
     #[ORM\Column(name: 'lock_profile', type: 'integer', options: ['default' => 0])]
     protected int $lockProfile = 0;
 

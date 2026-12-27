@@ -15,6 +15,7 @@ namespace Chim\Managers\ContextManager;
 
 use Chim\Managers\ConfigManager\ConfigManager;
 use Chim\Core\DbManager\Dao\MemoryDAO;
+use Chim\Core\DbManager\Dao\NpcFavoriteDAO;
 use Chim\Core\DbManager\Dao\PluginDataDAO;
 use Chim\Core\Entities\System\BglTask;
 use Chim\Managers\BglManager\BglLetters;
@@ -53,6 +54,7 @@ use Chim\Managers\LocationManager\LocationReferenceResolver;
 use Chim\Managers\ContextManager\Normalizer\RequiredFieldsNormalizer;
 use Chim\Managers\ContextManager\Normalizer\QuestJournalEventNormalizer;
 use Chim\Managers\ContextManager\Normalizer\QuestObjectiveEventNormalizer;
+use Chim\Workers\Supervisor\WorkerWake;
 use Chim\Managers\ContextManager\Normalizer\TimeSkipEventNormalizer;
 use Chim\Lib\Logger;
 use Chim\Managers\PluginManager\Api\Hooks;
@@ -249,6 +251,7 @@ final class ContextManager
      * An event of a plugin's type has no normalizer: its payload was
      * checked against the fields the plugin declared when the event was
      * read. An event with a lifetime gets the game time it expires at.
+     * Each NPC in the event's party is favorited the first time it is seen there.
      *
      * @param array<string, mixed> $metadata
      * @throws InvalidArgumentException When the event lacks something its type needs.
@@ -311,6 +314,15 @@ final class ContextManager
             $input->gametm,
             $fact->detailPayload()
         );
+        // A follower the game reports in the party becomes a favorite the first time only; Auto NPC Portraits
+        // then gives a new favorite its portrait without waiting for the worker's idle backoff.
+        $favorited = NpcFavoriteDAO::favoriteNewPartyMembers(array_values(array_filter(
+            array_map(static fn (array $member): int => (int) ($member['character_id'] ?? 0), $party),
+            static fn (int $id): bool => $id > 0
+        )));
+        if ($favorited > 0) {
+            (new WorkerWake())->signal('auto-portraits');
+        }
         // A displayed quest objective reaches plugins (owner decision); the journal is a prompt section, never an event line.
         if ($input->eventType === ContextEventType::QuestJournal) {
             return $event;

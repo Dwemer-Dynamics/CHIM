@@ -87,6 +87,8 @@ final class EntityCatalog
             // The portrait is picked on the Soulgaze gallery page, which checks the image exists.
             // Sentiment seeds come from the biography catalog or a template and are shown read only.
             'server_set' => ['portrait_image_id', 'sentiments'],
+            // Set once by the server when the NPC is first seen in the party; the favorite itself stays editable.
+            'private' => ['party_favorited'],
             'references' => ['profile_id' => 'profile'],
         ],
         'memory' => [
