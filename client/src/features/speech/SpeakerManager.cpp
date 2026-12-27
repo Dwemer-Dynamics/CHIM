@@ -2340,6 +2340,10 @@ namespace chim {
         if (argLine.bardSong && !canPerform(actor)) {
             return false;
         }
+        // CHIM_LineSpoken's flag for a line an NPC, object NPCs included, says to another NPC.
+        const bool toNpc = argLine.speakerId != SpeechLine::NARRATOR_ID && argLine.speakerId != SpeechLine::PLAYER_ID &&
+            argLine.listenerId != SpeechLine::NARRATOR_ID && argLine.listenerId != SpeechLine::PLAYER_ID &&
+            argLine.listenerId != argLine.speakerId;
         // An object NPC speaks from its object, or from the player while it is held, with its name on the subtitle. It has
         // no face, vanilla voice or head to turn, so nothing else of an NPC line applies to it.
         std::string objectName;
@@ -2352,7 +2356,8 @@ namespace chim {
             if (!argLine.onPresentation && !argLine.gameLine) {
                 ChatView::addLine(objectName, said, "npc");
             }
-            const int flags = PluginApi::LINE_FLAGS_PRESENT | (shown ? PluginApi::LINE_SUBTITLE_SHOWN : 0);
+            const int flags = PluginApi::LINE_FLAGS_PRESENT | (shown ? PluginApi::LINE_SUBTITLE_SENT : 0) |
+                (toNpc ? PluginApi::LINE_TO_NPC : 0);
             PluginApi::sendModEvent(PluginApi::LINE_SPOKEN_EVENT, said, static_cast<float>(flags), argLine.speakerId);
             return true;
         }
@@ -2402,12 +2407,9 @@ namespace chim {
             ChatView::addLine(author, argLine.subtitle.empty() ? argLine.text : argLine.subtitle, "npc");
         }
         // Plugins hear every AI line as it starts (CHIM_LineSpoken); a game line is the game's own. The narrator has no sender.
-        // The flags tell a plugin whether CHIM showed a subtitle and whether an NPC said the line to another NPC.
+        // The flags tell a plugin whether CHIM sent a subtitle and whether an NPC said the line to another NPC.
         if (!argLine.gameLine) {
-            const bool toNpc = argLine.speakerId != SpeechLine::NARRATOR_ID && argLine.speakerId != SpeechLine::PLAYER_ID &&
-                argLine.listenerId != SpeechLine::NARRATOR_ID && argLine.listenerId != SpeechLine::PLAYER_ID &&
-                argLine.listenerId != argLine.speakerId;
-            const int flags = PluginApi::LINE_FLAGS_PRESENT | (dispatched ? PluginApi::LINE_SUBTITLE_SHOWN : 0) |
+            const int flags = PluginApi::LINE_FLAGS_PRESENT | (dispatched ? PluginApi::LINE_SUBTITLE_SENT : 0) |
                 (toNpc ? PluginApi::LINE_TO_NPC : 0);
             PluginApi::sendModEvent(PluginApi::LINE_SPOKEN_EVENT, argLine.subtitle.empty() ? argLine.text : argLine.subtitle,
                 static_cast<float>(flags), argLine.speakerId == SpeechLine::NARRATOR_ID ? 0 : actor->GetFormID());
