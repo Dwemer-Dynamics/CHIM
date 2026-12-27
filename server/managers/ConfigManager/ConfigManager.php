@@ -2782,10 +2782,10 @@ final class ConfigManager
         ],
         self::VISION_AUTO_PORTRAIT_TOOL => [
             'type' => 'choice',
-            'choices' => ['none', 'reimagine_comfy', 'reimagine_gpt', 'reimagine_kontext', 'reimagine_klein', 'reimagine_grok', 'reimagine_openrouter'],
-            'choice_labels' => ['None', 'ComfyUI (local)', 'GPT Image', 'Replicate FLUX Kontext', 'Replicate FLUX.2 Klein', 'Replicate Grok Imagine', 'OpenRouter Gemini'],
-            'default' => 'none', 'scopes' => self::GLOBAL_ONLY,
-            'description' => 'Soulgaze gallery tool that draws Auto NPC Portraits. None: no portraits are made. ComfyUI runs on this server; the others are paid providers that need their API key.',
+            'choices' => ['auto', 'none', 'reimagine_comfy', 'reimagine_gpt', 'reimagine_kontext', 'reimagine_klein', 'reimagine_grok', 'reimagine_openrouter'],
+            'choice_labels' => ['Automatic', 'None', 'ComfyUI (local)', 'GPT Image', 'Replicate FLUX Kontext', 'Replicate FLUX.2 Klein', 'Replicate Grok Imagine', 'OpenRouter Gemini'],
+            'default' => 'auto', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Soulgaze gallery tool that draws Auto NPC Portraits. auto: the tool of your vision connector\'s provider (OpenRouter Gemini for OpenRouter, GPT Image for OpenAI, ComfyUI for a local connector, none without a vision connector). None: no portraits are made. ComfyUI runs on this server; the others are paid providers that need their API key.',
         ],
         self::VISION_AUTO_PORTRAIT_STYLE => [
             'type' => 'choice', 'choices' => ['painted_fantasy', 'fantasy_cartoon', 'semi_realistic', 'ink_watercolour', 'custom'],

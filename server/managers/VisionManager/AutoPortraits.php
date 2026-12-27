@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace Chim\Managers\VisionManager;
 
 use Chim\Core\DbManager\Dao\SoulgazeImageDAO;
+use Chim\Core\Entities\System\IttConnector;
+use Chim\Managers\CharacterManager\NpcVision;
 use Chim\Managers\ConfigManager\ConfigManager;
 
 final class AutoPortraits
@@ -20,6 +22,7 @@ final class AutoPortraits
     public const MODE_OFF = 'off';
     public const MODE_FAVORITES = 'favorites';
     public const NO_TOOL = 'none';
+    public const AUTO_TOOL = 'auto';
     public const CUSTOM = 'custom';
 
     /** Art style id => instruction. Each describes the look only; GUARD adds framing and modesty. */
@@ -32,6 +35,14 @@ final class AutoPortraits
             . 'lighting.',
         'ink_watercolour' => 'Redraw this character as an ink and watercolour illustration: confident ink linework, soft '
             . 'transparent washes and a plain paper-toned background.',
+    ];
+
+    /** Vision connector driver => the gallery tool of the same provider, for the automatic tool choice. */
+    private const TOOL_FOR_VISION_DRIVER = [
+        'openrouter' => 'reimagine_openrouter',
+        'openai' => 'reimagine_gpt',
+        'local' => 'reimagine_comfy',
+        'llamacpp' => 'reimagine_comfy',
     ];
 
     /** Added to every style, a custom one included, so portraits stay recognisable and tasteful by default. */
@@ -48,10 +59,17 @@ final class AutoPortraits
         return (string) $this->config->get(ConfigManager::VISION_AUTO_PORTRAIT_MODE);
     }
 
-    /** The configured gallery tool id, or none. */
+    /** The gallery tool id to use, or none; auto follows the default vision connector's provider. */
     public function tool(): string
     {
-        return (string) $this->config->get(ConfigManager::VISION_AUTO_PORTRAIT_TOOL);
+        $tool = (string) $this->config->get(ConfigManager::VISION_AUTO_PORTRAIT_TOOL);
+        if ($tool !== self::AUTO_TOOL) {
+            return $tool;
+        }
+        $connectorId = NpcVision::connectorFor(null)['connector_id'];
+        $driver = $connectorId === null ? null : (IttConnector::findById($connectorId)?->settings()['driver'] ?? null);
+
+        return self::TOOL_FOR_VISION_DRIVER[$driver] ?? self::NO_TOOL;
     }
 
     /** Most portraits per real hour. */
@@ -88,7 +106,7 @@ final class AutoPortraits
     /**
      * What the settings page shows next to the mode: how many NPCs are waiting and how many were styled.
      *
-     * @return array{mode: string, tool: string, tool_available: bool, per_hour: int, waiting: int, waiting_all: int, styled: int}
+     * @return array{mode: string, tool_setting: string, tool: string, tool_available: bool, per_hour: int, waiting: int, waiting_all: int, styled: int}
      */
     public function status(): array
     {
@@ -96,6 +114,7 @@ final class AutoPortraits
 
         return [
             'mode' => $this->mode(),
+            'tool_setting' => (string) $this->config->get(ConfigManager::VISION_AUTO_PORTRAIT_TOOL),
             'tool' => $tool,
             'tool_available' => (GalleryTools::availability()[$tool] ?? false) === true,
             'per_hour' => $this->perHour(),

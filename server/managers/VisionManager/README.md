@@ -152,7 +152,9 @@ square cards can show it from head to feet.
 - **Who.** `vision.auto_portrait.mode`: `favorites` only favourite NPCs, `all` every NPC with a game headshot
   (favourites first, newest headshot first), `off` none. Objects are skipped. The settings page warns with the
   waiting count, the hourly limit and whether the tool is paid before it saves `all`.
-- **How.** `vision.auto_portrait.tool` picks the gallery tool (`none` draws nothing); `GalleryTools::run()` gets the
+- **How.** `vision.auto_portrait.tool` picks the gallery tool. `auto` (the default) follows the default vision
+  connector's provider: `openrouter` uses OpenRouter Gemini, `openai` GPT Image, `local` and `llamacpp` ComfyUI, and
+  no vision connector draws nothing. `none` draws nothing; `GalleryTools::run()` gets the
   art style from `vision.auto_portrait.style` (or `custom_prompt`) in place of its default restyle instruction. Every
   style, custom included, ends with a fixed instruction for a tasteful, fully clothed head-and-shoulders portrait of
   the same character. One NPC per worker run, one gallery tool at a time (`cache/gallery-tool.lock`, shared with the

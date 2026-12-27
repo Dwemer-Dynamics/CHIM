@@ -942,7 +942,7 @@ All Global. See [`VisionManager`](../VisionManager/README.md).
 | `vision.portrait_appearance.mode` | all | off, created, all | Fill an empty NPC appearance from its new automatic portrait (one vision call each): Character Creator characters only, every NPC except objects and locked profiles, or none |
 | `vision.portrait_appearance.calls_per_hour` | 20 | 1 to 120 | Appearances described from portraits per real hour |
 | `vision.auto_portrait.mode` | off | off, favorites, all | Auto NPC Portraits: a styled copy of each game NPC headshot, for favourites only or every NPC (favourites first); one image tool call per NPC |
-| `vision.auto_portrait.tool` | none | none, reimagine_comfy, reimagine_gpt, reimagine_kontext, reimagine_klein, reimagine_grok, reimagine_openrouter | Gallery tool that draws them; none draws nothing |
+| `vision.auto_portrait.tool` | auto | auto, none, reimagine_comfy, reimagine_gpt, reimagine_kontext, reimagine_klein, reimagine_grok, reimagine_openrouter | Gallery tool that draws them; auto follows the default vision connector's provider (openrouter, openai, local or llamacpp to ComfyUI, none without one); none draws nothing |
 | `vision.auto_portrait.style` | painted_fantasy | painted_fantasy, fantasy_cartoon, semi_realistic, ink_watercolour, custom | Art style; only portraits made afterwards change |
 | `vision.auto_portrait.custom_prompt` | empty | up to 4,000 characters | Style instruction for custom; blank uses painted_fantasy |
 | `vision.auto_portrait.per_hour` | 6 | 1 to 30 | Auto NPC Portraits per real hour |

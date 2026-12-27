@@ -1050,7 +1050,7 @@ window.ChimSettings = (() => {
         'vision.npc_portrait_style':'Choose which saved picture CHIM shows for NPCs. Appearance descriptions always use the headshot.',
         'vision.portrait_appearance.calls_per_hour':'Most portrait appearances per real hour. NPCs over the limit wait for a new portrait.',
         'vision.auto_portrait.mode':'Draws a styled copy of each game NPC portrait with the Portrait Image Tool. One image call per NPC. Portraits you chose are never covered; delete a styled copy to keep the game portrait.',
-        'vision.auto_portrait.tool':'Gallery tool that draws Auto NPC Portraits. ComfyUI runs on this server; the others are paid and need their API key.',
+        'vision.auto_portrait.tool':'Gallery tool that draws Auto NPC Portraits. Automatic uses your vision connector\'s provider: OpenRouter Gemini, GPT Image, or ComfyUI for a local connector. ComfyUI runs on this server; the others are paid.',
         'vision.auto_portrait.style':'Art style of new Auto NPC Portraits. Existing portraits keep their style.',
         'vision.auto_portrait.custom_prompt':'Your style instruction for the Custom art style. CHIM always asks for a tasteful head-and-shoulders portrait of the same character.',
         'vision.auto_portrait.per_hour':'Most Auto NPC Portraits per real hour. The rest wait.',
