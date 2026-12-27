@@ -6,6 +6,11 @@ The version changes once per planned release, never per change. The game API lev
 
 ## Unreleased
 
+### Game API
+
+- `CHIM_LineSpoken` carries flags in `numArg`: 1 always, 2 when CHIM showed a subtitle for the line, 4 when
+  an NPC said it to another NPC. A mod can draw its own text for lines without a subtitle. Older builds send 0.
+
 ### Server half (PHP)
 
 - Deferred hook `bgl.event.recorded` (`GameEventRecordedEvent`): Background Life stored a thought,

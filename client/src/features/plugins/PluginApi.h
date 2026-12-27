@@ -44,6 +44,11 @@ namespace chim {
         static constexpr auto SERVER_LOST_EVENT = "CHIM_ServerLost";
         static constexpr auto CONFIRMED_EVENT = "CHIM_Confirmed";
         static constexpr auto LINE_SPOKEN_EVENT = "CHIM_LineSpoken";
+        // CHIM_LineSpoken's numArg flags (game-api.md): always set, so 0 means an older CHIM; CHIM showed a subtitle; an
+        // NPC said the line to another NPC.
+        static constexpr int LINE_FLAGS_PRESENT = 1;
+        static constexpr int LINE_SUBTITLE_SHOWN = 2;
+        static constexpr int LINE_TO_NPC = 4;
         // An NPC line's emotion for DCMF, sent only with [LipSync] DCMFEmotions on (SpeakerManager).
         static constexpr auto LINE_EMOTION_EVENT = "CHIM_LineEmotion";
         static constexpr auto MENU_OPENED_EVENT = "CHIM_MenuOpened";
