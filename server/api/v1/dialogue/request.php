@@ -10835,6 +10835,8 @@ function buildPromptMessages(
             // What the player holds with the grab key is a fact of the player's own line, whoever answers it.
             'held_object' => speakerRid($input) === RuntimeId::PLAYER
                 ? PlayerHeldObject::fromRequest($input, $heldItemName) : null,
+            // A spoken line came through speech recognition, which can mishear names.
+            'voice' => ($input['dialogue']['input_mode'] ?? null) === 'voice',
         ] : null,
         freeAction: $twoStep,
         observationTurn: $observationTurn ?? $directedTurn,
