@@ -388,6 +388,49 @@ final class AssistantDAO
     }
 
     /**
+     * Yield headings and positional rows, including duplicate column names, without buffering the whole export.
+     * The prepared cursor accepts a single query. Rolling back closes it even if the writer stops early.
+     *
+     * @return \Generator<int, list<mixed>>
+     */
+    public static function exportRows(string $sql, int $timeoutSeconds): \Generator
+    {
+        $connection = self::connection();
+        $connection->beginTransaction();
+        try {
+            $connection->executeStatement('SET TRANSACTION READ ONLY');
+            $deadline = microtime(true) + $timeoutSeconds;
+            $connection->executeStatement("SET LOCAL statement_timeout = '{$timeoutSeconds}s'");
+            $connection->prepare('DECLARE assistant_csv NO SCROLL CURSOR FOR ' . $sql)->executeStatement();
+            $first = true;
+            do {
+                $remaining = (int) (($deadline - microtime(true)) * 1000);
+                if ($remaining <= 0) {
+                    throw new \InvalidArgumentException('CSV export timed out. Narrow the query.');
+                }
+                $connection->executeStatement("SET LOCAL statement_timeout = '{$remaining}ms'");
+                $batch = $connection->executeQuery('FETCH FORWARD 100 FROM assistant_csv');
+                if ($first) {
+                    $columns = [];
+                    for ($i = 0; $i < $batch->columnCount(); ++$i) {
+                        $columns[] = $batch->getColumnName($i);
+                    }
+                    yield $columns;
+                    $first = false;
+                }
+                $count = 0;
+                while (($row = $batch->fetchNumeric()) !== false) {
+                    ++$count;
+                    yield $row;
+                }
+                $batch->free();
+            } while ($count === 100);
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
+    /**
      * Runs one model-written INSERT, UPDATE or DELETE as written, commits it and returns the affected row count.
      */
     public static function writeQuery(string $sql, int $timeoutSeconds): int
