@@ -121,6 +121,11 @@ case "$command" in
         for name in $selected; do
             start_one "$name" || { echo "$name failed to start; see $LOG/$name.out" >&2; exit 1; }
         done
+        # A machine that was off overnight missed cron. Keep cleanup off the service startup path.
+        for job in log message; do
+            setsid setpriv --reuid="$USER" --regid="$USER" --init-groups -- \
+                /bin/bash "$ROOT/bin/daily-maintenance.sh" "$job" "$PHP" < /dev/null > /dev/null 2>&1 &
+        done
         ;;
     stop)
         for name in $selected; do

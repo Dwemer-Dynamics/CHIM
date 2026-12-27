@@ -37,8 +37,8 @@ secrets_dir=/etc/chim
 site=chim.conf
 ports_conf=/etc/apache2/ports.conf
 
-for command in a2enmod a2ensite apache2ctl composer curl git install openssl php psql rsync runuser sed \
-    service setpriv setsid ss; do
+for command in a2enmod a2ensite apache2ctl composer curl flock git install openssl php psql rsync runuser sed \
+    service setpriv setsid ss timeout; do
     command -v "${command}" >/dev/null || fail "Missing required command: ${command}"
 done
 php -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);' \
