@@ -1171,6 +1171,10 @@ set per event) rather than being a percent.
 Combat barks keep their own `dialogue.combat_barks.cooldown_seconds`, and NPC
 quest comments keep `quest.npc_comments.cooldown_minutes`.
 
+`dialogue.combat_barks.enabled` (bool, default `true`, every scope) turns combat
+barks on or off for the NPC that would speak. Off skips the bark with reason
+`disabled` before anything is stored or a model is called.
+
 ## Game event comments
 
 A nearby NPC may comment once on a game event. Every event is one row of

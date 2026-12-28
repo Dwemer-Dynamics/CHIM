@@ -14,7 +14,7 @@
  * The DLL may add the headers X-Chim-Listener-Rid and X-Chim-Playthrough-Id:
  * the NPC chosen when the key went down and the playthrough of that load. When
  * both are valid, that playthrough is active and the NPC is a registered placed
- * actor, its profile name starts the provider hint (listenerName()). Anything
+ * actor, its profile name starts the provider hint (listenerNpc()). Anything
  * else, including no headers at all, uses the configured vocabulary alone.
  *
  * X-Chim-Input-Source names how the game recorded: "open_mic" for open mic,
@@ -30,6 +30,10 @@
  * emptied transcript answers 200 with "text": "" and "dropped": "filler" or
  * "echo"; the game treats it as nothing heard. Neither applies to the private
  * narrator transcription that shares this script.
+ *
+ * Every other transcript then has misheard names fixed (SpeechTarget::correctNames()) against the
+ * names of that playthrough's listener, party, nearby NPCs and player, and the "heard as" aliases of
+ * those NPCs, before server plugins see it.
  */
 declare(strict_types=1);
 
@@ -45,8 +49,11 @@ use Chim\Drivers\Stt\STTWrapper;
 use Chim\Drivers\Stt\TranscriptGuard;
 use Chim\Lib\DiagnosticEvents;
 use Chim\Lib\Logger;
+use Chim\Lib\PlayerName;
 use Chim\Lib\RequestBody;
 use Chim\Managers\ConfigManager\ConfigManager;
+use Chim\Managers\DecisionManager\SpeechTarget;
+use Chim\Managers\PluginManager\Api\Core\CoreService;
 use Chim\Managers\PluginManager\Api\Hooks;
 use Chim\Managers\PluginManager\Api\Payload\SpeechTranscriptPayload;
 use Chim\Managers\PluginManager\PluginHost;
@@ -66,6 +73,12 @@ const LISTENER_RID_PATTERN = '/\A[0-9A-F]{8}\z/';
 const PLAYTHROUGH_ID_PATTERN = '/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/';
 const INPUT_SOURCE_HEADER = 'HTTP_X_CHIM_INPUT_SOURCE';
 const INPUT_SOURCE_OPEN_MIC = 'open_mic';
+// The core reader's plugin ID for the name list; the list only reads.
+const SPEECH_NAMES_READER = 'chim-speech';
+// The most NPCs whose names a transcript is matched against: the listener first, then the party, then nearby NPCs.
+const MAX_KNOWN_NPCS = 16;
+// The longest "heard as" alias kept.
+const MAX_HEARD_AS_LENGTH = 64;
 
 /** Raised inside the speech lock when an open mic recording is over the per-minute cap. */
 final class OpenMicLimitReached extends RuntimeException
@@ -102,7 +115,7 @@ try {
             sendJsonResponse(429, ['error' => 'Speech input is busy; try again.']);
             return;
         }
-        $kept = pluginTranscript($text, false, true);
+        $kept = finalTranscript($text, false, true);
         sendJsonResponse(200, ['type' => 'speech.transcript', 'text' => $kept ?? ''] + ($kept === null ? ['dropped' => 'plugin'] : []));
         return;
     }
@@ -163,7 +176,7 @@ try {
     );
     DiagnosticEvents::recover(DiagnosticEvents::STT_RECOVERED);
     // Private narrator and assistant speech never reaches plugins.
-    $kept = $privateNarrator ? $text : pluginTranscript($text, $openMic, false);
+    $kept = $privateNarrator ? $text : finalTranscript($text, $openMic, false);
     if ($kept === null) {
         sendJsonResponse(200, ['type' => 'speech.transcript', 'text' => '', 'dropped' => 'plugin']);
         return;
@@ -186,19 +199,89 @@ try {
 }
 
 /**
- * Lets server plugins fix or drop a transcript (the speech.transcript hook); returns the text, or null when dropped.
+ * Fixes misheard known names, then lets server plugins fix or drop the transcript (the speech.transcript hook);
+ * returns the text, or null when dropped.
  *
- * An empty transcript is returned as it is, without asking plugins.
+ * An empty transcript is returned as it is. A failed name lookup leaves the names as heard.
  */
-function pluginTranscript(string $text, bool $openMic, bool $streaming): ?string
+function finalTranscript(string $text, bool $openMic, bool $streaming): ?string
 {
-    $plugins = PluginHost::shared();
-    if (trim($text) === '' || !$plugins->isUsed(Hooks::SPEECH_TRANSCRIPT)) {
+    if (trim($text) === '') {
         return $text;
     }
-    $payload = $plugins->filter(Hooks::SPEECH_TRANSCRIPT, new SpeechTranscriptPayload($text, $openMic, $streaming));
+    $heard = $text;
+    $known = ['listener' => null, 'names' => [], 'heardAs' => []];
+    try {
+        $known = knownNames();
+        $corrected = SpeechTarget::correctNames($text, $known['names'], $known['heardAs']);
+        $text = $corrected['text'];
+        if ($corrected['corrections'] > 0) {
+            // Only the count is logged: names and transcripts stay out of the log.
+            Logger::log(Logger::INFO, 'SpeechTranscribeApi', sprintf('Fixed %d misheard name(s) in a transcript.', $corrected['corrections']));
+        }
+    } catch (Throwable $exception) {
+        Logger::log(Logger::WARNING, 'SpeechTranscribeApi', 'Misheard names were not fixed (' . $exception::class . ').');
+    }
+    $plugins = PluginHost::shared();
+    if (!$plugins->isUsed(Hooks::SPEECH_TRANSCRIPT)) {
+        return $text;
+    }
+    $payload = $plugins->filter(Hooks::SPEECH_TRANSCRIPT, new SpeechTranscriptPayload(
+        $text, $openMic, $streaming, false, $heard === $text ? null : $heard, $known['listener'], array_values($known['names'])
+    ));
 
     return $payload->dropped ? null : $payload->text;
+}
+
+/**
+ * Returns the names a transcript may have misheard, or empty lists when the playthrough header does not name the
+ * active playthrough.
+ *
+ * names are the listener's, then the party's and nearby NPCs' (as the game last reported them with an event), up to
+ * MAX_KNOWN_NPCS, then the player's. heardAs maps each lowercased "heard as" alias of those NPCs
+ * (core_npc.metadata.heard_as) to its NPC's name; an alias two NPCs share is left out.
+ *
+ * @return array{listener: ?string, names: array<string, string>, heardAs: array<string, string>}
+ */
+function knownNames(): array
+{
+    $playthroughId = $_SERVER[PLAYTHROUGH_ID_HEADER] ?? null;
+    if (!is_string($playthroughId) || preg_match(PLAYTHROUGH_ID_PATTERN, $playthroughId) !== 1
+        || Playthrough::findActiveId() !== $playthroughId) {
+        return ['listener' => null, 'names' => [], 'heardAs' => []];
+    }
+    $listener = listenerNpc();
+    $npcs = $listener?->getCharacterId() === null ? [] : [$listener->getCharacterId() => $listener];
+    $core = new CoreService(SPEECH_NAMES_READER);
+    foreach ([...$core->party(), ...($core->world()->nearbyActors()['actors'] ?? [])] as $actor) {
+        if (count($npcs) >= MAX_KNOWN_NPCS) {
+            break;
+        }
+        $npcs[$actor['characterId']] ??= Npc::findByCharacterId($actor['characterId']);
+    }
+    $names = [];
+    $heardAs = [];
+    foreach ($npcs as $characterId => $npc) {
+        $name = trim((string) $npc?->getCanonicalName());
+        if ($name === '') {
+            continue;
+        }
+        $names['npc:' . $characterId] = $name;
+        $aliases = $npc->getMetadata()[SpeechTarget::HEARD_AS_KEY] ?? null;
+        foreach (is_array($aliases) ? $aliases : [] as $alias) {
+            $alias = is_string($alias) ? mb_strtolower(trim($alias)) : '';
+            if ($alias === '' || mb_strlen($alias) > MAX_HEARD_AS_LENGTH || preg_match('/\p{Cc}/u', $alias) === 1) {
+                continue;
+            }
+            $heardAs[$alias] = isset($heardAs[$alias]) && $heardAs[$alias] !== $name ? '' : $name;
+        }
+    }
+    $player = trim(PlayerName::forSave(Playthrough::findCharacterName($playthroughId)));
+    if ($player !== '') {
+        $names['player'] = $player;
+    }
+
+    return ['listener' => $listener?->getCanonicalName(), 'names' => $names, 'heardAs' => array_filter($heardAs)];
 }
 
 /**
@@ -222,7 +305,7 @@ function selectedSttConnectorId(): int
 }
 
 /**
- * Returns the profile name of the NPC the player spoke to, or null when the request does not identify one.
+ * Returns the NPC the player spoke to, or null when the request does not identify one.
  *
  * Both headers must be present and in the exact form the DLL writes, checked
  * before any lookup. The player and runtime (FF) actors give no name: an FF
@@ -237,7 +320,7 @@ function selectedSttConnectorId(): int
  *
  * @throws RuntimeException When the database fails during the lookup.
  */
-function listenerName(): ?string
+function listenerNpc(): ?Npc
 {
     $rid = $_SERVER[LISTENER_RID_HEADER] ?? null;
     $playthroughId = $_SERVER[PLAYTHROUGH_ID_HEADER] ?? null;
@@ -253,7 +336,7 @@ function listenerName(): ?string
     }
 
     // decode() and the actor resolver are the resolver's steps without its outcome log, so the rid is not logged.
-    $read = static function () use ($listener): ?string {
+    $read = static function () use ($listener): ?Npc {
         $formId = RuntimeReferenceResolver::createDefault()->decode($listener->value);
         if ($formId === null) {
             return null;
@@ -263,7 +346,7 @@ function listenerName(): ?string
             return null;
         }
 
-        return Npc::findByCharacterId($resolution->stableId)?->getCanonicalName();
+        return Npc::findByCharacterId($resolution->stableId);
     };
     try {
         // withActivePlaythrough runs $read only while $playthroughId is active; $read changes nothing.
@@ -282,7 +365,7 @@ function listenerName(): ?string
  * The lock is non-blocking, so a second request never queues behind a slow
  * provider; it is released when the call ends, even when the call fails.
  * A null WAV selects the live request body for NPC push-to-talk only.
- * Once the lock is held, listenerName() runs and its transaction ends before
+ * Once the lock is held, listenerNpc() runs and its transaction ends before
  * the provider call; a busy request skips the lookup.
  *
  * @throws STTException When the provider fails.
@@ -315,13 +398,13 @@ function transcribeAlone(STTWrapper $stt, ?string $wav, bool $privateNarrator = 
                     throw new RuntimeException('The speech stream could not be opened.');
                 }
                 try {
-                    return $stt->transcribeStream($input, listenerName());
+                    return $stt->transcribeStream($input, listenerNpc()?->getCanonicalName());
                 } finally {
                     fclose($input);
                 }
             }
 
-            return $stt->transcribe($wav, $privateNarrator ? null : listenerName());
+            return $stt->transcribe($wav, $privateNarrator ? null : listenerNpc()?->getCanonicalName());
         } finally {
             flock($lock, LOCK_UN);
         }

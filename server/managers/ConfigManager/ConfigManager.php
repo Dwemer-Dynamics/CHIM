@@ -195,6 +195,8 @@ final class ConfigManager
     public const UNPROMPTED_MAX_PER_10_MINUTES = 'dialogue.unprompted.max_per_10_minutes';
     // Percent chance a follower adds one remark to two NPCs' conversation it overheard; 0 turns remarks off.
     public const INTERJECTIONS_CHANCE = 'dialogue.interjections.chance';
+    // Whether the speaking NPC may shout combat barks; Off skips the bark before anything is stored or a model is called.
+    public const COMBAT_BARKS_ENABLED = 'dialogue.combat_barks.enabled';
     // Seconds between admitted combat barks of one playthrough, read for the speaking NPC.
     public const COMBAT_BARK_COOLDOWN_SECONDS = 'dialogue.combat_barks.cooldown_seconds';
     // Percent chance an idle check lets an NPC's bored line go ahead (BoredEventGate); 0, the default, never does and calls no provider.
@@ -1530,6 +1532,11 @@ final class ConfigManager
             'type' => 'int', 'range' => [0, 100], 'default' => 10, 'scopes' => self::EVERY_SCOPE,
             'description' => 'Percent chance that this follower adds one brief remark when it overhears two other NPCs talking nearby. '
                 . '0 turns overheard remarks off. The wait between them is the overheard-conversation row of the game event comment rules.',
+        ],
+        self::COMBAT_BARKS_ENABLED => [
+            'type' => 'bool', 'default' => true, 'scopes' => self::EVERY_SCOPE,
+            'description' => 'Let NPCs shout short callouts during a fight. The value of the NPC that would speak is used, so an NPC set to Off '
+                . 'stays quiet even when its profile is On.',
         ],
         self::COMBAT_BARK_COOLDOWN_SECONDS => [
             'unit' => 'seconds',
