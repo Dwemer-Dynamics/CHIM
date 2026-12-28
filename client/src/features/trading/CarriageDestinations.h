@@ -23,7 +23,8 @@ namespace chim {
     public:
         // The reference the carriage property or agreed ferry marker resolved to, and where that
         // marker is now. Position and worldspace come from this reference, so a later arrival check
-        // does not trust coordinates supplied from outside the game.
+        // does not trust coordinates supplied from outside the game. For a map marker, position is the
+        // linked reference fast travel lands on.
         struct Destination {
             RE::ObjectRefHandle marker;
             RE::FormID markerId = 0;
