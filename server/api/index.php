@@ -166,6 +166,10 @@ if ($route === 'tts/studio' || str_starts_with($route, 'tts/studio/')) {
 // recording may be is refused, and every later read of the body is bounded.
 if (in_array($route, ['speech/transcribe', 'vision/describe', 'narrator/transcribe', 'assistant/transcribe'], true) && $method === 'POST') {
     $bodyLimit = $route === 'vision/describe' ? SceneDescription::MAX_IMAGE_BYTES : SpeechWav::MAX_BYTES;
+    if ($route === 'vision/describe' && ($_SERVER['CONTENT_TYPE'] ?? '') === 'application/x-chim-portrait-pair') {
+        // Each half still has to pass the ordinary JPEG size and dimension checks.
+        $bodyLimit = 2 * SceneDescription::MAX_IMAGE_BYTES;
+    }
     $declaredLength = (string) ($_SERVER['CONTENT_LENGTH'] ?? '');
     if (!ctype_digit($declaredLength)) {
         sendJsonResponse(411, ['error' => 'Content-Length is required.']);
@@ -219,6 +223,11 @@ if ($route === 'tts/narrator-preview') {
 // Installing plugins from the game mod runs before any plugin filter, so a plugin cannot change its own install.
 if ($route === 'plugins/sync' || $route === 'plugins/sync/problem' || str_starts_with($route, 'plugins/upload/')) {
     require __DIR__ . '/v1/plugins-sync.php';
+    return;
+}
+// Automatic Data/CHIM/ CSV and JSON imports from the game run before plugin filters too.
+if ($route === 'imports/sync' || $route === 'imports/upload') {
+    require __DIR__ . '/v1/imports-sync.php';
     return;
 }
 // The game's reports of plugin actions, overrides and actor state, comment results and the routes an

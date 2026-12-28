@@ -123,8 +123,8 @@ namespace chim {
         // Game thread only. NPC speech may continue while typing, until a send cancels it.
         static bool holdsChatPause();
 
-        // True while the window is shown and owns the keyboard (game thread).
-        static bool isVisible() { return isOpen; }
+        // Input callbacks can check keyboard ownership without touching the page or game menus.
+        static bool isVisible() { return isOpen.load(); }
 
         // Game thread, for [Dev] TestInputFolder only: sends argText as a plain typed line, as Send would now, to whoever
         // the chat addresses (the NPCs, the narrator or the assistant), without the page. False with argReason when
@@ -338,6 +338,7 @@ namespace chim {
         // Newest page load PrismaUI reported, counted on PrismaUI's thread the moment it reports it, so
         // a check or command of the replaced page is refused before the game thread takes the load in.
         static inline std::atomic<std::uint64_t> latestDomGeneration = 0;
+        static inline std::atomic_bool    isOpen{false};
         // Page state, game thread only. domGeneration is the page load taken in last; pageChecked is
         // only set for it, and only counts while it is still the newest one reported.
         static inline bool                domReady = false;
@@ -345,7 +346,6 @@ namespace chim {
         static inline bool                pageChecked = false;
         static inline std::uint64_t       domGeneration = 0;
         static inline std::string         domPageId;
-        static inline bool                isOpen = false;
         // LLM Model state, game thread only: the mode the server last reported, whether it is a stored global
         // value (not the default), whether it is known at all, and whether a change is waiting for its answer.
         static inline std::string         modelMode;

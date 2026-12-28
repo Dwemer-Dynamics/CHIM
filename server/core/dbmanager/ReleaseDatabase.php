@@ -89,10 +89,40 @@ final class ReleaseDatabase
             $latest = $factory->getVersionAliasResolver()->resolveVersionAlias('latest');
             $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($latest);
             $factory->getMigrator()->migrate($plan, (new MigratorConfiguration())->setAllOrNothing(true));
+            // Apply current first-run choices only to the frozen baseline we just installed.
+            if ((string) $pending[0]->getVersion() === 'Chim\\Migrations\\Version00000000000001') {
+                self::installConnectorDefaults($connection);
+            }
         }
         self::checkHistory($connection, true);
 
         return array_map(static fn ($migration): string => (string) $migration->getVersion(), $pending);
+    }
+
+    /** Keep the five starter presets. Older book comments use ID 1 when no model was recorded. */
+    private static function installConnectorDefaults(Connection $connection): void
+    {
+        $connection->executeStatement('DELETE FROM core_llm_connector WHERE id IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15)');
+        $connection->executeStatement('UPDATE core_llm_connector SET id = 1 WHERE id = 16');
+        // Keep the original badge so users who skip Quickstart can configure all five with one key.
+        $connection->executeStatement('UPDATE core_llm_connector SET max_tokens = 500 WHERE id IN (1, 6, 12, 13, 17)');
+        $connection->executeStatement("UPDATE core_chat_mode SET connector_id = CASE mode_key WHEN 'standard' THEN 1 ELSE 6 END
+            WHERE mode_key IN ('standard', 'powerful')");
+        $connection->executeStatement("INSERT INTO core_config_setting (config_key, config_value, updated_at) VALUES
+            ('llm.director_connector_id', '1', CURRENT_TIMESTAMP),
+            ('llm.background.default_connector_id', '1', CURRENT_TIMESTAMP),
+            ('llm.background.small_connector_id', '13', CURRENT_TIMESTAMP),
+            ('llm.background.large_connector_id', '17', CURRENT_TIMESTAMP),
+            ('llm.dialogue_fallback_connector_id', '13', CURRENT_TIMESTAMP)
+            ON CONFLICT (config_key) DO UPDATE SET config_value = EXCLUDED.config_value");
+        $connection->executeStatement("UPDATE core_itt_connector SET label = 'Gemma 4 31B',
+            metadata = jsonb_set(metadata, '{model}', to_jsonb('google/gemma-4-31b-it'::text))
+            WHERE id = 1 AND driver = 'openrouter' AND metadata->>'model' = 'google/gemini-3.5-flash-lite'");
+
+        // Quickstart clears this marker on apply or skip. Only exact, unchanged starter rows may be adapted.
+        $connection->executeStatement("UPDATE core_config_setting SET config_value = (
+            SELECT jsonb_object_agg(id, to_jsonb(c)) FROM core_llm_connector c WHERE id IN (1, 6, 12, 13, 17)
+        ) WHERE config_key = 'internal.quickstart.pending'");
     }
 
     /** Run on every explicit install, update and restore, including releases with content-only changes. */

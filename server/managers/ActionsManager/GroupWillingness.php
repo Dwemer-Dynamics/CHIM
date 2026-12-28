@@ -239,7 +239,7 @@ final class GroupWillingness {
             return null;
         }
         $selection = PromptContextSelection::forCharacter($id);
-        $profile = $npc->getPromptProfileTexts(!$selection->excludes('character.skills'));
+        $profile = $npc->getPromptProfileTexts();
         $context = $answer;
         unset($context['answer']);
         $text = $input['dialogue']['text'];

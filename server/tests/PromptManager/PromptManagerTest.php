@@ -630,21 +630,22 @@ final class PromptManagerTest extends TestCase
     }
 
     /**
-     * Skills have no section of their own; expertise reaches the prompt inside the background, the core as its short description, and goals as their text.
+     * A legacy skills field must not appear in the prompt or change the background.
      */
     public function testWritesNoSkillsSection(): void
     {
         $messages = (new PromptManager())->render($this->context([
             'character' => [
-                'name' => 'Rebecca', 'skills' => 'Archery', 'short_description' => 'A Riften archer.', 'bio' => "Raised in Riften.\n\nExpertise:\nArchery",
+                'name' => 'Rebecca', 'skills' => 'Archery', 'short_description' => 'A Riften archer.', 'bio' => "Raised in Riften.",
                 'goals' => '- Find my brother.', 'equipment' => [], 'condition' => [], 'spells' => [],
             ],
         ]), 'Rebecca');
 
         $system = $messages[0]['content'];
         $this->assertStringNotContainsString('rpg_skills', $system);
+        $this->assertStringNotContainsString('Archery', $system);
         $this->assertStringContainsString("<short_description>A Riften archer.</short_description>", $system);
-        $this->assertStringContainsString("<bio>\nRaised in Riften.\n\nExpertise:\nArchery\n</bio>", $system);
+        $this->assertStringContainsString("<bio>\nRaised in Riften.\n</bio>", $system);
         $this->assertStringContainsString("<goals>\n- Find my brother.\n</goals>", $system);
     }
 

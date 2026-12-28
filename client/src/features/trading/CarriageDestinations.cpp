@@ -21,6 +21,8 @@ namespace chim {
         constexpr RE::FormID DIALOGUE_CARRIAGE_SYSTEM = 0x00017F01;
         constexpr auto CARRIAGE_SYSTEM_SCRIPT = "CarriageSystemScript";
         constexpr auto SKYRIM_FILE = "Skyrim.esm";
+        // The engine's MapMarker static. A placed map marker's fast-travel landing is its linked reference.
+        constexpr RE::FormID MAP_MARKER_BASE = 0x10;
 
         // DLC1DialogueFerrySystem, local id in Dawnguard.esm. The runtime prefix is not used.
         constexpr RE::FormID FERRY_QUEST = 0x00016848;
@@ -233,7 +235,17 @@ namespace chim {
                 RE::TESForm::LookupByID<RE::TESWorldSpace>(worldspace->GetFormID()) != worldspace) {
                 return std::nullopt;
             }
-            const auto position = argReference->GetPosition();
+            auto position = argReference->GetPosition();
+            // Fast travel to a map marker lands on the marker it links to without a keyword (Riverwood's
+            // map marker 000162A4 lands on 0001E614, about 3200 units away). Arrival is measured from there.
+            if (argReference->GetBaseObject() && argReference->GetBaseObject()->GetFormID() == MAP_MARKER_BASE) {
+                const auto* landing = argReference->GetLinkedRef(nullptr);
+                const auto landingPosition = landing ? landing->GetPosition() : RE::NiPoint3{};
+                if (landing && !landing->IsDeleted() && placedForm(landing->GetFormID()) && landing->GetWorldspace() == worldspace &&
+                    std::isfinite(landingPosition.x) && std::isfinite(landingPosition.y) && std::isfinite(landingPosition.z)) {
+                    position = landingPosition;
+                }
+            }
             if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z)) {
                 return std::nullopt;
             }
@@ -247,11 +259,21 @@ namespace chim {
                 marker, argReference->GetFormID(), worldspace->GetFormID(), position};
         }
 
+        // Reads the stored auto property first; the VM call did not return values on SE 1.5.97.
+        bool readProperty(RE::BSScript::Internal::VirtualMachine& argVm, RE::BSTSmartPointer<RE::BSScript::Object>& argScript,
+            const char* argProperty, RE::BSScript::Variable& argValue) {
+            if (const auto* stored = argScript->GetProperty(RE::BSFixedString(argProperty))) {
+                argValue = *stored;
+                return true;
+            }
+            return argVm.GetPropertyValue(argScript, argProperty, argValue);
+        }
+
         // The placed enabled marker argProperty names, with the worldspace and position it has now.
         std::optional<CarriageDestinations::Destination> readMarker(RE::BSScript::Internal::VirtualMachine& argVm,
             RE::BSTSmartPointer<RE::BSScript::Object>& argScript, const char* argProperty, RE::FormID argStockDock = 0) {
             RE::BSScript::Variable markerValue;
-            if (!argProperty || !argVm.GetPropertyValue(argScript, argProperty, markerValue) || !markerValue.IsObject() ||
+            if (!argProperty || !readProperty(argVm, argScript, argProperty, markerValue) || !markerValue.IsObject() ||
                 markerValue.IsNoneObject()) {
                 return std::nullopt;
             }
@@ -259,7 +281,7 @@ namespace chim {
             auto* reference = markerObject && markerObject->IsValid() ? resolveBound<RE::TESObjectREFR>(*markerObject) : nullptr;
             // The stock ferry itself travels to these fixed, initially disabled map markers.
             const bool stockDock = reference && argStockDock != 0 && reference->GetFormID() == argStockDock &&
-                reference->GetBaseObject() && reference->GetBaseObject()->GetFormID() == 0x10;
+                reference->GetBaseObject() && reference->GetBaseObject()->GetFormID() == MAP_MARKER_BASE;
             return destinationFromReference(reference, stockDock);
         }
 
@@ -267,7 +289,7 @@ namespace chim {
         bool currentDriverClear(RE::BSScript::Internal::VirtualMachine& argVm,
             RE::BSTSmartPointer<RE::BSScript::Object>& argScript) {
             RE::BSScript::Variable driver;
-            return argVm.GetPropertyValue(argScript, "currentDriver", driver) &&
+            return readProperty(argVm, argScript, "currentDriver", driver) &&
                    (driver.IsNoneObject() || (driver.IsObject() && !driver.GetObject()));
         }
 

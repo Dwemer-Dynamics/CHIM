@@ -426,7 +426,7 @@
         const timer = window.setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
         const headers = { Accept: 'application/json' };
         if (method !== 'GET') {
-            Object.assign(headers, { 'Content-Type': 'application/json', 'X-Chim-Request': 'prompt-templates', 'If-Match': etag });
+            Object.assign(headers, { 'Content-Type': 'application/json', 'X-Chim-Request': 'prompt-templates', ...(etag ? { 'If-Match': etag } : {}) });
         }
         try {
             const response = await fetch(api + path, {
@@ -1820,6 +1820,123 @@
         return;
     }
 
+    /* CSV uses saved wording only. Keep the editor inert while the user reviews a file. */
+    const csvDialog = $('pm-csv-dialog');
+    const csvFile = $('pm-csv-file');
+    const csvRows = $('pm-csv-rows');
+    const csvStatus = $('pm-csv-status');
+    const csvApply = $('pm-csv-apply');
+    const csvCancel = $('pm-csv-cancel');
+    let csvText = '';
+    let applying = false;
+
+    const pendingEdits = () => drafts.size || fixedDrafts.size || tokenDrafts.size || settingDrafts.size
+        || view?.busy || view?.fixedBusy || view?.tokenBusy || view?.setting?.busy;
+
+    $('pm-csv-export').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        const result = await call('/csv/export');
+        button.disabled = false;
+        if (!result.ok || typeof result.data?.csv !== 'string') {
+            $('pm-csv-note').textContent = result.data?.error || 'Could not export prompts. Try again.';
+            return;
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([result.data.csv], { type: 'text/csv;charset=utf-8' }));
+        link.download = 'CHIM_prompts.csv';
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        $('pm-csv-note').textContent = 'Exported saved wording. Edit custom_prompt to change a prompt.';
+    });
+
+    $('pm-csv-import').addEventListener('click', () => {
+        if (pendingEdits() || unconfirmed.size) {
+            $('pm-csv-note').textContent = 'Finish saving or discard your prompt edits before importing.';
+            return;
+        }
+        csvFile.value = '';
+        csvFile.click();
+    });
+    csvCancel.addEventListener('click', () => csvDialog.close());
+    csvDialog.addEventListener('cancel', (event) => {
+        if (applying) event.preventDefault();
+    });
+    csvRows.addEventListener('change', () => {
+        csvApply.disabled = !csvRows.querySelector('input:checked');
+    });
+
+    csvFile.addEventListener('change', async () => {
+        const file = csvFile.files[0];
+        if (!file) return;
+        csvRows.inert = false;
+        csvRows.replaceChildren();
+        csvApply.disabled = true;
+        csvStatus.textContent = 'Checking prompts…';
+        csvDialog.showModal();
+        if (file.size > 4194304) {
+            csvStatus.textContent = 'Choose a CSV up to 4 MiB.';
+            return;
+        }
+        try {
+            const decoded = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+            if (!csvDialog.open || csvFile.files[0] !== file) return;
+            csvText = decoded;
+        } catch {
+            csvStatus.textContent = 'Could not read this file. Save it as a UTF-8 CSV.';
+            return;
+        }
+        const result = await call('/csv/preview', { method: 'POST', body: { csv: csvText } });
+        if (!csvDialog.open || csvFile.files[0] !== file) return;
+        if (!result.ok || !result.data?.changes) {
+            csvStatus.textContent = result.data?.error || 'Could not check this CSV. Try again.';
+            return;
+        }
+        const changes = Object.entries(result.data.changes);
+        csvStatus.textContent = changes.length
+            ? 'Choose which custom prompts to replace. Blank and unchanged rows are skipped.'
+            : 'No changes. Blank rows leave saved prompts alone.';
+        for (const [id, row] of changes) {
+            const item = document.createElement('section');
+            const label = document.createElement('label');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = id;
+            checkbox.dataset.etag = row.etag;
+            checkbox.checked = true;
+            label.append(checkbox, ' ' + row.name);
+            const current = document.createElement('p');
+            current.textContent = 'Current: ' + (row.current ?? 'Default prompt');
+            const incoming = document.createElement('p');
+            incoming.textContent = 'New: ' + row.text;
+            item.append(label, current, incoming);
+            csvRows.append(item);
+        }
+        csvApply.disabled = changes.length === 0;
+    });
+
+    csvApply.addEventListener('click', async () => {
+        const selected = Object.fromEntries([...csvRows.querySelectorAll('input:checked')]
+            .map((box) => [box.value, box.dataset.etag]));
+        applying = true;
+        csvRows.inert = true;
+        csvApply.disabled = true;
+        csvCancel.disabled = true;
+        csvStatus.textContent = 'Importing prompts…';
+        const result = await call('/csv/apply', { method: 'POST', body: { csv: csvText, selected } });
+        applying = false;
+        csvCancel.disabled = false;
+        if (!result.ok) {
+            csvStatus.textContent = result.data?.error || 'Could not confirm the import. Check the saved prompts before retrying.';
+            return;
+        }
+        csvRows.inert = false;
+        csvDialog.close();
+        $('pm-csv-note').textContent = `Imported ${result.data.imported} ${result.data.imported === 1 ? 'prompt' : 'prompts'}.`;
+        loadStates();
+        if (view && Object.hasOwn(selected, view.id)) loadDetail('open');
+    });
+
     /* ---- Events ---- */
 
     el.search.disabled = false;
@@ -2065,7 +2182,7 @@
     });
 
     window.addEventListener('beforeunload', (event) => {
-        if (drafts.size > 0 || fixedDrafts.size > 0 || tokenDrafts.size > 0 || settingDrafts.size > 0 || view?.busy || view?.fixedBusy || view?.tokenBusy || view?.setting?.busy) { event.preventDefault(); event.returnValue = ''; }
+        if (applying || pendingEdits()) { event.preventDefault(); event.returnValue = ''; }
     });
 
     /* ---- Start ---- */

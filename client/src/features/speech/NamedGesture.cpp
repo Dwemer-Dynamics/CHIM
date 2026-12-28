@@ -9,50 +9,88 @@
 #include "features/references/ReferenceResolver.h"
 
 #include <Windows.h>
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <vector>
 
 namespace chim {
     namespace {
         using Mappings = std::map<std::string, std::string>;
         constexpr std::string_view PREFIX = "<!--CHIM ";
 
-        // The generated XML carries one local index entry per clip. Read once per game process.
+        // Parses one generated Animation Injector XML patch file into argResult without exceeding 128 clips.
+        void readPatchFile(const std::filesystem::path& argFile, Mappings& argResult) {
+            std::error_code error;
+            if (!std::filesystem::is_regular_file(argFile, error) || error ||
+                std::filesystem::file_size(argFile, error) > 131072 || error) {
+                return;
+            }
+            std::ifstream file(argFile);
+            Mappings fileEntries;
+            std::string line;
+            while (std::getline(file, line)) {
+                if (!line.empty() && line.back() == '\r') {
+                    line.pop_back();
+                }
+                if (!line.starts_with(PREFIX)) {
+                    continue;
+                }
+                if (!line.ends_with("-->") || argResult.size() + fileEntries.size() >= 128) {
+                    return;
+                }
+                const auto row = nlohmann::json::parse(line.begin() + PREFIX.size(), line.end() - 3, nullptr, false);
+                if (!row.is_array() || row.size() != 3 || !row[0].is_string() || !row[1].is_string() || !row[2].is_string()) {
+                    return;
+                }
+                const auto& token = row[0].get_ref<const std::string&>();
+                const auto& clip = row[2].get_ref<const std::string&>();
+                if (token.size() != 32 || token.find_first_not_of("0123456789abcdef") != std::string::npos ||
+                    !clip.starts_with("Animations\\") || !clip.ends_with(".hkx") || clip.find("..") != std::string::npos ||
+                    clip.find_first_of(":/") != std::string::npos || clip.find('\0') != std::string::npos) {
+                    return;
+                }
+                if (std::filesystem::is_regular_file("Data/Meshes/Actors/Character/" + clip, error)) {
+                    fileEntries.emplace(token, row[1].get<std::string>());
+                }
+            }
+            if (file.eof()) {
+                for (auto& [token, gender] : fileEntries) {
+                    if (argResult.size() >= 128) {
+                        break;
+                    }
+                    argResult.emplace(token, std::move(gender));
+                }
+            }
+        }
+
+        // Generated XML patches carry one local index entry per clip. Read once per game process across all XML files.
         const Mappings& installedMappings() {
             static const Mappings mappings = []() -> Mappings {
-                constexpr auto PATCH = "Data/SKSE/Plugins/AnimationInjector/CHIMGestures/CHIM.xml";
+                constexpr auto PATCH_DIR = "Data/SKSE/Plugins/AnimationInjector/CHIMGestures";
                 std::error_code error;
                 if (REL::Module::IsVR() || !GetModuleHandleA("AnimationInjector.dll") ||
-                    std::filesystem::file_size(PATCH, error) > 131072 || error) {
+                    !std::filesystem::is_directory(PATCH_DIR, error) || error) {
                     return {};
                 }
-                std::ifstream file(PATCH);
-                Mappings result;
-                std::string line;
-                while (std::getline(file, line)) {
-                    if (!line.starts_with(PREFIX)) {
-                        continue;
-                    }
-                    if (!line.ends_with("-->") || result.size() >= 128) {
-                        return {};
-                    }
-                    const auto row = nlohmann::json::parse(line.begin() + PREFIX.size(), line.end() - 3, nullptr, false);
-                    if (!row.is_array() || row.size() != 3 || !row[0].is_string() || !row[1].is_string() || !row[2].is_string()) {
-                        return {};
-                    }
-                    const auto& token = row[0].get_ref<const std::string&>();
-                    const auto& clip = row[2].get_ref<const std::string&>();
-                    if (token.size() != 32 || token.find_first_not_of("0123456789abcdef") != std::string::npos ||
-                        !clip.starts_with("Animations\\") || !clip.ends_with(".hkx") || clip.find("..") != std::string::npos ||
-                        clip.find_first_of(":/") != std::string::npos || clip.find('\0') != std::string::npos) {
-                        return {};
-                    }
-                    if (std::filesystem::is_regular_file("Data/Meshes/Actors/Character/" + clip, error)) {
-                        result.emplace(token, row[1].get<std::string>());
+                std::vector<std::filesystem::path> xmlFiles;
+                for (std::filesystem::directory_iterator entry(PATCH_DIR, std::filesystem::directory_options::skip_permission_denied, error);
+                     !error && entry != std::filesystem::directory_iterator(); entry.increment(error)) {
+                    auto ext = entry->path().extension().string();
+                    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char argChar) {
+                        return static_cast<char>(argChar >= 'A' && argChar <= 'Z' ? argChar - 'A' + 'a' : argChar);
+                    });
+                    if (ext == ".xml") {
+                        xmlFiles.push_back(entry->path());
                     }
                 }
-                return file.eof() ? result : Mappings{};
+                std::sort(xmlFiles.begin(), xmlFiles.end());
+                Mappings result;
+                for (const auto& xmlFile : xmlFiles) {
+                    readPatchFile(xmlFile, result);
+                }
+                return result;
             }();
             return mappings;
         }

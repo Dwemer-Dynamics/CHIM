@@ -52,7 +52,6 @@ final class ConfigManager
     public const DIALOGUE_CONNECTOR_ROTATE = 'dialogue.connector.rotate';
     public const LLM_DECISIONS = 'llm.decisions_connector_id';
     // Interact (managers/InteractManager): the power, the free-text planner, its reach, plan size, NPC reaction and rate.
-    public const INTERACT_ENABLED = 'interact.enabled';
     public const INTERACT_FREETEXT = 'interact.freetext';
     public const INTERACT_MAX_RANGE = 'interact.max_range';
     public const INTERACT_MAX_STEPS = 'interact.max_steps';
@@ -196,6 +195,8 @@ final class ConfigManager
     public const UNPROMPTED_MAX_PER_10_MINUTES = 'dialogue.unprompted.max_per_10_minutes';
     // Percent chance a follower adds one remark to two NPCs' conversation it overheard; 0 turns remarks off.
     public const INTERJECTIONS_CHANCE = 'dialogue.interjections.chance';
+    // Whether the speaking NPC may shout combat barks; Off skips the bark before anything is stored or a model is called.
+    public const COMBAT_BARKS_ENABLED = 'dialogue.combat_barks.enabled';
     // Seconds between admitted combat barks of one playthrough, read for the speaking NPC.
     public const COMBAT_BARK_COOLDOWN_SECONDS = 'dialogue.combat_barks.cooldown_seconds';
     // Percent chance an idle check lets an NPC's bored line go ahead (BoredEventGate); 0, the default, never does and calls no provider.
@@ -360,6 +361,7 @@ final class ConfigManager
     public const CONTEXT_PROMPT_EXCLUDED_SECTIONS = 'context.prompt_excluded_sections';
     // Sections that were once excludable and no longer exist; a stored list naming one drops it on read.
     private const RETIRED_PROMPT_SECTIONS = [
+        'character.skills',
         // Merged into quest_journal.
         'active_quests',
     ];
@@ -393,7 +395,6 @@ final class ConfigManager
         'character.activity' => 'what the NPC is doing',
         'character.condition' => "the NPC's health, stamina and magicka words",
         'character.spells' => "the NPC's stored spells",
-        'character.skills' => "the NPC's authored skills text stored apart from its background, keeping the background",
         'character.listener_skills' => "the game's private reading of the NPC's own level and skills on a typed line",
         'character.occupation' => "the NPC's occupation",
         'character.home' => "the NPC's home, as set in Background Life",
@@ -667,6 +668,8 @@ final class ConfigManager
         'director.auto.quiet_seconds',
         // Director Mode is always on; nothing read this switch.
         'director.enabled',
+        // The Interact power is always given; nothing reads this switch.
+        'interact.enabled',
         'biography.generation.enabled',
         'biography.auto_lock.enabled',
         'dialogue.connector.compatibility',
@@ -781,9 +784,16 @@ final class ConfigManager
     // Item descriptions from Phantasm pictures of items the player looks at, for items no catalog or game text describes.
     public const VISION_ITEMS_ENABLED = 'vision.items.enabled';
     public const VISION_ITEMS_CALLS_PER_HOUR = 'vision.items.calls_per_hour';
+    public const VISION_NPC_PORTRAIT_STYLE = 'vision.npc_portrait_style';
     // Portrait appearance: an empty NPC appearance described from the NPC's new automatic portrait (PortraitAppearance).
     public const VISION_PORTRAIT_APPEARANCE_MODE = 'vision.portrait_appearance.mode';
     public const VISION_PORTRAIT_APPEARANCE_CALLS_PER_HOUR = 'vision.portrait_appearance.calls_per_hour';
+    // Auto NPC Portraits: styled copies of the game's NPC headshots made by a gallery tool (AutoPortraitsWorker).
+    public const VISION_AUTO_PORTRAIT_MODE = 'vision.auto_portrait.mode';
+    public const VISION_AUTO_PORTRAIT_TOOL = 'vision.auto_portrait.tool';
+    public const VISION_AUTO_PORTRAIT_STYLE = 'vision.auto_portrait.style';
+    public const VISION_AUTO_PORTRAIT_CUSTOM_PROMPT = 'vision.auto_portrait.custom_prompt';
+    public const VISION_AUTO_PORTRAIT_PER_HOUR = 'vision.auto_portrait.per_hour';
     // NPC perception: the game's point-of-view scan of what an NPC can see, read into that NPC's prompt.
     public const PERCEPTION_ENABLED = 'perception.enabled';
     public const PERCEPTION_MAX_AGE_MINUTES = 'perception.max_age_minutes';
@@ -1101,10 +1111,6 @@ final class ConfigManager
             'unit' => 'connector',
             'type' => 'int', 'range' => [1, 2147483647], 'default' => null, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Model that interprets Director instructions. Single Model Mode uses Standard when unset.',
-        ],
-        self::INTERACT_ENABLED => [
-            'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,
-            'description' => 'Gives the player the Interact power. Off, the game removes it and no Interact plan is made.',
         ],
         self::INTERACT_FREETEXT => [
             'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,
@@ -1526,6 +1532,11 @@ final class ConfigManager
             'type' => 'int', 'range' => [0, 100], 'default' => 10, 'scopes' => self::EVERY_SCOPE,
             'description' => 'Percent chance that this follower adds one brief remark when it overhears two other NPCs talking nearby. '
                 . '0 turns overheard remarks off. The wait between them is the overheard-conversation row of the game event comment rules.',
+        ],
+        self::COMBAT_BARKS_ENABLED => [
+            'type' => 'bool', 'default' => true, 'scopes' => self::EVERY_SCOPE,
+            'description' => 'Let NPCs shout short callouts during a fight. The value of the NPC that would speak is used, so an NPC set to Off '
+                . 'stays quiet even when its profile is On.',
         ],
         self::COMBAT_BARK_COOLDOWN_SECONDS => [
             'unit' => 'seconds',
@@ -2754,6 +2765,11 @@ final class ConfigManager
             'type' => 'int', 'range' => [1, 120], 'default' => 20, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Most items described from pictures per real hour.',
         ],
+        self::VISION_NPC_PORTRAIT_STYLE => [
+            'type' => 'choice', 'choices' => ['headshot', 'full_body'], 'choice_labels' => ['Headshot', 'Full Body'],
+            'default' => 'headshot', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Choose which saved picture CHIM shows for NPCs. Appearance descriptions always use the headshot.',
+        ],
         // all by default: every NPC with an empty appearance gets one, held to calls_per_hour.
         self::VISION_PORTRAIT_APPEARANCE_MODE => [
             'type' => 'choice', 'choices' => ['off', 'created', 'all'], 'choice_labels' => ['Off', 'Created characters', 'Every NPC'],
@@ -2764,6 +2780,34 @@ final class ConfigManager
             'unit' => 'count',
             'type' => 'int', 'range' => [1, 120], 'default' => 20, 'scopes' => self::GLOBAL_ONLY,
             'description' => 'Most appearances described from portraits per real hour. An NPC over the limit keeps an empty appearance until its portrait is refreshed.',
+        ],
+        // Off by default: every styled portrait is one image tool call, usually paid.
+        self::VISION_AUTO_PORTRAIT_MODE => [
+            'type' => 'choice', 'choices' => ['off', 'favorites', 'all'], 'choice_labels' => ['Off', 'Favorites Only', 'All NPCs'],
+            'default' => 'off', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Makes a styled copy of the portrait the game takes of an NPC, with the Portrait Image Tool and Portrait Art Style. favorites: only favourite NPCs. all: every NPC with a game portrait, favourites first. One image call per NPC, held to the hourly limit. A portrait you chose or uploaded is never covered, and deleting a styled copy keeps that NPC on its game portrait.',
+        ],
+        self::VISION_AUTO_PORTRAIT_TOOL => [
+            'type' => 'choice',
+            'choices' => ['auto', 'none', 'reimagine_comfy', 'reimagine_gpt', 'reimagine_kontext', 'reimagine_klein', 'reimagine_grok', 'reimagine_openrouter'],
+            'choice_labels' => ['Automatic', 'None', 'ComfyUI (local)', 'GPT Image', 'Replicate FLUX Kontext', 'Replicate FLUX.2 Klein', 'Replicate Grok Imagine', 'OpenRouter Gemini'],
+            'default' => 'auto', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Soulgaze gallery tool that draws Auto NPC Portraits. auto: the tool of your vision connector\'s provider (OpenRouter Gemini for OpenRouter, GPT Image for OpenAI, ComfyUI for a local connector, none without a vision connector). None: no portraits are made. ComfyUI runs on this server; the others are paid providers that need their API key.',
+        ],
+        self::VISION_AUTO_PORTRAIT_STYLE => [
+            'type' => 'choice', 'choices' => ['painted_fantasy', 'fantasy_cartoon', 'semi_realistic', 'ink_watercolour', 'custom'],
+            'choice_labels' => ['Painted Fantasy', 'Fantasy Cartoon', 'Semi-Realistic', 'Ink And Watercolour', 'Custom'],
+            'default' => 'painted_fantasy', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Art style of every Auto NPC Portrait. custom: uses Custom Style Prompt. Changing the style only affects portraits made afterwards.',
+        ],
+        self::VISION_AUTO_PORTRAIT_CUSTOM_PROMPT => [
+            'type' => 'multiline_text', 'default' => '', 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Your art style instruction for Portrait Art Style custom, up to 4,000 characters. CHIM always adds that the picture is a tasteful head-and-shoulders portrait of the same character. Blank uses Painted Fantasy.',
+        ],
+        self::VISION_AUTO_PORTRAIT_PER_HOUR => [
+            'unit' => 'count',
+            'type' => 'int', 'range' => [1, 30], 'default' => 6, 'scopes' => self::GLOBAL_ONLY,
+            'description' => 'Most Auto NPC Portraits made per real hour. The rest wait for the next hour.',
         ],
         self::PERCEPTION_ENABLED => [
             'type' => 'bool', 'default' => true, 'scopes' => self::GLOBAL_ONLY,

@@ -84,11 +84,11 @@ final class EntityCatalog
                 . 'Goals are a list of {"id", "text", "status"} objects. '
                 . 'Deleting an NPC also deletes its actors and history.',
             'writable' => true,
-            // Skills text now belongs in npc_static_bio; stored skills text still reaches the prompt after the background.
-            'retired' => ['skills'],
             // The portrait is picked on the Soulgaze gallery page, which checks the image exists.
             // Sentiment seeds come from the biography catalog or a template and are shown read only.
             'server_set' => ['portrait_image_id', 'sentiments'],
+            // Set once by the server when the NPC is first seen in the party; the favorite itself stays editable.
+            'private' => ['party_favorited'],
             'references' => ['profile_id' => 'profile'],
         ],
         'memory' => [

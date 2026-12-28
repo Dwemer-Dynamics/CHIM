@@ -128,10 +128,54 @@ Any other mode remains a background frame. The key-press lock is
 `cache/itt.lock`, taken before the claim so a busy lock does not consume the
 message.
 
+## NPC Portrait Style
+
+The game sends an NPC headshot followed by the full-body JPEG in one
+`application/x-chim-portrait-pair` request to `vision/describe`. `X-Chim-Headshot-Bytes` gives the
+first file's length. Each file is limited to 512 KiB. This applies to automatic and refreshed
+portraits and targeted manual NPC renders. Window captures, players, items and older clients
+still use one JPEG. Rendered pairs are saved together independently of the screenshot preference.
+
+The NPC keeps the headshot ID. The headshot row has source `portrait` and names the full figure
+in `parent_image_id`. Both remain available in the gallery. Only NPC display requests add
+`?npc_portrait=1` to the file URL. The server resolves `vision.npc_portrait_style` on each such
+request and redirects to the selected file. **Headshot** is the default and the fallback for a
+missing full-body picture. Refresh a legacy portrait to capture both. Switching styles never
+runs vision or rewrites a saved appearance. The full figure has extra sky on either side so
+square cards can show it from head to feet.
+
+## Auto NPC Portraits
+
+`AutoPortraits` and the `auto-portraits` worker draw a styled copy of the headshot the game took of an NPC
+(source `portrait`) with a Soulgaze gallery tool. Everything is off by default.
+
+- **Who.** `vision.auto_portrait.mode`: `favorites` only favourite NPCs, `all` every NPC with a game headshot
+  (favourites first, newest headshot first), `off` none. Objects are skipped. The settings page warns with the
+  waiting count, the hourly limit and whether the tool is paid before it saves `all`.
+- **How.** `vision.auto_portrait.tool` picks the gallery tool. `auto` (the default) follows the default vision
+  connector's provider: `openrouter` uses OpenRouter Gemini, `openai` GPT Image, `local` and `llamacpp` ComfyUI, and
+  no vision connector draws nothing. `none` draws nothing; `GalleryTools::run()` gets the
+  art style from `vision.auto_portrait.style` (or `custom_prompt`) in place of its default restyle instruction. Every
+  style, custom included, ends with a fixed instruction for a tasteful, fully clothed head-and-shoulders portrait of
+  the same character. One NPC per worker run, one gallery tool at a time (`cache/gallery-tool.lock`, shared with the
+  Soulgaze page) and at most `vision.auto_portrait.per_hour` per real hour (`cache/vision-auto-portraits.json`). A
+  failed call waits 1, 2, 4… minutes; no key, no call.
+- **Never over a chosen portrait.** The styled copy is stored as `reimagine` with the headshot as
+  `parent_image_id`, and `core_npc_styled_portrait` links the headshot to it. `core_npc.portrait_image_id` is never
+  changed, so appearance descriptions keep reading the headshot. Display requests (`?npc_portrait=1`) show the
+  styled copy before the NPC Portrait Style choice, only while the NPC still shows that headshot; a chosen, uploaded
+  or tool-made portrait has another ID and always wins. An upload or tool result is never styled.
+- **Once.** Each headshot is styled at most once. Deleting the styled copy keeps its row with no image, so that NPC
+  stays on its game portrait. A refreshed headshot is a new picture and can be styled again. Changing the style
+  never redraws existing portraits.
+- **Status.** `GET /api/v1/edit/gallery/auto-portraits` returns the mode, tool, whether its key is present, the
+  hourly limit, the NPCs waiting for the current mode and for `all`, and the styled count.
+
 ## Appearance from portraits
 
 `PortraitAppearance` fills an empty NPC `appearance` (the profile field in `core_npc`) from the automatic
-portrait the game just rendered of that NPC (`X-Chim-Vision-Mode: portrait`, `api/v1/vision/portrait.php`).
+headshot the game just rendered of that NPC (`X-Chim-Vision-Mode: portrait`, `api/v1/vision/portrait.php`).
+The description covers visible physical features and excludes clothes, armour and carried items.
 It writes no other store: the background look in `core_vision_description` is a separate, per-playthrough
 description of how the NPC looks right now, and both can reach a prompt.
 

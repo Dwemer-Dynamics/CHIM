@@ -6,6 +6,8 @@
  * - GET    /edit/gallery?limit=&offset=&source=<source>|captures|tools&media=image|video&playthrough=&q=
  *          {"items":[...], "total", "usage":{"count","bytes","max_bytes"}, "keep_images", "tools":{id:{label,makes,available}}}
  * - POST   /edit/gallery                          uploads one picture: the raw JPEG, PNG or WebP body (at most 7 MB).
+ * - GET    /edit/gallery/auto-portraits           Auto NPC Portraits status (AutoPortraits::status()): mode, tool, waiting
+ *          NPCs for the current mode and for All NPCs, styled portraits.
  * - GET    /edit/gallery/{id}                     one item.
  * - PATCH  /edit/gallery/{id}                     {"description": string|null}.
  * - DELETE /edit/gallery/{id}                     deletes the file and row; {"cleared_portraits": [NPC names]}.
@@ -41,6 +43,7 @@ use Chim\Lib\RequestBody;
 use Chim\Lib\SameOriginRequest;
 use Chim\Managers\CharacterManager\NpcVision;
 use Chim\Managers\ConfigManager\ConfigManager;
+use Chim\Managers\VisionManager\AutoPortraits;
 use Chim\Managers\VisionManager\Gallery;
 use Chim\Managers\VisionManager\GalleryTools;
 
@@ -73,6 +76,11 @@ function handleGallery(string $method, array $key): void
     if ($key === []) {
         requireEditMethod($method, ['GET', 'POST']);
         $method === 'GET' ? galleryList() : galleryUpload();
+        return;
+    }
+    if ($key === ['auto-portraits']) {
+        requireEditMethod($method, ['GET']);
+        sendJsonResponse(200, (new AutoPortraits())->status());
         return;
     }
     if (count($key) === 2 && $key[0] === 'player') {
@@ -120,7 +128,9 @@ function handleGallery(string $method, array $key): void
             throw EditError::invalid('A video cannot be a portrait.');
         }
         $characterId = galleryCharacterId(readEditBody(4096)['character_id'] ?? null);
-        if (!SoulgazeImageDAO::setPortrait($characterId, $imageId)) {
+        // Either member of a captured pair selects the same NPC portrait.
+        $portrait = $item['source'] === 'portrait' ? SoulgazeImageDAO::headshotFor($imageId) : $imageId;
+        if (!SoulgazeImageDAO::setPortrait($characterId, $portrait)) {
             throw EditError::notFound('NPC not found.');
         }
         sendJsonResponse(200, ['item' => SoulgazeImageDAO::find($imageId)]);
@@ -228,7 +238,12 @@ function galleryAppearance(array $item, int $characterId): void
     }
     $npc = Npc::findByCharacterId($characterId) ?? throw EditError::notFound('NPC not found.');
     $connector = galleryVisionConnector($npc) ?? throw EditError::unavailable('No vision connector is chosen for this NPC.');
-    $bytes = Gallery::bytes((string) $item['image_id']) ?? throw EditError::notFound('The gallery file is missing.');
+    // Even when the full figure is open in the gallery, only its headshot supplies physical traits.
+    $imageId = (string) $item['image_id'];
+    if ($item['source'] === 'portrait') {
+        $imageId = SoulgazeImageDAO::headshotFor($imageId);
+    }
+    $bytes = Gallery::bytes($imageId) ?? throw EditError::notFound('The gallery file is missing.');
     $name = $npc->getCanonicalName();
     $jpeg = galleryJpegFor($bytes);
     try {

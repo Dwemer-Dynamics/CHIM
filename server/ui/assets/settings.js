@@ -502,6 +502,7 @@ window.ChimSettings = (() => {
         'dialogue.unprompted.min_gap_seconds':['prompt-rechat','Unprompted speech'],
         'dialogue.unprompted.max_per_10_minutes':['prompt-rechat','Unprompted speech'],
         'dialogue.interjections.chance':['prompt-rechat','Unprompted speech'],
+        'dialogue.combat_barks.enabled':['prompt-rechat','Unprompted speech'],
         'dialogue.combat_barks.cooldown_seconds':['prompt-rechat','Unprompted speech'],
         'dialogue.bored_event.chance':['prompt-rechat','Unprompted speech'],
         'book.comments_enabled':['prompt-rechat','Books'],
@@ -631,15 +632,20 @@ window.ChimSettings = (() => {
         'vision.background.location_refresh_hours':['world','Background vision'],
         'vision.gallery.keep_images':['world','Soulgaze gallery'],
         'vision.gallery.max_megabytes':['world','Soulgaze gallery'],
+        'vision.npc_portrait_style':['world','Portrait appearance'],
         'vision.portrait_appearance.mode':['world','Portrait appearance'],
         'vision.portrait_appearance.calls_per_hour':['world','Portrait appearance'],
+        'vision.auto_portrait.mode':['world','Portrait appearance'],
+        'vision.auto_portrait.tool':['world','Portrait appearance'],
+        'vision.auto_portrait.style':['world','Portrait appearance'],
+        'vision.auto_portrait.custom_prompt':['world','Portrait appearance'],
+        'vision.auto_portrait.per_hour':['world','Portrait appearance'],
         'perception.enabled':['context-knowledge','NPC perception'],
         'perception.max_age_minutes':['context-knowledge','NPC perception'],
         'perception.image.mode':['context-knowledge','NPC perception'],
         'perception.image.cooldown_minutes':['context-knowledge','NPC perception'],
         'perception.image.calls_per_hour':['context-knowledge','NPC perception'],
         'perception.notice.enabled':['context-knowledge','NPC perception'],
-        'interact.enabled':['world','Interact power'],
         'interact.freetext':['world','Interact power'],
         'interact.max_range':['world','Interact power'],
         'interact.max_steps':['world','Interact power'],
@@ -921,6 +927,7 @@ window.ChimSettings = (() => {
         'dialogue.unprompted.min_gap_seconds':'Shortest time between NPC lines nobody asked for: after-fight, event, overheard and idle comments.',
         'dialogue.unprompted.max_per_10_minutes':'Most lines NPCs say on their own in any 10 minutes. 0 means no cap.',
         'dialogue.interjections.chance':'Chance a follower remarks when two nearby NPCs talk. 0 is off.',
+        'dialogue.combat_barks.enabled':'NPCs shout short callouts during a fight. Off keeps them quiet.',
         'dialogue.combat_barks.cooldown_seconds':'Shortest time, in seconds, between two NPC combat callouts.',
         'dialogue.bored_event.chance':'Chance, each time the game checks on an idle NPC, that it says a bored line. 0 turns idle chatter off.',
         'book.comments_enabled':'A companion comments while reading a book to you.',
@@ -1042,14 +1049,19 @@ window.ChimSettings = (() => {
         'vision.items.enabled':'Describes items with no description yet, once each: the one you look at, then slowly what you and nearby NPCs carry or wear. Needs Phantasm; each picture is one vision call.',
         'vision.items.calls_per_hour':'Most items described from pictures per real hour. Each picture is one vision call.',
         'vision.portrait_appearance.mode':'Writes an NPC\'s appearance from its game portrait when it has none. One vision call per NPC. Written appearances are never replaced.',
+        'vision.npc_portrait_style':'Choose which saved picture CHIM shows for NPCs. Appearance descriptions always use the headshot.',
         'vision.portrait_appearance.calls_per_hour':'Most portrait appearances per real hour. NPCs over the limit wait for a new portrait.',
+        'vision.auto_portrait.mode':'Draws a styled copy of each game NPC portrait with the Portrait Image Tool. One image call per NPC. Portraits you chose are never covered; delete a styled copy to keep the game portrait.',
+        'vision.auto_portrait.tool':'Gallery tool that draws Auto NPC Portraits. Automatic uses your vision connector\'s provider: OpenRouter Gemini, GPT Image, or ComfyUI for a local connector. ComfyUI runs on this server; the others are paid.',
+        'vision.auto_portrait.style':'Art style of new Auto NPC Portraits. Existing portraits keep their style.',
+        'vision.auto_portrait.custom_prompt':'Your style instruction for the Custom art style. CHIM always asks for a tasteful head-and-shoulders portrait of the same character.',
+        'vision.auto_portrait.per_hour':'Most Auto NPC Portraits per real hour. The rest wait.',
         'perception.enabled':'NPCs know the people and objects in their line of sight. Free, no AI call.',
         'perception.max_age_minutes':'How many game minutes what an NPC saw stays in its replies before a fresh look is needed.',
         'perception.image.mode':'Off, Shared view (only when your view matches the NPC\'s), or Blink (experimental camera jump). Each picture is a paid vision call.',
         'perception.image.cooldown_minutes':'Least time before the same NPC\'s view picture is taken again.',
         'perception.image.calls_per_hour':'Most NPC view pictures per real hour, across all NPCs.',
         'perception.notice.enabled':'NPCs privately remember notable things they see, such as a body or an enemy, once per game day.',
-        'interact.enabled':'Gives you the Interact power. Off removes it from the game.',
         'interact.freetext':'Type an action in your own words; the AI turns it into Interact steps.',
         'interact.max_range':'How far away Interact may target an object, in game units. 0 uses the normal activate reach.',
         'interact.max_steps':'Most effects one described action may apply.',
@@ -1372,7 +1384,6 @@ window.ChimSettings = (() => {
             ['character.occupation','Occupation','The NPC\'s occupation.'],
             ['character.home','Home','The NPC\'s home, as set in Background Life.'],
             ['character.groups','Factions','The factions the game says the NPC belongs to.'],
-            ['character.skills','Skills','Authored skills text stored apart from the background. The background stays.'],
             ['character.listener_skills','Level and skills reading','The game\'s private reading of the NPC\'s own level and skills.'],
             ['character.speech_style','Speech style','The NPC\'s speech style.'],
             ['character.goals','Goals','The NPC\'s goals.'],
@@ -1618,6 +1629,7 @@ window.ChimSettings = (() => {
         'dialogue.interjections.chance': 'Overheard conversation remarks',
         'dialogue.unprompted.min_gap_seconds': 'Gap between unprompted lines',
         'dialogue.unprompted.max_per_10_minutes': 'Unprompted line limit',
+        'dialogue.combat_barks.enabled': 'Combat callouts',
         'dialogue.combat_barks.cooldown_seconds': 'Combat callout wait',
         'dialogue.bored_event.chance': 'Idle chatter chance',
         'diary.auto.enabled': 'Auto Diary',
@@ -1840,8 +1852,14 @@ window.ChimSettings = (() => {
         'vision.gallery.max_megabytes': 'Gallery size limit',
         'vision.items.enabled': 'Item descriptions',
         'vision.items.calls_per_hour': 'Item pictures per hour',
+        'vision.npc_portrait_style': 'NPC Portrait Style',
         'vision.portrait_appearance.mode': 'Describe NPC looks from portraits',
         'vision.portrait_appearance.calls_per_hour': 'Portrait appearances per hour',
+        'vision.auto_portrait.mode': 'Auto NPC Portraits',
+        'vision.auto_portrait.tool': 'Portrait Image Tool',
+        'vision.auto_portrait.style': 'Portrait Art Style',
+        'vision.auto_portrait.custom_prompt': 'Custom Style Prompt',
+        'vision.auto_portrait.per_hour': 'Auto Portraits Per Hour',
         'perception.enabled': 'NPC sight',
         'perception.max_age_minutes': 'Sight stays current for (game minutes)',
         'perception.image.mode': 'NPC view picture',
@@ -1906,7 +1924,6 @@ window.ChimSettings = (() => {
         'npc.silent_voice_hold_next_choice': 'Hold next choice',
         'quest.npc_comments.chance': 'Quest comments',
         'quest.npc_comments.cooldown_minutes': 'Quest comment wait',
-        'interact.enabled': 'Interact power',
         'interact.freetext': 'Describe your own actions',
         'interact.max_range': 'Interact reach',
         'interact.max_steps': 'Most effects per action',
@@ -1950,7 +1967,7 @@ window.ChimSettings = (() => {
     const unlistedSettings = new Set(['ui.favorite_settings','quickstart.prompt_size','dialogue.connector.rotate','llm.background.default_connector_id','llm.character_connector_id','dialogue.reply_word_target','dialogue.compact_prompt_info','speech.open_mic.device_id','speech.open_mic.noise_floor_dbfs','speech.open_mic.speech_level_dbfs','diary.prompt','dialogue.npc_roleplay_guidance','bgl.enabled','bgl.letters','bgl.auto_actions','bgl.track.hourly','bgl.dialogue_return_home','bgl.encounter.participate','bgl.encounter.initiate','bgl.encounter.lethal','bgl.encounter.loot','oghma.updates.shadow','context.history_excluded_event_types','oghma.gameplay.shadow','oghma.gameplay.knows.max_names_per_level','oghma.gameplay.rumors.scanner.max_log_chars','oghma.gameplay.worker.batch','bgl.track.max_age_hours','bgl.track.drive_max_age_hours','vision.background.interval_seconds']);
     const editable = (entry) => !retiredSettings.has(entry?.key) && !unlistedSettings.has(entry?.key);
     // Settings most players never change; Global shows them after the More settings button of their section.
-    const advancedSettings = new Set(['player.respeech_stage_directions','dialogue.roleplay_guidance','dialogue.emotions','dialogue.inline_narration.strip_npc_marks','dialogue.inline_narration.preserve_in_context','dialogue.rechat.strict_reply','dialogue.rechat.allow_actions','dialogue.event_comments.rules','dialogue.event_comments.npc_cooldown_seconds','dialogue.combat_barks.cooldown_seconds','book.passages_before_comment','diary.latest_context.enabled','quest.npc_comments.cooldown_minutes','llm.dialogue_first_text_seconds','llm.action_fallback_connector_id','llm.action_fallback_always','speech.target_connector_id','decisions.confidence_floor','scene.classifier.enabled','scene.classifier.connector_id','llm.player_respeech_connector_id','llm.player_auto_chat_connector_id','oghma.routing_connector_id','bgl.llm_connector_id','quest.engine.connector_id','sentiments.connector_id','memory.middle_term.llm_connector_id','biography.generation.connector_id','quest.creation.connector_id','speech.open_mic.end_delay_ms','speech.open_mic.min_speech_ms','speech.open_mic.margin_db','speech.open_mic.max_per_minute','speech.echo_guard','speech.filler_filter','npc.silent_voice_cold_wait_ms','timeline.rollback_prompt_days','timeline.kept_branches','memory.compact_scene_history.limit','memory.gap_memories.limit','memory.middle_term.min_memories','memory.middle_term.keep','memory.recall.limit','minime.url','dialogue.actions.family_lines','biography.dynamic.min_events','biography.dynamic.min_update_events','biography.dynamic.max_events','biography.dynamic.max_event_tokens','biography.dynamic.min_interval_hours','biography.autofill.min_lines','diary.cooldown_seconds','quest.player_only_advancement','quest.vanilla.scope','quest.vanilla.max_runs_per_hour','vision.background.interval_seconds','vision.background.calls_per_hour','vision.background.subjects_per_session','vision.background.npc_refresh_hours','vision.background.location_refresh_hours','vision.gallery.max_megabytes','vision.portrait_appearance.calls_per_hour','perception.max_age_minutes','perception.image.mode','perception.image.cooldown_minutes','perception.image.calls_per_hour','interact.max_range','interact.max_steps','interact.rate_per_minute','bgl.auto_enroll.min_events','bgl.auto_drive.min_events','bgl.track.max_age_hours','bgl.track.drive_max_age_hours','bgl.standard.period_hours','bgl.budget.calls_per_hour','bgl.courier.timeout_seconds','schedules.background','bgl.needs.max_awake_hours','bgl.trade.sell_factor','bgl.trade.buy_factor','bgl.trade.max_value','bgl.trade.max_per_day','bgl.anomaly.gold_delta','oghma.max_articles','oghma.force_location','oghma.force_race','context.max_events','context.max_tokens','context.skyrim_start_date','context.prompt_excluded_items','context.prompt_excluded_locations','context.first_meeting.exchanges','context.include.nearby_items_descriptions_only','context.group_nearby_items','context.include.inventory_items_descriptions_only','context.pickup_min_value','context.record.ignored_spells','location.near_radius','location.around_radius','oghma.gameplay.knows.talk_days','oghma.gameplay.knows.party_days','oghma.gameplay.knows.bgl_counts','oghma.gameplay.facts.place_articles','oghma.gameplay.facts.max_per_article_day','oghma.gameplay.rumors.hold_days','oghma.gameplay.rumors.faction_days','oghma.gameplay.rumors.neighbour_days','oghma.gameplay.rumors.common_days','oghma.gameplay.rumors.max_age_days','oghma.gameplay.rumors.scanner.max_per_day','oghma.gameplay.rumors.lifetime.minor','oghma.gameplay.rumors.lifetime.notable','oghma.gameplay.rumors.lifetime.major','oghma.gameplay.rumors.lifetime.legendary','oghma.gameplay.rumors.reach.minor','oghma.gameplay.rumors.reach.notable','oghma.gameplay.rumors.reach.major','oghma.gameplay.rumors.reach.legendary','oghma.gameplay.rumors.retire_after_days','oghma.gameplay.rumors.threshold.notable','oghma.gameplay.rumors.threshold.major','oghma.gameplay.rumors.threshold.legendary','oghma.gameplay.rumors.points.death','oghma.gameplay.rumors.points.murder','oghma.gameplay.rumors.points.crime','oghma.gameplay.rumors.points.assault','oghma.gameplay.rumors.points.fight','oghma.gameplay.rumors.points.follower','oghma.gameplay.rumors.points.famous','oghma.gameplay.rumors.points.settlement','oghma.gameplay.rumors.points.witnessed','oghma.gameplay.rumors.points.crowd','oghma.gameplay.rumors.points.bounty','oghma.gameplay.rumors.points.big_bounty','oghma.gameplay.rumors.points.extra_death','oghma.gameplay.rumors.points.dragon_kill','oghma.gameplay.rumors.points.stronger_kill','oghma.gameplay.rumors.points.dragon_soul','oghma.gameplay.rumors.points.shout','oghma.gameplay.rumors.points.transform','oghma.gameplay.rumors.points.reanimate','oghma.gameplay.rumors.points.jarl_change','oghma.gameplay.rumors.points.hold_side','oghma.gameplay.rumors.crowd_size','oghma.gameplay.rumors.bounty','oghma.gameplay.rumors.big_bounty','oghma.gameplay.rumors.group.window_hours','oghma.gameplay.rumors.group.min_deaths','oghma.gameplay.npc.learns','oghma.gameplay.npc.tracked','oghma.gameplay.bgl.enabled','oghma.gameplay.bgl.facts','oghma.gameplay.bgl.letters','conversations.gap','conversations.variation','conversations.overlap','conversations.overlap_ms','conversations.voices','conversations.generations','conversations.orders','bard.singing_voice','vision.items.calls_per_hour','oghma.gameplay.lore.per_line','oghma.gameplay.books.topics_per_book','diary.connector_id','bgl.home','bgl.job','bgl.job_item','llm.action_option_pruning']);
+    const advancedSettings = new Set(['player.respeech_stage_directions','dialogue.roleplay_guidance','dialogue.emotions','dialogue.inline_narration.strip_npc_marks','dialogue.inline_narration.preserve_in_context','dialogue.rechat.strict_reply','dialogue.rechat.allow_actions','dialogue.event_comments.rules','dialogue.event_comments.npc_cooldown_seconds','dialogue.combat_barks.cooldown_seconds','book.passages_before_comment','diary.latest_context.enabled','quest.npc_comments.cooldown_minutes','llm.dialogue_first_text_seconds','llm.action_fallback_connector_id','llm.action_fallback_always','speech.target_connector_id','decisions.confidence_floor','scene.classifier.enabled','scene.classifier.connector_id','llm.player_respeech_connector_id','llm.player_auto_chat_connector_id','oghma.routing_connector_id','bgl.llm_connector_id','quest.engine.connector_id','sentiments.connector_id','memory.middle_term.llm_connector_id','biography.generation.connector_id','quest.creation.connector_id','speech.open_mic.end_delay_ms','speech.open_mic.min_speech_ms','speech.open_mic.margin_db','speech.open_mic.max_per_minute','speech.echo_guard','speech.filler_filter','npc.silent_voice_cold_wait_ms','timeline.rollback_prompt_days','timeline.kept_branches','memory.compact_scene_history.limit','memory.gap_memories.limit','memory.middle_term.min_memories','memory.middle_term.keep','memory.recall.limit','minime.url','dialogue.actions.family_lines','biography.dynamic.min_events','biography.dynamic.min_update_events','biography.dynamic.max_events','biography.dynamic.max_event_tokens','biography.dynamic.min_interval_hours','biography.autofill.min_lines','diary.cooldown_seconds','quest.player_only_advancement','quest.vanilla.scope','quest.vanilla.max_runs_per_hour','vision.background.interval_seconds','vision.background.calls_per_hour','vision.background.subjects_per_session','vision.background.npc_refresh_hours','vision.background.location_refresh_hours','vision.gallery.max_megabytes','vision.portrait_appearance.calls_per_hour','vision.auto_portrait.custom_prompt','vision.auto_portrait.per_hour','perception.max_age_minutes','perception.image.mode','perception.image.cooldown_minutes','perception.image.calls_per_hour','interact.max_range','interact.max_steps','interact.rate_per_minute','bgl.auto_enroll.min_events','bgl.auto_drive.min_events','bgl.track.max_age_hours','bgl.track.drive_max_age_hours','bgl.standard.period_hours','bgl.budget.calls_per_hour','bgl.courier.timeout_seconds','schedules.background','bgl.needs.max_awake_hours','bgl.trade.sell_factor','bgl.trade.buy_factor','bgl.trade.max_value','bgl.trade.max_per_day','bgl.anomaly.gold_delta','oghma.max_articles','oghma.force_location','oghma.force_race','context.max_events','context.max_tokens','context.skyrim_start_date','context.prompt_excluded_items','context.prompt_excluded_locations','context.first_meeting.exchanges','context.include.nearby_items_descriptions_only','context.group_nearby_items','context.include.inventory_items_descriptions_only','context.pickup_min_value','context.record.ignored_spells','location.near_radius','location.around_radius','oghma.gameplay.knows.talk_days','oghma.gameplay.knows.party_days','oghma.gameplay.knows.bgl_counts','oghma.gameplay.facts.place_articles','oghma.gameplay.facts.max_per_article_day','oghma.gameplay.rumors.hold_days','oghma.gameplay.rumors.faction_days','oghma.gameplay.rumors.neighbour_days','oghma.gameplay.rumors.common_days','oghma.gameplay.rumors.max_age_days','oghma.gameplay.rumors.scanner.max_per_day','oghma.gameplay.rumors.lifetime.minor','oghma.gameplay.rumors.lifetime.notable','oghma.gameplay.rumors.lifetime.major','oghma.gameplay.rumors.lifetime.legendary','oghma.gameplay.rumors.reach.minor','oghma.gameplay.rumors.reach.notable','oghma.gameplay.rumors.reach.major','oghma.gameplay.rumors.reach.legendary','oghma.gameplay.rumors.retire_after_days','oghma.gameplay.rumors.threshold.notable','oghma.gameplay.rumors.threshold.major','oghma.gameplay.rumors.threshold.legendary','oghma.gameplay.rumors.points.death','oghma.gameplay.rumors.points.murder','oghma.gameplay.rumors.points.crime','oghma.gameplay.rumors.points.assault','oghma.gameplay.rumors.points.fight','oghma.gameplay.rumors.points.follower','oghma.gameplay.rumors.points.famous','oghma.gameplay.rumors.points.settlement','oghma.gameplay.rumors.points.witnessed','oghma.gameplay.rumors.points.crowd','oghma.gameplay.rumors.points.bounty','oghma.gameplay.rumors.points.big_bounty','oghma.gameplay.rumors.points.extra_death','oghma.gameplay.rumors.points.dragon_kill','oghma.gameplay.rumors.points.stronger_kill','oghma.gameplay.rumors.points.dragon_soul','oghma.gameplay.rumors.points.shout','oghma.gameplay.rumors.points.transform','oghma.gameplay.rumors.points.reanimate','oghma.gameplay.rumors.points.jarl_change','oghma.gameplay.rumors.points.hold_side','oghma.gameplay.rumors.crowd_size','oghma.gameplay.rumors.bounty','oghma.gameplay.rumors.big_bounty','oghma.gameplay.rumors.group.window_hours','oghma.gameplay.rumors.group.min_deaths','oghma.gameplay.npc.learns','oghma.gameplay.npc.tracked','oghma.gameplay.bgl.enabled','oghma.gameplay.bgl.facts','oghma.gameplay.bgl.letters','conversations.gap','conversations.variation','conversations.overlap','conversations.overlap_ms','conversations.voices','conversations.generations','conversations.orders','bard.singing_voice','vision.items.calls_per_hour','oghma.gameplay.lore.per_line','oghma.gameplay.books.topics_per_book','diary.connector_id','bgl.home','bgl.job','bgl.job_item','llm.action_option_pruning']);
     for (const key of [
         'conversations.group_size',
         'conversations.members',
@@ -3115,6 +3132,17 @@ window.ChimSettings = (() => {
                     if (global && entry.key === 'bgl.auto_drive.enabled' && present && value === true &&
                         !window.confirm('Enable Auto Drive?\n\nCHIM can move NPCs and interrupt AI packages, quests and other mods. NPCs may leave expected locations. Make a separate save before enabling this experimental feature.')) {
                         throw Object.assign(new Error('Auto Drive was not enabled.'), {status:400});
+                    }
+                    // Every NPC with a game portrait is one image call, so say how many before All NPCs starts them.
+                    if (global && entry.key === 'vision.auto_portrait.mode' && present && value === 'all' && entry.override.value !== 'all') {
+                        const status = await api('/gallery/auto-portraits');
+                        const hours = Math.ceil(status.waiting_all / Math.max(1, status.per_hour));
+                        const paid = status.tool === 'reimagine_comfy' ? 'ComfyUI runs on this server.' : 'Each portrait is a paid image call to the Portrait Image Tool.';
+                        if (!window.confirm(`Draw portraits for all NPCs?
+
+${status.waiting_all} NPCs are waiting. At ${status.per_hour} per hour this takes about ${hours} hours. ${paid}`)) {
+                            throw Object.assign(new Error('Auto NPC Portraits was not changed.'), {status:400});
+                        }
                     }
                     if (present && control.type !== 'checkbox' && ['boolean','integer','number','array','object'].includes(entry.json_schema.type)) {
                         try { value = JSON.parse(value); }

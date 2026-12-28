@@ -6,10 +6,17 @@ The version changes once per planned release, never per change. The game API lev
 
 ## Unreleased
 
+### Game API
+
+- `CHIM_LineSpoken` carries flags in `numArg`: 1 always, 2 when CHIM sent the line's subtitle to the game, 4 when
+  an NPC said it to another NPC. A mod can draw its own text for lines without a subtitle. Older builds send 0.
+
 ### Server half (PHP)
 
 - Deferred hook `bgl.event.recorded` (`GameEventRecordedEvent`): Background Life stored a thought,
   diary entry, conversation, trip or trade.
+- `SpeechTranscriptPayload` gains read-only `heardText`, `listenerName` and `knownNames`. chim now fixes
+  misheard names of the listener, party, nearby NPCs and player before the filter runs.
 - Background turn kind `bgl_thought`: a Background Life run's prompt, for `promptSection()`, prompt
   fragments, `dialogue.context.sections` and `dialogue.prompt.messages` that name it.
 

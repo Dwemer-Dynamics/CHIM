@@ -1438,6 +1438,7 @@ namespace chim {
                 target.objectRid = rid;
                 target.groupJoined = 0;
                 if (rid == argSelected) {
+                    target.reason = "chosen";
                     return target;
                 }
                 if (!objectFallback || object->distance < objectFallbackDistance) {
@@ -1469,7 +1470,12 @@ namespace chim {
                 readiness.requestId != candidate.registration || readiness.characterId != candidate.characterId) {
                 continue;
             }
+            // The NPC the player named is spoken to directly, like one aimed at. Inside the player's group the line stays
+            // a group line, so the group keeps hearing it.
             if (ReferenceResolver::toRid(candidate.formId) == argSelected) {
+                if (candidate.joined == 0) {
+                    target.reason = "chosen";
+                }
                 return target;
             }
             if (distance < nearestDistance || (!nearest && distance <= nearestDistance)) {
@@ -1712,14 +1718,16 @@ namespace chim {
         const bool directPlayerLine = inputMode == "standard" || inputMode == "voice";
         // A direct line to an NPC aimed at or picked; it never joins or extends the player's group.
         const bool targeted = directPlayerLine && !argPluginTurn && !argOpenMic && targetedReason(argReason);
-        // An NPC talking with others nearby answers only a line aimed at it, which takes it out of that conversation.
+        // An NPC talking with others nearby answers a spoken line, or a typed one aimed at it, which takes it out of that
+        // conversation.
+        const bool addressesBackground = targeted || (inputMode == "voice" && !argPluginTurn);
         if (ConversationRegistry::enabled() && ActorCondition::onMainThread()) {
             for (std::size_t slot = 0; slot < sampling.background.size(); ++slot) {
                 auto& nearby = sampling.background[slot];
                 if (std::ranges::find(nearby.group, listenerRef, &GroupMember::formId) == nearby.group.end()) {
                     continue;
                 }
-                if (!targeted) {
+                if (!addressesBackground) {
                     tellPlayer("Aim at this NPC to talk to them.");
                     return false;
                 }

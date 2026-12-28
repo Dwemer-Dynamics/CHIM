@@ -27,7 +27,7 @@ Keys are dotted and lowercase. The first part is the setting's group:
 | `quest` | `quest.engine.enabled`, `quest.engine.connector_id`, `quest.dialogue_intent.enabled`, `quest.ai_progression.enabled`, `quest.player_only_advancement`, `quest.vanilla.enabled`, `quest.vanilla.shadow`, `quest.npc_comments.chance`, `quest.npc_comments.cooldown_minutes` |
 | `location` | `location.vicinity`, `location.near_radius`, `location.around_radius` |
 | `sentiments` | `sentiments.enabled` (every scope, on), `sentiments.connector_id` (global decision connector), the sentiment numbers `reaction_strength`, `min_reaction`, `fade_days`, `prompt_min_feeling`, `prompt_feelings` (every scope) and the worker's `evaluations_per_pass`, `requests_per_hour`, `backfill`, `backfill_days` (global); see [SentimentManager](../SentimentManager/README.md) |
-| `interact` | `interact.enabled`, `interact.freetext`, `interact.max_range`, `interact.max_steps`, `interact.npc_reaction`, `interact.rate_per_minute` (all global) |
+| `interact` | `interact.freetext`, `interact.max_range`, `interact.max_steps`, `interact.npc_reaction`, `interact.rate_per_minute` (all global) |
 
 The old UPPER_SNAKE names (`CONTEXT_MAX_EVENTS` and so on) are still
 accepted by `get()`, `set()` and the edit API, and mean the same setting.
@@ -576,9 +576,7 @@ the answering NPC gives, apart from `current_quest`), `inventory` (also its desc
 form), `character.group` (the `<group>` block of the NPC's profile guidance)
 and `character.basic_summary`, `character.personality`, `character.appearance`,
 `character.speech_style`, `character.equipment`, `character.activity`,
-`character.condition`, `character.spells`, `character.skills` (only the
-retired skills text stored apart from the background; the background and a
-generated expertise note stay), `character.listener_skills` (only the private
+`character.condition`, `character.spells`, `character.listener_skills` (only the private
 current-turn level and skills message; the turn stays private),
 `character.occupation`, `character.home`, `character.groups`, `character.goals`, `character.recent_developments`
 (what has changed lately, noted from the NPC's memories), and `character.observed_appearance` (the stored look,
@@ -817,11 +815,11 @@ These settings drive the Interact power and its free-text planner
 (`managers/InteractManager`, `GET /api/v1/interact/config` and
 `POST /api/v1/interact/plan`, see `api/v1/HEALTH.md`, `interact_plan`). All
 are global. The planner asks the Director model when it names a chat
-connector, else the default background model.
+connector, else the default background model. The Interact power is always
+given; the retired `interact.enabled` switch is no longer defined.
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `interact.enabled` | boolean | `true` | Gives the player the Interact power. Off, the game removes it and no plan is made. |
 | `interact.freetext` | boolean | `true` | Lets the player describe an action in their own words. Off, the game hides the describe box and the plan route answers `interact_disabled`. |
 | `interact.max_range` | integer 0–8192 | `2048` | Farthest object Interact may target, in game units. 0 keeps the activate reach. |
 | `interact.max_steps` | integer 1–5 | `5` | Most effects one described action may apply. |
@@ -943,6 +941,11 @@ All Global. See [`VisionManager`](../VisionManager/README.md).
 | `vision.items.calls_per_hour` | 20 | 1 to 120 | Items described from pictures per real hour |
 | `vision.portrait_appearance.mode` | all | off, created, all | Fill an empty NPC appearance from its new automatic portrait (one vision call each): Character Creator characters only, every NPC except objects and locked profiles, or none |
 | `vision.portrait_appearance.calls_per_hour` | 20 | 1 to 120 | Appearances described from portraits per real hour |
+| `vision.auto_portrait.mode` | off | off, favorites, all | Auto NPC Portraits: a styled copy of each game NPC headshot, for favourites only or every NPC (favourites first); one image tool call per NPC |
+| `vision.auto_portrait.tool` | auto | auto, none, reimagine_comfy, reimagine_gpt, reimagine_kontext, reimagine_klein, reimagine_grok, reimagine_openrouter | Gallery tool that draws them; auto follows the default vision connector's provider (openrouter, openai, local or llamacpp to ComfyUI, none without one); none draws nothing |
+| `vision.auto_portrait.style` | painted_fantasy | painted_fantasy, fantasy_cartoon, semi_realistic, ink_watercolour, custom | Art style; only portraits made afterwards change |
+| `vision.auto_portrait.custom_prompt` | empty | up to 4,000 characters | Style instruction for custom; blank uses painted_fantasy |
+| `vision.auto_portrait.per_hour` | 6 | 1 to 30 | Auto NPC Portraits per real hour |
 | `perception.enabled` | true | | Read the game's point-of-view scan of what an NPC sees into that NPC's prompt |
 | `perception.max_age_minutes` | 30 | 1 to 1440 | Game minutes a scan stays in the prompt |
 | `perception.image.mode` | off | off, shared, blink | A described picture of the NPC view (one vision call each); blink is experimental |
@@ -1167,6 +1170,10 @@ set per event) rather than being a percent.
 
 Combat barks keep their own `dialogue.combat_barks.cooldown_seconds`, and NPC
 quest comments keep `quest.npc_comments.cooldown_minutes`.
+
+`dialogue.combat_barks.enabled` (bool, default `true`, every scope) turns combat
+barks on or off for the NPC that would speak. Off skips the bark with reason
+`disabled` before anything is stored or a model is called.
 
 ## Game event comments
 

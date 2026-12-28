@@ -4,6 +4,9 @@
  * Answers /api/v1/prompt-templates: the template list, one template's snapshot, and saving or resetting an addition.
  *
  * GET    prompt-templates                 the nine templates without text, with their addition state
+ * GET    prompt-templates/csv/export    UTF-8 CSV in a JSON envelope
+ * POST   prompt-templates/csv/preview   validate and compare the supplied CSV
+ * POST   prompt-templates/csv/apply     save selected rows with the revision tags from preview
  * GET    prompt-templates/{id}            one template's shipped text and, for protected requests, its addition
  * PUT    prompt-templates/{id}/override   {"addition": "..."} with If-Match; saves and answers the new snapshot
  * DELETE prompt-templates/{id}/override   with If-Match; resets to the shipped text, keeping the old addition
@@ -32,6 +35,7 @@ use Chim\Lib\LocalAccess;
 use Chim\Lib\Logger;
 use Chim\Lib\SameOriginRequest;
 use Closure;
+use InvalidArgumentException;
 use JsonException;
 use Throwable;
 
@@ -99,6 +103,9 @@ final class PromptTemplateEndpoint
     public function handle(array $server, string $method, string $route): array
     {
         try {
+            if (in_array($route, ['prompt-templates/csv/export', 'prompt-templates/csv/preview', 'prompt-templates/csv/apply'], true)) {
+                return $this->transfer($server, $method, $route);
+            }
             if (preg_match('#^prompt-templates(?:/([a-z][a-z0-9_]{0,79})(/override|/fixed|/tokens)?)?$#D', $route, $match) !== 1) {
                 return self::refusal('not_found');
             }
@@ -131,6 +138,54 @@ final class PromptTemplateEndpoint
             Logger::log(Logger::ERROR, 'PromptTemplateEndpoint', 'Request failed (' . $exception::class . ').');
 
             return self::refusal('unavailable');
+        }
+    }
+
+    /** Export saved wording or check a bounded CSV before applying its selected revisions. */
+    private function transfer(array $server, string $method, string $route): array {
+        $export = $route === 'prompt-templates/csv/export';
+        $allowed = $export ? 'GET' : 'POST';
+        if ($method !== $allowed) {
+            return self::refusal('method_not_allowed', $allowed);
+        }
+        if (!LocalAccess::allows($server)) {
+            return self::refusal('forbidden');
+        }
+        if (!$export && !SameOriginRequest::check($server, self::MARKER)) {
+            return self::refusal('invalid_origin');
+        }
+        if ($this->storeStatus() !== 'ready') {
+            return self::refusal('store_unavailable');
+        }
+        $csv = new PromptCsv($this->catalog, $this->overrides);
+        try {
+            if ($export) {
+                return self::answer(200, ['csv' => $csv->export()]);
+            }
+            // Leave room for JSON escaping and the per-row revision tags around a 4 MiB file.
+            $limit = 9 * 1024 * 1024;
+            $declared = (string) ($server['CONTENT_LENGTH'] ?? '');
+            if (!ctype_digit($declared)) {
+                return self::refusal('length_required');
+            }
+            if ((int) $declared > $limit) {
+                return self::answer(413, ['error' => 'Choose a prompt CSV up to 4 MiB.']);
+            }
+            $body = $this->readBody($limit + 1);
+            $input = is_string($body) && strlen($body) === (int) $declared ? json_decode($body, true, 4) : null;
+            if (!is_string($input['csv'] ?? null)) {
+                throw new InvalidArgumentException('Expected a prompt CSV.');
+            }
+            if ($route === 'prompt-templates/csv/preview') {
+                return self::answer(200, ['changes' => $csv->preview($input['csv'])]);
+            }
+            if (!is_array($input['selected'] ?? null)) {
+                throw new InvalidArgumentException('Select the prompts to import.');
+            }
+
+            return self::answer(200, $csv->apply($input['csv'], $input['selected']));
+        } catch (InvalidArgumentException $error) {
+            return self::answer(422, ['error' => $error->getMessage(), 'code' => 'invalid_csv']);
         }
     }
 

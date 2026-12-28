@@ -28,6 +28,9 @@ class AbstractNpc
     #[ORM\Column(name: 'npc_favorite', type: 'integer', options: ['default' => 0])]
     protected int $npcFavorite = 0;
 
+    #[ORM\Column(name: 'party_favorited', type: 'boolean', options: ['default' => false])]
+    protected bool $partyFavorited = false;
+
     #[ORM\Column(name: 'lock_profile', type: 'integer', options: ['default' => 0])]
     protected int $lockProfile = 0;
 
@@ -63,10 +66,6 @@ class AbstractNpc
     // What others can see of the NPC at a glance, written only by an author; blank keeps it out in the same way.
     #[ORM\Column(name: 'public_appearance', type: 'string', length: 480, nullable: true)]
     protected ?string $publicAppearance = null;
-
-    // Retired: no longer edited or sent to the prompt on its own; stored text is shown as expertise after the background.
-    #[ORM\Column(type: 'text', nullable: true)]
-    protected ?string $skills = null;
 
     #[ORM\Column(name: 'speechstyle', type: 'text', nullable: true)]
     protected ?string $speechStyle = null;
@@ -189,8 +188,6 @@ class AbstractNpc
      * Returns the stored profile texts used to describe the NPC in a prompt, as stored.
      *
      * Sentiment seeds are left out on purpose: the prompt does not use them yet.
-     * The retired skills text and the goals are read with getLegacySkills()
-     * and getGoals(); Npc::getProfileTexts() combines them for the prompt.
      *
      * @return array<string, string|null>
      */
@@ -206,14 +203,6 @@ class AbstractNpc
             'speech_style' => $this->speechStyle,
             'oghma_tags' => $this->oghmaKnowledgeTags,
         ];
-    }
-
-    /**
-     * Returns the text stored in the retired skills column, or null when there is none.
-     */
-    public function getLegacySkills(): ?string
-    {
-        return $this->skills;
     }
 
     /**

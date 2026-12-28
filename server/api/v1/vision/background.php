@@ -18,6 +18,7 @@ use Chim\Core\Entities\System\Npc;
 use Chim\Core\Entities\System\Playthrough;
 use Chim\Core\Entities\System\VisionDescription;
 use Chim\Drivers\Itt\SceneDescription;
+use Chim\Lib\Logger;
 use Chim\Managers\CharacterManager\NpcVision;
 use Chim\Managers\LocationManager\LocationManager;
 use Chim\Managers\ReferenceResolver\RuntimeReferenceResolver;
@@ -25,7 +26,6 @@ use Chim\Managers\VisionManager\BackgroundFrame;
 use Chim\Managers\VisionManager\BackgroundVision;
 use Chim\Managers\VisionManager\Gallery;
 use Chim\Managers\VisionManager\ManualVision;
-use Chim\Core\DbManager\Dao\SoulgazeImageDAO;
 
 if ($mode !== BackgroundFrame::MODE && $mode !== ManualVision::MODE) {
     throw new InvalidArgumentException('The vision mode is not known.');
@@ -125,7 +125,11 @@ try {
     $connector = $subject['connector'];
     $described = null;
     $describer = $connector === null ? null
-        : static function (string $jpeg, string $instruction) use ($connector, &$described, $manual): string {
+        : static function (string $jpeg, string $instruction) use ($connector, &$described, $manual, $fullBody, $subject): string {
+            if ($fullBody !== null) {
+                // A rendered headshot describes the NPC, not the current scene or outfit.
+                $instruction = NpcVision::appearanceInstruction($subject['name']) . ' If the subject is unclear, answer only UNSEEN.';
+            }
             return $described = SceneDescription::describe($connector, $jpeg, $instruction, background: !$manual);
         };
     $answer = $manual
@@ -135,14 +139,22 @@ try {
     // as the original double tap did; it is kept cropped to its centred 3:4 area. Background frames are never kept.
     if ($manual && ($answer['type'] ?? null) === BackgroundVision::STORED) {
         $isNpc = $frame->subjectKind === VisionDescription::KIND_NPC;
-        $kept = Gallery::keepFrame($image, $isNpc ? 'portrait' : 'capture', [
+        $meta = [
             'playthrough_id' => $frame->playthroughId, 'subject_kind' => $frame->subjectKind, 'subject_id' => (int) $subject['id'],
             'subject_name' => $subject['name'], 'location_name' => $isNpc ? null : $subject['name'],
             'gamets' => $frame->gamets, 'description' => $described,
-        ]);
-        if ($kept !== null && $isNpc && SoulgazeImageDAO::setPortrait((int) $subject['id'], $kept)) {
-            // Only the image actually linked to this NPC may back the client's local preview.
-            $answer['portrait_image_id'] = $kept;
+        ];
+        if (!$isNpc) {
+            Gallery::keepFrame($image, 'capture', $meta);
+        } else {
+            try {
+                // A pair contains only the rendered actor. Window captures still respect the gallery preference.
+                if ($fullBody !== null || Gallery::keepsFrames()) {
+                    $answer['portrait_image_id'] = Gallery::storePortrait($image, $fullBody, $meta);
+                }
+            } catch (Throwable $error) {
+                Logger::log(Logger::WARN, 'SoulgazeGallery', 'The NPC portrait was not stored (' . $error::class . ').');
+            }
         }
     }
     sendJsonResponse(200, $answer);

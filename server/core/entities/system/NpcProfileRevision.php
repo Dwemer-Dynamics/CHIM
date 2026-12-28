@@ -28,8 +28,7 @@ final class NpcProfileRevision
     /**
      * Biography and profile text, then structured goals.
      *
-     * The order is the order stored in every version. skills is retired and
-     * custom lives outside core_npc, so neither is included.
+     * The order is the order stored in every version. Custom lives outside core_npc.
      *
      * @var list<string>
      */

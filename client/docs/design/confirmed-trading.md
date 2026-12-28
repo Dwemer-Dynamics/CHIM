@@ -11,8 +11,8 @@ Server side: chim `managers/ActionsManager/README.md`, section "Confirmed tradin
 
 ## When trading is offered
 
-At `kDataLoaded`, `ConfirmedTrading::install()` requires Skyrim SE 1.6.1170, where the box
-answers and the transfer were qualified, the game's `MessageBoxData` factory and the gold form
+At `kDataLoaded`, `ConfirmedTrading::install()` requires Skyrim SE 1.6.1170 (where the box
+answers and the transfer were qualified) or SE 1.5.97, the game's `MessageBoxData` factory and the gold form
 (`0xF`, a misc item). `enable()` follows once the player update hook is installed; every game
 step runs on that update.
 

@@ -98,9 +98,8 @@
  * of the server's profiles: window.chimChatSetNarratorProfiles(json) {"page", "opening", "token", "profiles":
  * [{"id", "label"}]} is sent once per opening; until it arrives, or when the read fails, the choice holds Default and
  * the narrator's stored profile ID.
- * One-line shortcuts (page version 28): "@text" switches the composer to the private narrator and keeps the text for
- *   Enter, ">text" sends it as a Director instruction and "((text))" fills the Scene Note box. No new command and no
- *   narrator protocol change.
+ * One-line shortcuts (page version 28): "@text" sends once the game confirms the private narrator,
+ *   ">text" sends a Director instruction and "((text))" fills the Scene Note box.
  * Line delivery (page version 29): chimChatSetTarget also carries "speechMode" ("whisper", "normal" or "shout") and
  * "playerMood" ("neutral" or one of MOODS below), how the player's next ordinary typed or spoken line is delivered.
  * Web -> native: {"action": "lineDelivery", "speech" | "mood", "opening"} for the Speech and Mood controls, answered by
@@ -410,6 +409,9 @@
     var enterSent = false;
     // The one line sent and not yet answered, or null. While set, no other line is sent.
     var pending = null;
+    // An @ line waits for the game's target change before it can use the normal send and receipt path.
+    var narratorDraft = null;
+    var NARRATOR_SWITCH_MS = 5000;
 
     // Director scene note: its own box, requests and outcome, so a message or narrator draft never goes with it.
     var sceneNotePanel = document.getElementById('chat-tabpanel-description');
@@ -558,10 +560,16 @@
         }
     }
 
-    // Send and Director instructions need someone to answer. A line still waited on keeps Send, which then asks about it.
+    // These shortcuts have their own destination even when the NPC list is empty.
+    function worksWithoutNpc(shortcut) {
+        return shortcut && (shortcut.kind === 'narrator' || shortcut.kind === 'sceneNote' ||
+            (shortcut.kind === 'assistant' && assistantState.offered));
+    }
+
+    // A line still waited on keeps Send, which then asks about it. Director always needs an NPC.
     function updateTalkControls() {
         var silent = nobodyListening && !pending;
-        sendButton.disabled = silent;
+        sendButton.disabled = silent && !worksWithoutNpc(readShortcut(input.value.replace(/[\r\n]+/g, ' ').trim()));
         directBlocked = draftTarget !== 'npc' || silent;
         continueButton.disabled = draftTarget !== 'npc' || nobodyListening;
         if (directBlocked && directArmed) {
@@ -1027,13 +1035,15 @@
     function narratorCommand(action, data) {
         if (draftToken === '') {
             showStatus('Load a game before using the narrator.');
-            return;
+            return false;
         }
         var checkpoint = narratorState && typeof narratorState.checkpoint === 'string' ? narratorState.checkpoint : '';
         var command = Object.assign({action: action, token: draftToken, opening: opening, checkpoint: checkpoint}, data);
         if (sendCommand(command) !== 'sent') {
             showStatus('The narrator action did not reach CHIM.');
+            return false;
         }
+        return true;
     }
 
     // Asks the plugin to address the in-game assistant ('assistant') or the NPCs again ('npc'). The plugin checks that
@@ -1510,6 +1520,7 @@
         closeTileMenu(soulgazeSelector, false);
         soulgazeButton.disabled = true;
         chat.hidden = true;
+        narratorDraft = null;
         replyRid = '';
         syncReplies();
         clearInterval(targetTimer);
@@ -2418,7 +2429,14 @@
             setStandingBusy(false);
             showNoteStatus('', '');
         }
-        if (token !== draftToken || currentTarget !== draftTarget) {
+        // Only the requested narrator in this game may receive the line. Consume the switch once,
+        // even if the game picked someone else or the player edited the draft in the meantime.
+        var switching = narratorDraft;
+        narratorDraft = null;
+        var matched = switching && token === draftToken && currentTarget === switching.target;
+        if (matched) {
+            draftTarget = currentTarget;
+        } else if (token !== draftToken || currentTarget !== draftTarget) {
             input.value = '';
             editRevision++;
             pending = null;
@@ -2494,6 +2512,11 @@
         showTargets([], {});
         if (pending) {
             queryPending();
+        } else if (matched && switching.revision === editRevision && Date.now() < switching.expires &&
+            withoutLineBreaks(input.value) === withoutLineBreaks(switching.value)) {
+            // Enter can insert a break mid-word after keydown. Send the text as it was at submission.
+            input.value = switching.value;
+            submitLine('send');
         }
         input.focus();
     };
@@ -2712,6 +2735,10 @@
     window.chimChatSetStatus = function (json) {
         var data = parse(json);
         var text = data && typeof data.text === 'string' ? data.text : '';
+        // A refused target change reports its reason here instead of opening the narrator.
+        if (text && narratorDraft) {
+            narratorDraft.expires = 0;
+        }
         showStatus(text);
         // Shown while a group choice waits: the plugin's reason for refusing it, which it sends before its list.
         if (groupBusy) {
@@ -2732,7 +2759,6 @@
         }
         var sent = pending;
         pending = null;
-        updateTalkControls();
         if (data.outcome !== 'accepted') { syncReplies(); }
         var unedited = editRevision === sent.revision && withoutLineBreaks(input.value) === withoutLineBreaks(sent.value) && draftToken === sent.token;
         if (data.outcome === 'accepted') {
@@ -2759,6 +2785,7 @@
         } else if (data.outcome === 'not_sent' || data.outcome === 'not_received') {
             showStatus(unedited ? 'Your line was not sent. It was kept; press Send to try again.' : 'Your last line was not sent.');
         }
+        updateTalkControls();
     };
 
     // Reads a one-line shortcut at the start of a typed line, as in the original chatbox. Only the safe
@@ -2820,13 +2847,13 @@
         return null;
     }
 
-    // Handles a shortcut that does not send a line now. Returns true when it did; a Director shortcut
-    // returns false and is sent with Direct. Nothing here posts or sends without a second press.
+    // Return true when the shortcut handles the draft itself instead of sending to the current target.
     function routeShortcut(shortcut) {
         if (shortcut.kind === 'sceneNote') {
             sceneNoteInput.value = shortcut.text;
             input.value = '';
             editRevision++;
+            updateTalkControls();
             setSceneNoteOpen(true, false);
             showNoteStatus('Check the note, then press Save (Ctrl+Enter).', '');
             return true;
@@ -2840,14 +2867,17 @@
                 // Already talking to the narrator: the line is sent as it is, without the @.
                 return false;
             }
-            if (narratorTarget.disabled || !narratorState || narratorState.active) {
+            var selected = narratorState && narratorState.definitions[narratorState.selected];
+            if (narratorTarget.disabled || !selected || !selected.definition_id || narratorState.active) {
                 showStatus('No narrator selected. Pick one under Edit Narrators.');
                 return true;
             }
-            input.value = shortcut.text;
-            editRevision++;
-            narratorCommand('narratorTarget', {target: 'narrator'});
-            showStatus('Talking to your narrator now. Press Enter to send the line.');
+            // Keep the original @ in the box until acceptance, so the body is never parsed as another shortcut.
+            narratorDraft = {target: narratorState.selected + '/' + selected.definition_id,
+                revision: editRevision, value: input.value, expires: Date.now() + NARRATOR_SWITCH_MS};
+            if (!narratorCommand('narratorTarget', {target: 'narrator'})) {
+                narratorDraft = null;
+            }
             return true;
         }
         if (shortcut.kind === 'direct' && directBlocked) {
@@ -2862,6 +2892,10 @@
     // become spaces. If the plugin answers (or the window is opened again) before the call returns,
     // that answer stands, even when the call then throws.
     function submitLine(kind, suggestion) {
+        if (narratorDraft && Date.now() < narratorDraft.expires) {
+            return;
+        }
+        narratorDraft = null;
         var text = suggestion || input.value.replace(/[\r\n]+/g, ' ').trim();
         if (smartWait && (kind === 'send' || kind === 'direct')) {
             submitSmartWait(text);
@@ -2874,12 +2908,12 @@
         // Who the line goes to: the draft target, or the in-game assistant for a ?text line. A ? line is read even while
         // nobody nearby would hear an NPC line, and the plugin keeps the assistant as the target afterwards.
         var lineTarget = draftTarget;
-        var assistantShortcut = !suggestion && !pending && kind === 'send' && assistantState.offered ? readShortcut(text) : null;
-        if (assistantShortcut && assistantShortcut.kind === 'assistant') {
-            text = assistantShortcut.text;
+        var typedLine = !suggestion && !pending && (kind === 'send' || kind === 'direct');
+        var shortcut = typedLine ? readShortcut(text) : null;
+        if (shortcut && shortcut.kind === 'assistant' && kind === 'send' && assistantState.offered) {
+            text = shortcut.text;
             lineTarget = 'assistant';
-        } else if (!suggestion && !pending && !nobodyListening && (kind === 'send' || kind === 'direct')) {
-            var shortcut = readShortcut(text);
+        } else if (typedLine && (!nobodyListening || worksWithoutNpc(shortcut))) {
             if (shortcut && routeShortcut(shortcut)) {
                 return;
             }
@@ -2965,10 +2999,14 @@
 
     // Every edit counts, even one that brings back the same text, except the line break of the Enter that sent it.
     input.addEventListener('input', function () {
-        if (enterSent && pending && withoutLineBreaks(input.value) === withoutLineBreaks(pending.value)) {
+        var waiting = pending || narratorDraft;
+        if (enterSent && waiting && withoutLineBreaks(input.value) === withoutLineBreaks(waiting.value)) {
             return;
         }
         editRevision++;
+        if (nobodyListening) {
+            updateTalkControls();
+        }
         syncReplies();
     });
 

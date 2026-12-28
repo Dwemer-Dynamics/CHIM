@@ -127,7 +127,7 @@ namespace chim {
 
     // The picture the server's own NPC cards show for an NPC (ui/assets/app.js): its Soulgaze gallery portrait, else
     // the bundled art of its race, else the default picture. "" while the server address is not a plain http one.
-    std::string BrowserView::portraitUrl(const nlohmann::json& argItem, std::string_view argRace) {
+    std::string BrowserView::portraitUrl(const nlohmann::json& argItem, std::string_view argRace, bool argPlayer) {
         const auto home = BrowserView::homeUrl();
         if (!home.ends_with("/ui/")) {
             return {};
@@ -136,7 +136,7 @@ namespace chim {
         const auto image = argItem.find("portrait_image_id");
         static const std::regex galleryId("^[0-9a-f-]{36}$");
         if (image != argItem.end() && image->is_string() && std::regex_match(image->get_ref<const std::string&>(), galleryId)) {
-            return root + "api/v1/gallery/file/" + image->get<std::string>();
+            return root + "api/v1/gallery/file/" + image->get<std::string>() + (argPlayer ? "" : "?npc_portrait=1");
         }
         // "KhajiitRaceVampire" and "khajiit" both read as khajiit, as the server reduces race names.
         std::string key;

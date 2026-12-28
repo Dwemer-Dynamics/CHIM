@@ -1,7 +1,7 @@
 {
   "format": "chim-npc-biography-identities-2",
-  "catalog_version": "3",
-  "catalog_digest": "663e4f4e39ea4a8bab81a151be2696d4ae39e9b9ce8460c93adf11290a9b1c5b",
+  "catalog_version": "4",
+  "catalog_digest": "47388159cf1878cde1f85ea986c6442a074e907e22559a52f711bb54b45875d0",
   "catalog_rows": 1293,
   "masters": {"Skyrim.esm": {"sha256": "2bbc77fdec35a70ef96b710f8c525e50a1db9e63e11a391a0eb9ee8f56d36107", "bytes": 249753412, "strings_sha256": "9eba6de4d1cf9f71816c0571b3d407f54b4251f91386233dff6b666420e17405"}, "Update.esm": {"sha256": "c1795e0a1218da45dbfd523f064f1857b42805c49714c46091e75277e525aed9", "bytes": 18874041, "strings_sha256": "929e5b652b734f8716087d1f366214a763620d0f01329a218c2cbd65e2dcfea7"}, "Dawnguard.esm": {"sha256": "1bda804009a21228acf6b30aa6aa7a692b247ff8a0313fe9aa69b3617ed4a6c4", "bytes": 25885111, "strings_sha256": "08f3735216d27d0d9247447d1b89cb0ba2237a521d8ddaa306cc0718d1f50103"}, "HearthFires.esm": {"sha256": "ad4ca9f32c81e7ddd3e39ec95e03b07841f20712989e598778442ea69b6e6a97", "bytes": 3977420, "strings_sha256": "d3de6e2a19bee10a1d2697ecef3aaaf9cde4fcb055effde8966bfb897082b094"}, "Dragonborn.esm": {"sha256": "5f44f343552688c04f73bf83de58b90f70c7376b133fbbcb56b6fe33acf8778b", "bytes": 64663863, "strings_sha256": "9c585d9f5cac6af9db781e8ac07f12153d1b0e3bb072adb7907f5748f770d84f"}},
   "identities": [

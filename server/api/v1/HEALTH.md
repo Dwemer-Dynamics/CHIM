@@ -566,10 +566,10 @@ handle. Adding a capability does not raise `protocol`. The server advertises:
   is boolean `true`, never `1` or `"true"`. Protocol `1` is unchanged.
   - `GET /api/v1/interact/config` answers
     `{"type":"interact.config","enabled","freetext","max_range","max_steps","npc_reaction"}`
-    from the Global settings `interact.enabled`, `interact.freetext`,
-    `interact.max_range` (0 to 8192, 0 keeps the activate reach),
-    `interact.max_steps` (1 to 5) and `interact.npc_reaction`. The game grants
-    the Interact power only while `enabled` is `true` and hides the describe
+    with `enabled` always `true` and the rest from the Global settings
+    `interact.freetext`, `interact.max_range` (0 to 8192, 0 keeps the activate
+    reach), `interact.max_steps` (1 to 5) and `interact.npc_reaction`. The game
+    grants the Interact power while `enabled` is `true` and hides the describe
     box while `freetext` is `false`.
   - `POST /api/v1/interact/plan` (body at most 32 KiB) takes `request_id`,
     `playthrough_id`, `session_id`, `target_rid` (`00000014` for self),
@@ -604,7 +604,7 @@ handle. Adding a capability does not raise `protocol`. The server advertises:
     With an item chosen, `consume_world` is not offered; `dispel` is offered
     only when `snapshot.target.dispellable` lists spells, with `value` at most
     the last index.
-    It needs `interact.enabled` and `interact.freetext` (409
+    It needs `interact.freetext` (409
     `interact_disabled`), the active playthrough and its load (409
     `inactive_playthrough`, `interact_session_mismatch`) and at most
     `interact.rate_per_minute` new plans per minute per playthrough (409

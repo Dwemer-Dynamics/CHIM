@@ -304,7 +304,10 @@ final class NpcGreetingDialogue
             $ttsId = false;
             $text = $this->lines !== null
                 ? ($this->lines)($input, $request, $npc, $name, $llmId, $expires)
-                : $this->line($input, $request, $npc, $name, $llmId, $expires, $ttsId, $accepted['anchor_gamets'] ?? 0);
+                : $this->line(
+                    $input, $request, $npc, $name, $llmId, $expires, $ttsId,
+                    $accepted['anchor_gamets'] ?? 0, str_starts_with($accepted['anchor_key'] ?? '', 'greeting:')
+                );
             if ($text === null || !$current()) {
                 return;
             }
@@ -443,25 +446,27 @@ final class NpcGreetingDialogue
     }
 
     /**
-     * Tells the NPC what to say now, in place of a player's line: a greeting after the time apart.
-     *
-     * The time is counted from the anchor (the last direct exchange or heard greeting); with no anchor the
-     * NPC is told it has not talked with the player in a long while. Either of them may have travelled to the
-     * other, so the turn does not say who came; $place is where they meet, when known.
+     * Only a direct exchange establishes a past conversation. A previous greeting may have gone unanswered.
      *
      * @return array{instruction: string, situation: string}
      */
-    public static function turn(int $gamets, int $anchorGamets, ?string $place = null): array
+    public static function turn(int $gamets, int $anchorGamets, ?string $place = null, bool $previousGreeting = false): array
     {
-        $player = PlayerName::forDisplay();
+        $reunion = $anchorGamets > 0 && !$previousGreeting;
+        $player = $reunion ? PlayerName::forDisplay() : 'the player';
         $days = intdiv(max(0, $gamets - $anchorGamets), WorldManager::GAMETS_PER_DAY);
-        $apart = $anchorGamets <= 0
-            ? "You have not talked with {$player} in a long while."
-            : "The last time you talked with {$player} was about {$days} days ago.";
+        $meeting = $reunion ? "You and {$player} have just met again" : 'You see the player';
+        $apart = match (true) {
+            $anchorGamets <= 0 => '',
+            $previousGreeting => " You last greeted the player about {$days} days ago.",
+            default => " The last time you talked with {$player} was about {$days} days ago.",
+        };
+        $greeting = $reunion ? PromptWording::owned('npc_greeting', ['{{player}}' => $player])
+            : PromptWording::resolve('npc_greeting', 'Greet {{player}} in one brief sentence based on what you know of them.', ['{{player}}' => $player]);
 
         return [
-            'instruction' => "You and {$player} have just met again" . ($place === null ? '' : " at {$place}") . ". {$apart} "
-                . PromptWording::owned('npc_greeting', ['{{player}}' => $player]) . ' Say at most ' . self::MAX_WORDS . ' words. '
+            'instruction' => $meeting . ($place === null ? '' : " at {$place}") . ".{$apart} "
+                . $greeting . ' Say at most ' . self::MAX_WORDS . ' words. '
                 . 'Write only the words you say aloud: no actions, gestures or stage directions, and no asterisks. '
                 . 'Do not address anyone else, do not repeat what you already said, and do not invent facts.',
             'situation' => '',
@@ -498,11 +503,12 @@ final class NpcGreetingDialogue
         DateTimeImmutable $expires,
         int|false|null &$ttsId,
         int $anchorGamets,
+        bool $previousGreeting,
     ): ?string {
         $npcId = $input['speaker_character_id'];
         $language = NpcVoice::replyLanguage(new ConfigManager(), $npcId, $ttsId);
         $replyInstructions = PromptManager::replyInstructions($language, self::MAX_WORDS);
-        $turn = self::turn($input['gamets'], $anchorGamets, self::meetingPlace($input));
+        $turn = self::turn($input['gamets'], $anchorGamets, self::meetingPlace($input), $previousGreeting);
         $hooks = self::turnHooks($input, $name);
         $forced = [];
         if ($this->prompt !== null) {
@@ -514,8 +520,8 @@ final class NpcGreetingDialogue
         } else {
             $prompt = [
                 ['role' => 'system', 'content' => "Speak as {$name}. " . $turn['instruction'] . ' ' . $replyInstructions],
-                ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input)],
-                ['role' => 'user', 'content' => '[Game event: The player is here again. Give your brief greeting now.]'],
+                ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input, talksToPlayer: true)],
+                ['role' => 'user', 'content' => '[Game event: The player is here. Give your brief greeting now.]'],
             ];
             // The every-turn hooks see the greeting as turnKind greeting (API 1.6).
             $prompt = $hooks->prompt($request->requestId, $prompt);

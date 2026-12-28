@@ -1,27 +1,18 @@
 # CharacterManager
 
 Returns the profile of an NPC for the dialogue prompt through
-`CharacterManagerInterface::profile(int $characterId, bool $includeAuthoredSkills = true)`.
+`CharacterManagerInterface::profile(int $characterId)`.
 
 The static texts come from the `Npc` entity (`prompt_head`, `bio`,
 `personality`, `occupation`, `appearance`, `speech_style`, `goals`,
-`oghma_tags`). The `sentiments` seeds are not used yet. There is no `skills` entry:
-text still stored in the retired `skills` column follows `bio` as
-`Expertise:` (the form the biography import writes into the background),
-and only active structured `goals` are returned, one `- text` line each
+`oghma_tags`). The `sentiments` seeds are not used yet. Skills come from the game.
+Only active structured `goals` are returned, one `- text` line each
 (completed and abandoned goals stay stored and editable); goals stored as free
 text before they were structured are returned as they were.
 `short_description` is the stored `core` text (which the biography import
 fills), separate from the background. `custom` is the
 NPC's Custom text from `core_npc_custom`, or null; the prompt writes it once
 as `<author_guidance>`.
-
-With `$includeAuthoredSkills` false (the `character.skills` prompt exclusion),
-`bio` leaves out only that separately stored retired `skills` text. The raw
-background stays.
-Expertise already flattened into the background (older imports, or typed into
-the editable background) has no separate source and stays. Nothing stored
-changes.
 
 `recent_developments` is the text the `dynamic-biography` worker keeps in
 `extended_data.dynamic_biography`, or null when there is none or the
@@ -58,7 +49,7 @@ large background model (`llm.background.large_connector_id`), else
 biography-autofill worker and objects use it. It throws `BiographyGenerationRefused`, before any
 call, when no connector
 is chosen, the profile is locked, there is no actor link, any authored text,
-appearance, expertise or goal exists, or an enabled biography template
+appearance or goal exists, or an enabled biography template
 matches the actor or its base. All five texts are stored in one conditional
 `UPDATE` that requires every authored field to be still empty and the profile
 unlocked; otherwise nothing is stored (`changed_meanwhile`).
@@ -197,7 +188,7 @@ measurement is unknown. Zero, fractions and values above 100 are valid. The
 bands are Novice below 25, Apprentice from 25, Adept from 50, Expert from 75,
 and Master from 100. The labels do not explain why values differ or establish
 trainer eligibility, crafting effectiveness, spell knowledge or item ownership.
-Existing condition context and authored Expertise remain available. The
+Existing condition context remains available. The
 `character.listener_skills` prompt exclusion leaves out only this message; the
 turn stays private and admission and Oghma routing are unchanged.
 

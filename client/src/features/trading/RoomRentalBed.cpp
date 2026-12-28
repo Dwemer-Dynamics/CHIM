@@ -88,7 +88,13 @@ namespace chim {
                 return std::nullopt;
             }
             RE::BSScript::Variable bedValue;
-            if (!vm->GetPropertyValue(script, BED_PROPERTY, bedValue) || !bedValue.IsObject() || bedValue.IsNoneObject()) {
+            // Read the stored auto property first: the VM call gave no bed on SE 1.5.97.
+            if (const auto* stored = script->GetProperty(RE::BSFixedString(BED_PROPERTY))) {
+                bedValue = *stored;
+            } else if (!vm->GetPropertyValue(script, BED_PROPERTY, bedValue)) {
+                return std::nullopt;
+            }
+            if (!bedValue.IsObject() || bedValue.IsNoneObject()) {
                 return std::nullopt;
             }
             const auto bedObject = bedValue.GetObject();

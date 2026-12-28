@@ -276,13 +276,9 @@ final class NpcDynamicBiography
      * selection is read only when evolved values are stored, so an NPC
      * without them costs no query. Goals show as their active text.
      *
-     * $shown replaces the authored text the prompt shows for a key, such as
-     * the background without the retired skills text.
-     *
      * @param array<string, string|null> $texts Npc::getProfileTexts().
      * @param array<string, mixed>|null $extendedData
      * @param array<string, mixed>|null $metadata
-     * @param array<string, string|null> $shown Texts shown instead of those of $texts, by prompt key.
      * @return array<string, string|null>
      */
     public static function project(
@@ -290,10 +286,9 @@ final class NpcDynamicBiography
         bool $dynamic,
         ?array $extendedData,
         ?array $metadata,
-        ?int $profileId,
-        array $shown = []
+        ?int $profileId
     ): array {
-        $prompt = array_replace($texts, $shown);
+        $prompt = $texts;
         $document = self::documentOf($extendedData[NpcDataKeys::EXTENDED_DYNAMIC_BIOGRAPHY] ?? null);
         $prompt['recent_developments'] = $dynamic && $document['text'] !== '' ? $document['text'] : null;
         if (!$dynamic || $document['profile'] === []) {

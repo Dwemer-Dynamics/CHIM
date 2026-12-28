@@ -107,8 +107,6 @@ final class DialogueContextRequest
      * @param bool $playerBiographyEligible Whether this recipient, scene and selection may know the player's biography
      *     when the player made it known to all. Only true with $npcCharacterId set reads the biography; false, the
      *     default, leaves the player background empty without reading it. The dialogue route decides it.
-     * @param bool $includeAuthoredSkills Whether the NPC's bio keeps the text of the retired skills column. False shows
-     *     the stored background alone in this prompt; the NPC row, its notes and the skills text stay unchanged.
      * @param bool $includeLetterCorrespondence Whether this face-to-face dialogue may show and mark letters discussed.
      * @param bool $withoutIdleActions Whether events that tell nothing, such as who sat down (CommentHistory::isNoise()), are
      *     passed over when the history is chosen, so older lines that matter take their place in maxEvents.
@@ -148,7 +146,6 @@ final class DialogueContextRequest
         public readonly bool $knowledgeRouting = false,
         public readonly bool $includeMiddleTermMemory = true,
         public readonly bool $playerBiographyEligible = false,
-        public readonly bool $includeAuthoredSkills = true,
         public readonly ?string $oghmaRequestId = null,
         public readonly bool $inspectSurroundings = false,
         public readonly bool $checkInventory = false,

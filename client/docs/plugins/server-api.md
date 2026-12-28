@@ -124,7 +124,7 @@ final class MyModPlugin implements PluginInterface {
 | `diary.published` | deferred | `DiaryPublishedEvent` | A diary entry was written: `requested`, `wait` or the `player`'s own |
 | `bgl.event.recorded` | deferred | `GameEventRecordedEvent` | Background Life stored an event: `bgl.thought`, `bgl.diary`, `bgl.conversation`, `bgl.travel` or `bgl.trade` (`eventType`). `payload` holds its `text` and the event's own fields. Thoughts, diaries and trips are private to their NPC in core's prompts; a plugin sees them all. `game.event.recorded` never gets these. |
 | `npc.plan.finished` | deferred | `NpcPlanFinishedEvent` | An NPC plan or script ended (`kind` `plan` or `script`): `completed`, `failed`, `cancelled` or `rewound`, with its `reason` |
-| `speech.transcript` | filter | `SpeechTranscriptPayload` | Speech-to-text heard the player. `withText()` or `drop()`. Private narrator speech never reaches it. |
+| `speech.transcript` | filter | `SpeechTranscriptPayload` | Speech-to-text heard the player. `withText()` or `drop()`. chim has already fixed the misheard names it was sure of: read `heardText` (null when unchanged), `listenerName` and `knownNames`. Private narrator speech never reaches it. |
 | `dialogue.reply.checked` | filter | `ReplyCheckedPayload` | The model's validated reply. Read every field; change only your `dialogue.response.schema` fields with `withField()`. |
 | `tts.voice` | filter | `TtsVoicePayload` | The voice an NPC reply is about to use. `withVoiceId()`. Give the same answer for the same NPC every time: the voice cache depends on it. |
 | `dialogue.reply.text` | filter | `ReplyTextPayload` | One line of an NPC's or the narrator's reply, before it is shown, voiced and stored. `npcCharacterId` is null for the narrator. `withText()` ([rewrite reply lines](#rewrite-reply-lines)). |
@@ -560,7 +560,7 @@ catch the error. Move slow queries to a deferred event or a worker, or add an in
 | `core()->playthrough()` | `{id, gamets, gametm}` of the active playthrough, or null |
 | `core()->requirePlaythrough()` | The same, but throws `\LogicException` when no save is loaded |
 | `core()->party()` | The player's party: `[{characterId, name, rid, order}]` |
-| `core()->npcs()->get($id)`, `byRid($rid)`, `byName($name)` | `{characterId, name, rid, race, gender, isFollower, isDead, isChild, isEssential, profileId, bio, personality, occupation, appearance, speechStyle, skills, plugin, basePlugin, tasks}`, or null. `profileId` is the NPC's chim profile, or null for the Global defaults. |
+| `core()->npcs()->get($id)`, `byRid($rid)`, `byName($name)` | `{characterId, name, rid, race, gender, isFollower, isDead, isChild, isEssential, profileId, bio, personality, occupation, appearance, speechStyle, skills, plugin, basePlugin, tasks}`, or null. The deprecated `skills` key always returns an empty string. `profileId` is the NPC's chim profile, or null for the Global defaults. |
 | `core()->npcs()->factions($id)` | Every faction the game reported for the NPC: `[{name, gameName, plugin, formId, rank, crime, vendor, visibility}]`. `visibility` is `public`, `secret` or `hidden`, as the Factions page sets it for prompts. |
 | `core()->npcs()->inventory($id)` | The NPC's last known inventory: `{items: [{name, count, equipped}], gold, truncated, gamets}`, or null. The game reads it when the player speaks to the NPC; at most 64 stacks. |
 | `core()->npcs()->list($nameContains, $limit, $offset)` | `[{characterId, name}]` by name |

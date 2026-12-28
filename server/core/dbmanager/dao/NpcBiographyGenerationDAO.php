@@ -25,7 +25,7 @@ final class NpcBiographyGenerationDAO
     // The columns a generated biography fills.
     public const GENERATED_COLUMNS = ['core', 'npc_static_bio', 'personality', 'occupation', 'speechstyle'];
     // Authored text columns that are not generated but still count as "this NPC has a biography".
-    private const OTHER_AUTHORED_COLUMNS = ['appearance', 'skills'];
+    private const OTHER_AUTHORED_COLUMNS = ['appearance'];
     // The actor link whose game data and template keys an NPC uses: its first by plugin and reference.
     private const FIRST_ACTOR_SQL = 'SELECT a.plugin, a.refid, a.race, a.gender, a.actor_class, a.base_plugin, a.base_formid, '
         . 'a.template_plugin, a.template_formid FROM core_npc_actor a WHERE a.character_id = %s ORDER BY a.plugin, a.refid LIMIT 1';
@@ -63,7 +63,7 @@ final class NpcBiographyGenerationDAO
         $connection = self::connection();
         $npc = $connection->fetchAssociative(
             "SELECT n.canonical_name, n.lock_profile, n.base, n.metadata->>'kind' AS kind, n.metadata->>'object_profile' AS object_profile, "
-            . "n.npc_static_bio, n.personality, n.core, n.occupation, n.appearance, n.speechstyle, n.skills, n.goals, NOT (" . self::emptySql() . ') AS has_biography, NOT (' . self::NO_STOCK_SQL . ') AS has_stock '
+            . "n.npc_static_bio, n.personality, n.core, n.occupation, n.appearance, n.speechstyle, n.goals, NOT (" . self::emptySql() . ') AS has_biography, NOT (' . self::NO_STOCK_SQL . ') AS has_stock '
             . 'FROM core_npc n WHERE n.character_id = :characterId',
             ['characterId' => $characterId]
         );

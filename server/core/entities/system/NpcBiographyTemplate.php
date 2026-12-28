@@ -12,7 +12,7 @@ use InvalidArgumentException;
 final class NpcBiographyTemplate
 {
     public const TEXT_FIELDS = ['core', 'npc_static_bio', 'appearance', 'personality', 'sentiments', 'occupation',
-        'skills', 'speechstyle', 'voiceid', 'gender', 'race', 'refid', 'oghma_knowledge_tags', 'tts_filter_preset'];
+        'speechstyle', 'voiceid', 'gender', 'race', 'refid', 'oghma_knowledge_tags', 'tts_filter_preset'];
     public const MAX_BATCH = 2000;
     public const MAX_TRANSFER_BYTES = 4194304;
     public const TRANSFER_FORMAT = 'chim-npc-biography-templates-1';
@@ -78,6 +78,7 @@ final class NpcBiographyTemplate
         if (!is_array($fields)) {
             throw new InvalidArgumentException('fields must be an object.');
         }
+        unset($fields['skills']); // Ignore the retired field in older transfers.
         self::keys($fields, [...self::TEXT_FIELDS, 'goals']);
         foreach ($fields as $key => $value) {
             if ($key === 'goals') {
@@ -202,6 +203,27 @@ final class NpcBiographyTemplate
             throw EditError::conflict('Import content changed. Preview it again.');
         }
         return $apply ? ['items' => NpcBiographyTemplateDAO::createBatch($normalized, 'import')] : ['items' => $normalized, 'preview_digest' => $digest, 'operation' => 'create_only'];
+    }
+
+    /** Validates an automatic import batch and inserts only templates that do not already exist. */
+    public static function importAuto(array $items): array
+    {
+        if (!array_is_list($items) || count($items) < 1 || count($items) > self::MAX_BATCH) {
+            throw new InvalidArgumentException('Import needs between 1 and 2000 templates.');
+        }
+        $normalized = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                throw new InvalidArgumentException('Each template must be an object.');
+            }
+            $normalized[] = self::validate($item);
+        }
+        $encoded = json_encode($normalized, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        if (strlen($encoded) > self::MAX_TRANSFER_BYTES) {
+            throw new InvalidArgumentException('Normalized biography import exceeds 4 MiB.');
+        }
+
+        return NpcBiographyTemplateDAO::createMissingBatch($normalized);
     }
 
     /** Exports one consistent set of saved, undeleted authored documents without local row IDs. */

@@ -81,7 +81,7 @@ final class PromptWording
         'director_scene_line' => 'Play that part as {{npc}} would really say it, in {{npc}}\'s own voice and character and following on from what was just said. Make its point come through.',
         'character_draft' => 'Draft one original NPC who belongs in Skyrim. Follow Elder Scrolls lore.',
         'npc_hypnosis' => 'You edit character sheets for NPCs in a fantasy roleplay game. The player has hypnotised this character and given them one instruction. Rewrite the core description, backstory, occupation, personality, speech style and active goals so the character now follows the instruction from their own point of view, as a lasting change.',
-        'vision_npc_appearance' => 'In two or three sentences: build, face, hair, clothing and anything they carry.',
+        'vision_npc_appearance' => 'In two or three sentences, describe visible facial features, complexion, eyes, hair, scars and other distinguishing physical traits.',
         'vision_item' => 'In one or two short sentences describe only what the item looks like: its shape, materials, colours and notable details. Start with "A" or "An", as in: "A long wooden staff topped with a red crystalline orb held in place by curved metal prongs."',
         'background_life_diary' => '{{npc}}\'s diary entry for the day, the only one today: what {{npc}} did, met, earned and felt since the last entry, in three to six sentences. Do not repeat the thought.',
         'bard_song' => 'Compose an original Skyrim tavern ballad that rhymes. Use relevant facts from the public introduction if supplied.',

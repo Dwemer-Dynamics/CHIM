@@ -38,11 +38,7 @@ class Npc extends AbstractNpc
     }
 
     /**
-     * Returns the profile texts for the prompt: the background with any retired skills text as expertise, and goals as text.
-     *
-     * There is no separate skills entry: text still stored in the retired
-     * skills column follows the background, as NpcProfileValues::withExpertise()
-     * writes it. Goals are rendered by NpcProfileValues::goalsText(). custom
+     * Returns the profile texts for the prompt. Goals are rendered by NpcProfileValues::goalsText(). custom
      * is the author's Custom text, read from core_npc_custom as stored now.
      * Background Life goals are not included; BglLifeWorker reads that column itself.
      * Fields the profile leaves empty take the text an enabled plugin ships for the NPC's base record
@@ -54,7 +50,6 @@ class Npc extends AbstractNpc
     public function getProfileTexts(): array
     {
         $texts = parent::getProfileTexts();
-        $texts['bio'] = NpcProfileValues::withExpertise($texts['bio'], $this->getLegacySkills());
         $texts['goals'] = NpcProfileValues::goalsText($this->getGoals());
         $texts['custom'] = $this->getCharacterId() === null ? null : NpcDAO::findCustom($this->getCharacterId());
         $home = $this->getCharacterId() === null ? ''
@@ -93,21 +88,16 @@ class Npc extends AbstractNpc
      * the NPC selects replace their authored text (NpcDynamicBiography::project()).
      * Turning the dynamic profile off hides both without deleting them.
      *
-     * Without $includeAuthoredSkills, bio is the stored background alone,
-     * without the retired skills text getProfileTexts() adds. Expertise typed
-     * into the background itself has no separate source and stays.
-     *
      * @return array<string, string|null>
      */
-    public function getPromptProfileTexts(bool $includeAuthoredSkills = true): array
+    public function getPromptProfileTexts(): array
     {
         return NpcDynamicBiography::project(
             $this->getProfileTexts(),
             $this->hasDynamicProfile(),
             $this->getExtendedData(),
             $this->getMetadata(),
-            $this->getProfileId(),
-            $includeAuthoredSkills ? [] : $this->withPluginBio(['bio' => $this->npcStaticBio])
+            $this->getProfileId()
         );
     }
 

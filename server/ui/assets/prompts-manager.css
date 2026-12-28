@@ -26,6 +26,24 @@
 .prompts-page .info-box h3, .prompts-page .warning-box h3 { margin-top: 0; color: rgb(242, 124, 17); font-family: 'MagicCards', serif; word-spacing: 6px; }
 .prompts-page .info-box p, .prompts-page .warning-box p { margin: 8px 0; color: #d0d0d0; }
 
+/* Keep long, multiline prompt comparisons inside the review dialog. */
+.prompts-page .pm-csv-actions { margin-top: 8px; }
+.prompts-page #pm-csv-dialog {
+    width: min(720px, 94vw);
+    background: #222;
+    color: #eee;
+    border: 1px solid #666;
+    border-radius: 10px;
+    padding: 18px;
+}
+.prompts-page #pm-csv-dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.prompts-page #pm-csv-dialog h2 { margin: 0; }
+.prompts-page #pm-csv-rows { max-height: 55vh; overflow: auto; margin-bottom: 12px; }
+.prompts-page #pm-csv-rows section { padding: 12px 0; border-top: 1px solid #555; }
+.prompts-page #pm-csv-rows label { font-weight: bold; cursor: pointer; overflow-wrap: anywhere; }
+.prompts-page #pm-csv-rows p { white-space: pre-wrap; margin: 6px 0; }
+.prompts-page #pm-csv-rows p:first-of-type { color: #bbb; }
+
 /* Two panes. */
 .prompts-page .pm-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 12px; align-items: start; }
 .prompts-page .pm-list-pane, .prompts-page .pm-detail-pane {

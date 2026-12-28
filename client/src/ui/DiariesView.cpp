@@ -431,7 +431,7 @@ namespace chim {
         // The receipts and constructed public values are the only things sent to Prisma.
         if (prisma && view && compatible && generation == latestGeneration.load()) {
             const auto image = AutoPortraits::get().playerImage();
-            const auto state = nlohmann::json{{"playerPortrait", image.empty() ? "" : BrowserView::portraitUrl({{"portrait_image_id", image}}, {})},
+            const auto state = nlohmann::json{{"playerPortrait", image.empty() ? "" : BrowserView::portraitUrl({{"portrait_image_id", image}}, {}, true)},
                 {"opening", std::to_string(opening)}, {"request", std::to_string(request)}, {"status", argStatus},
                 {"kind", argKind}, {"data", nlohmann::json::parse(argData, nullptr, false)}}
                                    .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);

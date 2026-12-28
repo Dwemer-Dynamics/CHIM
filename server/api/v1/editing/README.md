@@ -421,9 +421,7 @@ exception class, because notes are private text.
   deletes the rows that depend on it in the database.
 - Retired columns are kept in the table only for old data and save history:
   they are not described and never returned, searched, filtered, ordered on
-  or written (naming one is `400 Unknown column`). The only one is `npc.skills`;
-  skills text belongs in `npc_static_bio`, and text still stored in `skills`
-  reaches the prompt after the background as expertise.
+  or written (naming one is `400 Unknown column`). NPC skills come from game readings.
 - `npc.goals` is a list of at most 20 `{"id", "text", "status"}` objects:
   `id` is unique, lower-case letters, digits, `_` or `-` (at most 64);
   `text` is not blank, at most 500 characters; `status` is `active`,
@@ -604,8 +602,8 @@ The web editor cannot create characters through the NPC collection or the old
 import and preview routes. Existing NPC edits are still available.
 
 The import writes only portable authored fields plus Favorite and Lock This
-NPC. Missing or null values keep the underlying record defaults. Skills become
-Backstory expertise, and structured goals get new IDs. Older goal text must
+NPC. Missing or null values keep the underlying record defaults. Legacy skills are ignored.
+Structured goals get new IDs. Older goal text must
 be a bullet list or a single line to convert. The imported NPC has no actor
 link. Profile assignment, settings, dynamic biography, private text,
 sentiments, metadata, memories and game state stay outside this operation.
@@ -654,7 +652,7 @@ other columns, stores nothing. Creating an NPC stores nothing. The fields are:
 The legacy `relationships` profile text is not one of those fields. A version
 never stores it, never returns it and never writes it back. Name, favorite,
 lock, voice, voice filter, profile assignment, dynamic profile, metadata and
-settings, extended data, plugin data, custom text, retired skills, actor
+settings, extended data, plugin data, custom text, actor
 links and playthrough sentiments are not copied and are not restored.
 Goals still go through `NpcProfileValues::validateGoals()`, so a legacy goals
 string is not written over a structured list.
@@ -1246,7 +1244,7 @@ tokens, Reduced about 3,200 (65%), Simple about 1,715 (35%).
 | `memory.compact_scene_history.limit` | 10 | 4 | not changed |
 | `memory.gap_memories.limit` | 2 | 2 | 0 |
 | `memory.recall.limit` | 3 | 2 | 1 |
-| `context.prompt_excluded_sections` | the 3 defaults | the 3 defaults | the 3 defaults plus `character.skills`, `character.appearance`, `character.observed_appearance`, `character.in_sight`, `points_of_interest`, `nearby_creatures`, `ground_items`, `nearby_items.item_descriptions`, `nearby_actors.equipment`, `nearby_actors.basic_summary`, `nearby_actors.appearance`, `quest_journal` |
+| `context.prompt_excluded_sections` | the 3 defaults | the 3 defaults | the 3 defaults plus `character.appearance`, `character.observed_appearance`, `character.in_sight`, `points_of_interest`, `nearby_creatures`, `ground_items`, `nearby_items.item_descriptions`, `nearby_actors.equipment`, `nearby_actors.basic_summary`, `nearby_actors.appearance`, `quest_journal` |
 | New Standard and Powerful connectors' `max_tokens` | 500 | 400 | 300 |
 
 `context.history_mode` and `memory.middle_term.enabled` are never changed. The applied size is
@@ -2054,6 +2052,11 @@ rewriting the row. Missing NPCs are 404; a stale/nonbinary stored flag is 409
 with instructions to refresh. No NPC is created, and lock/profile/bio/history
 fields are not submitted or changed. Locked NPCs may be favorited, matching the
 donor. The route preserves the existing editing API access boundary.
+
+The server also favorites an NPC once, the first time a game event lists it in
+the party (see `managers/ContextManager/README.md`). `core_npc.party_favorited`
+records that and is not shown or written through the editor, so an un-star here
+is kept.
 
 This guards the current flag value, not a full NPC revision or every intervening
 change. Generic NPC writes remain available under their existing contract.

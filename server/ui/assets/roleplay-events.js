@@ -365,7 +365,7 @@
         const name = person?.name || (person?.player ? 'Player' : 'NPC #' + person?.character_id);
         const id = person?.portrait_image_id;
         const fallback = uiBase + '/assets/npc-default.png';
-        const src = /^[0-9a-f-]{36}$/i.test(id) ? apiRoot + '/gallery/file/' + id : fallback;
+        const src = /^[0-9a-f-]{36}$/i.test(id) ? apiRoot + '/gallery/file/' + id + '?npc_portrait=1' : fallback;
         return `<span class="event-person"><img src="${escape(src)}" alt="" width="22" height="22" onload="this.classList.toggle('saved-headshot',(this.naturalWidth===768 || this.naturalWidth===576) &amp;&amp; this.naturalHeight===768)" loading="lazy" decoding="async" data-fallback="${escape(fallback)}" onerror="this.onerror=null;this.src=this.dataset.fallback"><span>${escape(name)}</span></span>`;
     };
 

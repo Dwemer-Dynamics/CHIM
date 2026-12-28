@@ -3111,9 +3111,9 @@ function unpromptedLinePrompt(
         intent: new DialogueIntent(actionTrigger: false),
         includePending: false,
         includeMiddleTermMemory: !$selection->excludes('character.middle_term_memory'),
-        includeAuthoredSkills: !$selection->excludes('character.skills'),
         includeLetterCorrespondence: false,
         withoutIdleActions: $withoutIdleActions,
+        talksToPlayer: $turnKind === TurnKind::GREETING,
     ), $historyMode === 'compact' && $config->isOn(ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, $npcId));
     $plugins = PluginHost::shared();
     if ($plugins->isUsed(Hooks::DIALOGUE_CONTEXT_SECTIONS)) {
@@ -10404,8 +10404,6 @@ function buildPromptMessages(
         includeMiddleTermMemory: !$selection->excludes('character.middle_term_memory'),
         // Only a resolved NPC the game listed beside the player on this fresh turn may read a biography known to all.
         playerBiographyEligible: playerBiographyEligible($input, $speaker, $listener, $npcId, $rechatLines, $selection),
-        // It may also show the background without the separately stored authored skills text; nothing stored changes.
-        includeAuthoredSkills: !$selection->excludes('character.skills'),
     ), $historyMode === 'compact' && $config->isOn(ConfigManager::MEMORY_COMPACT_SCENE_HISTORY, $npcId));
 
     // The history as loaded; the scene lines are read from it once the plugin hook below has run.
@@ -10837,6 +10835,8 @@ function buildPromptMessages(
             // What the player holds with the grab key is a fact of the player's own line, whoever answers it.
             'held_object' => speakerRid($input) === RuntimeId::PLAYER
                 ? PlayerHeldObject::fromRequest($input, $heldItemName) : null,
+            // A spoken line came through speech recognition, which can mishear names.
+            'voice' => ($input['dialogue']['input_mode'] ?? null) === 'voice',
         ] : null,
         freeAction: $twoStep,
         observationTurn: $observationTurn ?? $directedTurn,

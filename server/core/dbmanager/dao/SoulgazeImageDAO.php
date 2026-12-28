@@ -23,6 +23,11 @@ final class SoulgazeImageDAO
     private const TIME_FORMAT = 'Y-m-d H:i:s.uP';
     private const COLUMNS = 'i.image_id, i.source, i.playthrough_id, i.subject_kind, i.subject_id, i.subject_name, i.location_name, '
         . 'i.gamets, i.mime, i.bytes, i.width, i.height, i.sha256, i.description, i.prompt, i.parent_image_id, i.created_at, i.updated_at';
+    // NPCs (not objects) whose portrait is the game's own headshot and whose headshot has no styled-portrait row.
+    // A user's upload, tool result or other chosen picture has another source, so it is never styled or covered.
+    private const AUTO_PORTRAIT_SQL = "FROM core_npc n JOIN core_soulgaze_image i ON i.image_id = n.portrait_image_id AND i.source = 'portrait'
+        WHERE n.metadata->>'kind' IS DISTINCT FROM 'object' AND (? = 0 OR n.npc_favorite = 1)
+        AND NOT EXISTS (SELECT 1 FROM core_npc_styled_portrait s WHERE s.source_image_id = n.portrait_image_id)";
 
     private static ?self $instance = null;
 
@@ -193,6 +198,9 @@ final class SoulgazeImageDAO
                 ['id' => $imageId]
             );
             $connection->executeStatement('UPDATE core_soulgaze_image SET parent_image_id = NULL WHERE parent_image_id = :id', ['id' => $imageId]);
+            // A deleted styled copy keeps its row, so Auto NPC Portraits never styles that headshot again.
+            $connection->executeStatement('UPDATE core_npc_styled_portrait SET styled_image_id = NULL WHERE styled_image_id = :id', ['id' => $imageId]);
+            $connection->executeStatement('DELETE FROM core_npc_styled_portrait WHERE source_image_id = :id', ['id' => $imageId]);
             $connection->executeStatement('DELETE FROM core_soulgaze_image WHERE image_id = :id', ['id' => $imageId]);
 
             return array_map('strval', $names);
@@ -208,6 +216,83 @@ final class SoulgazeImageDAO
             'UPDATE core_npc SET portrait_image_id = :image WHERE character_id = :id',
             ['image' => $imageId, 'id' => $characterId]
         ) > 0;
+    }
+
+    /** Resolve by primary key on each display request. Only a portrait can point to a full figure. */
+    public static function fullBodyFor(string $headshot): ?string
+    {
+        $id = self::getInstance()->connection()->fetchOne(
+            "SELECT parent_image_id FROM core_soulgaze_image WHERE image_id = ? AND source = 'portrait'",
+            [$headshot]
+        );
+
+        return is_string($id) ? $id : null;
+    }
+
+    /** Resolve the styled copy Auto NPC Portraits made of this headshot, if it still exists. */
+    public static function styledFor(string $headshot): ?string
+    {
+        $id = self::getInstance()->connection()->fetchOne(
+            'SELECT styled_image_id FROM core_npc_styled_portrait WHERE source_image_id = ?',
+            [$headshot]
+        );
+
+        return is_string($id) ? $id : null;
+    }
+
+    /**
+     * Returns NPCs whose portrait is still the game's headshot and was never styled: favourites first, newest headshot first.
+     *
+     * @return list<array{character_id: int, image_id: string, name: string}>
+     */
+    public static function autoPortraitCandidates(bool $favoritesOnly, int $limit): array
+    {
+        $rows = self::getInstance()->connection()->fetchAllAssociative(
+            'SELECT n.character_id, n.portrait_image_id AS image_id, n.canonical_name AS name ' . self::AUTO_PORTRAIT_SQL
+            . ' ORDER BY n.npc_favorite DESC, i.created_at DESC LIMIT ' . max(1, $limit),
+            [$favoritesOnly ? 1 : 0]
+        );
+
+        return array_map(static fn (array $row): array => [
+            'character_id' => (int) $row['character_id'], 'image_id' => (string) $row['image_id'], 'name' => (string) $row['name'],
+        ], $rows);
+    }
+
+    /** Counts the NPCs autoPortraitCandidates() would style, for the status line and the All NPCs warning. */
+    public static function countAutoPortraitCandidates(bool $favoritesOnly): int
+    {
+        return (int) self::getInstance()->connection()->fetchOne('SELECT COUNT(*) ' . self::AUTO_PORTRAIT_SQL, [$favoritesOnly ? 1 : 0]);
+    }
+
+    /** Counts the styled portraits that still exist. */
+    public static function countStyledPortraits(): int
+    {
+        return (int) self::getInstance()->connection()->fetchOne('SELECT COUNT(*) FROM core_npc_styled_portrait WHERE styled_image_id IS NOT NULL');
+    }
+
+    /**
+     * Links a styled copy to its headshot only while the NPC still shows that headshot; tells whether it was linked.
+     */
+    public static function linkStyledPortrait(string $headshot, int $characterId, string $styled, string $style): bool
+    {
+        return self::getInstance()->connection()->executeStatement(
+            'INSERT INTO core_npc_styled_portrait (source_image_id, character_id, styled_image_id, style)
+             SELECT :headshot, :id, :styled, :style WHERE EXISTS
+                (SELECT 1 FROM core_npc WHERE character_id = :id AND portrait_image_id = :headshot)
+             ON CONFLICT (source_image_id) DO NOTHING',
+            ['headshot' => $headshot, 'id' => $characterId, 'styled' => $styled, 'style' => $style]
+        ) > 0;
+    }
+
+    /** A gallery user can select either member of the pair. Older and uploaded pictures stand alone. */
+    public static function headshotFor(string $imageId): string
+    {
+        $id = self::getInstance()->connection()->fetchOne(
+            "SELECT image_id FROM core_soulgaze_image WHERE source = 'portrait' AND parent_image_id = ? LIMIT 1",
+            [$imageId]
+        );
+
+        return is_string($id) ? $id : $imageId;
     }
 
     /**

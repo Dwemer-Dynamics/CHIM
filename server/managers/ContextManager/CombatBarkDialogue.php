@@ -176,6 +176,9 @@ final class CombatBarkDialogue
      */
     public function accept(array $input): array
     {
+        if ($this->config->getForCharacter(ConfigManager::COMBAT_BARKS_ENABLED, $input['speaker_character_id']) !== true) {
+            return ['outcome' => self::SKIPPED, 'reason' => 'disabled'];
+        }
         // Overrides and dialogue.unprompted.decide may skip or claim the bark before anything is stored.
         $decision = UnpromptedSpeech::decide('combat_bark', $input['playthrough_id'], $input['gamets'], [], $input['speaker_character_id']);
         if ($decision['outcome'] !== UnpromptedSpeech::SPEAK) {
@@ -497,7 +500,7 @@ final class CombatBarkDialogue
                 . 'Nobody has said anything to you. '
                 . 'Do not claim a victory, a kill, a death, an injury, or facts about any opponent. '
                 . PromptManager::replyInstructions($language, self::MAX_WORDS)],
-            ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input)],
+            ['role' => 'system', 'content' => PromptManager::shortSpeechContext($npc, $input, talksToPlayer: true)],
             ['role' => 'user', 'content' => '[Game event: You are fighting. Call out your brief line now.]'],
         ];
         // The every-turn hooks see the bark as turnKind bark.

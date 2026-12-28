@@ -105,6 +105,52 @@ final class NpcBiographyTemplateDAO
         }
     }
 
+    /** Inserts only templates whose name and active target do not already exist, so auto-imports stay idempotent. */
+    public static function createMissingBatch(array $documents): array
+    {
+        return self::connection()->transactional(static function (Connection $connection) use ($documents): array {
+            // Read existing names and active targets once inside the transaction so duplicates are skipped cleanly.
+            $existingNames = array_fill_keys(
+                $connection->fetchFirstColumn('SELECT name_key FROM core_npc_biography_template'),
+                true
+            );
+            $existingTargets = array_fill_keys(
+                $connection->fetchFirstColumn('SELECT target_key FROM core_npc_biography_template WHERE deleted = 0 AND enabled = 1 AND target_key IS NOT NULL'),
+                true
+            );
+            $inserted = 0;
+            $skipped = 0;
+            foreach ($documents as $document) {
+                $nameKey = mb_strtolower($document['name']);
+                $targetKey = NpcBiographyTemplate::targetKey($document['target']);
+                if (isset($existingNames[$nameKey]) || ($document['enabled'] && $targetKey !== null && isset($existingTargets[$targetKey]))) {
+                    $skipped++;
+                    continue;
+                }
+                $hex = bin2hex(random_bytes(16));
+                $id = substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20);
+                $connection->insert('core_npc_biography_template', [
+                    'id' => $id,
+                    'name' => $document['name'],
+                    'name_key' => $nameKey,
+                    'target_key' => $targetKey,
+                    'revision' => 1,
+                    'enabled' => (int) $document['enabled'],
+                    'deleted' => 0,
+                    'document' => json_encode($document, JSON_THROW_ON_ERROR),
+                    'origin' => 'import',
+                ]);
+                $existingNames[$nameKey] = true;
+                if ($document['enabled'] && $targetKey !== null) {
+                    $existingTargets[$targetKey] = true;
+                }
+                $inserted++;
+            }
+
+            return ['inserted' => $inserted, 'skipped' => $skipped];
+        });
+    }
+
     /** Replaces content or toggles deletion by compare-and-swap; labels remain immutable. */
     public static function replace(string $id, int $revision, array $document, bool $deleted): array
     {

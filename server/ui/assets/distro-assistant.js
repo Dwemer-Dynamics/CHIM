@@ -115,14 +115,18 @@
 
     // ---- HTTP --------------------------------------------------------------------------------------------
 
-    function request(method, path, body) {
-        var options = { method: method, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    function request(method, path, body, csv) {
+        var options = { method: method, credentials: 'same-origin', headers: { 'Accept': csv ? 'text/csv' : 'application/json' } };
         if (method === 'POST') {
             options.headers['Content-Type'] = 'application/json';
             options.headers['X-Chim-Request'] = 'assistant';
             options.body = JSON.stringify(body || {});
         }
         return fetch(API + path, options).then(function (response) {
+            if (csv && response.ok) {
+                if (!/^text\/csv\b/i.test(response.headers.get('Content-Type') || '')) { throw new Error('invalid_csv'); }
+                return response.blob();
+            }
             return response.json().catch(function () { return {}; }).then(function (data) {
                 if (!response.ok) {
                     var error = new Error(data && data.error ? data.error : 'http_' + response.status);
@@ -327,6 +331,7 @@
             if (message.source === 'ptt') { node.appendChild(el('span', 'da-src', 'spoken in game')); }
         } else if (message.role === 'tool') {
             node = el('div', 'da-tool', message.text);
+            if (message.csv) { appendCsv(node, message.csv, state.conversation, message.id); }
         } else if (message.role === 'proposal') {
             // Conversations from before direct changes keep their old card titles as plain lines.
             node = el('div', 'da-tool', 'Earlier proposal: ' + message.text);
@@ -336,6 +341,37 @@
             return;
         }
         log.appendChild(node);
+    }
+
+    // Use the server's attachment metadata, never a URL from the model's answer.
+    function appendCsv(node, csv, conversation, messageId) {
+        var button = el('button', 'da-csv', 'Download CSV');
+        var expired = false;
+        button.type = 'button';
+        node.appendChild(button);
+        function expire() {
+            expired = true;
+            button.disabled = true;
+            button.textContent = 'CSV Expired';
+        }
+        if (!csv.seconds_left) { expire(); return; }
+        window.setTimeout(expire, csv.seconds_left * 1000);
+        button.addEventListener('click', function () {
+            button.disabled = true;
+            request('POST', '/conversations/' + conversation + '/csv', { token: csv.token }, true).then(function (blob) {
+                var url = URL.createObjectURL(blob);
+                var link = el('a');
+                link.href = url;
+                link.download = 'chim-report-' + messageId + '.csv';
+                link.click();
+                window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                button.disabled = expired;
+            }).catch(function (error) {
+                if (error.status === 404 || expired) { expire(); return; }
+                button.disabled = false;
+                button.textContent = 'Retry CSV Download';
+            });
+        });
     }
 
     // Answers may use **bold** and `code`; both become elements built from text, never parsed HTML.

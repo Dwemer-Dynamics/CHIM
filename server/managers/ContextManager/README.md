@@ -16,6 +16,8 @@ The ContextManager:
 - normalizes character references to stable `character_id` values;
 - keeps unresolved runtime references for later resolution;
 - tracks generated dialogue separately from its lifecycle;
+- favorites each NPC the first time an event lists it in `party` (`core_npc.party_favorited`
+  marks it, so an NPC the user un-stars later is never starred again);
 - selects recent and pending events for a dialogue context;
 - returns structured context data to `PromptManager`.
 
@@ -290,8 +292,12 @@ right away.
 
 - The request says whether the NPC talks to the player
   (`DialogueContextRequest::$talksToPlayer`): the dialogue route sets it for a
-  player line and for a comment to the silent player, never for a Rechat turn,
-  where the NPC answers another NPC.
+  player line, a comment to the silent player and an NPC greeting. A Rechat
+  turn answers another NPC. Combat barks and the short greeting fallback use
+  the same exchange count without building the whole dialogue context.
+  Before the first exchange, barks and greetings refer to the player by role
+  in the meeting note, recent history and recollections. Stored events keep
+  the player's name. Neither a bark nor a greeting counts as an exchange.
 - A conversation is a `dialogue` or `menu_dialogue` line where the NPC was the
   `speaker` or the `listener`, that is spoken (or game-authored) and at or
   before the request's `(gamets, gametm)`. Barks (`ambient_dialogue`), lines

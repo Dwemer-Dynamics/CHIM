@@ -222,7 +222,8 @@ namespace chim {
         // interface strings and QueueMessage mappings before accessing any of them.
         const auto version = REL::Module::get().version();
         if (!REL::Module::IsVR()) {
-            return version == REL::Version{1, 6, 1170, 0};
+            // Desktop 1.5.97 resolves the same calls through CommonLib's SE Address Library IDs.
+            return version == REL::Version{1, 6, 1170, 0} || version == REL::Version{1, 5, 97, 0};
         }
         return version == REL::Version{1, 4, 15, 0} && REL::ID{22843}.offset() == 0x335CA0 &&
                REL::ID{514286}.offset() == 0x1F85100 && REL::ID{51422}.offset() == 0x8D8420;
