@@ -101,7 +101,8 @@ namespace chim {
         // reports narrator_group), "chorusHistory" and "group" (the whole chorus is addressed), the "Everyone in the
         // chorus" item sending narratorPick with "narrator": "group", and lines sent with "target": "group".
         // Version 48 adds a separate preview request and binds a clicked reply to its intended NPC.
-        static constexpr auto PAGE_VERSION = "48";
+        // Version 49 identifies each line by its saved event or originating turn.
+        static constexpr auto PAGE_VERSION = "49";
         static constexpr auto PAGE_CHECK_SCRIPT = "String(window.chimChatVersion) + '/' + window.chimChatPageId";
 
         // Receives the text the player sent and the ready epoch captured when PrismaUI delivered it,

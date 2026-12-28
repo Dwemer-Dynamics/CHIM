@@ -3500,5 +3500,5 @@
     refreshFoldSummaries();
 
     // Report compatibility only after the page can receive commands and handle Escape.
-    window.chimChatVersion = 48;
+    window.chimChatVersion = 49;
 }());
