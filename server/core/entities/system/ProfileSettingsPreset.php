@@ -103,7 +103,8 @@ final class ProfileSettingsPreset
         if (strlen($encoded) > self::MAX_IMPORT_BYTES) {
             throw new InvalidArgumentException('Profile preset files must be under 256 KB.');
         }
-        if (($document['format'] ?? null) === self::DONOR_FORMAT) {
+        // Both formats share a name and version. Only the original files wrap their values in a snapshot.
+        if (($document['format'] ?? null) === self::DONOR_FORMAT && array_key_exists('snapshot', $document)) {
             throw new InvalidArgumentException(self::donorRefusal($document));
         }
         if (($document['format'] ?? null) !== self::FORMAT || ($document['version'] ?? null) !== self::VERSION) {
