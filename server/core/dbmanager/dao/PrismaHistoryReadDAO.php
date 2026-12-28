@@ -23,9 +23,13 @@ final class PrismaHistoryReadDAO
     private static ?EntityManagerInterface $entityManager = null;
     private const PAYLOAD_KEYS = ['text', 'speaker_name', 'listener_name', 'input_mode', 'mood',
         'emotion_intensity', 'lang', 'gesture', 'source', 'nearby', 'visibility'];
-    // playback_session_id is internal proof written on a normal played reply. It may qualify a row and is never copied out.
-    private const METADATA_KEYS = ['speech_confirmation', 'reason', 'message_id', 'conversation_id',
-        'playback_gamets', 'playback_gametm', 'playback_session_id', 'rechat_hearers', 'visibility'];
+    // Every key the server writes on a public player or NPC line; the diaries use this list too. A key only lets the row
+    // qualify and is never copied out. Add a new key here when a line starts to carry it, or that line drops out of history,
+    // delete, clear and diaries. unresolved_references stays out: that row does not yet know everyone who was there.
+    public const METADATA_KEYS = ['speech_confirmation', 'reason', 'message_id', 'conversation_id',
+        'playback_gamets', 'playback_gametm', 'playback_session_id', 'rechat_hearers', 'visibility',
+        'multichat', 'multichat_playing', 'reply_action', 'scene_genre', 'player_presentation',
+        'projected_speech', 'projected_history_hash'];
     // The stored-row conditions of a public conversation line; publicItem() then checks its shape. Columns are unqualified.
     public const PUBLIC_DIALOGUE_FILTER = "event_type = 'dialogue' AND dialogue_status = 'spoken' "
         . "AND context_metadata->>'speech_confirmation' = 'confirmed' "
