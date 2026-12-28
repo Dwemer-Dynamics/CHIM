@@ -623,7 +623,12 @@ bool function ShowTrainingMenu(Actor npc, String token) global
 	return true
 endFunction
 
-function RentRoomGrant(Actor innkeeper, ObjectReference bed, ActorBase playerBase, ActorBase oldActorOwner, Faction oldFactionOwner, String token) global
+function RentRoomGrant(Int innkeeperId, Int bedId, Int playerBaseId, Int oldActorId, Int oldFactionId, String token) global
+	Actor innkeeper = Game.GetFormEx(innkeeperId) as Actor
+	ObjectReference bed = Game.GetFormEx(bedId) as ObjectReference
+	ActorBase playerBase = Game.GetFormEx(playerBaseId) as ActorBase
+	ActorBase oldActorOwner = Game.GetFormEx(oldActorId) as ActorBase
+	Faction oldFactionOwner = Game.GetFormEx(oldFactionId) as Faction
 	; Grants one unrented bed on this innkeeper's own RentRoomScript. The one-shot begin is the
 	; authority. The 24-hour update is registered on that script before Variable09 or the owner,
 	; so a suspended grant still has the stock expiry. Does not charge, open a menu, or call
@@ -706,7 +711,12 @@ function RentRoomGrant(Actor innkeeper, ObjectReference bed, ActorBase playerBas
 	CHIM_Functions.noteRentRoomGrant(innkeeper, bed, token, false)
 endFunction
 
-function RentRoomRollback(Actor innkeeper, ObjectReference bed, ActorBase playerBase, ActorBase oldActorOwner, Faction oldFactionOwner, String token) global
+function RentRoomRollback(Int innkeeperId, Int bedId, Int playerBaseId, Int oldActorId, Int oldFactionId, String token) global
+	Actor innkeeper = Game.GetFormEx(innkeeperId) as Actor
+	ObjectReference bed = Game.GetFormEx(bedId) as ObjectReference
+	ActorBase playerBase = Game.GetFormEx(playerBaseId) as ActorBase
+	ActorBase oldActorOwner = Game.GetFormEx(oldActorId) as ActorBase
+	Faction oldFactionOwner = Game.GetFormEx(oldFactionId) as Faction
 	; Rolls back one grant only while this innkeeper's bound bed is still owned by playerBase
 	; and by no faction. Restores the recorded actor or faction, then clears Variable09.
 	; Does not call ClearRoom, so a faction owner is not replaced by the innkeeper's base.
