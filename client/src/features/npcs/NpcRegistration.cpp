@@ -170,9 +170,17 @@ namespace chim {
     }
 
     void NpcRegistration::registerActor(RE::Actor* argActor) {
-        // AgentRegistry decides whether the NPC is new, so a second load of the same actor costs
-        // only the field reads. Until a session is ready (during a load), a new NPC stays UNSENT and
-        // sendUnfinished() sends it once the session started.
+        // Combat events can involve an already registered follower. Skip the faction scan for
+        // known plugin references. Reused runtime IDs still need the name and handle comparison.
+        if (!argActor || argActor->IsPlayerRef()) {
+            return;
+        }
+        const auto formId = argActor->GetFormID();
+        if (!ReferenceResolver::isRuntimeForm(formId) && AgentRegistry::get().discovery(ReferenceResolver::toRid(formId), 0)) {
+            return;
+        }
+
+        // During a load, new NPCs stay UNSENT until sendUnfinished() runs.
         auto agent = readActor(argActor, false);
         if (agent && SaveState::isTimelineReady()) {
             agent->gamets = SaveState::currentGamets();
