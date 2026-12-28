@@ -34,7 +34,7 @@
  *   window.chimChatSetStatus(json) {"text"}  a status line such as "Waiting for Lydia..."; "" hides it
  *   window.chimChatSendResult(json) {"page", "request", "opening", "outcome"}  outcome of a send:
  *     "accepted" (queued for the server, not yet answered), "not_ready", "not_sent", "other_game" or
- *     "not_received" (it never reached the game and never will)
+ *     "not_received" (it never reached the game and never will). An optional "refusal" gives the reason for "not_sent".
  * The target's narrator data carries "selected" (null when no narrator is selected), "object" (the id of a narrator
  * talked to without selecting it, or "") and optionally "addressed" {"id", "history"}.
  * Layout (page version 12): the page follows the original CHIM chatbox. While closed only the Recent Context
@@ -2798,6 +2798,8 @@
             updatePlaceholder();
             showMode();
             showStatus(unedited ? 'Your song topic was kept. Press Enter to try again.' : 'Your last song topic was not sent.');
+        } else if (data.outcome === 'not_sent' && typeof data.refusal === 'string' && data.refusal) {
+            showStatus(data.refusal, 'send');
         } else if (sent.kind === 'direct' && (data.outcome === 'not_ready' || data.outcome === 'not_sent' || data.outcome === 'not_received')) {
             showStatus(unedited ? 'Your instruction was kept. Press Direct to try again.' : 'Your last instruction was not sent.');
         } else if (data.outcome === 'not_ready') {
