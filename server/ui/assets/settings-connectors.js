@@ -592,8 +592,7 @@ window.ChimSettingsConnectors = (() => {
                         + '<button type="button" class="setting-action" data-mode-create>Add</button><button type="button" class="setting-action" data-mode-cancel>Cancel</button>'
                         : `<button type="button" class="setting-action" data-mode-add${full ? ' disabled' : ''}>Add mode</button>`}<span class="cx-note">Up to ${MODE_LIMIT} chat modes.</span></div>`;
             }
-            modesBox.innerHTML = '<div class="cx-modes-head"><h3 class="provider-subsection-title" id="cx-modes-title">Chat Modes</h3>'
-                + '<span class="cx-note">Chat modes save as you change them. With Chat Mode on Rotate, each exchange picks one In Rotation mode at random.</span></div>' + body
+            modesBox.innerHTML = '<div class="cx-modes-head"><h3 class="provider-subsection-title" id="cx-modes-title">Chat Modes</h3></div>' + body
                 + `<p class="cx-note${modeProblem ? ' cx-mode-error' : ''}" data-mode-status role="status">${escape(modeMessage)}</p>`;
             for (const control of modesBox.querySelectorAll('input, select, button')) control.disabled ||= modeWrites > 0;
             if (adding && modeWrites === 0) modesBox.querySelector('[data-mode-new]')?.focus();

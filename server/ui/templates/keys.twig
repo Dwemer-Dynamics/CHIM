@@ -54,7 +54,6 @@
 
         {% embed 'components/card.twig' with {card: {element: 'div', class: 'full-width-section', region: true, id: 'keys-custom-title', title: 'Custom keys'}} %}
         {% block body %}
-            <p class="key-intro">Keys saved in CHIM. The saved key is never shown; paste a new one to replace it.</p>
             <div id="custom-keys" class="key-list"></div>
             <button type="button" id="keys-add-custom" class="action-button add-new" disabled>Add custom key</button>
         {% endblock %}

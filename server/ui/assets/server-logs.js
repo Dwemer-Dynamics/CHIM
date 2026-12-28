@@ -678,7 +678,7 @@
     const describe = () => {
         if (!rows.length) return filtered() ? 'No matching entries in the part of the log that was read.' : 'No entries.';
         const what = plural(rows.filter(item => !item.gap).length, filtered() ? 'matching entry' : 'entry', filtered() ? 'matching entries' : 'entries');
-        return `${what}, newest first.${nextCursor ? ' Older entries are available.' : ' No older entries.'}${trimmed ? ' The oldest rows were dropped; select Refresh to start again.' : ''}`;
+        return `${what}.${nextCursor ? ' Older entries are available.' : ' No older entries.'}${trimmed ? ' The oldest rows were dropped; select Refresh to start again.' : ''}`;
     };
     const updateFoot = () => {
         olderButton.hidden = !nextCursor;
@@ -705,7 +705,7 @@
         const source = sources.find(item => item.id === id);
         const file = source?.filename || SOURCE_FILES[id] || '';
         if (tracing()) note.textContent = 'Every event in the server journal with this exact ID, newest first.';
-        else if (allMode()) note.textContent = 'Credentials are redacted.';
+        else if (allMode()) note.textContent = '';
         else note.innerHTML = `<span class="slv-file mono">${escape(file)}</span> ${escape(SOURCE_NOTES[id] ?? 'Diagnostic events recorded by CHIM for this view.')}`;
         mixRow.hidden = !allMode();
         traceBanner.hidden = !tracing();

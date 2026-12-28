@@ -215,7 +215,7 @@
             <td class="response-state">${status(item)}</td>
             ${ratings ? `<td class="response-actions-cell"><div class="response-actions">${actions(item, index)}</div></td>` : ''}
         </tr>`;
-        const summary = `${list.items.length} of ${list.total} ${global ? 'requests from every save and background task' : 'replies'} · newest first`;
+        const summary = `${list.items.length} of ${list.total} ${global ? 'requests from every save and background task' : 'replies'}`;
         content.innerHTML = `<div class="activity-pager">${pagination(global ? 'Request pages' : 'Response pages', offset, list.total, limit, pageUrl)}<p class="activity-summary">${summary}</p></div>
             ${list.items.length ? `<div class="table-container" tabindex="0" role="region" aria-label="${global ? 'Global LLM requests' : 'AI Responses'}"><table class="activity-table response-table"><thead><tr>${headings.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${list.items.map(row).join('')}</tbody></table></div>`
                 : `<p class="activity-empty">${global ? 'No requests match this type.' : 'No AI replies yet in this playthrough.'}</p>`}`;

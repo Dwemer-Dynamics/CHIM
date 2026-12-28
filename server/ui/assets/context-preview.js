@@ -63,8 +63,7 @@
         card.setAttribute('aria-labelledby', 'group-global-context-knowledge-Prompt-preview');
         card.innerHTML = `<h2 class="settings-group-title" id="group-global-context-knowledge-Prompt-preview">Prompt Preview</h2>
             <div class="context-preview-body">
-                <p class="settings-note">An estimate of one NPC's dialogue prompt with the settings above, unsaved changes included.
-                    People, items and other things the game sees at that moment come from the NPC's last real reply.</p>
+                <p class="settings-note">An estimate of one NPC's dialogue prompt with the settings above, unsaved changes included.</p>
                 <div class="context-preview-controls">
                     <label>NPC <select data-preview-npc><option value="">Last NPC who replied</option></select></label>
                     <button type="button" data-preview-refresh>Refresh</button>

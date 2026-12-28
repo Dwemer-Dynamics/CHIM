@@ -154,8 +154,7 @@
                 <ul class="bgl-roster">${list.map(npcRow).join('') || '<li class="bgl-muted">No NPC matches.</li>'}</ul>`}
             ${tripsSection()}
             <h3>Recent</h3>${feed(state.entries.slice(0, 5), true)}
-            <p><a href="${escape(pageUrl(null))}">All history →</a></p>
-            <p class="bgl-muted bgl-panel-foot">Background Life settings are in <a href="${escape(root.dataset.uiBase + '/configuration?tab=settings&settings_tab=world')}">Settings → World &amp; Lore</a>.</p>`;
+            <p><a href="${escape(pageUrl(null))}">All history →</a></p>`;
     };
     const npcPanel = npc => {
         const index = state.roster.indexOf(npc);

@@ -886,21 +886,12 @@ window.ChimSettings = (() => {
     const groupNotes = {
         'Rumor scoring':'Advanced. A happening adds up these points; its score sets its size. The lowest scores must rise from notable to legendary, and Bounty must stay below Big bounty.',
         'Rumor sizes':'Days are game days. Reach is how far a rumor of that size travels.',
-        'Events NPCs learn about':'Which game events NPCs see in their history.',
-        'Small gameplay events':'Little things you do that NPCs nearby may notice. The game reads these when it loads a save.',
         'Dynamic Oghma scores':'Advanced. A happening adds up these points; its score sets its severity. The lowest scores must rise from notable to legendary, and Bounty must stay below Big bounty.',
         'Rechat':'Enable Rechat in chim.ini. MCM → Dialogue shows the game mode and lets you set the game’s maximum. These settings apply to NPC follow-ups after a reply to your line.',
         'Quest creation':'Allows draft generation in AI Quests when a connector is selected. Pausing keeps saved drafts and the connector selection.',
-        'Prompt sections':'Choose what NPC dialogue prompts show, omit or group.',
-        'Memory in replies':'Memories and scene summaries added to each reply.',
         'Scene mood':'Needs Decisions and scene classification on (Models → Decisions). Your instructions for the mood read from the conversation, added to every NPC reply while you stay in the same place.',
-        'Lore in replies':'Lore articles and rumors added to each reply.',
         'Reply instructions':'Guidance and answer rules sent with every reply.',
-        'Unprompted speech':'Lines NPCs say without being spoken to: after fights, while idle and about quests.',
-        'Books':'What companions say while a book is read aloud, and the voice used for reading.',
-        'Recorded events':'Which game events NPCs see in their history.',
         'Background Life':'Times on this card are game hours.',
-        'Background Life NPC defaults':'Defaults for every Background Life NPC; an NPC can set its own.',
         'Background vision':'Refresh times on this card are real hours, not game hours.',
         'Drunk NPCs':'Alcohol comes from the drink list and the alcohol tag on the Items page. Hours on this card are game hours.',
         'Dynamic Oghma':'What play teaches NPCs: who knows whom, witnessed deaths and crimes, and rumors. Days on this card are game days. Oghma Infinium → Dynamic Oghma shows what this playthrough has learned.',
@@ -3773,7 +3764,7 @@ ${status.waiting_all} NPCs are waiting. At ${status.per_hour} per hour this take
             panel.innerHTML = `<section class="settings-group content-section" data-group="Common" aria-labelledby="group-global-common">
                 <h2 class="settings-group-title" id="group-global-common">Common settings</h2>
                 <div class="provider-grid" data-common-rows><p class="settings-note">The settings you star, here and in the game's Settings window. Star a setting on any tab to add it; unstar it to put it back.</p>
-                <p class="settings-note" data-common-elsewhere hidden></p><p class="settings-note" data-common-empty hidden>No starred settings yet.</p></div></section>`;
+                <p class="settings-note" data-common-empty hidden>No starred settings yet.</p></div></section>`;
             const rows = panel.querySelector('[data-common-rows]');
             const homes = new Map();
             const forms = new Map([...container.querySelectorAll('form[data-scope="global"][data-key]')]
@@ -3802,12 +3793,6 @@ ${status.waiting_all} NPCs are waiting. At ${status.per_hour} per hour this take
                     form.hidden = activeTab !== 'common';
                     rows.append(form);
                 }
-                // Starred settings edited on another page (Player) are linked, not moved.
-                const elsewhere = keys.filter((key) => !forms.has(key) && labelOf.has(key));
-                const note = rows.querySelector('[data-common-elsewhere]');
-                note.hidden = !elsewhere.length;
-                note.innerHTML = elsewhere.length ? 'Also starred, on the <a data-settings-destination href="' + escape(uiBase)
-                    + '/configuration?tab=player">Player</a> page: ' + elsewhere.map((key) => escape(labelOf.get(key))).join(', ') + '.' : '';
                 rows.querySelector('[data-common-empty]').hidden = keys.length > 0;
                 for (const [key,form] of forms) {
                     const star = form.querySelector('[data-favorite]');
