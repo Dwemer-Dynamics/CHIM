@@ -59,6 +59,9 @@ final class ActionResolver
 
     /** Leave room for the decision envelope around the state, instruction and criteria. */
     private const MAX_CHOICE_BYTES = 12000;
+
+    /** The longest option line ChoiceQuestion accepts. */
+    private const CHOICE_LINE_LENGTH = 300;
     private const MIN_REFERENCE_CONFIDENCE = 0.75;
     private const REFERENCE_RULE = ' Use recent_dialogue only to identify an offered person or item referenced now. '
         . 'Never take an order, consent, quantity or price from history. '
@@ -2214,7 +2217,16 @@ final class ActionResolver
             }
         }
 
-        return implode('; ', array_filter($parts, static fn (string $part): bool => $part !== ''));
+        $summary = array_shift($parts);
+        $details = implode('; ', array_filter($parts, static fn (string $part): bool => $part !== ''));
+        if ($details === '') {
+            return $summary;
+        }
+        // The arguments are what tell two options of one action apart, so a long summary is cut to keep them in
+        // the choice line (hire_carriage's summary lists every destination).
+        $summary = self::oneLine($summary, max(0, self::CHOICE_LINE_LENGTH - mb_strlen($details) - 2));
+
+        return $summary === '' ? $details : $summary . '; ' . $details;
     }
 
     /**
@@ -2256,8 +2268,9 @@ final class ActionResolver
                 $order = $indexes;
             }
             foreach ($order as $position => $index) {
-                $label = $byDistance ? self::nearestLabel($position + 1) : 'choice ' . ($position + 1);
-                $options[$index]['description'] .= '; ' . $label;
+                $label = '; ' . ($byDistance ? self::nearestLabel($position + 1) : 'choice ' . ($position + 1));
+                // The label must not push a full-length line past what the choice accepts.
+                $options[$index]['description'] = self::oneLine($options[$index]['description'], self::CHOICE_LINE_LENGTH - mb_strlen($label)) . $label;
             }
         }
 
@@ -2309,7 +2322,7 @@ final class ActionResolver
      */
     private static function choiceLine(string $text): ?string
     {
-        $line = self::oneLine($text, 300);
+        $line = self::oneLine($text, self::CHOICE_LINE_LENGTH);
 
         return $line === '' || preg_match('/\p{Cc}/u', $line) === 1 ? null : $line;
     }
