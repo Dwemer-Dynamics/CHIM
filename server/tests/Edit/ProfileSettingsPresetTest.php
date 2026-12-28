@@ -7,6 +7,7 @@ namespace Chim\Tests\Edit;
 
 use Chim\Core\DbManager\Database;
 use Chim\Core\DbManager\Editor\EditError;
+use Chim\Core\Entities\Base\AbstractChatMode;
 use Chim\Core\Entities\Base\AbstractConfigSetting;
 use Chim\Core\Entities\Base\AbstractProfile;
 use Chim\Core\Entities\Base\AbstractProfileSettingsPreset;
@@ -35,7 +36,7 @@ final class ProfileSettingsPresetTest extends TestCase
             $configuration
         );
         (new SchemaTool($entityManager))->createSchema(array_map($entityManager->getClassMetadata(...), [
-            AbstractProfile::class, AbstractConfigSetting::class, AbstractProfileSettingsPreset::class,
+            AbstractChatMode::class, AbstractProfile::class, AbstractConfigSetting::class, AbstractProfileSettingsPreset::class,
         ]));
         Database::bootWith($entityManager);
         $this->connection = $entityManager->getConnection();
