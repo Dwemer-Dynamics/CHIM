@@ -142,6 +142,14 @@ picture and waits 1, 2, 4… minutes; a picture older than 24 hours is dropped. 
 vision connector the run is idle and the pictures wait. A deploy that adds this worker needs a supervisor restart,
 because the supervisor reads the worker list only when it starts.
 
+## `auto-portraits`
+
+Draws [Auto NPC Portraits](../managers/VisionManager/README.md#auto-npc-portraits): one unit is one NPC whose
+portrait is still the game's headshot and was never styled, favourites first, one per run. It shares the Soulgaze
+gallery tool lock (busy: idle until later), is held to `vision.auto_portrait.per_hour` (over it: idle with
+`hourly_cap`) and records a failing NPC in `core_worker_unit`. With the mode off, no tool or no key the run is idle.
+A deploy that adds this worker needs a supervisor restart.
+
 ## `npc-schedule`
 
 Checks [NPC schedules](../managers/ScheduleManager/README.md) for the active playthrough.

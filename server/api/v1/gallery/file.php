@@ -35,7 +35,11 @@ Database::boot();
 if (($_GET['npc_portrait'] ?? '') === '1') {
     // Resolve the display choice afresh. The underlying gallery files keep their immutable URLs.
     header('Cache-Control: no-store');
-    if ((new ConfigManager())->get(ConfigManager::VISION_NPC_PORTRAIT_STYLE) === 'full_body') {
+    // An Auto NPC Portrait is drawn from the headshot and shown while the NPC still shows that headshot.
+    $styled = SoulgazeImageDAO::styledFor($imageId);
+    if ($styled !== null && Gallery::file($styled) !== null) {
+        $imageId = $styled;
+    } elseif ((new ConfigManager())->get(ConfigManager::VISION_NPC_PORTRAIT_STYLE) === 'full_body') {
         $body = SoulgazeImageDAO::fullBodyFor($imageId);
         if ($body !== null && Gallery::file($body) !== null) {
             $imageId = $body;

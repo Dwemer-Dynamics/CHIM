@@ -12,6 +12,7 @@ namespace Chim\Workers;
 
 use Chim\Managers\PluginManager\PluginHost;
 use Chim\Workers\Assistant\AssistantWorker;
+use Chim\Workers\AutoPortraits\AutoPortraitsWorker;
 use Chim\Workers\BglEnroll\BglEnrollWorker;
 use Chim\Workers\BglLetters\BglLettersWorker;
 use Chim\Workers\BglLife\BglLifeWorker;
@@ -40,6 +41,7 @@ final class WorkerRegistry
     // Every core worker, by name. A new core worker is added here and nowhere else.
     private const WORKERS = [
         AssistantWorker::NAME => AssistantWorker::class,
+        AutoPortraitsWorker::NAME => AutoPortraitsWorker::class,
         BglEnrollWorker::NAME => BglEnrollWorker::class,
         BglLettersWorker::NAME => BglLettersWorker::class,
         BglLifeWorker::NAME => BglLifeWorker::class,
