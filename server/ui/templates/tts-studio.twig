@@ -29,7 +29,6 @@
 
         <div class="content-section full-width-section" role="region" aria-labelledby="tts-upload-title">
             <h2 class="tts-section-title" id="tts-upload-title">Voice Sample Upload</h2>
-            <p>Upload a sample for a new voice ID. CHIM stores it and TTS connectors that clone voices read it from here.</p>
 
             <form class="tts-upload-form" data-role="new-form" novalidate>
                 <div class="tts-upload-field">
@@ -73,13 +72,11 @@
                     <li>Voice ID: lowercase letters, digits, <code>_</code>, <code>-</code> and <code>.</code>; spaces become <code>_</code> (e.g., "femalenord")</li>
                     <li>The stored SHA-256 is that of the converted sample, not of the file you choose</li>
                 </ul>
-                <p class="voice-requirements-note"><b>Note:</b> Several New Voices uploads one file at a time and skips voice IDs that already have a sample. To replace an existing voice, choose it in the Voice Library. Replacing names the SHA-256 being overwritten; if the stored sample changed meanwhile, nothing is written.</p>
             </div>
         </div>
 
         <div class="content-section full-width-section" role="region" aria-labelledby="tts-library-title">
             <h2 class="tts-section-title" id="tts-library-title">Voice Library</h2>
-            <p>One sample per voice ID on this server, from the game's voice export and your uploads. Choose a voice to play, replace or audition it.</p>
 
             <div class="button-group tts-library-tools">
                 <button type="button" class="action-button download-csv" data-role="reload" disabled>Refresh Voice Library</button>

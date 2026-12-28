@@ -97,10 +97,6 @@
     // ActionMetadata::CATEGORIES, then the plugin declarations' own group.
     const CATEGORY_ORDER = ['movement', 'companion', 'combat', 'magic', 'trade', 'items', 'social', 'services', 'crime', 'plans', 'books_music', 'narrator', 'other', 'custom', 'plugin'];
     const groupLabel = (category) => (category === 'plugin' ? 'Plugin actions' : OPTION_LABELS[category] || category);
-    // A line under a group's header. Per-narrator on/off is kept on the Narrators page, not here.
-    const GROUP_NOTES = {
-        narrator: { text: 'Per-narrator on/off lives on the Narrators page.', link: 'Narrators', href: '/configuration?tab=narration' },
-    };
     const CORE = 'core';
     const ID_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
     // A plugin owner is its manifest id and its action ID is the wire name, kept case-sensitive
@@ -402,12 +398,6 @@
         }
         const body = make('div', { class: 'ac-group-rows' });
         section.append(head);
-        const groupNote = GROUP_NOTES[category];
-        if (groupNote) {
-            const line = make('p', { class: 'ac-group-note' }, groupNote.text + ' ');
-            line.append(make('a', { href: (root.dataset.uiBase || '') + groupNote.href }, groupNote.link));
-            section.append(line);
-        }
         section.append(body);
         const group = { category, section, body, count, toggle };
         groups.set(category, group);

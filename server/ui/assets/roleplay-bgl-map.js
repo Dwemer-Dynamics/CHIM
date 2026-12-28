@@ -817,7 +817,8 @@
                 taken.length = 0;
                 ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
                 drawWorld();
-                hint.textContent = townId !== null ? 'Click a building to see who is there.' : `Scroll or pinch to zoom, drag to pan. Click a ${withHolds ? 'hold, ' : ''}town or NPC.`;
+                hint.textContent = townId !== null ? 'Click a building to see who is there.' : '';
+                hint.hidden = townId === null;
             });
         };
 

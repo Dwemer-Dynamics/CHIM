@@ -498,7 +498,7 @@ ${digests.length ? `<ol class="memory-digest-list">${digests.map((item,index)=>`
                 const pages = `<nav class="event-actions activity-pages memory-pages" aria-label="Memory pages">${offset ? `<a href="${escape(url(Math.max(0,offset-PAGE)))}">Previous</a>` : ''}${offset+items.length < list.total ? `<a href="${escape(url(offset+PAGE))}">Next</a>` : ''}<a href="${escape(url(offset))}">Refresh</a></nav>`;
                 const pageCount = Math.max(1, Math.ceil(list.total / PAGE));
                 const pageNote = pageCount > 1 ? ` · Page ${Math.floor(offset / PAGE) + 1} of ${pageCount}` : '';
-                const summary = `<p class="memory-summary" role="status">${list.total} memor${list.total === 1 ? 'y' : 'ies'}${knownBy ? ' known by ' + who : ''}${pageNote} · newest first</p>`;
+                const summary = `<p class="memory-summary" role="status">${list.total} memor${list.total === 1 ? 'y' : 'ies'}${knownBy ? ' known by ' + who : ''}${pageNote}</p>`;
                 if (!items.length) {
                     const clear = url(0,{q:'',owner:'all',character:'',source:'',status:'active'});
                     timeline.innerHTML = summary + (list.total > 0

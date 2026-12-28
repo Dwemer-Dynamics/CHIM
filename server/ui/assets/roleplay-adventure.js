@@ -238,8 +238,7 @@
                 ? `<p class="journal-hidden">${hidden} small ${hidden === 1 ? 'moment' : 'moments'} (doors, chairs, trades) left out. <a href="${escape(link({...others, small:'1'}))}">Show them</a></p>`
                 : (small ? `<p class="journal-hidden">Small moments are shown. <a href="${escape(link(others))}">Hide them</a></p>` : '');
             chapterNode.innerHTML = `${records.total_events > PAGE ? pagination('Pages of this day', offset, Math.min(records.total_events, 1000000 + PAGE), PAGE, dayUrl) : ''}
-                <div class="journal-body">${html || '<p class="journal-note">Only small moments were recorded on this day.</p>'}</div>${moments}
-                <p class="journal-foot muted"><a href="${escape(root.dataset.uiBase + '/?' + new URLSearchParams({section:'roleplay', tab:'events', playthrough:scope}))}">See every event in the Events table</a>.</p>`;
+                <div class="journal-body">${html || '<p class="journal-note">Only small moments were recorded on this day.</p>'}</div>${moments}`;
         } catch (error) {
             if (!signal.aborted) { sub.textContent = ''; chapterNode.innerHTML = `<p class="error" role="alert">${escape(error.message)}</p><a href="${escape(link(dayState))}">Retry this day</a>`; }
         }

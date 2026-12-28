@@ -353,9 +353,9 @@
     const TEXT = {
         local: (label) => ({
             intro: `Voices are uploaded to ${label} from Voice Samples. After changing a local sample, resync it.`,
-            cache: `Each local sample, and whether the ${label} server has a copy. Server-only voices are listed too.`,
+            cache: '',
             batch: `Upload the local samples the ${label} server does not have yet, one at a time.`,
-            test: `Speaks the test sentence with the chosen connector. If the server has no copy of the voice, the test uploads the local sample first. Saved pronunciations are not applied.`,
+            test: '',
             cost: 'A test, sync or removal is a request to your own TTS server; nothing is sent to a paid service.',
         }),
         audio_cpp: {
@@ -633,7 +633,7 @@
     };
 
     const renderTests = (state) => {
-        p.testIntro.replaceChildren(`${textFor(state).test} Test sentence: `, make('q', { text: TEST_TEXT }));
+        p.testIntro.replaceChildren(`${textFor(state).test ? textFor(state).test + ' ' : ''}Test sentence: `, make('q', { text: TEST_TEXT }));
         p.testCost.textContent = textFor(state).cost;
         p.testResults.replaceChildren(...state.results.map((result) => make('li', { dataset: { result: result.ok ? 'saved' : 'refused' } },
             make('span', { text: `${result.voice} · ${result.connector} · ${result.ok ? `${result.seconds.toFixed(1)} s${result.prepared !== 'none' ? ` · ${result.prepared === 'uploaded' ? 'uploaded first' : result.prepared === 'cloned' ? 'cloned first' : result.prepared === 'linked' ? 'linked first' : result.prepared}` : ''}` : result.error}` }),
@@ -648,7 +648,7 @@
         showError(p.loadError, shared.loadError);
         p.intro.textContent = textFor(state).intro;
         p.cacheTitle.textContent = state.key === 'higgs' ? 'Higgs TTS 3 Voices' : `${label} Voice Cache`;
-        p.cacheIntro.textContent = `${textFor(state).cache}${state.report ? ` Last refreshed ${state.report.at.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}${state.report.truncated ? '; the provider listed more voices than are shown' : ''}.` : ''}`;
+        p.cacheIntro.textContent = `${textFor(state).cache}${state.report ? `${textFor(state).cache ? ' ' : ''}Last refreshed ${state.report.at.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}${state.report.truncated ? '; the provider listed more voices than are shown' : ''}.` : ''}`;
         renderConnector(state);
         renderLibrary(state);
         renderStatus(state);

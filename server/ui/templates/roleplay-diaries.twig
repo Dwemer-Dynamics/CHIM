@@ -19,7 +19,6 @@
    roleplay-diaries.js renders into the mount only in the last state (active and not an earlier playthrough).
    Styles: roleplay-diaries.css, linked here and scoped to [data-requested-diary]. #}
 {% set rd = requested_diary|default({}) %}
-{% set bgl_diaries = ui_base_path ~ '/?section=roleplay&tab=backgroundlife&bgl_tab=history&kind=diary' %}
 <div id="roleplay-content">
 {% if roleplay_scope_present %}
 <div class="table-container roleplay-table-empty"><p>Diaries are read in the active playthrough only, so an earlier playthrough has no diary page. <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=diaries">Open the diaries of the active playthrough</a></p></div>
@@ -70,7 +69,6 @@
 <button type="button" class="secondary-button" data-rd-export disabled title="Opens the print dialog; choose Save as PDF">Export PDF</button>
 </div>
 <div data-rd-entries aria-live="polite"><p class="activity-empty" role="status">Loading diaries…</p></div>
-<p class="rd-foot muted">Entries written in Background Life are also in <a href="{{ bgl_diaries|e }}" data-rd-bgl-link>Background Life history</a>.</p>
 </div>
 <noscript><p class="error">Diaries need JavaScript.</p></noscript>
 </section>
