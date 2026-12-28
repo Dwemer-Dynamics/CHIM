@@ -1421,6 +1421,7 @@ namespace chim {
         const auto groupEpoch = [this]() { return channel == AudioManager::EXTRA_VOICE ? get().readingEpoch.load() : readingEpoch.load(); };
         const auto groupOrigin = argLine.groupReadingEpoch;
         if ((argLine.groupTurnBound && groupEpoch() != groupOrigin) || (argLine.rechatTurnCurrent && !argLine.rechatTurnCurrent())) {
+            spdlog::info("speech_line_skipped reason=turn_ended {}", playbackIds(argLine));
             report(argLine, SpeechOutcome::SKIPPED);
             return;
         }
@@ -1946,6 +1947,9 @@ namespace chim {
         });
         if (!fullPlayback && lineId && player.playingId() == lineId) {
             player.stop();
+        }
+        if (awaitingOutput && !aborted) {
+            spdlog::info("rechat_start_unconfirmed reason=no_output_start {}", playbackIds(argLine));
         }
         spdlog::info("speech_line_ended {} aborted={}", playbackIds(argLine), aborted);
         const bool outputCompleted = (trackRechat || trackScene) && !aborted && !stoppedByInput() && lineId && player.outputCompletedId() == lineId;
