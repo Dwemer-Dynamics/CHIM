@@ -1054,6 +1054,10 @@ namespace chim {
                 // update too, so select a source even when push-to-talk, orders and trading are all off.
                 {
                     const bool openMic = OpenMic::get().start();
+                    if (openMic) {
+                        // The server usually connects before game data loads, while open mic was not running to read its settings.
+                        OpenMic::get().refreshSettings("start");
+                    }
                     const bool voice = PushToTalk::get().start(openMic ||
                         (Config::get().vr && (VrInput::wheelInstalled() || (Config::get().vrGestures && GetModuleHandleW(L"VRIK.dll")))));
                     const bool orders = CompanionOrders::get().install();
