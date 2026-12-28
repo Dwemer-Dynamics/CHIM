@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Chim\Tests\Dialogue;
 
 use Chim\Core\DbManager\Dao\NpcScheduleDAO;
+use Chim\Core\DbManager\Dao\PrismaHistoryReadDAO;
 use Chim\Core\DbManager\Database;
 use Chim\Managers\ActionsManager\ActionReceipt;
 use Chim\Managers\ActionsManager\CompanionOrders;
@@ -28,6 +29,7 @@ use Chim\Managers\ActionsManager\NpcTaskAction;
 use Chim\Managers\ActionsManager\SheatheWeaponAction;
 use Chim\Managers\ActionsManager\ToastAction;
 use Chim\Managers\ConfigManager\ConfigManager;
+use Chim\Managers\ContextManager\PrismaHistoryDelete;
 use Chim\Tests\Dialogue\Support\DialogueTurnHarness;
 use PHPUnit\Framework\TestCase;
 
@@ -129,13 +131,14 @@ final class DialogueTurnHarnessTest extends TestCase
 
     /**
      * On a line the game offers two-step actions for, the reply's action is resolved by the decision model and queued as an action.
+     * Once spoken, the lines are in the in-game history, and clearing them keeps them out of the next prompt; a private line stays.
      */
     public function testTwoStepActionIsProposed(): void
     {
         $turn = $this->harness->run(['llm' => self::reply('Sheathe my sword')], [
             DialogueActions::CAPABILITY => 1,
             SheatheWeaponAction::CAPABILITY => 1,
-            'routing' => ['target_mode' => 'direct'],
+            'routing' => ['target_mode' => 'direct', 'listener_name' => DialogueTurnHarness::NPC_NAME],
             'location' => ['cell_rid' => '0001A26F'],
             'actors' => ['present' => [['rid' => DialogueTurnHarness::NPC_RID, 'name' => DialogueTurnHarness::NPC_NAME]]],
         ]);
@@ -149,6 +152,25 @@ final class DialogueTurnHarnessTest extends TestCase
         $this->assertContains('/decision/api/alpha/decisions', array_column($turn['calls'], 'path'), $turn['answer'] . $turn['log']);
         $this->assertContains(DialogueActions::MESSAGE_TYPE, array_column($turn['messages'], 'type'), json_encode($turn['messages']) . $turn['answer'] . $turn['log']);
         $this->assertSame([self::FIRST, self::SECOND, self::THIRD], array_column($this->npcLines($turn), 'text'));
+
+        // The game reports the lines spoken; one of them is private.
+        $connection = $this->harness->schema->connection;
+        $connection->executeStatement("UPDATE core_context_event SET dialogue_status = 'spoken', context_metadata = context_metadata "
+            . "|| '{\"speech_confirmation\": \"confirmed\", \"reason\": \"played\"}' WHERE dialogue_status = 'pending'");
+        $connection->executeStatement("UPDATE core_context_event SET context_metadata = context_metadata || '{\"visibility\": \"private\"}' "
+            . "WHERE payload->>'text' = ?", [self::SECOND]);
+        $marked = "SELECT COUNT(*) FROM core_context_event WHERE context_metadata->'reply_action' IS NOT NULL AND context_metadata->>'visibility' IS NULL";
+        $this->assertGreaterThan(0, (int) $connection->fetchOne($marked));
+        $load = ['playthrough_id' => DialogueTurnHarness::PLAYTHROUGH, 'session_id' => DialogueTurnHarness::SESSION];
+        $items = PrismaHistoryReadDAO::read($load['playthrough_id'], $load['session_id'])['items'];
+        $this->assertSame([self::THIRD, self::FIRST], array_column($items, 'text'));
+        $this->assertSame(['gamets', 'kind', 'speaker', 'text', 'id', 'deletable'], array_keys($items[0]));
+        $cleared = PrismaHistoryDelete::run(['type' => PrismaHistoryDelete::TYPE_CLEAR, 'event_ids' => []] + $load);
+        $this->assertSame(array_column($items, 'id'), $cleared['result']['deleted'] ?? null);
+        $this->assertSame(1, (int) $connection->fetchOne("SELECT COUNT(*) FROM core_context_event WHERE payload->>'text' = ?", [self::SECOND]));
+        $next = $this->harness->run(['llm' => self::reply()]);
+        $this->assertStringNotContainsString(self::FIRST, $next['llm_bodies'][0] ?? '', $next['answer'] . $next['log']);
+        $this->assertCount(1, $next['llm_bodies'], $next['answer'] . $next['log']);
     }
 
     /**

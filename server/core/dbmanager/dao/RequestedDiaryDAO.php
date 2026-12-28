@@ -76,10 +76,8 @@ final class RequestedDiaryDAO
         'emotion_intensity', 'lang', 'gesture', 'source', 'nearby', 'visibility', 'translation'];
     // Older replies may carry this translation object. Diary input uses only the source text.
     private const TRANSLATION_KEYS = ['provider', 'text', 'source_language', 'target_language', 'applied_to'];
-    // playback_session_id is internal playback proof; it qualifies the event but is never sent to the provider.
-    // multichat marks a line of a group conversation (DialogueEventRecorder); without it nearly every live line was dropped.
-    private const METADATA_KEYS = ['speech_confirmation', 'reason', 'message_id', 'conversation_id',
-        'playback_gamets', 'playback_gametm', 'playback_session_id', 'rechat_hearers', 'visibility', 'multichat'];
+    // Metadata keys only qualify the event; none is sent to the provider.
+    private const METADATA_KEYS = PrismaHistoryReadDAO::METADATA_KEYS;
     private const PERSON_KEYS = ['player', 'character_id', 'role', 'rid'];
 
     private const ENTRY_COLUMNS = 'id, character_id, gamets, gametm, first_event_id, last_event_id, source_count, '
