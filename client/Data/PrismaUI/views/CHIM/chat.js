@@ -2105,6 +2105,11 @@
             showStatus(sent === 'missing' ? 'Deleting needs the game.' : 'The delete could not be sent. Try again.');
             return false;
         }
+        // The controls can time out before the answer arrives, even on a retry of the same row.
+        if (row) {
+            if (!row.deleteRequests) row.deleteRequests = new Set();
+            row.deleteRequests.add(command.request);
+        }
         deletePending = {request: command.request, row: row, timer: setTimeout(endDeleteWait, DELETE_WAIT_MS)};
         setDeleteBusy(true);
         return true;
@@ -2186,7 +2191,16 @@
         if (!data || data.page !== pageId || typeof data.request !== 'string' || !Array.isArray(data.deleted)) {
             return;
         }
-        var pendingRow = deletePending && deletePending.request === data.request ? deletePending.row : null;
+        // Only the original row can accept this answer. A load or an eviction drops its requests too.
+        var pendingRow = null;
+        if (data.mode === 'line') {
+            for (var row = log.lastElementChild; row; row = row.previousElementSibling) {
+                if (row.deleteRequests && row.deleteRequests.delete(data.request)) {
+                    pendingRow = row;
+                    break;
+                }
+            }
+        }
         data.deleted.forEach(function (line) {
             if (!line || (line.kind !== 'player' && line.kind !== 'npc') || typeof line.text !== 'string') {
                 return;
