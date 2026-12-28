@@ -441,8 +441,7 @@
         panel.dataset.loaded = '1';
         try {
             const reference = await readRegistry();
-            body.innerHTML = `<div class="table-container" tabindex="0" role="region" aria-label="Event type reference"><table><thead><tr>${['Type','Meaning','Payload fields','Seen by','Include switch','Lifetime'].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${reference.items.map(referenceRow).join('')}</tbody></table></div>
-                <p class="muted">Anything else is refused and not stored. An event may also carry its own <code>lifetime_hours</code>.</p>`;
+            body.innerHTML = `<div class="table-container" tabindex="0" role="region" aria-label="Event type reference"><table><thead><tr>${['Type','Meaning','Payload fields','Seen by','Include switch','Lifetime'].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${reference.items.map(referenceRow).join('')}</tbody></table></div>`;
         } catch (error) {
             if (signal.aborted) return;
             delete panel.dataset.loaded;
@@ -565,16 +564,15 @@
             button.addEventListener('click', () => changeHidden(hidden.filter(name => name !== button.dataset.showType)));
         });
         form.querySelector('[data-clear-hidden]')?.addEventListener('click', () => changeHidden([]));
-        const footer = hidden.length ? '<p class="muted">Hidden types apply to all saves in this browser only.</p>' : '';
         if (live) {
             content.innerHTML = `<div class="activity-pager"><div class="event-actions"><button type="button" data-live-pause aria-pressed="false">Pause</button></div></div>
-                <p class="activity-summary"><span role="status" data-live-status>Loading events…</span><span data-live-updated></span></p>${referencePanel}<div data-event-list></div>${footer}`;
+                <p class="activity-summary"><span role="status" data-live-status>Loading events…</span><span data-live-updated></span></p>${referencePanel}<div data-event-list></div>`;
         } else {
             const {result:list, offset} = await readPage(50, offset => readEvents(q, eventType, {offset:String(offset), event_order:'log'}),
                 offset => pageUrl(offset, validId(params.get('record')) ? params.get('record') : null));
             if (signal.aborted) return;
             content.innerHTML = `<div class="activity-pager">${pagination('Event pages', offset, list.total, 50, pageUrl)}</div>
-                <p class="activity-summary">${list.total} events, newest first</p>${referencePanel}<div data-event-list></div>${footer}`;
+                <p class="activity-summary">${list.total} events</p>${referencePanel}<div data-event-list></div>`;
             showList(content.querySelector('[data-event-list]'), table(list.items, q || eventType || hidden.length ? 'No events in this playthrough match these filters.' : 'No events are recorded in this playthrough.', () => false, true));
             // roleplay-event-edits.js adds the delete controls to this page of events.
             document.dispatchEvent(new CustomEvent('chim:eventlog-page', {detail:{scope, content, list:content.querySelector('[data-event-list]'), total:list.total}}));
