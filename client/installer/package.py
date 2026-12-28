@@ -142,8 +142,11 @@ def package(core: Path, archive: Path, version: str) -> None:
                 descriptor = ET.SubElement(choice, "typeDescriptor")
                 ET.SubElement(descriptor, "type", name="Recommended" if name == "Classic" else "Optional")
 
+            # Some mod managers strip only a double-quoted encoding before re-reading the file as UTF-16, so
+            # ElementTree's single-quoted declaration makes them fail at line 1, position 39.
             for filename, root in [("info.xml", info), ("ModuleConfig.xml", config)]:
-                output.writestr(f"fomod/{filename}", ET.tostring(root, encoding="utf-8", xml_declaration=True))
+                xml = '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding="unicode")
+                output.writestr(f"fomod/{filename}", xml.encode("utf-8"))
         temporary.replace(archive)
     finally:
         temporary.unlink(missing_ok=True)
