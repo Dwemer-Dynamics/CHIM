@@ -1636,8 +1636,8 @@ namespace chim {
             // Reads change nothing; the values below are the answer.
         } else if (!argCurrent) {
             outcome = "not_sent";
-        } else if (op == "setKey" && isMcmSetting(MCM_KEYS, setting) && keyCode && *keyCode >= 0 &&
-                   (*keyCode <= MAX_KEYBOARD_CODE || (Config::get().vr && *keyCode >= Config::FIRST_VR_KEY && *keyCode <= Config::LAST_VR_KEY))) {
+        } else if (op == "setKey" && isMcmSetting(MCM_KEYS, setting) && keyCode && *keyCode >= 0 && *keyCode <= Config::LAST_VR_KEY &&
+                   Config::validKey(static_cast<std::uint32_t>(*keyCode), Config::get().vr)) {
             code = Papyrus::setConfigKey(nullptr, setting, static_cast<std::int32_t>(*keyCode));
         } else if (op == "setFlag" && isMcmSetting(MCM_FLAGS, setting) && value.is_boolean()) {
             code = Papyrus::setConfigFlag(nullptr, setting, value.get<bool>()) ? 1 : 0;
