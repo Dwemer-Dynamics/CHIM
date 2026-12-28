@@ -44,7 +44,7 @@ final class PrismaHistoryReadDAO
     }
 
     /** Checks the exact load, then projects only proven public fields before anything leaves the server. */
-    public static function read(mixed $playthrough, mixed $session, bool $includeVanilla = false): array
+    public static function read(mixed $playthrough, mixed $session, bool $includeVanilla = false, string $lineKey = ''): array
     {
         $uuid = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D';
         if (!is_string($playthrough) || !is_string($session)
@@ -55,7 +55,7 @@ final class PrismaHistoryReadDAO
         if ($connection->isTransactionActive()) {
             throw new LogicException('History requires its own read snapshot.');
         }
-        return $connection->transactional(static function () use ($connection, $playthrough, $session, $includeVanilla): array {
+        return $connection->transactional(static function () use ($connection, $playthrough, $session, $includeVanilla, $lineKey): array {
             $connection->executeStatement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
             // The existing load witness is replaced by restoreLoad, including a reload of the same save.
             if ($connection->fetchOne('SELECT 1 FROM core_playthrough WHERE active AND playthrough_id = ? '
@@ -72,7 +72,8 @@ final class PrismaHistoryReadDAO
                     . 'AND LENGTH(characters_present::text) <= 16384)';
             }
             $rows = $connection->fetchAllAssociative(
-                'SELECT id, event_type, gamets, gametm, payload, context_metadata, characters_present FROM core_context_event '
+                'SELECT id, event_type, gamets, gametm, payload, context_metadata, characters_present, chain_id, '
+                . "context_metadata->>'message_id' AS message_id FROM core_context_event "
                 . 'WHERE playthrough_id = ? AND (' . $filter . ') '
                 . 'ORDER BY gamets DESC, gametm DESC, id DESC LIMIT 200', [$playthrough]
             );
@@ -102,6 +103,12 @@ final class PrismaHistoryReadDAO
                     unset($item['npc']);
                     $item['id'] = (int) $row['id'];
                     $item['deletable'] = self::recordedThisLoad((int) $row['gamets'], $loadedGamets);
+                    // Confirm the displayed line without exposing chain or message IDs in the transcript.
+                    if ($lineKey !== '') {
+                        $source = $item['kind'] === 'player' ? $row['chain_id'] : $row['message_id'];
+                        $item['matches_line'] = $lineKey === 'event:' . $item['id']
+                            || ($source !== null && $source !== '' && $lineKey === $item['kind'] . ':' . $source);
+                    }
                     $items[] = $item;
                 }
             }

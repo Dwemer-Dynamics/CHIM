@@ -61,49 +61,44 @@ namespace chim {
         });
     }
 
-    void ChatEventDelete::deleteLine(const LoadSession& argSession, Line argLine, int argOccurrence, Report argReport) {
-        // A shown line has no event id of its own; it is found in the history read by its kind and
-        // text, counting identical newer lines so the right one of several is chosen.
+    void ChatEventDelete::deleteLine(const LoadSession& argSession, Line argLine, const std::string& argLineKey, Report argReport) {
+        // An unsaved line can have the same text as an older one. Require the server to identify this row.
         Progress progress;
         progress.session = argSession;
         progress.mode = "line";
         progress.asked = 1;
         progress.report = std::move(argReport);
-        if (busy || (argLine.kind != "player" && argLine.kind != "npc") || argOccurrence < 0) {
+        if (busy || (argLine.kind != "player" && argLine.kind != "npc") || argLineKey.empty() || argLineKey.size() > 64) {
             progress.failure = busy ? "another delete is still running" : "that line cannot be deleted";
             finish(progress);
             return;
         }
         busy = true;
         const auto wanted = comparable(argLine.text);
-        readHistory(argSession, [progress = std::move(progress), kind = std::move(argLine.kind), wanted, argOccurrence](
+        readHistory(argSession, [progress = std::move(progress), kind = std::move(argLine.kind), wanted](
                                     std::vector<Item> argItems, std::string argFailure) mutable {
             if (!argFailure.empty()) {
                 progress.failure = std::move(argFailure);
                 finish(progress);
                 return;
             }
-            int skip = argOccurrence;
-            for (auto& item : argItems) {
-                if (item.line.kind == kind && comparable(item.line.text) == wanted && skip-- == 0) {
-                    progress.found = 1;
-                    progress.pending.push_back(std::move(item));
-                    break;
-                }
+            if (argItems.size() == 1 && argItems.front().line.kind == kind && comparable(argItems.front().line.text) == wanted) {
+                progress.found = 1;
+                progress.pending = std::move(argItems);
             }
             spdlog::info("chat_line_delete_requested found={}", progress.found);
             deleteNext(std::move(progress));
-        });
+        }, argLineKey);
     }
 
-    void ChatEventDelete::readHistory(const LoadSession& argSession, std::function<void(std::vector<Item>, std::string)> argNext) {
+    void ChatEventDelete::readHistory(const LoadSession& argSession, std::function<void(std::vector<Item>, std::string)> argNext, const std::string& argLineKey) {
         // The public conversation history read (POST /api/v1/context/history); items come newest first.
-        const auto body = nlohmann::json{{"type", "history.read"}, {"playthrough_id", argSession.playthroughId}, {"session_id", argSession.sessionId}};
         auto next = std::make_shared<std::function<void(std::vector<Item>, std::string)>>(std::move(argNext));
-        const bool queued = ApiClient::get().post("/api/v1/context/history", body,
-            [argSession, next](const ApiResponse& argResponse) {
+        const bool queued = ApiClient::get().post("/api/v1/context/history",
+            {{"type", "history.read"}, {"playthrough_id", argSession.playthroughId}, {"session_id", argSession.sessionId}, {"line_key", argLineKey}},
+            [argSession, next, single = !argLineKey.empty()](const ApiResponse& argResponse) {
                 const auto response = argResponse;
-                ViewSupport::onGameThread([response, argSession, next]() {
+                ViewSupport::onGameThread([response, argSession, next, single]() {
                     if (!LoadEpoch::matches(argSession)) {
                         (*next)({}, "other_game");
                         return;
@@ -126,6 +121,10 @@ namespace chim {
                             spdlog::warn("chat_events_delete_read_failed reason=malformed_item");
                             (*next)({}, "the saved history could not be read");
                             return;
+                        }
+                        // Older servers cannot confirm a single line. Never fall back to guessing by text.
+                        if (single && (!entry.contains("matches_line") || entry["matches_line"] != true)) {
+                            continue;
                         }
                         items.push_back({id.get<std::int64_t>(), {kind.get<std::string>(), text.get<std::string>()}});
                     }

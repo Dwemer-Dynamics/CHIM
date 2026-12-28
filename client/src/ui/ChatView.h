@@ -101,7 +101,8 @@ namespace chim {
         // reports narrator_group), "chorusHistory" and "group" (the whole chorus is addressed), the "Everyone in the
         // chorus" item sending narratorPick with "narrator": "group", and lines sent with "target": "group".
         // Version 48 adds a separate preview request and binds a clicked reply to its intended NPC.
-        static constexpr auto PAGE_VERSION = "48";
+        // Version 49 identifies each line by its saved event or originating turn.
+        static constexpr auto PAGE_VERSION = "49";
         static constexpr auto PAGE_CHECK_SCRIPT = "String(window.chimChatVersion) + '/' + window.chimChatPageId";
 
         // Receives the text the player sent and the ready epoch captured when PrismaUI delivered it,
@@ -167,7 +168,7 @@ namespace chim {
         // Appends a line to the window's log. argKind is "player", "npc", "system" or "assistant" (an answer of the
         // in-game assistant, shown only, never part of the public history).
         // History is displayed without announcing it as new dialogue.
-        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false);
+        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false, const std::string& argLineKey = {});
         // Game thread, once a load is ready: reads the save's latest public lines from the server and shows them in
         // the Recent Context, oldest first, so the conversation picks up where it was saved.
         static void showRecentLines(const LoadSession& argSession);
