@@ -59,7 +59,6 @@
 
     // An opening as the plugin writes it: a whole number above 0 as text, never longer than 20 digits.
     var NUMBER_PATTERN = /^[1-9][0-9]{0,19}$/;
-    var DEFAULT_HELP = 'Choose a menu or toggle a display.';
     // Longest version text shown; the plugin's is far shorter ("1.2.3.0 (abc1234)").
     var MAX_VERSION_LENGTH = 64;
 
@@ -141,7 +140,7 @@
     var WHEEL_HELP = {
         npcDeactivate: 'Turn CHIM off for {name}.',
         npcActivate: 'Turn CHIM on for {name}.',
-        talk: 'Open the chat to talk with {name}.',
+        talk: '',
         interact: 'Give, show or do something with {name}.',
         roleplay: "Edit {name}'s personality, background and way of speaking.",
         npcDiary: 'Have {name} write a diary entry now.',
@@ -221,6 +220,8 @@
             }
         }
         document.getElementById('npc-wheel-help').textContent = help;
+        // A slot with no caption (Talk) shows its title alone, without the empty caption line.
+        document.querySelector('.npc-wheel-caption').classList.toggle('is-title-only', !help);
         if (document.activeElement !== slot) { slot.focus(); }
     }
 
@@ -524,8 +525,7 @@
     function showHelpFor(element) {
         var owner = helpOwner(element) || helpOwner(focusedControl);
         var text = owner ? document.getElementById(owner.getAttribute('data-help-id')).textContent : '';
-        // The menu-wide hint only fits the main grid; Item NPC and Create Character show no default line.
-        footerHelp.textContent = text || (menuGroup.hidden ? '' : DEFAULT_HELP);
+        footerHelp.textContent = text;
         footerHelp.classList.toggle('is-help-active', !!text);
         footerHelp.classList.toggle('is-help-idle', !text);
     }

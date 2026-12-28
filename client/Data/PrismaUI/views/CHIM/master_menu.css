@@ -415,6 +415,8 @@
     text-transform: uppercase;
     color: var(--chim-accent, #dfbe86);
 }
+.npc-wheel-caption.is-title-only { min-height: 0; }
+.npc-wheel-caption.is-title-only #npc-wheel-help { display: none; }
 #npc-wheel-help { max-width: 60em; margin: 0.4vh 0 0; font-size: clamp(13px, 1.8vh, 21px); color: var(--chim-text, #e9e5dc); }
 /* Leave the caption and the two rows of switches separate, even at the smallest menu scale. */
 #npc-wheel.has-switches .npc-wheel-ring { top: 37%; width: min(58vh, 86vw); height: min(58vh, 86vw); }

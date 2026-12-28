@@ -59,7 +59,7 @@
                             </div>
                             <div class="tool-progress" aria-hidden="true"><div id="init-bar" class="tool-progress-bar"></div></div>
                             <p id="init-counts" class="tool-counts"></p>
-                            <p id="init-status" class="tool-status" role="status" aria-live="polite">Runs by itself once. Run again after adding mods.</p>
+                            <p id="init-status" class="tool-status" role="status" aria-live="polite">Run after adding mods.</p>
                         </div>
                     </section>
 
@@ -76,7 +76,7 @@
                             </div>
                             <div class="tool-progress" aria-hidden="true"><div id="locations-bar" class="tool-progress-bar"></div></div>
                             <p id="locations-counts" class="tool-counts"></p>
-                            <p id="locations-status" class="tool-status" role="status" aria-live="polite">Run again after adding location mods.</p>
+                            <p id="locations-status" class="tool-status" role="status" aria-live="polite">Run after adding location mods.</p>
                         </div>
                     </section>
 
@@ -110,7 +110,7 @@
                             </div>
                             <div class="tool-progress" aria-hidden="true"><div id="voices-bar" class="tool-progress-bar"></div></div>
                             <p id="voices-counts" class="tool-counts"></p>
-                            <p id="voices-status" class="tool-status" role="status" aria-live="polite">Run again after adding voice mods.</p>
+                            <p id="voices-status" class="tool-status" role="status" aria-live="polite">Run after adding voice mods.</p>
                         </div>
                     </section>
 
@@ -191,13 +191,13 @@
 
         <!-- Help texts: shown in the footer by utilities.js and read out with their control. -->
         <div class="visually-hidden">
-            <p id="init-help" data-tip="Send everything CHIM needs from your game.">Sends your locations, factions and missing voice samples to the CHIM server, one after another, then builds the map tiles of the world you stand in (outdoors only). The first three run by themselves the first time you load a game. The game keeps running meanwhile.</p>
+            <p id="init-help" data-tip="Send everything CHIM needs from your game.">Sends your locations, factions and missing voice samples to the CHIM server, one after another, then builds the map tiles of the world you stand in (outdoors only). The first three run by themselves the first time you load a game.</p>
             <p id="init-stop-help">Stops Initialize CHIM after the step that is running.</p>
-            <p id="locations-help" data-tip="Teach NPCs every place in your game.">Sends every location in your game (cities, dungeons, houses and the places inside them) to the CHIM server, with the markers that place them on the map. NPCs then know where they are. Run it once, and again after adding mods with new places. The game keeps running while locations are sent.</p>
+            <p id="locations-help" data-tip="Teach NPCs every place in your game.">Sends every location in your game (cities, dungeons, houses and the places inside them) to the CHIM server, with the markers that place them on the map. NPCs then know where they are. Run it once, and again after adding mods with new places.</p>
             <p id="locations-stop-help">Stops the location export that is running.</p>
             <p id="map-tiles-help" data-tip="Build the map of the world you are in.">Builds the Background Life map of the world you are in and sends it to the CHIM server. Run it once in each world, and again after changing terrain mods. It may take a few minutes; you can keep playing.</p>
             <p id="map-tiles-stop-help">Stops building map tiles. Tiles already built are still sent.</p>
-            <p id="place-help" data-tip="Save this outdoor spot as a custom location NPCs recognise.">Saves the spot where you stand as a custom location, such as a camp, a home or a courtyard. NPCs then know when you are there, and which custom location is near when you are in the wilds. The same locations can be edited on the Locations page of the CHIM server. Works outdoors only.</p>
+            <p id="place-help" data-tip="Save this outdoor spot as a custom location NPCs recognise.">Saves the spot where you stand as a custom location, such as a camp, a home or a courtyard. NPCs then know when you are there, and which custom location is near when you are in the wilds. Works outdoors only.</p>
             <p id="place-name-help" data-tip="Enter the name NPCs will use for this location.">The name NPCs will use, up to 80 characters. Standing in a custom location fills in its name, types and description; change them and press Save Changes.</p>
             <p id="place-size-help">How far around this spot still counts as the location.</p>
             <p id="place-types-help" data-tip="Pick what kind of place this is.">What kind of place this is: Home, Camp, Town, City, Inn, Shop, Farm or Landmark. Home, Town or City let Background Life send NPCs here and make it a valid home for an NPC.</p>
@@ -205,11 +205,11 @@
             <p id="place-shared-help" data-tip="Share this custom location across all saves.">Ticked: every save knows the location. Not ticked: only this save, like your character's own camp.</p>
             <p id="place-rename-help">Saves the name, size, types and description typed above to the custom location you are in.</p>
             <p id="place-remove-help">Forgets the custom location you are in. NPCs no longer know it.</p>
-            <p id="voices-help" data-tip="Send one sample of each game voice for voice cloning.">Sends one sample of every voice type in your game to the CHIM server, so voices cloned from a sample sound like the game's own. Run it once, and again after adding voice mods. The game keeps running while samples are sent.</p>
+            <p id="voices-help" data-tip="Send one sample of each game voice for voice cloning.">Sends one sample of every voice type in your game to the CHIM server, so voices cloned from a sample sound like the game's own. Run it once, and again after adding voice mods.</p>
             <p id="voices-stop-help">Stops the game voice export that is running.</p>
             <p id="quests-stop-help" data-tip="Stop every AI quest running in this save.">Stops every AI quest running in this save. Its NPCs and the items and letters it placed in the world go once nobody sees them; items and letters you already carry stay yours. The quests stay saved in the AI Quest Manager, where they can be activated again. Loading an earlier save does not restart them. Press twice to confirm.</p>
-            <p id="menu-help">Open the CHIM menu. A running export goes on.</p>
-            <p id="close-help">Close the Utilities window (Esc). A running export goes on.</p>
+            <p id="menu-help">Open the CHIM menu.</p>
+            <p id="close-help">Close the Utilities window (Esc).</p>
         </div>
     </main>
     <script src="help_tip.js"></script>

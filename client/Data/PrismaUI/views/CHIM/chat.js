@@ -3116,7 +3116,7 @@
         sceneNoteInput.value = data.text || '';
         var off = data.director ? '' : ' Director Mode is off in Global Settings, so NPCs do not read it yet.';
         if (data.text) {
-            showNoteStatus((wasBusy ? 'Saved. ' : '') + 'All NPCs see this until you clear it.' + off, wasBusy ? 'posted' : '');
+            showNoteStatus(((wasBusy ? 'Saved.' : '') + off).trim(), wasBusy ? 'posted' : '');
         } else {
             showNoteStatus(wasBusy ? 'Scene note cleared.' : 'No scene note. Write one and press Save.', wasBusy ? 'posted' : '');
         }
