@@ -11,10 +11,9 @@
  * events, and about a playthrough seen for the first time through the
  * deferred playthrough.started event.
  *
- * Every signal is applied as it arrives, in one transaction; the server
- * keeps no load fences or receipts. The DLL creates a session_id for each
- * load and drops results that echo another one, so stale work after a load
- * never reaches the player.
+ * A retry repeats the session_id and game time of the active playthrough's
+ * last completed load. The server accepts it without applying it again.
+ * Sessionless loads always run in full.
  *
  * Pending dialogue is cancelled inside the load's transaction. Plugins
  * are told after the commit; a crash between the commit and the
@@ -147,6 +146,7 @@ final class SaveStateManager
     /**
      * Restores NPCs to the loaded save, discards what came after it, and cancels pending dialogue.
      *
+     * A retry with the same session and game time skips the restore and plugin notifications.
      * Dialogue is cancelled in the same transaction as the restore, so both
      * are committed or neither is.
      *
@@ -157,8 +157,10 @@ final class SaveStateManager
         $result = Playthrough::restoreLoad($signal->playthroughId, $signal->gamets, function (): int {
             return $this->cancelPendingDialogue();
         }, $signal->sessionId, $this->archiveGap, $this->keptBranches, $signal->player);
-        $this->logApplied($signal, $result);
-        $this->tellPlugins(Hooks::SAVE_LOADED, $signal, $result['switched'], $result['started'], $result['branch']['branch_id'] ?? null);
+        if (!($result['duplicate'] ?? false)) {
+            $this->logApplied($signal, $result);
+            $this->tellPlugins(Hooks::SAVE_LOADED, $signal, $result['switched'], $result['started'], $result['branch']['branch_id'] ?? null);
+        }
 
         return $this->answer(SaveSignal::SAVE_LOADED, $result) + ['outcome' => Playthrough::ACCEPTED];
     }

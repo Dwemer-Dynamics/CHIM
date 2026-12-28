@@ -11,7 +11,7 @@
  * (name, race, level, location, save_file) that is stored on the playthrough;
  * a malformed player is logged and ignored, never refused.
  *
- *   200  outcome "accepted": applied now
+ *   200  outcome "accepted": applied now or already completed for this session and game time
  *   400  malformed request, or a field of the retired guarded protocol (operation_id,
  *        client_load_id, expected_control_revision, load_generation, starts_load,
  *        registration_protocol); nothing changed
