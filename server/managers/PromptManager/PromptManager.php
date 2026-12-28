@@ -434,7 +434,7 @@ final class PromptManager
         $system = self::withPluginSections($system, $sections['plugins'] ?? [], $historyTimestamps ? ['history_timestamps'] : []);
         if ($compactPromptInfo) {
             foreach ($system as $key => $part) {
-                $tag = str_starts_with($key, 'plugin:') ? substr($key, 10) : $key;
+                $tag = str_starts_with($key, 'plugin:') ? substr($key, strlen('plugin:')) : $key;
                 $system[$key] = self::formatSection($tag, $part, true);
             }
         }
