@@ -45,6 +45,11 @@ final class DeliveryCues
         return $words === '' ? $source : $words;
     }
 
+    /** A cue alone can be displayed, but it has no words for the voice to read. */
+    public static function isCueOnly(string $source): bool {
+        return strpbrk($source, '([{*') !== false && trim(self::extract($source), " \t\r\n.,!?;:") === '';
+    }
+
     /** Returns the spoken words and captures the first delivery tag for a voice that supports it. */
     public static function extract(string $source, ?string &$delivery = null): string {
         $delivery = '';

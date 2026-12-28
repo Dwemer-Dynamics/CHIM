@@ -76,6 +76,8 @@ final class SpeechTagSpeechTest extends TestCase
         self::assertSame('', SpeechTagSpeech::display('[laugh]', self::SOUNDS));
         self::assertNull($stream->takeNpcSound(''));
         self::assertNull($stream->takeNpcSound('   '));
+        self::assertNull($stream->takeNpcSound('[sighs]'));
+        self::assertNull($stream->takeNpcSound('*sighs*.'));
         self::assertSame('laugh', $stream->takeNpcSound('Hello.'));
     }
 
