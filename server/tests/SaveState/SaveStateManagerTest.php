@@ -771,8 +771,28 @@ final class SaveStateManagerTest extends TestCase
         $this->assertSame(self::PLAYTHROUGH, SaveSignal::fromArray(['playthrough_id' => strtoupper(self::PLAYTHROUGH)] + $valid, SaveSignal::SAVE_CREATED)->playthroughId);
     }
 
+    public function testRetriedLoadKeepsNewDialogueAndControlRevision(): void
+    {
+        $session = '84f4d665-3dc3-45d7-8a61-ad332442b024';
+        $load = SaveSignal::fromArray([
+            'type' => 'save.loaded', 'playthrough_id' => self::PLAYTHROUGH, 'gamets' => 1000, 'session_id' => $session,
+        ], SaveSignal::SAVE_LOADED);
+        Playthrough::recordSave(self::PLAYTHROUGH, 1000, 3, $session);
+        $this->messages->enqueue($this->messages->createRequest('player'), 'dialogue');
+        $this->assertSame(1, $this->manager->restoreLoad($load)['messages_cancelled']);
+
+        $message = $this->messages->enqueue($this->messages->createRequest('player'), 'dialogue');
+        $before = $this->control();
+        $retry = $this->manager->restoreLoad($load);
+
+        $this->assertSame('accepted', $retry['outcome']);
+        $this->assertSame(0, $retry['messages_cancelled']);
+        $this->assertSame(MessageStatus::Pending, $this->messageStatus($message->id));
+        $this->assertSame($before, $this->control());
+    }
+
     /**
-     * Every save and load advances the control revision; loading the same save again restores it again.
+     * A sessionless load always applies, even at the same save point.
      */
     public function testEverySaveAndLoadAdvancesTheControlRevision(): void
     {
@@ -783,7 +803,7 @@ final class SaveStateManagerTest extends TestCase
         $this->save(1000);
         $this->setPersonality($lydia, 'Angry');
         $this->assertSame(1, $this->load(1000)['npcs_restored']);
-        // Nothing answers a repeated load from an earlier one: it restores again.
+        // Without a session ID the server cannot distinguish a retry from a new load.
         $this->setPersonality($lydia, 'Changed after load');
         $this->assertSame(1, $this->load(1000)['npcs_restored']);
 

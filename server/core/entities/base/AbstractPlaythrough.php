@@ -30,6 +30,9 @@ class AbstractPlaythrough
     #[ORM\Column(name: 'last_loaded_gamets', type: 'bigint', nullable: true)]
     protected ?int $lastLoadedGamets = null;
 
+    #[ORM\Column(name: 'last_loaded_session', type: 'guid', nullable: true)]
+    protected ?string $lastLoadedSession = null;
+
     // Written by the timeline on load or when a new playthrough becomes active.
     #[ORM\Column(name: 'companion_comment_session', type: 'guid', nullable: true)]
     protected ?string $companionCommentSession = null;

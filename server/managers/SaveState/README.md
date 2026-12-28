@@ -203,8 +203,7 @@ actor links stay as stored. The copy does not include the Skyrim save itself.
 
 ### Session ID (2026-11-06)
 
-The server keeps no load fences, receipts or readiness. Stale work after a
-load is dropped by the DLL instead:
+The DLL drops stale work after a load:
 
 - On every load and every new game the DLL creates a random lowercase UUID,
   `session_id`. It identifies that one load of the game, not the playthrough:
@@ -218,13 +217,18 @@ load is dropped by the DLL instead:
   DLL makes for each attempt; it is echoed the same way. See
   `../NpcRegistration/README.md`.
 - It may send `session_id` with `save/created` and `save/loaded` too; there
-  it is optional and only logged.
+  it is optional. Reuse the same ID when retrying a load.
 - The DLL drops any result whose `session_id` is not the current one, and an
   `npc.add.result` whose `request_id` is not the agent's latest attempt.
 
-The server does not use `session_id` as a general timeline gate. Automatic companion comments check a separate witness on the active playthrough row. Saves and loads are applied as
-they arrive, each in one transaction; a load still cancels pending dialogue
-in the same transaction, and every save or load advances the internal
+The server does not use `session_id` as a general timeline gate. Automatic companion comments check a separate witness on the active playthrough row.
+
+If the active playthrough already completed a load with that ID, a retry
+returns zero counts without changing the timeline, cancelling dialogue or
+notifying plugins again. A lost rollback question is not shown again.
+Its branch stays archived. A save alone never marks a load complete.
+
+Every save and each new or sessionless load advances the internal
 `control_revision` that background workers compare before publishing.
 
 `dialogue.request` also names the `playthrough_id` the line was spoken in.
