@@ -2358,7 +2358,7 @@ namespace chim {
                 *argSubtitleDispatched = shown;
             }
             if (!argLine.onPresentation && !argLine.gameLine) {
-                ChatView::addLine(objectName, said, "npc");
+                ChatView::addLine(objectName, said, "npc", false, argLine.messageId > 0 ? "npc:" + std::to_string(argLine.messageId) : std::string());
             }
             const int flags = PluginApi::LINE_FLAGS_PRESENT | (shown ? PluginApi::LINE_SUBTITLE_SENT : 0) |
                 (toNpc ? PluginApi::LINE_TO_NPC : 0);
@@ -2408,7 +2408,8 @@ namespace chim {
             } else {
                 author = Text::from(actor->GetDisplayFullName());
             }
-            ChatView::addLine(author, argLine.subtitle.empty() ? argLine.text : argLine.subtitle, "npc");
+            ChatView::addLine(author, argLine.subtitle.empty() ? argLine.text : argLine.subtitle, "npc", false,
+                argLine.messageId > 0 ? "npc:" + std::to_string(argLine.messageId) : std::string());
         }
         // Plugins hear every AI line as it starts (CHIM_LineSpoken); a game line is the game's own. The narrator has no sender.
         // The flags tell a plugin whether CHIM sent a subtitle and whether an NPC said the line to another NPC.

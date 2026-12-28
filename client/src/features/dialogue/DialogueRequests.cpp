@@ -932,7 +932,7 @@ namespace chim {
         }
         ObjectNpcs::watchReply(argObject, argSession);
         spdlog::info("object_npc_request_queued reference={:08X} held={} chain_id={}", argObject.reference, argObject.held, Log::shown(chainId));
-        ChatView::addLine(playerName, argText, "player");
+        ChatView::addLine(playerName, argText, "player", false, "player:" + chainId);
         if (std::string_view(argInputMode) == "standard") {
             SpeakerManager::showTypedLine(player, argText, chainId);
         }
@@ -3047,7 +3047,7 @@ namespace chim {
             // A full plugin turn shows its line only when the plugin gave the player's words (never the marker).
             // Auto Chat sends an instruction. Only the server's rewritten line belongs in the transcript and subtitles.
             if (!scene && !autoChat && (!argPluginTurn || argPluginTurn->showLine)) {
-                ChatView::addLine(playerName, argText, "player");
+                ChatView::addLine(playerName, argText, "player", false, directPlayerLine ? "player:" + chainId : std::string());
                 if (showTyped) {
                     SpeakerManager::showTypedLine(player, argText, chainId);
                 }

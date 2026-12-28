@@ -167,7 +167,7 @@ namespace chim {
         // Appends a line to the window's log. argKind is "player", "npc", "system" or "assistant" (an answer of the
         // in-game assistant, shown only, never part of the public history).
         // History is displayed without announcing it as new dialogue.
-        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false);
+        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false, const std::string& argLineKey = {});
         // Game thread, once a load is ready: reads the save's latest public lines from the server and shows them in
         // the Recent Context, oldest first, so the conversation picks up where it was saved.
         static void showRecentLines(const LoadSession& argSession);

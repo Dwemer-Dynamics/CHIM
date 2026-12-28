@@ -38,9 +38,8 @@ namespace chim {
         // history read lists them. argCount must be one of COUNTS.
         static void deleteRecent(const LoadSession& argSession, int argCount, Report argReport);
 
-        // Game thread: deletes the shown line argLine. argOccurrence counts the newer shown lines with
-        // the same kind and text, so the right one of several identical lines is chosen.
-        static void deleteLine(const LoadSession& argSession, Line argLine, int argOccurrence, Report argReport);
+        // Live lines carry their originating chain or message ID. Replayed lines carry the saved event ID.
+        static void deleteLine(const LoadSession& argSession, Line argLine, const std::string& argLineKey, Report argReport);
 
     private:
         // One saved line as the history read lists it.
@@ -67,7 +66,7 @@ namespace chim {
 
         // Reads the load's public history, newest first, then hands the items to argNext on the game thread.
         // An empty failure means the read succeeded.
-        static void readHistory(const LoadSession& argSession, std::function<void(std::vector<Item>, std::string)> argNext);
+        static void readHistory(const LoadSession& argSession, std::function<void(std::vector<Item>, std::string)> argNext, const std::string& argLineKey = {});
 
         // Sends the next batch of at most MAX_IDS_PER_REQUEST pending ids, or finishes when none are left.
         static void deleteNext(Progress argProgress);

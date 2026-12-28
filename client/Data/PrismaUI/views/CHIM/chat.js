@@ -120,8 +120,8 @@
  * Delete Events (page version 30): the original chatbox's "Last 5/10/20/50/100" choice and Delete button, and a delete
  * button on each player and NPC line of the focused window's Recent Context. Each sends only on a second press within
  * DELETE_CONFIRM_MS. Web -> native: {"action": "deleteEvents", "count", "token", "opening", "request"} and {"action":
- * "deleteLine", "kind", "text", "occurrence", "token", "opening", "request"}; occurrence counts the newer shown lines
- * with the same kind and text. The plugin finds the lines in the server's saved history of this game, which deletes
+ * "deleteLine", "kind", "text", "lineKey", "token", "opening", "request"}. The plugin looks up the line by its
+ * event, player chain or NPC message in this game's saved history. The server deletes
  * only what it allows and keeps lines from before the loaded save or still used by a memory. It answers once with
  * window.chimChatDeleteResult(json) {"page", "opening", "request", "mode", "outcome", "deleted": [{"kind", "text"}],
  * "message", ...} and adds the message to the Recent Context as a system line; the deleted lines are taken out of it.
@@ -2153,15 +2153,7 @@
                 return;
             }
             disarmLineDelete(button);
-            // Identical newer lines are counted, so the plugin picks this one of several.
-            var text = lineText(row);
-            var occurrence = 0;
-            for (var next = row.nextElementSibling; next; next = next.nextElementSibling) {
-                if (next.dataset.kind === row.dataset.kind && lineText(next) === text) {
-                    occurrence++;
-                }
-            }
-            if (sendDelete({action: 'deleteLine', kind: row.dataset.kind, text: text, occurrence: occurrence}, row)) {
+            if (sendDelete({action: 'deleteLine', kind: row.dataset.kind, text: lineText(row), lineKey: row.dataset.lineKey}, row)) {
                 button.disabled = true;
             }
         });
@@ -2199,10 +2191,9 @@
             if (!line || (line.kind !== 'player' && line.kind !== 'npc') || typeof line.text !== 'string') {
                 return;
             }
-            // A line delete removes the very line pressed, even if the saved text reads slightly differently.
-            if (pendingRow && pendingRow.parentNode && data.mode === 'line') {
-                removeRow(pendingRow);
-                pendingRow = null;
+            // A late answer must never remove a different copy of the same words.
+            if (data.mode === 'line') {
+                if (pendingRow && pendingRow.parentNode) removeRow(pendingRow);
                 return;
             }
             removeShownLine(line.kind, line.text);
@@ -2295,8 +2286,11 @@
         row.appendChild(body);
         if (line.kind === 'player' || line.kind === 'npc') {
             row.dataset.kind = line.kind;
-            row.classList.add('has-delete');
-            row.appendChild(createLineDeleteButton(row));
+            if (typeof line.lineKey === 'string' && line.lineKey) {
+                row.dataset.lineKey = line.lineKey;
+                row.classList.add('has-delete');
+                row.appendChild(createLineDeleteButton(row));
+            }
         }
         log.appendChild(row);
         historyRevision++;
