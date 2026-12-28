@@ -140,10 +140,17 @@ namespace chim {
         }
     }
 
+    bool Config::validKey(std::uint32_t argCode, bool argVr) {
+        if (argCode <= 255) {
+            return true;
+        }
+        return argVr ? argCode >= FIRST_VR_KEY && argCode <= LAST_VR_KEY : argCode >= FIRST_GAMEPAD_KEY && argCode <= LAST_GAMEPAD_KEY;
+    }
+
     Config::KeyChange Config::setKey(Hotkey argKey, std::uint32_t argCode) {
         KeyChange change;
         const auto& spec = specOf(argKey);
-        if (argCode > 255 && (!get().vr || argCode < FIRST_VR_KEY || argCode > LAST_VR_KEY)) {
+        if (!validKey(argCode, get().vr)) {
             spdlog::warn("config_key_refused setting={} code={} reason=out_of_range", spec.name, argCode);
             return change;
         }
@@ -422,11 +429,11 @@ namespace chim {
         auto&       config = get();
         std::string section;
         std::string line;
-        // Reject the mouse and gamepad gap. Only VR installations accept controller codes.
+        // Reject mouse buttons, and the controller codes of the other edition: gamepad outside VR, VR controllers in VR.
         const auto readKey = [argVr](const std::string& argName, const std::string& argValue, float& argTarget) {
             float code = argTarget;
-            number(argName, argValue, 0.0f, argVr ? static_cast<float>(LAST_VR_KEY) : 255.0f, code);
-            if (code != std::floor(code) || (code > 255 && code < FIRST_VR_KEY)) {
+            number(argName, argValue, 0.0f, static_cast<float>(argVr ? LAST_VR_KEY : LAST_GAMEPAD_KEY), code);
+            if (code != std::floor(code) || !validKey(static_cast<std::uint32_t>(code), argVr)) {
                 spdlog::warn("config_ignored key={} value={} reason=invalid_key", argName, argValue);
                 return;
             }

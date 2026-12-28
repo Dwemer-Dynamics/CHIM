@@ -35,6 +35,20 @@ namespace chim {
             }
         }
 
+        // The CHIM key code of a flat-Skyrim button: the keyboard code, SKSE's 266 to 281 for a gamepad button,
+        // or 0 for any other device. VrInput reads VR controllers itself.
+        static std::uint32_t keyCode(const RE::ButtonEvent& argButton) {
+            if (argButton.GetDevice() == RE::INPUT_DEVICE::kKeyboard) {
+                return argButton.GetIDCode();
+            }
+            if (argButton.GetDevice() != RE::INPUT_DEVICE::kGamepad || Config::get().vr) {
+                return 0;
+            }
+            // An unknown button maps to 282, the first VR code, so the range check keeps it unbound.
+            const auto code = SKSE::InputMap::GamepadMaskToKeycode(argButton.GetIDCode());
+            return code >= Config::FIRST_GAMEPAD_KEY && code <= Config::LAST_GAMEPAD_KEY ? code : 0;
+        }
+
         // Calls argOnKeyDown with the keyboard or controller code of a pressed key. The game keeps a
         // pointer to the listener and the plugin is never unloaded, so it lives for the whole process.
         static void listenForKeys(std::function<void(std::uint32_t)> argOnKeyDown) {
@@ -71,8 +85,8 @@ namespace chim {
     private:
         static inline std::vector<std::function<void(std::uint32_t)>> vrListeners;
 
-        // Reports presses, holds and releases of the keyboard. Called by the game on the main thread for every
-        // batch of input events.
+        // Reports presses, holds and releases of the keyboard and gamepad. Called by the game on the main thread for
+        // every batch of input events.
         class KeySink : public RE::BSTEventSink<RE::InputEvent*> {
         public:
             explicit KeySink(std::function<void(std::uint32_t, bool, bool, float)> argOnKey) : onKey(std::move(argOnKey)) {}
@@ -85,8 +99,9 @@ namespace chim {
                     // A press and release in the same poll arrives as a release with no hold time, which IsUp() does
                     // not count; it is still a release.
                     const bool released = button && !button->IsDown() && button->Value() == 0.0f;
-                    if (button && event->GetDevice() == RE::INPUT_DEVICE::kKeyboard && (button->IsDown() || button->IsHeld() || released)) {
-                        onKey(button->GetIDCode(), button->IsDown(), released, button->HeldDuration());
+                    const auto code = button ? keyCode(*button) : 0;
+                    if (code != 0 && (button->IsDown() || button->IsHeld() || released)) {
+                        onKey(code, button->IsDown(), released, button->HeldDuration());
                     }
                 }
                 return RE::BSEventNotifyControl::kContinue;

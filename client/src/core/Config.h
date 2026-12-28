@@ -99,6 +99,9 @@ namespace chim {
         // added to AI context. Nothing arrives when GRIP is not installed.
         bool gripEvents = true;
 
+        // SKSE numbers the gamepad buttons after the keyboard and mouse. Only flat Skyrim accepts them as CHIM keys.
+        static constexpr std::uint32_t FIRST_GAMEPAD_KEY = 266;
+        static constexpr std::uint32_t LAST_GAMEPAD_KEY = 281;
         // VR controller buttons use six consecutive 64-button blocks after the keyboard, mouse and gamepad.
         static constexpr std::uint32_t FIRST_VR_KEY = 282;
         static constexpr std::uint32_t LAST_VR_KEY = FIRST_VR_KEY + 6 * 64 - 1;
@@ -323,7 +326,11 @@ namespace chim {
             bool                  saved = false;    // every changed key was written to chim.ini
         };
 
-        // Game thread: gives argKey the code argCode (keyboard or VR button, 0 to unbind) from now on. No two CHIM
+        // Whether argCode can be a CHIM key: 0 (unbound), a keyboard code, a gamepad button outside VR or a VR
+        // controller button in VR. Mouse buttons are refused.
+        static bool validKey(std::uint32_t argCode, bool argVr);
+
+        // Game thread: gives argKey the code argCode (keyboard, gamepad or VR button, 0 to unbind) from now on. No two CHIM
         // keys share a code, so another CHIM key that has argCode is unbound, as chim.ini loading clears
         // a key that conflicts. Each changed key is written back to chim.ini in place.
         static KeyChange setKey(Hotkey argKey, std::uint32_t argCode);

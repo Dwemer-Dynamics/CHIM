@@ -2391,14 +2391,17 @@
         111: 181, 112: 59, 113: 60, 114: 61, 115: 62, 116: 63, 117: 64, 118: 65, 119: 66, 120: 67, 121: 68, 122: 87, 123: 88,
         144: 69, 145: 70, 186: 39, 187: 13, 188: 51, 189: 12, 190: 52, 191: 53, 192: 41, 219: 26, 220: 43, 221: 27, 222: 40
     };
-    // Names of the keys the tab shows, by scan code; other codes show as "Key <code>".
+    // Names of the keys the tab shows, by key code; other codes show as "Key <code>".
     var KEY_NAMES = {
         1: 'Esc', 14: 'Backspace', 15: 'Tab', 28: 'Enter', 29: 'Left Ctrl', 42: 'Left Shift', 54: 'Right Shift', 55: 'Num *',
         56: 'Left Alt', 57: 'Space', 58: 'Caps Lock', 69: 'Num Lock', 70: 'Scroll Lock', 71: 'Num 7', 72: 'Num 8', 73: 'Num 9',
         74: 'Num -', 75: 'Num 4', 76: 'Num 5', 77: 'Num 6', 78: 'Num +', 79: 'Num 1', 80: 'Num 2', 81: 'Num 3', 82: 'Num 0',
         83: 'Num .', 86: '\\ (102nd key)', 156: 'Num Enter', 157: 'Right Ctrl', 181: 'Num /', 183: 'Print Screen', 184: 'Right Alt',
         197: 'Pause', 199: 'Home', 200: 'Up', 201: 'Page Up', 203: 'Left', 205: 'Right', 207: 'End', 208: 'Down', 209: 'Page Down',
-        210: 'Insert', 211: 'Delete', 219: 'Left Win', 220: 'Right Win', 221: 'Menu'
+        210: 'Insert', 211: 'Delete', 219: 'Left Win', 220: 'Right Win', 221: 'Menu',
+        266: 'D-Pad Up', 267: 'D-Pad Down', 268: 'D-Pad Left', 269: 'D-Pad Right', 270: 'Gamepad Start', 271: 'Gamepad Back',
+        272: 'Left Stick Click', 273: 'Right Stick Click', 274: 'Left Bumper', 275: 'Right Bumper', 276: 'Gamepad A',
+        277: 'Gamepad B', 278: 'Gamepad X', 279: 'Gamepad Y', 280: 'Left Trigger', 281: 'Right Trigger'
     };
 
     // The tab's state for one opening: the last values, which MCM page is shown, the command numbers,

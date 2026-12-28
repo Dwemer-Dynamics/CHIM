@@ -49,7 +49,7 @@ does not trigger a retry. Set the option back to 0 to use completed recordings e
 
 | Key | Meaning |
 | --- | --- |
-| `[Voice] PushToTalkKey` | DirectInput code held while speaking; `0` (default) turns push-to-talk off. A value equal to `[Chat] ToggleKey`, `[Utilities] ToggleKey`, `[Npcs] ActivateKey` or `[Npcs] ResetKey` is refused at load (logged) and push-to-talk stays off |
+| `[Voice] PushToTalkKey` | DirectInput code held while speaking, or on flat Skyrim an SKSE gamepad button code (266 D-Pad Up to 281 Right Trigger), as for every CHIM key; `0` (default) turns push-to-talk off. A value equal to `[Chat] ToggleKey`, `[Utilities] ToggleKey`, `[Npcs] ActivateKey` or `[Npcs] ResetKey` is refused at load (logged) and push-to-talk stays off |
 | `[Voice] MaxSeconds` | Longest recording, 1 to 30 (default 30). Reaching it with the key still down discards the recording |
 | `[Voice] MicrophoneDeviceId` | Windows endpoint ID of the microphone to record from. Empty (default) uses the Windows default recording device. See "Choosing the microphone" |
 
