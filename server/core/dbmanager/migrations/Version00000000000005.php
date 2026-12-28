@@ -10,6 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version00000000000005 extends AbstractMigration
 {
+    /** Existing rows have no confirmed load session until their next load. */
     public function up(Schema $schema): void
     {
         $this->addSql('ALTER TABLE core_playthrough ADD COLUMN last_loaded_session uuid');

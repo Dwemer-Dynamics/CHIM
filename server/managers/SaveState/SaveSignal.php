@@ -5,7 +5,7 @@
  *
  * A signal names its type, the playthrough and the game time of the save.
  * The optional session_id identifies one load or new game. A retry of
- * save.loaded reuses that ID so the server can recognize a completed load.
+ * save.loaded reuses both that ID and the game time of the completed load.
  * The fields of the retired guarded protocol (operation_id, client_load_id,
  * expected_control_revision, load_generation, starts_load and
  * registration_protocol) are refused, so a client that still sends them

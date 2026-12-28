@@ -771,6 +771,7 @@ final class SaveStateManagerTest extends TestCase
         $this->assertSame(self::PLAYTHROUGH, SaveSignal::fromArray(['playthrough_id' => strtoupper(self::PLAYTHROUGH)] + $valid, SaveSignal::SAVE_CREATED)->playthroughId);
     }
 
+    /** A save can arrive before the first load. Only a retry leaves new dialogue alone. */
     public function testRetriedLoadKeepsNewDialogueAndControlRevision(): void
     {
         $session = '84f4d665-3dc3-45d7-8a61-ad332442b024';

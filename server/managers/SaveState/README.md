@@ -223,10 +223,11 @@ The DLL drops stale work after a load:
 
 The server does not use `session_id` as a general timeline gate. Automatic companion comments check a separate witness on the active playthrough row.
 
-If the active playthrough already completed a load with that ID, a retry
+If the active playthrough last loaded the same session and game time, a retry
 returns zero counts without changing the timeline, cancelling dialogue or
 notifying plugins again. A lost rollback question is not shown again.
 Its branch stays archived. A save alone never marks a load complete.
+Restoring a runtime copy clears the last load session.
 
 Every save and each new or sessionless load advances the internal
 `control_revision` that background workers compare before publishing.
@@ -296,7 +297,7 @@ labelled from these values:
   text over its limit, invalid UTF-8, a control character, or a level out of range. The server logs one
   `SaveState` warning, ignores the whole object, and applies the signal as before.
   A signal without `player` behaves exactly as it did before this field existed.
-- Every accepted save or load sets `last_played_at`, with or without `player`.
+- Every applied save or load sets `last_played_at`, with or without `player`.
 - The request body limit is 8192 bytes, and JSON may nest at most 8 levels deep.
 
 The player's own name for a save (`save_name`) is never sent by the DLL. It is set only through

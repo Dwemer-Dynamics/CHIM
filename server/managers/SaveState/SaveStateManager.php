@@ -11,9 +11,9 @@
  * events, and about a playthrough seen for the first time through the
  * deferred playthrough.started event.
  *
- * The DLL creates a session_id for each load and reuses it on retry.
- * The server accepts a retry of the active playthrough's last completed
- * load without applying it again. Sessionless loads always run in full.
+ * A retry repeats the session_id and game time of the active playthrough's
+ * last completed load. The server accepts it without applying it again.
+ * Sessionless loads always run in full.
  *
  * Pending dialogue is cancelled inside the load's transaction. Plugins
  * are told after the commit; a crash between the commit and the
@@ -146,6 +146,7 @@ final class SaveStateManager
     /**
      * Restores NPCs to the loaded save, discards what came after it, and cancels pending dialogue.
      *
+     * A retry with the same session and game time skips the restore and plugin notifications.
      * Dialogue is cancelled in the same transaction as the restore, so both
      * are committed or neither is.
      *
