@@ -3044,7 +3044,7 @@ namespace chim {
                     std::lock_guard lock(rechatMutex);
                     const auto exchange = findExchange(playback->chain);
                     if (!exchange || exchange->line != playback || playback->phase != RechatLine::Phase::Playing ||
-                        playback->reported || !LoadEpoch::matches(exchange->session)) {
+                        exchange->stopped || playback->reported || !LoadEpoch::matches(exchange->session)) {
                         return;
                     }
                     playback->reported = true;
@@ -3114,10 +3114,22 @@ namespace chim {
                     }
                     if (!playback->reported || !played) {
                         if (exchange && exchange->chain == playback->chain) {
-                            // Interrupted or skipped after the line was accepted. The turn's offers are dropped.
-                            dropRechatActionOffers(exchange);
-                            closeServerRechat(exchange);
-                            clearRechat(exchange);
+                            // The first NPC can finish a line without a start receipt. Stop further turns once,
+                            // but keep its queued and streamed segments bound to the same cancellation flag.
+                            const bool currentReply = played && !exchange->channel && playback->ordinal == 0 &&
+                                exchange->line == playback && playback->phase == RechatLine::Phase::Playing &&
+                                LoadEpoch::matches(exchange->session);
+                            if (!currentReply || !exchange->stopped) {
+                                dropRechatActionOffers(exchange);
+                                closeServerRechat(exchange);
+                            }
+                            if (currentReply && playback->segmentIndex && !playback->lastSegment &&
+                                (!playback->segmentCount || *playback->segmentIndex < playback->segmentCount)) {
+                                exchange->stopped = true;
+                                exchange->line.reset();
+                            } else {
+                                clearRechat(exchange);
+                            }
                         }
                         ordinary(outcome);
                         return;
