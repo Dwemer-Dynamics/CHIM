@@ -558,7 +558,7 @@
 
     // The spec of a setting for fieldRow: its label, help and why it may be shown only.
     function settingSpec(setting, extraNote) {
-        var spec = {control: setting.control, label: labelOf(setting.key), title: setting.key, description: setting.description,
+        var spec = {control: setting.control, label: labelOf(setting.key), description: setting.description,
             min: setting.min, max: setting.max, maxLength: setting.maxLength, options: setting.options || []};
         if (setting.control === 'readonly') {
             spec.note = (setting.description ? setting.description + ' ' : '') + (setting.withheld ? 'Not shown in the game. ' : '') + WEB_NOTE;
@@ -616,7 +616,6 @@
         toggle.setAttribute('data-fid', scope + '|' + field + '|on');
         enable.appendChild(toggle);
         var caption = el('span', '', name);
-        caption.title = setting.key;
         enable.appendChild(caption);
         row.appendChild(enable);
         // The value in use while the override is off, as "Global: 0.85".
@@ -663,7 +662,7 @@
             copy.setAttribute('aria-label', 'Copy ' + name + ' To All Profiles');
             copy.setAttribute('data-copy', setting.key);
             copy.disabled = !canSave || !!saving || !!profileAct.pending || count(drafts, scope) > 0;
-            copy.title = count(drafts, scope) > 0 ? 'Save or undo this profile\'s edits first.' : 'Copies the saved value, not an unsaved edit.';
+            copy.title = count(drafts, scope) > 0 ? 'Save or undo this profile\'s edits first.' : '';
             copy.addEventListener('click', function () { startProfileAction('copyPreview', {key: setting.key}); });
             box.appendChild(copy);
         }
@@ -698,7 +697,6 @@
         toggle.setAttribute('data-fid', scope + '|' + field);
         toggle.setAttribute('aria-label', labelOf(setting.key));
         var caption = el('span', 'toggle-label', labelOf(setting.key));
-        caption.title = setting.key;
         if (setting.description) { card.dataset.help = setting.description; }
         // Encounter permissions belong only to this NPC. Removing a value always turns it off.
         var encounter = setting.key.indexOf('bgl.encounter.') === 0;
@@ -950,8 +948,8 @@
             line.parentNode.classList.toggle('error', mcm.status === 'error');
             line.textContent = mcm.status === 'loading' ? 'Loading the CHIM MCM settings...'
                 : mcm.status === 'error' ? 'The CHIM MCM settings could not be read. Press Refresh to try again.'
-                : 'Saved automatically. Some changes need a game restart.';
-            line.parentNode.hidden = false;
+                : '';
+            line.parentNode.hidden = line.textContent === '';
             if (active) { window.chimAnnounce('settings', opening + ':mcm:' + mcm.status, line.textContent, mcm.status === 'error'); }
             byId('editor-reload').disabled = !!saving || view.status === 'loading';
             byId('save-notice').hidden = canSave;
@@ -1020,7 +1018,7 @@
             var intro = el('div', 'settings-section common-intro');
             intro.appendChild(el('span', '', 'Starred settings'));
             intro.appendChild(el('small', 'field-note', shownSettings.length
-                ? 'The settings you star here and on the web Settings page. Press a star to add or remove one, then Save.'
+                ? 'Press a star to add or remove one.'
                 : 'No starred settings yet. Press the star beside any setting on the other tabs, then Save.'));
             sections.appendChild(track('globals', FAVORITES_KEY, intro));
         }
@@ -1276,7 +1274,6 @@
         copyBox.hidden = !(profile && profileAct.mode === 'copy' && profileAct.copy);
         if (!copyBox.hidden) {
             var copy = profileAct.copy;
-            copyBox.title = copy.key;
             var names = copy.names.join(', ') + (copy.count > copy.names.length ? ' and ' + (copy.count - copy.names.length) + ' more' : '');
             confirmBox(copyBox, (copy.present ? 'Copy the saved value of ' : 'Remove the override of ') + labelOf(copy.key) + ' '
                 + (copy.present ? 'to ' : 'from ') + copy.count + (copy.count === 1 ? ' profile' : ' profiles') + (names ? ': ' + names : '') + '.',
@@ -1716,11 +1713,10 @@
             row.appendChild(head);
             if (schedule.conflict) row.appendChild(el('p', 'history-event-text', schedule.conflict));
             // Sets out "travel" minutes before arriving, and leaves once the stay is over. The place key
-            // (a form or place id) stays in the tooltip only.
+            // (a form or place id) is not shown.
             var setsOut = (schedule.arrive - schedule.travel + 1440) % 1440;
             var leaves = (schedule.arrive + schedule.duration) % 1440;
             var place = schedule.name ? '' : ' at an unnamed place';
-            row.title = schedule.destination;
             row.appendChild(el('p', 'history-event-text', 'Sets out at ' + clockOf(setsOut) + ' (' + lengthOf(schedule.travel) + ' of travel), arrives at '
                 + clockOf(schedule.arrive) + place + (schedule.kind === 'stay' ? ', stays until ' : ', leaves by ') + clockOf(leaves) + '.'));
             list.appendChild(row);

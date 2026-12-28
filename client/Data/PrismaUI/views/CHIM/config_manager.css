@@ -188,6 +188,7 @@ textarea { resize: vertical; line-height: 1.35; }
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px;
     padding: 12px; border: 1px solid #3f3f45; border-radius: 5px; background: #252529;
 }
+.npc-action-card.npc-action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
 .npc-action-copy h3 { margin: 0 0 4px; color: #f3bd7e; }
 .npc-action-copy p { color: var(--muted); font-size: .75rem; }
 .npc-action-card.inception-card { grid-template-columns: minmax(220px, .8fr) minmax(280px, 1.2fr) auto; }

@@ -410,7 +410,6 @@
                 return;
             }
             statusText.textContent = model.message || '';
-            hintText.textContent = 'Shift+Enter for a new line';
             sendButton.hidden = false;
             intentField.focus();
             return;
