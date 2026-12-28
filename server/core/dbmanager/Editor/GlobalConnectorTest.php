@@ -144,9 +144,9 @@ final class GlobalConnectorTest
     private const READ_SECONDS = 15.0;
     private const TOTAL_SECONDS = 20.0;
     private const MAX_RESPONSE_BYTES = 65536;
-    private const MAX_TOKENS = 64;
+    private const MAX_TOKENS = 512;
     // Reasoning models spend tokens before any text; they get more room, still bounded.
-    private const MAX_REASONING_TOKENS = 1024;
+    private const MAX_REASONING_TOKENS = 2048;
     // Completion text returned to the connector test UI. Longer valid text is cut on a UTF-8 boundary.
     private const DIAGNOSTIC_TEXT_BYTES = 4096;
     // A saved model or provider name longer than this is left out rather than cut, so it stays exact.
