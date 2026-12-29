@@ -343,9 +343,9 @@ namespace chim {
         }
         message += "\n\nLikely causes:";
         if (gameNetworkBlocked && !apiDisabled && !socketDisabled) {
-            message += "\n• A game booster or VPN that routes games. Quit it fully, including from the tray."
+            message += "\n• A pirated copy of Skyrim."
+                "\n• A game booster or VPN that routes games. Quit it fully, including from the tray."
                 "\n• An overlay or antivirus game protection. Turn it off for Skyrim to test."
-                "\n• A modified or unofficial game install, such as a Steam emulator. These block the game's network access."
                 "\n• Changing the Server Address or firewall rules won't fix this.";
         } else if (apiDisabled || socketDisabled) {
             if (apiDisabled) {
@@ -370,7 +370,10 @@ namespace chim {
                 "\n• Check firewall or antivirus rules. For a remote server use its network address instead of 127.0.0.1."
                 "\n• If the CHIM server crashed, restart it in DwemerDistro.";
         }
-        message += "\n\nStill stuck? In DwemerDistro use LOGS > Generate Distro Debugging Logs.";
+        // Distro logs cannot show a block inside the game, so that warning ends with its causes.
+        if (!gameNetworkBlocked) {
+            message += "\n\nStill stuck? In DwemerDistro use LOGS > Generate Distro Debugging Logs.";
+        }
         return message;
     }
 
