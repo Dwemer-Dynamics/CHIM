@@ -318,14 +318,16 @@ final class NpcTaskAction
         if (count($fields) !== 1) {
             return false;
         }
+        // Stored JSON objects can return with their fields in a different order.
         $value = $fields[$action] ?? null;
         if ($action === self::CREATE) {
-            return is_array($value) && array_keys($value) === ['task_id', 'text']
+            return is_array($value) && count($value) === 2 && isset($value['task_id'], $value['text'])
                 && is_string($value['task_id']) && preg_match(self::UUID_PATTERN, $value['task_id']) === 1
                 && self::cleanText($value['text']) === $value['text'];
         }
         if ($action === self::RESOLVE) {
-            return is_array($value) && array_keys($value) === ['task_id', 'revision', 'outcome', 'text']
+            return is_array($value) && count($value) === 4
+                && isset($value['task_id'], $value['revision'], $value['outcome'], $value['text'])
                 && is_string($value['task_id']) && preg_match(self::UUID_PATTERN, $value['task_id']) === 1
                 && is_int($value['revision']) && $value['revision'] >= 1
                 && in_array($value['outcome'], self::OUTCOMES, true)
