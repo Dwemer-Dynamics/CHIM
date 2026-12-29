@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "chim",
-  "version-semver": "4.0.2",
+  "version-semver": "4.0.3",
   "description": "CHIM SKSE notification transport plugin.",
   "supports": "windows & x64",
   "builtin-baseline": "c76c06644034521fb761a39f8f52d8e87d1103d5",

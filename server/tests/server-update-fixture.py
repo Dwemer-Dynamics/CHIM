@@ -11,7 +11,7 @@ import tarfile
 repo = Path(__file__).resolve().parents[1]
 updater = runpy.run_path(str(repo / "bin/server-update.py"))
 updater_globals = updater["install"].__globals__
-assert updater["identity"](repo)["product_version"] == "4.0.2"
+assert updater["identity"](repo)["product_version"] == "4.0.3"
 with TemporaryDirectory() as name:
     root = Path(name)
     old, active, source = (root / path for path in ("old", "current", "source"))
@@ -20,7 +20,7 @@ with TemporaryDirectory() as name:
     (root / "alias").symlink_to(root)
     active = root / "alias" / "current"
     (source / "lib").mkdir(parents=True)
-    (source / "lib/ServerBuild.php").write_text((repo / "lib/ServerBuild.php").read_text().replace("'4.0.2'", "'4.10.0'"))
+    (source / "lib/ServerBuild.php").write_text((repo / "lib/ServerBuild.php").read_text().replace("'4.0.3'", "'4.10.0'"))
     sha = "a" * 40
     (source / "build-info.json").write_text('{"version":"git-' + sha + '"}')
     archive = root / "payload"
