@@ -56,6 +56,7 @@ use Chim\Core\Entities\System\MusicConnector;
 use Chim\Managers\Bard\MusicProvider;
 use Chim\Core\DbManager\Dao\NpcDAO;
 use Chim\Core\DbManager\Dao\NpcProfileRevisionDAO;
+use Chim\Core\DbManager\Dao\PlaythroughDAO;
 use Chim\Core\DbManager\Database;
 use Chim\Lib\SameOriginRequest;
 use Chim\Core\DbManager\Types\PreciseDateTimeType;
@@ -200,8 +201,8 @@ final class EntityEditor
 
     // The path segment after a record key that addresses its player background, and the longest background in characters.
     public const BACKGROUND_PATH = 'background';
-    public const BACKGROUND_MAX_LENGTH = 4000;
-    // The longest NPC defaults profile prompt in characters, as NPC Custom text and player backgrounds; named profiles keep the column's own rule.
+    public const BACKGROUND_MAX_LENGTH = PlaythroughDAO::BACKGROUND_MAX_LENGTH;
+    // The longest NPC defaults profile prompt in characters, as NPC Custom text; named profiles keep the column's own rule.
     public const NPC_DEFAULTS_PROMPT_MAX_LENGTH = NpcProfileValues::MAX_CUSTOM_LENGTH;
     // The longest player speech style in characters; it is changed with the background, under the same revision.
     public const SPEECH_STYLE_MAX_LENGTH = 1400;

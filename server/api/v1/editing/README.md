@@ -301,7 +301,7 @@ Each entity description holds:
 - `json_schema`: a JSON Schema (draft 2020-12) of a record, with `readOnly`,
   `writeOnly` and `x-references` annotations. Decimals are strings.
 - `background`, only on `playthrough`: `{"path": "background", "max_length":
-  4000, "speech_style_max_length": 1400, "audience_field": "bio_known_by_all",
+  10000, "speech_style_max_length": 1400, "audience_field": "bio_known_by_all",
   "columns": [...]}`, the sub-path of the player background, the longest
   length in characters (Unicode code points) of the background and of the
   player speech style, the name of the background's audience value, and the
@@ -852,7 +852,7 @@ generic `POST`, `PATCH` and `DELETE` on `playthrough` still answer `405`.
 - `PUT` requires `background` and the integer `expected_revision`. It also
   accepts any of `speech_style`, `bio_known_by_all`, and `appearance`.
   The audience must be a boolean. Text must be valid UTF-8 with no NUL, up to
-  4000 characters for the background and 1400 each for style and appearance.
+  10000 characters for the background and 1400 each for style and appearance.
   The save preserves whitespace and line breaks. Empty text clears its field.
 - The reply includes each supplied optional field in `item`. An omitted
   field keeps its stored value and stays out of the reply. A changed field

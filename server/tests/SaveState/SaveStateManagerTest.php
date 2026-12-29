@@ -994,7 +994,7 @@ final class SaveStateManagerTest extends TestCase
     }
 
     /**
-     * A background starts empty and is stored exactly as written, up to 4000 characters of any script.
+     * A background starts empty and is stored exactly as written, up to 10000 characters of any script.
      */
     public function testBackgroundIsStoredExactlyUpToTheLimit(): void
     {
@@ -1011,12 +1011,12 @@ final class SaveStateManagerTest extends TestCase
         $this->assertSame($spaced, Playthrough::readBackground(self::PLAYTHROUGH)['background']);
 
         // Two, three and four byte characters, counted as one character each.
-        $longest = str_repeat('é', 1000) . str_repeat('ж', 1000) . str_repeat('語', 1000) . str_repeat('😀', 999) . ' ';
-        $this->assertSame(4000, mb_strlen($longest, 'UTF-8'));
+        $longest = str_repeat('é', 2500) . str_repeat('ж', 2500) . str_repeat('語', 2500) . str_repeat('😀', 2499) . ' ';
+        $this->assertSame(10000, mb_strlen($longest, 'UTF-8'));
         $this->assertSame('accepted', Playthrough::updateBackground(self::PLAYTHROUGH, $longest, 1)['outcome']);
         $this->assertSame($longest, Playthrough::readBackground(self::PLAYTHROUGH)['background']);
         $this->assertSame(
-            [4000, strlen($longest)],
+            [10000, strlen($longest)],
             array_map('intval', array_values($this->connection->fetchAssociative(
                 'SELECT char_length(player_background) AS characters, octet_length(player_background) AS bytes FROM core_playthrough WHERE playthrough_id = :id',
                 ['id' => self::PLAYTHROUGH]
@@ -1025,7 +1025,7 @@ final class SaveStateManagerTest extends TestCase
 
         try {
             Playthrough::updateBackground(self::PLAYTHROUGH, $longest . '😀', 2);
-            $this->fail('A background of 4001 characters should be refused.');
+            $this->fail('A background of 10001 characters should be refused.');
         } catch (InvalidArgumentException) {
             $this->assertSame([$longest, 2], array_values(array_intersect_key(
                 Playthrough::readBackground(self::PLAYTHROUGH),

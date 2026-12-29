@@ -91,7 +91,7 @@ Component documentation lives alongside its code:
   manager; the player background stays keyed by
   playthrough until it exists.
 - **Player background editor.** View a playthrough in the UI to write its
-  player background: up to 4000 characters, preserving spaces and empty lines,
+  player background: up to 10000 characters, preserving spaces and empty lines,
   saved
   with a revision check so two editors never overwrite each other silently.
   Inactive playthroughs can be edited too. The API is
