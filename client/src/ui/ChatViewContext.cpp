@@ -84,10 +84,11 @@ namespace chim {
     }
 
     void ChatView::setContextVisible(bool argVisible) {
-        // The page stays shown either way: the narrator cue and the focused chat live in it too.
+        // The narrator cue and the focused chat live in the same page, so showIdlePage() decides whether it stays shown.
         contextVisible = argVisible;
         callPage(SET_CONTEXT_VISIBLE_FUNCTION, nlohmann::json{{"page", domPageId}, {"visible", argVisible},
             {"corner", Papyrus::contextCorner()}}.dump());
+        showIdlePage();
     }
 
     // The HTTP callback only queues plain values. The current game and opening decide whether to show them.

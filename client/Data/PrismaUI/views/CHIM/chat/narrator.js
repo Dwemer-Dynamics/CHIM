@@ -315,6 +315,12 @@ window.ChimChat.createNarrator = function (session, {
         narratorCue.textContent = '';
     }
 
+    // Ends a cue for good and tells the plugin, which may hide the idle page again.
+    function dropCue(cue) {
+        hideCue();
+        sendCommand({action: 'narratorCueHidden', page: session.pageId, cue: cue});
+    }
+
     // Cue IDs are bounded decimal strings belonging to one page.
     function readCue(json) {
         var data = parse(json);
@@ -331,7 +337,7 @@ window.ChimChat.createNarrator = function (session, {
             latestCue = data.cue;
         }
         if (data.cue === offeredCue || (cueTicket && data.cue === cueTicket.id)) {
-            hideCue();
+            dropCue(data.cue);
         }
     };
 
@@ -375,7 +381,7 @@ window.ChimChat.createNarrator = function (session, {
             narratorCue.hidden = false;
             cueTimer = setTimeout(function () {
                 if (cueTicket === ticket) {
-                    hideCue();
+                    dropCue(ticket.id);
                 }
             }, Math.max(0, data.expires - Date.now()));
             requestAnimationFrame(function () {

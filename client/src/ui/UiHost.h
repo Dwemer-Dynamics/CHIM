@@ -21,6 +21,10 @@ namespace chim {
         // Name of the engine menu the host opens while one of its views has the keyboard and mouse.
         static std::string_view focusMenuName();
 
+        // True when Magelight draws the views. While any of its views that take the pointer is shown, Magelight keeps
+        // an engine menu open over the game, which other mods read as a menu in the way.
+        static bool isMagelight();
+
         // Runs argHandler on the game thread when the host takes argView's focus away by itself, such as
         // Magelight's own close key or a load. PrismaUI never does this, so it never calls the handler.
         static void onFocusLost(std::uint64_t argView, void (*argHandler)());
