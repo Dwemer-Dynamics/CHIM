@@ -473,7 +473,8 @@ namespace chim {
                 checking = false;
                 health = ServerHandshake::stateName(state);
                 serverBuild = version;
-                sendConnection();
+                // An offline answer may come from a block inside the game; say so instead of the usual advice.
+                sendConnection(health == "offline" ? ConnectionNotice::get().blockedNotice() : std::string());
             });
         })) {
             checking = false;

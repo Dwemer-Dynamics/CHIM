@@ -158,6 +158,10 @@ On a flat display with Magelight UI main-menu support enabled, open CHIM from th
 or press the configured menu key at the title screen. The connection panel checks the running
 server's API, reports its version and socket status, and lets you save new API or socket
 addresses. Check again tests the current connection. Restart the game to use saved changes.
+When a connection fails with `Failed to write connection`, CHIM tests the network inside Skyrim.
+If a program loaded into the game (a game booster, per-game VPN, overlay, antivirus game protection
+or Steam emulator) blocks it, the connection warning says so and names the module when it can.
+`chim.log` records the result as `network_self_test`.
 Character, playthrough and gameplay controls remain available only in the game.
 
 With Magelight UI 1.10 or newer and a listening screen reader, CHIM announces the chat target,

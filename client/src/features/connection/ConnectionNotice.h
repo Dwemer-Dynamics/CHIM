@@ -24,12 +24,16 @@ namespace chim {
         static constexpr auto API_UNREACHABLE = "CHIM: the server is not answering. Check ApiUrl (Server Address) in the CHIM menu.";
         static constexpr auto LINK_DISABLED = "CHIM: server address is not valid. Check the CHIM menu.";
         static constexpr auto LINK_RESTORED = "CHIM: connected to the server again.";
+        static constexpr auto GAME_NETWORK_BLOCKED = "CHIM: a program inside Skyrim is blocking CHIM's connection. Changing the server address won't help.";
         // Cheap server route used by checkNow() and ServerHandshake; it answers {"status":"ok"} and
         // the server's build fields without the database.
         static constexpr auto HEALTH_PATH = "/api/v1/health";
         // The same text is not shown again within this time, so a check that confirms a notice
         // just shown does not repeat it.
         static constexpr auto REPEAT_WINDOW = std::chrono::seconds(10);
+        // A new silent write failure runs the in-game network test again only after this long, so a
+        // retrying socket cannot run it back to back.
+        static constexpr auto SELF_TEST_INTERVAL = std::chrono::seconds(60);
 
         // Returns the shared instance. It lives for the whole process.
         static ConnectionNotice& get();
@@ -68,11 +72,19 @@ namespace chim {
         // server turns out to be down, and is also given to ServerHandshake.
         void checkNow();
 
+        // Short advice for the title-screen Connection panel when the in-game network test found a
+        // block; empty otherwise.
+        std::string blockedNotice() const;
+
     private:
         ConnectionNotice() = default;
 
         // API worker: the health check finished; onApiResult() already recorded its outcome.
         void onHealthChecked();
+
+        // Starts the in-game network test on its own thread after a silent write failure, unless one
+        // is running or ran within SELF_TEST_INTERVAL. stateMutex held.
+        void startSelfTestLocked();
 
         // Shows the reason when the link just went down and the restored notice when every part is
         // back. Called with stateMutex held.
@@ -100,6 +112,12 @@ namespace chim {
         bool               socketDisabled = false;
         bool               apiDown = false;
         bool               apiDisabled = false;
+        // The in-game network test found a block; cleared when the server is reached again.
+        bool               gameNetworkBlocked = false;
+        // "function:module.dll" the test found hooking Winsock; empty when it found none.
+        std::string        blockingHook;
+        bool               selfTestRunning = false;
+        std::chrono::steady_clock::time_point selfTestAt;
         // True while a "down" notice is outstanding and no "restored" notice followed it yet.
         bool               downReported = false;
         // True from the first closed loading screen on: the HUD can show notices.

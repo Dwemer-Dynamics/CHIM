@@ -8,9 +8,12 @@
 #include "features/connection/ServerHandshake.h"
 #include "net/ServerSocket.h"
 #include "features/plugins/PluginSync.h"
+#include "net/NetworkSelfTest.h"
 #include "ui/ChatView.h"
 
 #include <string_view>
+#include <system_error>
+#include <thread>
 
 namespace chim {
     namespace {
@@ -89,6 +92,8 @@ namespace chim {
             socketDown = false;
             socketEverOpen = true;
             apiDown = false;
+            gameNetworkBlocked = false;
+            blockingHook.clear();
             updateLocked();
         }
         ServerHandshake::get().onSocketConnected();
@@ -104,6 +109,9 @@ namespace chim {
         }
         socketDown = true;
         socketEverOpen = socketEverOpen || argWasOpen;
+        if (!argWasOpen && NetworkSelfTest::isSilentWriteFailure(argDetail)) {
+            startSelfTestLocked();
+        }
         updateLocked();
     }
 
@@ -131,6 +139,16 @@ namespace chim {
                 argResponse.body["status"] == "ok") {
                 healthAnsweredAt = apiAnsweredAt;
             }
+            // The server answered from inside the game, so nothing is blocking it any more.
+            if (gameNetworkBlocked) {
+                gameNetworkBlocked = false;
+                blockingHook.clear();
+                updateLocked();
+            }
+        }
+        // The transport counts a failed write as reached, so this check stands apart from apiDown.
+        if (NetworkSelfTest::isSilentWriteFailure(argResponse.error)) {
+            startSelfTestLocked();
         }
         if (apiDown == !reachable) {
             return;
@@ -206,9 +224,53 @@ namespace chim {
         }
     }
 
+    std::string ConnectionNotice::blockedNotice() const {
+        // The panel has room for one sentence; the full advice is in the warning dialog.
+        std::lock_guard lock(stateMutex);
+        return gameNetworkBlocked ? "A program inside Skyrim is blocking CHIM's connection. Quit game boosters, VPNs and overlays, then check again." :
+            std::string();
+    }
+
+    void ConnectionNotice::startSelfTestLocked() {
+        // The test blocks for up to a few seconds, so it never runs on the caller's thread. This
+        // object lives for the whole process, so the detached thread may keep using it.
+        const auto now = std::chrono::steady_clock::now();
+        if (selfTestRunning || (selfTestAt != std::chrono::steady_clock::time_point{} && now - selfTestAt < SELF_TEST_INTERVAL)) {
+            return;
+        }
+        selfTestRunning = true;
+        selfTestAt = now;
+        try {
+            std::thread([this]() {
+                const auto result = NetworkSelfTest::run();
+                std::lock_guard lock(stateMutex);
+                selfTestRunning = false;
+                // A socket that opened or an API answer that arrived meanwhile proves the network
+                // works, whatever the test saw.
+                const bool blocked = result.blocked() && !(socketEverOpen && !socketDown) && apiAnsweredAt < selfTestAt;
+                const bool changed = blocked != gameNetworkBlocked || result.hook != blockingHook;
+                gameNetworkBlocked = blocked;
+                blockingHook = blocked ? result.hook : std::string();
+                if (!changed) {
+                    return;
+                }
+                // An outage already reported keeps its downReported state, so name the new reason here.
+                if (gameNetworkBlocked && downReported) {
+                    spdlog::warn("server_link_down reason=\"{}\"", reasonLocked());
+                    showLocked(reasonLocked());
+                    return;
+                }
+                updateLocked();
+            }).detach();
+        } catch (const std::system_error& argError) {
+            selfTestRunning = false;
+            spdlog::error("network_self_test_skipped reason=thread_start_failed code={}", argError.code().value());
+        }
+    }
+
     void ConnectionNotice::updateLocked() {
         // downReported changes only here, so each outage gives exactly one "down" and one "restored".
-        const bool down = socketDown || apiDown || socketDisabled || apiDisabled;
+        const bool down = socketDown || apiDown || socketDisabled || apiDisabled || gameNetworkBlocked;
         if (down && !downReported) {
             downReported = true;
             const auto reason = reasonLocked();
@@ -225,6 +287,10 @@ namespace chim {
         // A configuration problem never fixes itself, so it is named before transient failures.
         if (socketDisabled || apiDisabled) {
             return LINK_DISABLED;
+        }
+        // Retrying or changing the address cannot help while the game itself blocks the connection.
+        if (gameNetworkBlocked) {
+            return GAME_NETWORK_BLOCKED;
         }
         if (socketDown) {
             return socketEverOpen ? SOCKET_LOST : SOCKET_UNREACHABLE;
@@ -255,8 +321,16 @@ namespace chim {
             headline = "The CHIM server is not answering.";
         } else if (headline == LINK_DISABLED) {
             headline = "The CHIM server address is not valid.";
+        } else if (headline == GAME_NETWORK_BLOCKED) {
+            headline = "A program inside Skyrim is blocking CHIM's connection.";
         }
         std::string message = headline + addresses;
+        if (gameNetworkBlocked) {
+            message += "\nIn-Game Connection Test: Failed";
+            if (!blockingHook.empty()) {
+                message += "\nBlocked By: " + blockingHook.substr(blockingHook.find(':') + 1);
+            }
+        }
         if (socketDown && !socketDetail.empty()) {
             message += "\nLive Updates: " + socketDetail;
         }
@@ -269,7 +343,11 @@ namespace chim {
             message += "\nLive updates are connected, but the server did not answer.";
         }
         message += "\n\nLikely causes:";
-        if (apiDisabled || socketDisabled) {
+        if (gameNetworkBlocked && !apiDisabled && !socketDisabled) {
+            message += "\n• A pirated copy of Skyrim."
+                "\n• A game booster or VPN that routes games. Quit it fully, including from the tray."
+                "\n• An overlay or antivirus game protection. Turn it off for Skyrim to test.";
+        } else if (apiDisabled || socketDisabled) {
             if (apiDisabled) {
                 message += "\n• Check the Server Address in the CHIM menu. Use http:// and a valid host.";
             }
@@ -292,7 +370,10 @@ namespace chim {
                 "\n• Check firewall or antivirus rules. For a remote server use its network address instead of 127.0.0.1."
                 "\n• If the CHIM server crashed, restart it in DwemerDistro.";
         }
-        message += "\n\nStill stuck? In DwemerDistro use LOGS > Generate Distro Debugging Logs.";
+        // Distro logs cannot show a block inside the game, so that warning ends with its causes.
+        if (!gameNetworkBlocked) {
+            message += "\n\nStill stuck? In DwemerDistro use LOGS > Generate Distro Debugging Logs.";
+        }
         return message;
     }
 
