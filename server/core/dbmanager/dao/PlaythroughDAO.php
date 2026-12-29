@@ -66,7 +66,7 @@ final class PlaythroughDAO
     public const BRANCH_DELETE = 'delete';
 
     // The longest player background, in characters (Unicode code points).
-    public const BACKGROUND_MAX_LENGTH = 4000;
+    public const BACKGROUND_MAX_LENGTH = 10000;
     // The longest player speech style, in characters (Unicode code points).
     public const SPEECH_STYLE_MAX_LENGTH = 1400;
     // The longest player appearance, in characters (Unicode code points); the column's check holds the same limit.
