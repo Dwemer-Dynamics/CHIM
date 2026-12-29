@@ -6252,9 +6252,12 @@ function processDialogue(
         // Starts the voice of one plain NPC line. A failure to start is kept and reported when the line's audio is collected.
         $startLineAudio = static function (array $line, array $replyData, ?string $soundTag) use (
             $input, $speechTagAllowlist, &$voice, $ttsConnectorId, $replyVoiceFilter, $replyVoiceFilterId, $request, $listener
-        ): PendingNpcAudio|Throwable {
+        ): PendingNpcAudio|Throwable|null {
             if (!DialogueRechat::backgroundCurrent($input)) {
                 throw new GenerationCancelled('Nearby conversation ended before synthesis.');
+            }
+            if (DeliveryCues::isCueOnly($line['text'])) {
+                return null;
             }
             try {
                 DialogueStageTiming::mark('line1_tts_start', $ttsConnectorId !== null);
@@ -6446,12 +6449,12 @@ function processDialogue(
                     $orderAudio = null;
                 }
                 $audio = audioOrNull(
-                    static function () use ($lineAudio): array {
+                    static function () use ($lineAudio): ?array {
                         if ($lineAudio instanceof Throwable) {
                             throw $lineAudio;
                         }
 
-                        return $lineAudio->finish();
+                        return $lineAudio?->finish();
                     },
                     $request->requestId,
                     'NPC reply'
@@ -6493,6 +6496,9 @@ function processDialogue(
                     checkLineStillWanted($input, $messageIds[0]);
                     $partText = $part['wire']['text'];
                     if ($part['audio'] === 'npc') {
+                        if ($part['wire']['role'] === 'npc' && DeliveryCues::isCueOnly($partText)) {
+                            continue;
+                        }
                         // Narrator parts keep $partText. Only this NPC's words may gain the opening sound.
                         $soundTag = $speechTags->takeNpcSound($partText);
                         $partAudio = audioOrNull(

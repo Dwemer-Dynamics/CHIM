@@ -37,12 +37,12 @@ final class InlineNarration
 
     /**
      * The emotes CHIM drops, marks and all, from what the NPC's voice says and shows when NPC asterisks are
-     * stripped. The same fixed, case-sensitive list as CHIM's filterKnownNpcAsteriskTokens().
+     * stripped. Matching is case-sensitive so other marked words keep their emphasis.
      */
     private const KNOWN_EMOTES = [
         '*Smirks*', '*smirks*', '*smiles*', '*Smile*', '*smile*', '*winks*', '*wink*', '*smirk*', '*gasps*',
         '*chuckles*', '*giggles*', '*Giggles*', '*laughs*', '*gasp*', '*moans*', '*whispers*', '*moan*', '*pant*',
-        '*cough*', '*hiccup*', '*whimper*',
+        '*cough*', '*hiccup*', '*whimper*', '*sigh*', '*sighs*', '*Sigh*', '*Sighs*',
     ];
 
     /**
