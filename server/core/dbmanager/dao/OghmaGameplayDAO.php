@@ -740,7 +740,21 @@ final class OghmaGameplayDAO
     public static function readableFacts(array $tags, int $nowGamets, int $maxAgeDays, array $excludedTopics, int $limit): array
     {
         $tags = array_values(array_unique([...$tags, 'common']));
-        $excludedTopics = $excludedTopics === [] ? [''] : array_values($excludedTopics);
+        $params = [
+            'now' => $nowGamets,
+            'since' => max(0, $nowGamets - $maxAgeDays * self::GAME_DAY),
+            'tags' => '{' . implode(',', $tags) . '}',
+            'limit' => $limit,
+        ];
+        $types = [];
+        $exclude = '';
+        if ($excludedTopics !== []) {
+            $exclude = 'AND f.topic NOT IN (:excluded) '
+                . "AND COALESCE(f.provenance ->> 'subject_topic', '') NOT IN (:excluded) "
+                . "AND COALESCE(f.provenance ->> 'killer_topic', '') NOT IN (:excluded) ";
+            $params['excluded'] = array_values($excludedTopics);
+            $types['excluded'] = ArrayParameterType::STRING;
+        }
         $overlaps = static fn (string $column): string => "string_to_array(replace(COALESCE({$column}, ''), ' ', ''), ',') && CAST(:tags AS text[])";
         // Indexed branches: facts without a lifetime from the last $maxAgeDays, facts whose own expiry is ahead, and
         // facts a live renewal keeps; an expired fact is never read again.
@@ -755,21 +769,14 @@ final class OghmaGameplayDAO
                 . "AND r.status = 'active' AND r.expires_gamets > :now AND r.gamets <= :now)") . ') '
             . 'SELECT update_id, topic, basic_text, gamets FROM (SELECT DISTINCT ON (COALESCE(f.provenance ->> \'event_key\', f.update_id::text)) '
             . 'f.update_id, f.topic, f.basic_text, f.gamets FROM candidates f '
-            . 'WHERE f.topic NOT IN (:excluded) AND COALESCE(f.provenance ->> \'subject_topic\', \'\') NOT IN (:excluded) '
-            . 'AND COALESCE(f.provenance ->> \'killer_topic\', \'\') NOT IN (:excluded) '
-            . 'AND (' . $overlaps('f.audience_tags') . ' '
+            . 'WHERE (' . $overlaps('f.audience_tags') . ' '
             . "OR EXISTS (SELECT 1 FROM core_oghma_update s WHERE s.parent_update_id = f.update_id AND s.gameplay_kind IN ('spread', 'renew') "
             . "AND s.status = 'active' AND s.gamets <= :now AND " . $overlaps('s.audience_tags') . ')) '
+            . $exclude
             . 'ORDER BY COALESCE(f.provenance ->> \'event_key\', f.update_id::text), f.update_id) d '
             . 'ORDER BY gamets DESC, update_id DESC LIMIT :limit',
-            [
-                'now' => $nowGamets,
-                'since' => max(0, $nowGamets - $maxAgeDays * self::GAME_DAY),
-                'excluded' => $excludedTopics,
-                'tags' => '{' . implode(',', $tags) . '}',
-                'limit' => $limit,
-            ],
-            ['excluded' => ArrayParameterType::STRING]
+            $params,
+            $types
         );
 
         return array_map(static fn (array $row): array => [
