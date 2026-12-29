@@ -12,16 +12,17 @@ been checked in game. Install the DLL and its matching pages together.
 
 ## Files and load order
 
-Each of the eleven pages links, in this order:
+Each of the eleven pages loads these styles in order.
 
-1. its own stylesheet(s), for example `chat.css`;
-2. `theme/layout.css` for shared control sizing.
-3. `theme/default.css`: the tokens below on `:root`, then rules scoped by each page's root element ID;
-4. `theme/override.css`: shipped with no rules. A theme pack replaces this file.
+1. The page's own stylesheets. For example, `chat.css` imports the styles in `chat/`.
+2. `theme/layout.css` sets shared control sizes.
+3. `theme/default.css` imports `theme/foundation.css` for the `:root` tokens and shared frames,
+   then the page styles and finally `theme/shared-controls.css`.
+4. `theme/override.css` ships without rules. A theme pack replaces this file.
 
-`override.css` loads last, so a token it sets on `:root` wins over `default.css`. A rule in it wins
-when its selector is at least as specific as the rule it replaces. Start every rule with a root ID,
-as `default.css` does, so it never reaches another page:
+A token set on `:root` in `override.css` takes precedence over the same token in `foundation.css`.
+For other rules, use a selector at least as specific as the one you want to override. Start each
+page-specific selector with a root ID from this table to keep the change on that page.
 
 | Page | Root IDs |
 | --- | --- |
@@ -119,7 +120,7 @@ fallback order exactly as a desktop browser does is not yet verified in the game
 
 ## Images
 
-A `url()` in `override.css` is relative to the `theme` folder, like those in `default.css`:
+A `url()` in `override.css` is relative to the `theme` folder, like those in `foundation.css`.
 `url('../images/panel-small.png')` is the shipped kit art, `url('my-frame.png')` is the pack's own
 file beside `override.css`. Use local files in the `theme` folder or the shipped `images` folder only:
 no web addresses, no `data:` URLs, no paths outside `PrismaUI/views/CHIM`. Existing kit images do not
