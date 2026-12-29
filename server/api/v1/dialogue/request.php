@@ -8335,7 +8335,8 @@ function processDialogue(
                 $request->requestId,
                 requiredString($input['chain_id'], 'chain_id'),
                 // The mood this reply was said in orders the memory carried to the next line.
-                is_string($replyData['emotion'] ?? null) ? $replyData['emotion'] : ''
+                is_string($replyData['emotion'] ?? null) ? $replyData['emotion'] : '',
+                $input['session_id']
             );
         }
         $classifyScene();

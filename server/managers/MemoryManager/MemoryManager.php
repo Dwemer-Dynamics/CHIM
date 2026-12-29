@@ -55,6 +55,7 @@ use Chim\Core\Entities\System\Location;
 use Chim\Core\Entities\System\Memory;
 use Chim\Core\Entities\System\MemoryRecallAudit;
 use Chim\Core\Entities\System\Npc;
+use Chim\Core\Entities\System\Playthrough;
 use Chim\Lib\Logger;
 use Chim\Lib\PlayerName;
 use Chim\Managers\CharacterManager\NpcVoice;
@@ -392,7 +393,7 @@ final class MemoryManager implements MemoryManagerInterface
      * score alone decides.
      * It is stored as a memory.recall context event of that NPC at the moment
      * of the line, so loading an earlier save removes it like any other event.
-     * Returns the recalled memory's ID, or null when none qualified.
+     * Returns the recalled memory's ID, or null if none qualified or the timeline changed during recall.
      */
     public function recallAfterReply(
         string $playthroughId,
@@ -403,7 +404,8 @@ final class MemoryManager implements MemoryManagerInterface
         string $replyText,
         ?string $requestId,
         ?string $chainId,
-        string $replyMood = ''
+        string $replyMood = '',
+        ?string $sessionId = null
     ): ?int {
         $text = trim($playerText . "\n" . $replyText);
         $miniMeTrace = ['status' => 'not_asked'];
@@ -420,6 +422,13 @@ final class MemoryManager implements MemoryManagerInterface
         $this->lastSearch = [];
         $this->lastScored = [];
         try {
+            // Capture before embedding. A playthrough with no recorded session still has a timeline revision.
+            $capture = Playthrough::captureTimelineSession();
+            if ($capture['playthrough_id'] !== $playthroughId
+                || ($sessionId !== null && $capture['session_id'] !== null && $capture['session_id'] !== $sessionId)) {
+                $audit(MemoryRecallAudit::OUTCOME_SKIPPED, 'The reply belongs to a different playthrough or load.');
+                return null;
+            }
             $miniMe = $this->miniMe();
             $embedding = $miniMe === null || $text === '' ? null : $miniMe->embed($text);
             $miniMeTrace = $miniMe === null
@@ -443,7 +452,8 @@ final class MemoryManager implements MemoryManagerInterface
                 return null;
             }
 
-            ContextEvent::record(
+            // Only the insert needs the shared timeline lock. A load may have removed the match during the search.
+            $stored = Playthrough::withCurrentWorkerCapture($capture, static fn () => ContextEvent::record(
                 $playthroughId,
                 ContextEventType::MemoryRecall->value,
                 $gamets,
@@ -457,7 +467,11 @@ final class MemoryManager implements MemoryManagerInterface
                 $requestId,
                 $chainId,
                 new DateTimeImmutable('now', new DateTimeZone('UTC'))
-            );
+            ));
+            if ($stored['outcome'] !== Playthrough::ACCEPTED) {
+                $audit(MemoryRecallAudit::OUTCOME_SKIPPED, 'The timeline changed during recall. No memory was carried forward.');
+                return null;
+            }
             $audit(
                 MemoryRecallAudit::OUTCOME_FOUND,
                 sprintf('Memory #%d (score %.3f) is the best of %d candidates that passed the after-reply cutoff; it is stored '
