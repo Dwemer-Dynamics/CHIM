@@ -39,7 +39,9 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
      * preferred upstream provider. The reasoning object comes from the
      * connector's metadata.reasoning; "Reasoning Model Fix" (reasoning_model)
      * still asks the model to leave its reasoning text out of the reply when
-     * metadata.reasoning does not set exclude itself.
+     * metadata.reasoning does not set exclude itself. metadata.reasoning
+     * off_up_to_max_tokens turns reasoning off for requests whose reply limit
+     * is that many tokens or fewer.
      *
      * @param array<int, array{role: string, content: string}> $messages
      * @return array<string, mixed>
@@ -63,6 +65,15 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
         $reasoning = $this->buildReasoning();
         if ($reasoning !== []) {
             $openRouterOptions['reasoning'] = $reasoning;
+        }
+        // Hidden reasoning counts toward the reply limit, so a connector can turn it off for short replies.
+        // The limit is read after prompt overrides; a request with its own reasoning options keeps them.
+        $offUpTo = $this->settings->metadata['reasoning']['off_up_to_max_tokens'] ?? null;
+        $limit = $body['max_tokens'] ?? null;
+        if (is_int($offUpTo) && is_int($limit) && $limit <= $offUpTo
+            && !array_intersect(['reasoning', 'reasoning_effort', 'include_reasoning', 'thinking'], array_keys($request->options))
+        ) {
+            $openRouterOptions['reasoning'] = ['enabled' => false, 'exclude' => true];
         }
 
         if (($this->settings->metadata['block_none'] ?? false) === true && $this->isGoogleModel()) {
@@ -164,10 +175,11 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
             throw new DriverConfigurationException("{$where} must be an object.");
         }
 
-        $unknown = array_diff(array_keys($reasoning), ['enabled', 'effort', 'max_tokens', 'exclude', 'mode']);
+        $unknown = array_diff(array_keys($reasoning), ['enabled', 'effort', 'max_tokens', 'exclude', 'mode', 'off_up_to_max_tokens']);
         if ($unknown !== []) {
             throw new DriverConfigurationException(
-                "{$where} has unknown keys: " . implode(', ', $unknown) . '. Use enabled, effort, max_tokens, exclude or mode.'
+                "{$where} has unknown keys: " . implode(', ', $unknown)
+                . '. Use enabled, effort, max_tokens, exclude, mode or off_up_to_max_tokens.'
             );
         }
         foreach (['enabled', 'exclude'] as $flag) {
@@ -178,8 +190,10 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
         if (isset($reasoning['effort']) && !in_array($reasoning['effort'], self::REASONING_EFFORTS, true)) {
             throw new DriverConfigurationException("{$where}.effort must be one of: " . implode(', ', self::REASONING_EFFORTS) . '.');
         }
-        if (isset($reasoning['max_tokens']) && (!is_int($reasoning['max_tokens']) || $reasoning['max_tokens'] < 1)) {
-            throw new DriverConfigurationException("{$where}.max_tokens must be a whole number of at least 1.");
+        foreach (['max_tokens', 'off_up_to_max_tokens'] as $count) {
+            if (isset($reasoning[$count]) && (!is_int($reasoning[$count]) || $reasoning[$count] < 1)) {
+                throw new DriverConfigurationException("{$where}.{$count} must be a whole number of at least 1.");
+            }
         }
         if (isset($reasoning['mode']) && !in_array($reasoning['mode'], self::REASONING_MODES, true)) {
             throw new DriverConfigurationException("{$where}.mode must be standard or pro.");
