@@ -210,6 +210,10 @@ namespace chim {
         // focusing it. open() runs it before taking focus; a target switch runs it to stay open on the new target.
         static void prepareOpening();
         static void close();
+        // Game thread. Shows the closed page only while its Recent Context viewer or a narrator cue is up; on
+        // Magelight a shown page keeps the MagelightOverlay menu open, which blocks loot windows and the Journal key.
+        // argDroppedCue is a cue the page reports it no longer shows.
+        static void showIdlePage(std::uint64_t argDroppedCue = 0);
 
         // Who the chat talks to. The narrator and the assistant each keep their own lane; at most one of them is
         // addressed, and neither while the NPCs are.

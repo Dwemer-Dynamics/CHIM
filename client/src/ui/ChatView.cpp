@@ -441,6 +441,16 @@ namespace chim {
                 }
                 return;
             }
+            // Sent while the chat is closed, so it skips the opening checks of onCommand.
+            if (action != command.end() && *action == "narratorCueHidden") {
+                std::uint64_t cue = 0;
+                if (const auto found = command.find("cue"); found != command.end() && found->is_string()) {
+                    const auto& text = found->get_ref<const std::string&>();
+                    std::from_chars(text.data(), text.data() + text.size(), cue);
+                }
+                UiHost::postFromPageCallback([cue]() { showIdlePage(cue); });
+                return;
+            }
             // Copied before leaving PrismaUI's thread; the page's string is not ours to keep. The game
             // being played and the page load are noted now, so a command that waits across a game load
             // or a page load is refused.
@@ -593,10 +603,10 @@ namespace chim {
                 if (const auto session = LoadEpoch::sessionOf(LoadEpoch::ready())) {
                     showRecentLines(*session);
                 }
-                // A reloaded page shows the viewer again by itself; the player's choice is repeated.
+                // A reloaded page shows the viewer again by itself; the player's choice is repeated. The compatible
+                // page starts unfocused, showing only its passive Recent Context viewer, and setContextVisible() shows
+                // it when there is something to see. Only JavaScript toggles its panels.
                 setContextVisible(contextVisible);
-                // The compatible page starts unfocused, showing only its passive Recent Context viewer. Only JavaScript toggles its panels.
-                api(prisma)->Show(view);
                 std::lock_guard lock(cuePage.mutex);
                 if (!isCurrentPage(domGeneration)) {
                     return;
@@ -630,6 +640,11 @@ namespace chim {
             cuePage.state = CueState::Offered;
             offer = {cuePage.bridge, cuePage.view, "chimChatOfferCue",
                 nlohmann::json{{"page", cuePage.page}, {"cue", std::to_string(id)}}.dump()};
+            // A hidden Magelight page runs no animation frames, so it could never render the cue. Shown under the
+            // lock, so showIdlePage() cannot hide it after reading the cue as absent.
+            if (UiHost::isMagelight() && cuePage.bridge && cuePage.bridge->IsHidden(cuePage.view)) {
+                cuePage.bridge->Show(cuePage.view);
+            }
         }
         clear.dispatch();
         offer.dispatch();
@@ -834,6 +849,10 @@ namespace chim {
         // Only a real opening notes who is looked at; the chat's own refreshes keep that choice.
         DialogueRequests::noteChatOpening();
         prepareOpening();
+        // On Magelight the closed page may be hidden; showIdlePage() hides it again if the focus is refused.
+        if (api(prisma)->IsHidden(view)) {
+            api(prisma)->Show(view);
+        }
         if (!api(prisma)->Focus(view, true, false)) {
             close();
             spdlog::warn("chat_open_failed reason=focus_refused");
@@ -1027,12 +1046,29 @@ namespace chim {
             api(prisma)->Unfocus(view);
         }
         isOpen = false;
+        showIdlePage();
         ++suggestionGeneration;
         // Queued after the opening's own hold task, so a chat closed at once still lets its NPC go.
         GameTask::add(SKSE::GetTaskInterface(), []() { ConversationManners::onChatClosed(); });
         std::lock_guard lock(cuePage.mutex);
         cuePage.chatFocused = false;
         cuePage.available = pageCompatible && cuePage.generation == domGeneration && isCurrentPage(domGeneration);
+    }
+
+    void ChatView::showIdlePage(std::uint64_t argDroppedCue) {
+        // PrismaUI keeps no menu open for a shown page, so there the closed page always stays shown.
+        if (isOpen || !prisma || !view || !pageChecked || !pageCompatible) {
+            return;
+        }
+        // Decided and applied under the cue lock, so a cue offered meanwhile is never hidden.
+        std::lock_guard lock(cuePage.mutex);
+        const bool cueShown = cuePage.active != 0 && cuePage.active != argDroppedCue && std::chrono::steady_clock::now() < cuePage.deadline;
+        const bool wanted = !UiHost::isMagelight() || contextVisible || cueShown;
+        if (wanted && api(prisma)->IsHidden(view)) {
+            api(prisma)->Show(view);
+        } else if (!wanted && !api(prisma)->IsHidden(view)) {
+            api(prisma)->Hide(view);
+        }
     }
 
     bool ChatView::isCurrentPage(std::uint64_t argGeneration) {

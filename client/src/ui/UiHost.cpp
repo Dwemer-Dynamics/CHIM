@@ -52,6 +52,10 @@ namespace chim {
         return MagelightBridge::current.load() ? MAGELIGHT_FOCUS_MENU : PRISMA_FOCUS_MENU;
     }
 
+    bool UiHost::isMagelight() {
+        return MagelightBridge::current.load() != nullptr;
+    }
+
     // Registers CHIM with Magelight. False when Magelight refuses it; PrismaUI is then used instead.
     bool MagelightBridge::start(const ML::MagelightApi4* argApi) {
         api = argApi;
