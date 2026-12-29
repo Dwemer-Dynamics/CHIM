@@ -345,8 +345,7 @@ namespace chim {
         if (gameNetworkBlocked && !apiDisabled && !socketDisabled) {
             message += "\n• A pirated copy of Skyrim."
                 "\n• A game booster or VPN that routes games. Quit it fully, including from the tray."
-                "\n• An overlay or antivirus game protection. Turn it off for Skyrim to test."
-                "\n• Changing the Server Address or firewall rules won't fix this.";
+                "\n• An overlay or antivirus game protection. Turn it off for Skyrim to test.";
         } else if (apiDisabled || socketDisabled) {
             if (apiDisabled) {
                 message += "\n• Check the Server Address in the CHIM menu. Use http:// and a valid host.";
