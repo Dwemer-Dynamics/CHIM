@@ -65,6 +65,16 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
             $openRouterOptions['reasoning'] = $reasoning;
         }
 
+        // Hidden reasoning still consumes the answer budget. Use the effective limit after prompt overrides.
+        if ($this->settings->model === 'deepseek/deepseek-v4.1-flash'
+            && $this->settings->reasoningModel
+            && ($this->settings->metadata['reasoning'] ?? []) === []
+            && !array_intersect(['reasoning', 'reasoning_effort', 'include_reasoning', 'thinking'], array_keys($request->options))
+            && self::usesShortJobBudget($request->meta['purpose'] ?? null, $body['max_tokens'] ?? null)
+        ) {
+            $openRouterOptions['reasoning'] = ['enabled' => false, 'exclude' => true];
+        }
+
         if (($this->settings->metadata['block_none'] ?? false) === true && $this->isGoogleModel()) {
             $openRouterOptions['safety_settings'] = array_map(
                 static fn (string $category): array => ['category' => $category, 'threshold' => 'BLOCK_NONE'],
@@ -76,6 +86,23 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
 
         // Options passed with the request take priority over connector defaults.
         return array_replace($body, array_diff_key($openRouterOptions, $request->options));
+    }
+
+    /** Match only the built-in short jobs at their shipped limits, including chat fallback for decisions. */
+    private static function usesShortJobBudget(mixed $purpose, mixed $limit): bool
+    {
+        $starterLimit = in_array($limit, [300, 400, 500], true);
+
+        return match ($purpose) {
+            'player_auto_chat_suggestions' => $limit === 128,
+            'player_auto_chat', 'player_auto_chat_continue', 'player_respeech', 'narrator_reply' => $limit === 384,
+            'npc_bored.instruction', 'npc_bored', 'npc_greeting', 'combat_bark', 'companion_comment',
+            'event_comment', 'quest_comment', 'book_comment', 'interact_planner', 'interact_reaction',
+            'dialogue.director.scene', 'dialogue.director.scene.line', 'dialogue.director.line',
+            'reply.rating.insight' => $starterLimit,
+            default => $starterLimit && is_string($purpose) && str_starts_with($purpose, 'decision.')
+                && !str_starts_with($purpose, 'decision.plugin.'),
+        };
     }
 
     /**

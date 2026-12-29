@@ -220,6 +220,45 @@ final class OpenAiJsonDriverTest extends TestCase
         $this->assertSame(7, $body['seed']);
     }
 
+    /** Short jobs can override a connector's token limit without changing its saved reasoning settings. */
+    public function testShortJobReasoningDefaults(): void
+    {
+        $hidden = ['exclude' => true];
+        $off = ['enabled' => false, 'exclude' => true];
+        foreach ([
+            ['player_auto_chat_suggestions', 128, [], [], $off],
+            ['player_auto_chat_continue', 384, [], [], $off],
+            ['narrator_reply', 384, [], [], $off],
+            ['combat_bark', 300, [], [], $off],
+            ['decision.speech.target', 400, [], [], $off],
+            ['interact_planner', 500, [], [], $off],
+            ['player_auto_chat', 384, ['enabled' => true], [], ['enabled' => true] + $hidden],
+            ['player_respeech', 384, ['exclude' => false], [], ['exclude' => false]],
+            ['npc_greeting', 500, [], ['reasoning' => ['effort' => 'low']], ['effort' => 'low']],
+            ['npc_bored.instruction', 500, [], ['reasoning_effort' => 'high'], $hidden],
+            ['narrator_reply', 500, [], [], $hidden],
+            ['decision.scene.classifier', 1500, [], [], $hidden],
+            ['decision.plugin.example.test', 500, [], [], $hidden],
+            ['worker.memory-individual', 500, [], [], $hidden],
+        ] as [$purpose, $limit, $reasoning, $options, $expected]) {
+            $settings = new DriverSettings(
+                driver: 'openrouterjson',
+                url: $this->settings()->url,
+                model: 'deepseek/deepseek-v4.1-flash',
+                apiKey: self::API_KEY,
+                maxTokens: 500,
+                reasoningModel: true,
+                metadata: ['reasoning' => $reasoning],
+            );
+            $transport = new FakeTransport([]);
+            $options += $limit === 500 ? [] : ['max_tokens' => $limit];
+            $request = new LLMRequest(self::MESSAGES, options: $options, meta: ['purpose' => $purpose]);
+            (new OpenRouterJsonDriver($settings, $transport))->open($request);
+            $this->assertSame($expected, $transport->lastBody()['reasoning'], $purpose);
+            $this->assertSame($limit, $transport->lastBody()['max_tokens'], $purpose);
+        }
+    }
+
     /**
      * A fast request is not streamed, needs no parser, and returns the provider body as the envelope.
      */
