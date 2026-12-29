@@ -20,7 +20,7 @@ namespace chim {
         };
 
         // Any thread, normally at kDataLoaded: VR is opt-in for orders and schedules, and
-        // desktop 1.5.97 for orders only. Both
+        // desktop 1.5.97 for orders, schedules and Background Life. Both
         // functions must match the selected build. A refusal is logged as
         // "<argLogPrefix>_unavailable reason=unsupported_runtime" or "reason=helper_fingerprint".
         static std::optional<Helpers> find(const char* argLogPrefix, bool argAllowVr = false,
