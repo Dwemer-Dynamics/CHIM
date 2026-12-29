@@ -2203,7 +2203,11 @@ final class ActionResolver
             } elseif ($field === 'action_target' && $resolution === VampireFeedAction::RESOLUTION) {
                 $value = array_column(VampireFeedAction::resolverTargets($action), 'name', 'rid')[(string) $value] ?? '';
             } elseif ($field === 'action_target' && in_array($resolution, ['actor', 'follow_actor', 'give_gold_to', 'give_item_to'], true)) {
+                $playerGift = $value === RuntimeId::PLAYER && in_array($resolution, ['give_gold_to', 'give_item_to'], true);
                 $value = $resolution === 'actor' ? '' : ($actorNames[(string) $value] ?? '');
+                if ($playerGift && $value !== '') {
+                    $value = 'the player (' . $value . ')';
+                }
             } elseif ($field === 'action_item' && in_array($resolution, ['gear', 'ungear', 'consume', 'give_item_to'], true)) {
                 // An outfit lists several pieces; it is described only when every piece has a name.
                 $names = array_map(
