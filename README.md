@@ -18,7 +18,9 @@
 </p>
 
 > [!IMPORTANT]
-> **Requires a new save.** This is the CHIM 4.0.0 Beta Release. CHIM is a new mod, not an update of CHIM (Legacy). Disable or remove CHIM (Legacy) / AIAgent first. Saves from CHIM (Legacy) or earlier CHIM betas are not supported. Start a new game with a new, empty CHIM database, and clear the `CHIM/FaceSlots` folder (beside the SKSE folder under My Games).
+> **Updating from CHIM 4.0.2 Beta?** Back up your saves, database and settings, then update both the server and the game client. You can keep your current playthrough.
+>
+> **First install or switching from CHIM (Legacy)?** Disable CHIM (Legacy) / AIAgent and start a new game with an empty CHIM database. Legacy and development saves are unsupported. If you used CHIM (Legacy), back up and clear the `CHIM/FaceSlots` folder beside the SKSE folder under My Games.
 
 ## What is CHIM?
 

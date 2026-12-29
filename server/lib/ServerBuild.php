@@ -21,9 +21,9 @@ use Chim\Managers\ContextManager\EventCommentCatalog;
 
 final class ServerBuild
 {
-    public const PRODUCT_VERSION = '4.0.2';
+    public const PRODUCT_VERSION = '4.0.3';
     // Release date of PRODUCT_VERSION, local date YYYY-MM-DD as CHIM 3 wrote it. Home shows it beside the version.
-    public const RELEASE_DATE = '2026-12-27';
+    public const RELEASE_DATE = '2026-12-28';
     public const UNKNOWN_VERSION = 'unknown';
     // Protocol this server speaks with the plugin. Raised only for a change an older plugin cannot follow.
     public const PROTOCOL = 1;
