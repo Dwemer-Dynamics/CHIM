@@ -1,0 +1,382 @@
+/* The drawers: framed like the window, beside it, each with its own scrolling body. */
+.chat-a2 .chat-drawer {
+    width: var(--drawer-width);
+    flex: 0 0 var(--drawer-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-a2 .chat-drawer[hidden] {
+    display: none;
+}
+
+.chat-drawer-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+.chat-drawer-title {
+    flex: 1 1 auto;
+    color: var(--chim-heading, #f1ede4);
+    font-family: var(--chim-font-display, sans-serif);
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.chat-drawer-close {
+    padding: 2px 6px;
+    border: 0;
+    background: none;
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+.chat-drawer-close:hover {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+.chat-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 12px 12px;
+    scrollbar-width: thin;
+}
+
+/* A visible scrollbar, like the target list's, so a long drawer reads as scrollable. */
+.chat-drawer-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-drawer-body::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.chat-drawer-body::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.35);
+    border-radius: 4px;
+}
+
+.chat-drawer-section,
+.chat-fold {
+    padding: 8px 0 10px;
+    border-bottom: 1px solid rgba(150, 154, 160, 0.14);
+}
+
+.chat-drawer-section:last-child,
+.chat-fold:last-child {
+    border-bottom: 0;
+}
+
+.chat-drawer-section > .chatbox-control-label {
+    margin-bottom: 6px;
+}
+
+.chat-drawer .chatbox-target-item {
+    margin-bottom: 8px;
+}
+
+.chat-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.chat-drawer .chatbox-bgl-add,
+#focus-chatbox-shell .chat-drawer-actions .focus-btn {
+    padding: 5px 10px;
+    font-size: 0.82em;
+}
+
+/* Folding sections: a folded one shows a one-line summary of what is set. */
+.chat-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.chat-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.chat-fold > summary::before {
+    content: '\25B8';
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.75em;
+}
+
+.chat-fold[open] > summary::before {
+    content: '\25BE';
+}
+
+.chat-fold > summary .chatbox-control-label {
+    margin: 0;
+}
+
+.chat-fold-summary {
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--chim-text-dim, #75746f);
+    font-size: 0.78em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-fold[open] .chat-fold-summary {
+    display: none;
+}
+
+.chat-fold-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.chat-fold-body .chatbox-control-block {
+    min-width: 0;
+}
+
+.chat-fold-body .chatbox-tile-options {
+    right: 0;
+    left: auto;
+}
+
+.chat-fold-body .focus-chatbox-position-picker {
+    margin-right: 0;
+}
+
+/* Halt spans the fold like the other actions and sits above Delete Events, so it does not read as a delete choice. */
+.chat-fold-body .chat-halt {
+    align-self: stretch;
+    width: 100%;
+    margin-left: 0;
+}
+
+/* The profile menu and the private narrator open inside their drawer instead of floating over the chat. */
+#focus-chatbox-shell .chat-drawer .chatbox-profile-menu,
+#focus-chatbox-shell .chat-drawer #narrator-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    border-image: none;
+    border-radius: 4px;
+    background: var(--chim-surface-sunken, rgba(0, 0, 0, 0.42));
+    box-shadow: none;
+    overflow: visible;
+}
+
+#focus-chatbox-shell .chat-drawer .chatbox-profile-inline {
+    margin-top: 0;
+}
+
+.chat-drawer-toggle:focus-visible,
+.chat-drawer-close:focus-visible,
+.chat-fold > summary:focus-visible {
+    outline: 2px solid var(--chim-focus, #fff);
+    outline-offset: 2px;
+}
+
+/* Narrow screens: the drawers slide over the conversation instead of widening the window. */
+@media (max-width: 1240px) {
+    .focus-chatbox-shell.chat-a2 {
+        width: min(var(--panel-width), 92vw);
+    }
+
+    .chat-a2 .focus-chatbox-panel {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    .chat-a2 .chat-drawer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 30;
+        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Over the conversation a drawer is opaque, like the narrator popover, so the lines behind it never show
+       through. The ID and both classes outrank theme/default.css's see-through panel fill. */
+    #focus-chatbox-shell.chat-a2 .chat-drawer {
+        background: var(--chim-surface-popover, rgba(9, 10, 12, 0.99));
+    }
+
+    .chat-a2 .chat-drawer-scene {
+        left: 0;
+    }
+
+    .chat-a2 .chat-drawer-advanced {
+        right: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .chat-a2 .chat-drawer {
+        width: min(var(--drawer-width), 88vw);
+    }
+}
+
+/* Small alignments of controls moved into the drawers and the action row. */
+.chat-fold-body .chat-delete-events {
+    justify-content: flex-start;
+    margin: 0;
+}
+
+.chat-more-toggle .chatbox-tile-trigger-arrow {
+    display: inline-block;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+/* The original menus' orange accents, in the theme's silver inside the drawers. */
+#focus-chatbox-shell .chat-drawer .profile-menu-eyebrow {
+    color: var(--chim-text-muted, #a9a7a0);
+}
+
+#focus-chatbox-shell .chat-drawer .profile-menu-header {
+    border-bottom-color: var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+#focus-chatbox-shell .chat-drawer .profile-menu-select {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background-color: var(--chim-option-fill, #15161a);
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--chim-frame-bright, #d4d7db) 50%),
+        linear-gradient(135deg, var(--chim-frame-bright, #d4d7db) 50%, transparent 50%);
+}
+
+/* Icon chips and the icon toolbar. Every icon is an inline SVG drawn with currentColor, so it takes the theme's text
+   colours. A chip shows only the icon of the choice in use; its tooltip and screen-reader text carry the name, and
+   its list shows each choice's icon and name. A chip set away from its default is lit (.is-set above). */
+.chat-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+.chat-chip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    min-height: 18px;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    justify-content: center;
+    width: 30px;
+    min-height: 26px;
+    padding: 0;
+    border-radius: 13px;
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger:hover:not(:disabled),
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger[aria-expanded="true"],
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+/* Bright white icons, a little bolder than the tile icons, so they read at a glance over the game. */
+#focus-chatbox-shell .chat-chips .chat-chip-icon .chat-icon,
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn .chat-icon {
+    color: #ffffff;
+    stroke-width: 1.9;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger.is-set .chat-icon {
+    stroke-width: 2.1;
+}
+
+/* Keyboard focus stays visible on the icon-only controls. Plain :focus, as for the other controls, so an engine
+   without :focus-visible still draws it. */
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger:focus,
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn:focus {
+    outline: 2px solid var(--chim-focus, #fff);
+    outline-offset: 1px;
+}
+
+/* The chips' lists are wide enough for an icon and a name on one line. */
+.chat-a2 .chat-chips .chatbox-tile-options {
+    width: 270px;
+}
+
+.chat-a2 .chat-chips .chatbox-tile-options.chat-mood-options {
+    right: auto;
+    left: 0;
+    width: 400px;
+}
+
+/* The Custom mood box opens from the narrow Mood chip's left edge too. */
+.chat-a2 .chat-chips .chat-mood-custom {
+    right: auto;
+    left: 0;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-option-tile {
+    white-space: nowrap;
+}
+
+/* Tiles show their icon before the name. */
+#focus-chatbox-shell .chatbox-option-tile > .chat-icon {
+    color: #ffffff;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: -2px 7px 0 0;
+    vertical-align: middle;
+}
+
+/* Rechat in the Advanced drawer keeps its name, with the icon of the mode in use before it. */
+#chat-rechat-toggle .chat-chip-icon {
+    margin-right: 6px;
+}
+
+#chat-rechat-toggle .chat-chip-icon .chat-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Toolbar: Continue Speaking, Soulgaze and More as icon buttons, no taller than the text buttons were. */
+#focus-chatbox-shell .chat-toolbar .chat-icon-btn {
+    color: #ffffff;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    padding: 3px 6px;
+}
+
+/* The icon triggers are narrow, so the Soulgaze menu opens from the trigger's left edge to stay inside the window. */
+.chat-toolbar .chatbox-tile-options.soulgaze-options {
+    right: auto;
+    left: 0;
+    width: 250px;
+}
+
+/* Soulgaze's stored/missing dot sits on the eye's corner. */
+#focus-chatbox-shell .chat-toolbar .focus-btn-soulgaze .soulgaze-status-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-width: 1.5px;
+}

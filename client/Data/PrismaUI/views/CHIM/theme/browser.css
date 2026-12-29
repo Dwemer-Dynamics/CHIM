@@ -1,0 +1,57 @@
+
+/*
+ * ===== Server browser (browser.html): local frame only =====
+ * The server page inside the frame is remote content: no theme rule reaches it.
+ */
+#browser-container {
+    background: var(--chim-surface-strong);
+}
+
+#browser-container header {
+    background: var(--chim-backdrop-band);
+    color: var(--chim-text);
+}
+
+#browser-container #status {
+    color: var(--chim-text-muted);
+}
+
+#browser-container button {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-button-fill);
+    color: var(--chim-text-strong);
+}
+
+#browser-container button:hover:enabled {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-button-fill-hover);
+}
+
+/* Close page discards the server page's unsaved edits, so it keeps a danger tint. */
+#browser-container #discard {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#browser-container #discard:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#browser-container #confirm section {
+    background: var(--chim-surface-popover);
+    color: var(--chim-text);
+}
+
+#browser-container #confirm h2 {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.1em;
+}
+
+#browser-container button:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}

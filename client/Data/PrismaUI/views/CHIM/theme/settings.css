@@ -1,0 +1,167 @@
+
+/*
+ * ===== CHIM Settings (config_manager.html) =====
+ * The page draws with its own variables, so most of its look follows from setting them on its two roots.
+ * Its red, green and amber marks (danger, saved, edited, unsaved) keep their page colours.
+ */
+#settings-shell,
+#editor-backdrop {
+    --panel: var(--chim-surface-strong);
+    --panel-soft: var(--chim-panel-soft);
+    --panel-raised: var(--chim-surface-raised);
+    --card: var(--chim-surface-raised);
+    --line: var(--chim-frame-dim);
+    --accent: var(--chim-frame-bright);
+    --accent-soft: var(--chim-frame);
+    --text: var(--chim-text);
+    --muted: var(--chim-text-muted);
+}
+
+#editor-modal {
+    background: var(--chim-surface-strong);
+}
+
+#settings-shell h1,
+#settings-shell h2,
+#editor-modal h2 {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.08em;
+}
+
+#settings-shell h3,
+#editor-modal h3,
+#settings-shell .notice strong,
+#settings-shell .advanced-metadata summary,
+#settings-shell .connector-selection-grid > .settings-section h2,
+#settings-shell .npc-card-profile,
+#editor-modal .voice-filter-status,
+#editor-modal .inherit-button.inherited {
+    color: var(--chim-speaker-player);
+}
+
+#editor-modal .inherit-button.inherited,
+#editor-modal .editor-header {
+    border-color: var(--chim-frame-dim);
+}
+
+#settings-shell .top-tabs,
+#settings-shell .sub-tabs {
+    border-color: var(--chim-frame-dim);
+    border-radius: 3px;
+    background: var(--chim-backdrop-band);
+}
+
+#settings-shell .top-tab:hover,
+#settings-shell .sub-tab:hover,
+#settings-shell .profile-card:hover {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+}
+
+/* The open tab or chosen card: the same quieter silver as the menu's On switch, never the focus ring. */
+#settings-shell .top-tab.active,
+#settings-shell .sub-tab.active,
+#settings-shell .profile-card.active,
+#editor-modal .editor-tab.active {
+    border-color: var(--chim-toggle-on-border);
+    background: var(--chim-toggle-on-fill);
+    box-shadow: none;
+    color: var(--chim-text-strong);
+}
+
+#settings-shell .button.primary,
+#editor-modal .button.primary {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-primary-fill);
+}
+
+#settings-shell .button.primary:hover:enabled,
+#editor-modal .button.primary:hover:enabled {
+    background: var(--chim-primary-fill-hover);
+}
+
+#settings-shell .button.secondary,
+#editor-modal .button.secondary {
+    background: var(--chim-button-fill);
+}
+
+/* Discard and close in the unsaved-changes question: the theme's danger tint. */
+#settings-shell .button.danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#settings-shell .button.danger:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#settings-shell .icon-button,
+#editor-modal .icon-button {
+    border-color: transparent;
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#settings-shell .icon-button:hover,
+#editor-modal .icon-button:hover {
+    border-color: transparent;
+    background-image: var(--chim-close-hover-image);
+}
+
+#settings-shell select,
+#editor-modal select {
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-sunken);
+    box-shadow: none;
+    color: var(--chim-text-strong);
+}
+
+#settings-shell select:hover:not(:disabled),
+#editor-modal select:hover:not(:disabled) {
+    border-color: var(--chim-frame-bright);
+    background-color: var(--chim-surface-raised);
+}
+
+/* Edited and error fields keep the page's green and red borders, including on hover; focus still rings white. */
+#settings-shell .is-dirty select,
+#settings-shell .is-dirty select:hover:not(:disabled),
+#editor-modal .is-dirty select,
+#editor-modal .is-dirty select:hover:not(:disabled) {
+    border-color: var(--chim-mark-edited);
+}
+
+#settings-shell .has-error select,
+#settings-shell .has-error select:hover:not(:disabled),
+#editor-modal .has-error select,
+#editor-modal .has-error select:hover:not(:disabled) {
+    border-color: var(--chim-mark-error);
+}
+
+#settings-shell select option,
+#editor-modal select option {
+    background: var(--chim-option-fill);
+    color: var(--chim-text-strong);
+}
+
+#settings-shell select option:checked,
+#editor-modal select option:checked {
+    background: var(--chim-surface-raised-hover);
+}
+
+/* The page rings only :focus-visible; the theme keeps that and draws the shared white ring. */
+#settings-shell button:focus-visible,
+#settings-shell select:focus-visible,
+#editor-modal button:focus-visible,
+#editor-modal select:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}
+
+/* Settings and the NPC editor style no scrollbar: tint the engine's bright default one. It inherits. */
+#settings-shell,
+#editor-modal {
+    scrollbar-color: var(--chim-frame) var(--chim-surface-sunken);
+}

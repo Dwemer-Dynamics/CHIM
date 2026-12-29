@@ -1,0 +1,417 @@
+
+/* ===== CHIM Chat: shared by the idle viewer and the focused window ===== */
+#chim-chatbox {
+    background: var(--chim-surface);
+}
+
+#chim-chatbox .focus-chatbox-context-header {
+    background: var(--chim-backdrop-band);
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.12em;
+}
+
+#chim-chatbox .focus-chatbox-context-toggle {
+    color: var(--chim-text);
+    background: var(--chim-surface-raised);
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+}
+
+#chim-chatbox .focus-chatbox-context-toggle:hover {
+    color: var(--chim-text-strong);
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+}
+
+#chim-chatbox .focus-chatbox-story-log::-webkit-scrollbar-track {
+    background: var(--chim-surface-sunken);
+}
+
+#chim-chatbox .focus-chatbox-story-log::-webkit-scrollbar-thumb {
+    background: var(--chim-frame);
+}
+
+#chim-chatbox .story-entry {
+    color: var(--chim-text);
+}
+
+#chim-chatbox .story-entry-time {
+    color: var(--chim-text-dim);
+}
+
+#chim-chatbox .story-entry-speaker,
+#chim-chatbox .story-entry.npc .story-entry-speaker {
+    color: var(--chim-speaker-npc);
+}
+
+#chim-chatbox .story-entry.player .story-entry-speaker {
+    color: var(--chim-speaker-player);
+}
+
+#chim-chatbox .story-entry.vanilla,
+#chim-chatbox .story-entry.vanilla .story-entry-speaker,
+#chim-chatbox .story-entry.system {
+    color: var(--chim-text-muted);
+}
+
+#chim-chatbox .focus-chatbox-story-empty {
+    color: var(--chim-text-dim);
+}
+
+#chim-chatbox .focus-chatbox-story-new {
+    color: var(--chim-text-strong);
+    background: var(--chim-surface-raised);
+    border-color: var(--chim-frame-bright);
+}
+
+/* The private narrator cue, shown above the idle viewer. */
+#narrator-cue {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-strong);
+    color: var(--chim-text);
+}
+
+/* ===== CHIM Chat: focused window ===== */
+#focus-chatbox-shell .focus-chatbox-panel,
+#focus-chatbox-shell .chatbox-targets-window {
+    background: var(--chim-surface);
+}
+
+#focus-chatbox-shell .chatbox-targets-panel {
+    background: transparent;
+}
+
+#focus-chatbox-shell .chatbox-side-header {
+    border-bottom-color: var(--chim-frame-dim);
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.12em;
+}
+
+#focus-chatbox-shell .chatbox-targets-list::-webkit-scrollbar-track {
+    background: var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell .chatbox-targets-list::-webkit-scrollbar-thumb {
+    background: var(--chim-frame);
+}
+
+/* The Scene and Advanced drawers' thin bar ignores the page's orange scrollbar thumb and draws bright. */
+#focus-chatbox-shell .chat-drawer-body {
+    scrollbar-color: var(--chim-frame) var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell .chatbox-target-item {
+    border-radius: 3px;
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .chatbox-target-item.active {
+    border-color: var(--chim-frame-bright);
+    box-shadow: inset 0 0 0 1px var(--chim-wash-ring);
+}
+
+#focus-chatbox-shell .chatbox-target-name {
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .chatbox-target-distance {
+    color: var(--chim-text);
+    background: var(--chim-wash);
+    border-color: var(--chim-frame);
+}
+
+#focus-chatbox-shell .chatbox-target-empty {
+    border-radius: 3px;
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-muted);
+}
+
+/*
+ * Header: the kit divider marks its lower edge. The title is the CHIM menu button; chat.css gives it
+ * the display font of the drawer titles, kept at its own size and case.
+ */
+#focus-chatbox-shell .focus-chatbox-header {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-divider-image) no-repeat center bottom / 114px 22px;
+    color: var(--chim-heading);
+}
+
+#focus-chatbox-shell .chatbox-controls {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band);
+}
+
+#focus-chatbox-shell .chatbox-control-label,
+#focus-chatbox-shell .focus-chatbox-position-label {
+    color: var(--chim-text-muted);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.1em;
+}
+
+/* Delete Events keeps the page font: its width sets where the Soulgaze button sits in its row. */
+#focus-chatbox-shell .focus-chatbox-delete-label {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .chatbox-control-value {
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .target-name {
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .target-name.no-target {
+    color: var(--chim-text-dim);
+}
+
+#focus-chatbox-shell .chatbox-tile-trigger,
+#focus-chatbox-shell .chatbox-profile-menu-toggle {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .chatbox-tile-trigger-arrow {
+    border-top-color: var(--chim-frame-bright);
+}
+
+#focus-chatbox-shell .chatbox-profile-menu-toggle[aria-expanded="true"] {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+}
+
+#focus-chatbox-shell .mode-badge.paused {
+    background: var(--chim-paused-fill);
+    color: var(--chim-text-muted);
+    border-color: var(--chim-frame-dim);
+    border-radius: 3px;
+}
+
+/* Message box, status row and action rows. */
+#focus-chatbox-shell .focus-chatbox-input {
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .focus-chatbox-mood-picker {
+    background: var(--chim-surface-sunken);
+}
+
+#focus-chatbox-shell .chat-status {
+    color: var(--chim-text-muted);
+}
+
+#focus-chatbox-shell .focus-chatbox-actions {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#focus-chatbox-shell .focus-chatbox-position-btn {
+    border-radius: 3px;
+    border-color: var(--chim-frame);
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#focus-chatbox-shell .focus-chatbox-position-btn.active {
+    background: var(--chim-surface-raised-hover);
+    color: var(--chim-text-strong);
+    border-color: var(--chim-frame-bright);
+}
+
+/* Chat's own neutral fills, a little brighter than --chim-button-fill; set them apart from the menus' buttons. */
+#focus-chatbox-shell .focus-btn {
+    border-radius: 3px;
+    border-color: var(--chim-frame);
+    background: var(--chim-chat-button-fill);
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .focus-btn:hover:enabled {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-chat-button-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn-primary {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-primary-fill);
+}
+
+#focus-chatbox-shell .focus-btn-primary:hover:enabled {
+    border-color: var(--chim-text-strong);
+    background: var(--chim-primary-fill-hover);
+}
+
+/* Direct while Director Mode armed it: drawn like the button Enter presses, which it now is. */
+#focus-chatbox-shell .focus-btn.is-armed {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-primary-fill);
+}
+
+#focus-chatbox-shell .focus-btn-danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+/* Hover keeps the action's meaning: these come after the general hover rule, with equal specificity, so
+   Clear Text stays red and Soulgaze stays cool-tinted when the pointer is over them. */
+#focus-chatbox-shell .focus-btn-danger:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn-stop {
+    border-color: var(--chim-stop-border);
+    background: var(--chim-stop-fill);
+}
+
+#focus-chatbox-shell .focus-btn-stop:hover:enabled {
+    border-color: var(--chim-stop-border-hover);
+    background: var(--chim-stop-fill-hover);
+}
+
+#focus-chatbox-shell .focus-btn-soulgaze {
+    border-color: var(--chim-soulgaze-border);
+    background: var(--chim-soulgaze-fill);
+}
+
+#focus-chatbox-shell .focus-btn-soulgaze:hover:enabled,
+#focus-chatbox-shell .focus-btn-soulgaze[aria-expanded="true"] {
+    border-color: var(--chim-soulgaze-border-hover);
+    background: var(--chim-soulgaze-fill-hover);
+}
+
+/* The Vanilla Dialogue switch reads green when on and red when off; its ON/OFF chip says the same in words. */
+#focus-chatbox-shell .focus-btn-capture.is-on {
+    border-color: var(--chim-good-border);
+    background: var(--chim-good-fill);
+}
+
+#focus-chatbox-shell .focus-btn-capture.is-off {
+    border-color: var(--chim-stop-border);
+    background: var(--chim-stop-fill);
+}
+
+/* The close control shows the kit's framed square; its border stays, transparent, so its size holds. */
+#focus-chatbox-shell .focus-btn-close {
+    border-color: transparent;
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#focus-chatbox-shell .focus-btn-close:hover:enabled {
+    border-color: transparent;
+    background: var(--chim-close-hover-image) no-repeat center / contain;
+}
+
+/* The private narrator popover, which floats over the panel, is nearly opaque. */
+#narrator-panel {
+    background: var(--chim-surface-popover);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+    scrollbar-color: var(--chim-frame) var(--chim-surface-sunken);
+}
+
+#narrator-panel .profile-menu-header,
+#narrator-panel .profile-menu-section {
+    border-bottom-color: var(--chim-frame-dim);
+}
+
+#narrator-panel .profile-menu-eyebrow {
+    color: var(--chim-frame-bright);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.14em;
+}
+
+#narrator-panel .profile-menu-target {
+    color: var(--chim-heading);
+}
+
+#narrator-panel .profile-menu-slot {
+    color: var(--chim-speaker-player);
+}
+
+#narrator-panel .profile-menu-label,
+#narrator-panel .narrator-history {
+    color: var(--chim-text);
+}
+
+#narrator-panel .profile-menu-close {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#narrator-panel .profile-menu-close:hover {
+    color: var(--chim-text-strong);
+    border-color: var(--chim-frame-bright);
+}
+
+#narrator-panel .profile-menu-select,
+#profile-dialog #profile-panel .profile-menu-select {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background-color: var(--chim-surface-raised);
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--chim-frame-bright) 50%),
+        linear-gradient(135deg, var(--chim-frame-bright) 50%, transparent 50%);
+    color: var(--chim-text-strong);
+}
+
+#narrator-panel .profile-menu-select:hover:not(:disabled),
+#profile-dialog #profile-panel .profile-menu-select:hover:not(:disabled) {
+    background-color: var(--chim-surface-raised-hover);
+    border-color: var(--chim-frame-bright);
+}
+
+#narrator-panel .profile-menu-select option,
+#profile-dialog #profile-panel .profile-menu-select option {
+    background: var(--chim-option-fill);
+    color: var(--chim-text-strong);
+}
+
+#narrator-panel .narrator-form input,
+#narrator-panel .narrator-form textarea {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text-strong);
+}
+
+/*
+ * Keyboard focus in the chat: a white ring outside a dark halo, readable over both the dark panels
+ * and a bright game scene. Plain :focus, as in chat.css, so an engine without :focus-visible still
+ * shows it.
+ */
+#focus-chatbox-shell .focus-chatbox-title:focus,
+#focus-chatbox-shell .focus-btn:focus,
+#chim-chatbox .focus-chatbox-context-toggle:focus,
+#chim-chatbox .focus-chatbox-story-new:focus,
+#focus-chatbox-shell .chatbox-profile-menu-toggle:focus,
+#narrator-panel .profile-menu-close:focus,
+#narrator-panel .profile-menu-select:focus,
+#narrator-panel .narrator-form input:focus,
+#narrator-panel .narrator-form textarea:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    border-color: var(--chim-focus);
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}
+
+/* chat.css hides the title ring for mouse focus; the theme keeps that behaviour. */
+#focus-chatbox-shell .focus-chatbox-title:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+/* The message box holds focus whenever the chat is open, so its ring is a quieter 1px inset line. */
+#focus-chatbox-shell .focus-chatbox-input:focus {
+    box-shadow: inset 0 0 0 1px var(--chim-input-focus-ring);
+}

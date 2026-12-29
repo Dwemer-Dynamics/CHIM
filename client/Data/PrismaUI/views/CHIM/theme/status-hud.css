@@ -1,0 +1,71 @@
+
+/* ===== Info HUD (status_hud.html): passive, so no hover or focus states ===== */
+#chim-status-hud {
+    background: var(--chim-hud-surface);
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    border-image-source: var(--chim-frame-image);
+    border-image-slice: var(--chim-frame-slice);
+    border-image-width: 9px;
+    border-image-outset: 3px;
+    border-image-repeat: stretch;
+}
+
+#chim-status-hud .status-icon {
+    border: 1px solid var(--chim-frame-dim);
+    border-radius: 3px;
+    background: var(--chim-wash-faint);
+}
+
+#chim-status-hud .status-icon.active {
+    border-color: var(--chim-good-border);
+    background: var(--chim-hud-good-fill);
+}
+
+#chim-status-hud .status-icon.offline {
+    border-color: var(--chim-bad-border);
+    background: var(--chim-hud-bad-fill);
+}
+
+/* Badges keep the page's body face and letter spacing: at 9px uppercase the condensed face was hard to read. */
+#chim-status-hud .badge {
+    border-radius: 3px;
+    background: var(--chim-badge-fill);
+    color: var(--chim-text-muted);
+}
+
+#chim-status-hud .badge.on {
+    background: var(--chim-good-fill);
+    color: var(--chim-good-text);
+}
+
+#chim-status-hud .badge.offline {
+    background: var(--chim-bad-fill);
+    color: var(--chim-bad-text);
+}
+
+#chim-status-hud .facts {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#chim-status-hud .target-name {
+    color: var(--chim-text-muted);
+}
+
+#chim-status-hud .target-row.has-target .target-name {
+    color: var(--chim-text-strong);
+}
+
+#chim-status-hud .target-row.blocked-target .target-name {
+    color: var(--chim-text-muted);
+}
+
+#chim-status-hud .target-status,
+#chim-status-hud .fact dt {
+    color: var(--chim-text-muted);
+}
+
+#chim-status-hud .hud-title {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+}

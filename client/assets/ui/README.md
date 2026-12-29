@@ -5,7 +5,7 @@ are cut, unchanged, into `Data/PrismaUI/views/CHIM/images/`:
 
 | File | Use |
 | --- | --- |
-| `panel-small.png` | Panel frame of every CHIM page: a nine-slice border image with 28 px corners (`theme/default.css`) |
+| `panel-small.png` | Panel frame of every CHIM page: a nine-slice border image with 28 px corners (`theme/foundation.css`) |
 | `divider.png` | Ornament under the headers of Chat, the menus, the purchase dialog and Diaries |
 | `close.png`, `close-hover.png` | Close buttons |
 | `frame.png`, `input.png`, `button-small.png`, `button.png`, `title-bar.png`, `panel-wide.png`, `corner.png`, `ornament.png` | Not used by any page; kept for theme packs (`url('../images/<file>')`) |

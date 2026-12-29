@@ -1,0 +1,343 @@
+/* Recent Context, in the viewer or docked under the shell */
+.focus-chatbox-context {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 190px;
+    max-height: min(290px, 30vh);
+    background: rgba(8, 8, 13, 0.94);
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.58);
+    overflow: hidden;
+}
+
+/*
+ * CHIM correction, a deliberate change from the original: on short screens the docked context ran
+ * past the bottom edge (at 720px high it ended at 795px), and the original's position picker that
+ * worked around this is not offered here. Its height and min-height therefore also stop at the space
+ * under the centred shell (half the viewport minus half the shell, less the 10px gap and a 20px
+ * margin), so the panel shrinks and its log scrolls. Where that space is 290px or more, as at 1080px
+ * and taller, the original size is unchanged.
+ */
+.focus-chatbox-shell > #chim-chatbox {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 100%;
+    height: min(290px, 30vh, calc(50vh - 50% - 30px));
+    min-height: min(190px, calc(50vh - 50% - 30px));
+    z-index: 2;
+}
+
+/* Minimised to its header; min-height 0 also lifts the short-screen minimum above. */
+/* At the bottom of the screen the Recent Context sits above the window instead, as in the original. */
+.focus-chatbox-modal.focus-position-bottom .focus-chatbox-shell > #chim-chatbox {
+    top: auto;
+    bottom: calc(100% + 10px);
+}
+
+#chim-chatbox.focus-chatbox-context.collapsed {
+    height: auto;
+    min-height: 0;
+}
+
+.focus-chatbox-context.collapsed {
+    height: auto;
+    min-height: 0;
+}
+
+.focus-chatbox-context-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    color: #d5d5dc;
+    background: rgba(18, 18, 24, 0.92);
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.focus-chatbox-context-toggle {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    color: #cfcfd6;
+    background: rgba(38, 38, 46, 0.96);
+    border: 1px solid rgba(242, 124, 17, 0.24);
+    border-radius: 5px;
+    font-size: 1.1em;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.focus-chatbox-context-toggle:hover {
+    color: #fff;
+    border-color: rgba(242, 124, 17, 0.56);
+    background: rgba(49, 39, 31, 0.96);
+}
+
+.focus-chatbox-context-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.focus-chatbox-context.collapsed .focus-chatbox-context-body {
+    display: none;
+}
+
+.focus-chatbox-story-log {
+    flex: 1;
+    min-height: 0;
+    padding: 9px 14px 11px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: auto;
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar {
+    width: 10px;
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar-track {
+    background: rgba(20, 20, 25, 0.5);
+}
+
+.focus-chatbox-story-log::-webkit-scrollbar-thumb {
+    background: rgba(242, 124, 17, 0.34);
+    border-radius: 5px;
+}
+
+.story-entry {
+    display: block;
+    position: relative;
+    padding: clamp(1px, var(--chim-line-gap, 3px), 7px) 0;
+    color: #d8d8de;
+    font-size: 1.05em;
+    line-height: 1.42;
+}
+
+.story-entry-line {
+    display: inline;
+    overflow-wrap: anywhere;
+}
+
+.story-entry-speaker {
+    margin-right: 7px;
+    color: #b8b8c0;
+    font-weight: 700;
+}
+
+.story-entry.player .story-entry-speaker {
+    color: #f27c11;
+}
+
+.story-entry.npc .story-entry-speaker {
+    color: #b8b8c0;
+}
+
+.story-entry.vanilla {
+    font-style: italic;
+}
+
+.story-entry.system {
+    color: #a9a9b2;
+    font-style: italic;
+}
+
+.focus-chatbox-story-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777783;
+    font-size: 0.9em;
+    pointer-events: none;
+}
+
+.focus-chatbox-story-new {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    padding: 6px 11px;
+    color: #f1f1f4;
+    background: rgba(44, 31, 20, 0.96);
+    border: 1px solid rgba(242, 124, 17, 0.5);
+    border-radius: 999px;
+    font-size: 0.78em;
+    cursor: pointer;
+}
+
+/* Message box: two rows, fixed at 72px. */
+.focus-chatbox-input {
+    width: 100%;
+    min-height: 72px;
+    max-height: 72px;
+    resize: none;
+    border: none;
+    outline: none;
+    padding: 10px 14px;
+    background: rgba(18, 18, 26, 0.95);
+    color: #e8e8e8;
+    font-size: 1.12em;
+    line-height: 1.35;
+}
+
+/* CHIM addition: the status line, in the original mood picker's row. */
+.focus-chatbox-mood-picker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 14px;
+    border: 0;
+    background: rgba(18, 18, 26, 0.95);
+}
+
+/* 42px is the original mood row: its 30px mood buttons plus the 6px padding above and below. */
+.focus-chatbox-status-row {
+    min-height: 42px;
+}
+
+.chat-status {
+    min-width: 0;
+    color: #a9a9b2;
+    font-size: 0.85em;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+/* Action rows */
+.focus-chatbox-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px 14px 14px;
+    border-top: 1px solid rgba(242, 124, 17, 0.22);
+}
+
+.focus-chatbox-actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+/* Talking on the first row, Send first; routine stops on the second, with Halt alone at its right end. */
+.focus-chatbox-actions-row-primary,
+.focus-chatbox-actions-row-secondary {
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.focus-chatbox-actions-divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 2px;
+    background: var(--chim-frame-dim, rgba(242, 124, 17, 0.25));
+}
+
+/* Armed, Halt is drawn as the stronger stop and says so. */
+.chat-halt {
+    margin-left: auto;
+}
+
+#focus-chatbox-shell .chat-halt.is-confirming,
+#focus-chatbox-shell .chat-halt.is-confirming:hover:enabled {
+    border-color: var(--chim-stop-border-hover, rgba(235, 106, 106, 0.76));
+    background: var(--chim-stop-fill-hover, rgba(184, 34, 34, 0.6));
+}
+
+/* Its tiles open upwards, since the row is at the bottom of the window, and the armed Delete is drawn like the armed Halt. */
+.chat-delete-events {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.chat-delete-label {
+    color: #a7a7b0;
+    font-size: 0.72em;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.chat-delete-selector {
+    width: 116px;
+}
+
+.chat-delete-selector .chatbox-tile-trigger {
+    min-height: 30px;
+}
+
+.chatbox-tile-options.chat-delete-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+    width: 220px;
+}
+
+#focus-chatbox-shell .chat-delete-confirm.is-confirming,
+#focus-chatbox-shell .chat-delete-confirm.is-confirming:hover:enabled {
+    border-color: var(--chim-stop-border-hover, rgba(235, 106, 106, 0.76));
+    background: var(--chim-stop-fill-hover, rgba(184, 34, 34, 0.6));
+}
+
+.chat-delete-events[aria-busy="true"] .chat-delete-confirm,
+.chat-delete-events[aria-busy="true"] .chatbox-tile-trigger {
+    cursor: wait;
+}
+
+/* Each player and NPC line of the focused window's Recent Context has a small delete button, pressed twice.
+   The idle viewer never shows it. */
+.story-entry.has-delete {
+    padding-right: 25px;
+}
+
+.story-entry-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: #777780;
+    font: inherit;
+    font-size: 0.9em;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.story-entry-delete:hover,
+.story-entry-delete:focus-visible,
+.story-entry-delete.confirm-delete {
+    outline: none;
+    border-color: rgba(184, 62, 67, 0.7);
+    background: rgba(128, 35, 40, 0.45);
+    color: #ff9a9e;
+}
+
+.story-entry-delete:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .story-entry-delete {
+    display: none;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .story-entry.has-delete {
+    padding-right: 0;
+}

@@ -1,0 +1,289 @@
+
+/* ===== Menu family: the CHIM menu and Utilities share the original menu classes ===== */
+#master-modal,
+#utilities-modal {
+    background: var(--chim-surface);
+    border-image-width: 14px;
+    border-image-outset: 5px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+}
+
+#master-modal .modal-header,
+#utilities-modal .modal-header {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band) var(--chim-divider-image) no-repeat center bottom / 114px 22px;
+}
+
+/* The Utilities title is the CHIM menu button, so it keeps the page font and its width, as the chat title does. */
+#master-modal .breadcrumb {
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.18em;
+}
+
+#master-modal .breadcrumb,
+#utilities-modal .breadcrumb {
+    color: var(--chim-heading);
+}
+
+/*
+ * The CHIM icon beside the menu titles. content replaces the picture the page names, inside the same
+ * 32px box, so a pack needs no page change. An engine without this feature keeps the page's picture.
+ */
+#master-modal .master-menu-icon,
+#utilities-modal .master-menu-icon {
+    content: var(--chim-icon-image);
+}
+
+#master-modal .close-btn,
+#utilities-modal .close-btn {
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#master-modal .close-btn:hover,
+#utilities-modal .close-btn:hover {
+    background-image: var(--chim-close-hover-image);
+    color: var(--chim-text-strong);
+}
+
+/* Use light spacing for group headings. */
+#master-modal .group-title,
+#utilities-modal .group-title {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.04em;
+}
+
+
+#master-modal .group-title-row,
+#utilities-modal .group-title-row {
+    border-bottom-color: var(--chim-frame-dim);
+}
+
+#master-modal .setting-btn,
+#utilities-modal .setting-btn,
+#master-modal .layout-toggle-btn,
+#utilities-modal .layout-toggle-btn {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-button-fill);
+    color: var(--chim-text-strong);
+}
+
+#master-modal .setting-btn:hover,
+#utilities-modal .setting-btn:hover,
+#master-modal .layout-toggle-btn:hover,
+#utilities-modal .layout-toggle-btn:hover {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-button-fill-hover);
+    color: var(--chim-text-strong);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+#master-modal .setting-btn:disabled:hover,
+#utilities-modal .setting-btn:disabled:hover {
+    border-color: var(--chim-frame);
+    background: var(--chim-button-fill);
+    box-shadow: none;
+}
+
+/* The Context Window switch: On is written out and marked by a quieter silver fill and frame, so it is
+   never mistaken for the bright external keyboard focus ring below. */
+#master-modal .setting-btn[aria-pressed="true"],
+#utilities-modal .setting-btn[aria-pressed="true"] {
+    border-color: var(--chim-toggle-on-border);
+    background: var(--chim-toggle-on-fill);
+}
+
+#master-modal .setting-btn[aria-pressed="true"]:hover,
+#utilities-modal .setting-btn[aria-pressed="true"]:hover {
+    border-color: var(--chim-toggle-on-border);
+    background: var(--chim-toggle-on-fill-hover);
+}
+
+#master-modal .panel-state,
+#utilities-modal .panel-state {
+    color: var(--chim-text-muted);
+}
+
+#master-modal .setting-btn[aria-pressed="true"] .panel-state,
+#utilities-modal .setting-btn[aria-pressed="true"] .panel-state {
+    color: var(--chim-text-strong);
+}
+
+#master-modal .layout-dropdown,
+#utilities-modal .layout-dropdown {
+    border-color: var(--chim-frame-dim);
+    border-radius: 3px;
+    background: var(--chim-surface-sunken);
+}
+
+#master-modal .modal-content::-webkit-scrollbar-track,
+#utilities-modal .modal-content::-webkit-scrollbar-track,
+#master-modal .menu-footer::-webkit-scrollbar-track,
+#utilities-modal .menu-footer::-webkit-scrollbar-track {
+    background: var(--chim-surface-sunken);
+}
+
+#master-modal .modal-content::-webkit-scrollbar-thumb,
+#utilities-modal .modal-content::-webkit-scrollbar-thumb,
+#master-modal .menu-footer::-webkit-scrollbar-thumb,
+#utilities-modal .menu-footer::-webkit-scrollbar-thumb {
+    background: var(--chim-frame);
+}
+
+#master-modal .menu-footer,
+#utilities-modal .menu-footer {
+    border-top-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band);
+}
+
+#master-modal .hint-text,
+#utilities-modal .hint-text {
+    color: var(--chim-text-muted);
+}
+
+/*
+ * The footer help line's states, set by the menus' scripts: is-help-idle while it shows the resting
+ * line, is-help-active while it shows help or a status, and error for a refused
+ * action or save. The words change with the state, so the colour is never the only sign.
+ */
+#master-modal .hint-text.is-help-idle,
+#utilities-modal .hint-text.is-help-idle {
+    color: var(--chim-help-idle);
+}
+
+#master-modal .hint-text.is-help-active,
+#utilities-modal .hint-text.is-help-active {
+    color: var(--chim-help-active);
+}
+
+
+/* Keyboard focus: the same white ring and halo. Mouse focus hides it, as utilities.css does. */
+#master-modal .close-btn:focus,
+#utilities-modal .close-btn:focus,
+#master-modal .setting-btn:focus,
+#utilities-modal .setting-btn:focus,
+#master-modal .layout-toggle-btn:focus,
+#utilities-modal .layout-toggle-btn:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}
+
+#master-modal .menu-footer:focus,
+#utilities-modal .menu-footer:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: -2px;
+}
+
+#master-modal .close-btn:focus:not(:focus-visible),
+#utilities-modal .close-btn:focus:not(:focus-visible),
+#master-modal .setting-btn:focus:not(:focus-visible),
+#utilities-modal .setting-btn:focus:not(:focus-visible),
+#master-modal .layout-toggle-btn:focus:not(:focus-visible),
+#utilities-modal .layout-toggle-btn:focus:not(:focus-visible),
+#master-modal .menu-footer:focus:not(:focus-visible),
+#utilities-modal .menu-footer:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Utilities: each tool's card, progress readback and Stop button. Stop keeps the red of a stop action. */
+#utilities-modal .layout-card {
+    border-color: var(--chim-frame-dim);
+    border-radius: 3px;
+    background: var(--chim-surface-sunken);
+}
+
+#utilities-modal .tool-readback {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#utilities-modal .layout-label,
+#utilities-modal .tool-status {
+    color: var(--chim-text);
+}
+
+#utilities-modal .tool-counts {
+    color: var(--chim-text-muted);
+}
+
+/* Custom location: the type chips, the card title and the Background Life note. */
+#utilities-modal .tool-card-title {
+    color: var(--chim-heading);
+}
+
+#utilities-modal .tool-chip {
+    border-color: var(--chim-frame-dim);
+    border-radius: 3px;
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text);
+}
+
+#utilities-modal .tool-chip.is-checked {
+    border-color: var(--chim-toggle-on-border);
+    background: var(--chim-toggle-on-fill);
+    color: var(--chim-text-strong);
+}
+
+#utilities-modal .tool-input {
+    border-color: var(--chim-frame);
+}
+
+#utilities-modal .tool-input:focus {
+    outline-color: var(--chim-accent);
+    border-color: var(--chim-accent);
+}
+
+#utilities-modal .tool-chip:focus-within {
+    outline-color: var(--chim-accent);
+}
+
+#utilities-modal .tool-check input,
+#utilities-modal .tool-chip input {
+    accent-color: var(--chim-accent);
+}
+
+#utilities-modal .tool-note {
+    color: var(--chim-text);
+}
+
+#utilities-modal .tool-note.is-ready {
+    color: var(--chim-good-text);
+}
+
+#utilities-modal .tool-progress {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-sunken);
+}
+
+#utilities-modal .tool-progress-bar {
+    background: var(--chim-progress-fill);
+}
+
+#utilities-modal .layout-reset-btn {
+    border-color: var(--chim-danger-border);
+    border-radius: 3px;
+    background: var(--chim-danger-fill);
+    color: var(--chim-text-strong);
+}
+
+#utilities-modal .layout-reset-btn:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#utilities-modal .breadcrumb-btn:focus,
+#utilities-modal .layout-reset-btn:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}
+
+#utilities-modal .breadcrumb-btn:focus:not(:focus-visible),
+#utilities-modal .layout-reset-btn:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}

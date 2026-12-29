@@ -229,6 +229,8 @@ namespace chim {
         static std::string readingOwner();
         // Gives the keyboard back to the game, hides the page and retires its receipts.
         static void close();
+        // Send a checked result to the current view on the game thread.
+        static void sendToPage(const char* argFunction, const char* argJson);
         // Sends the page the state of the current read; argData holds only fields built here.
         static void sendState(const char* argStatus, const nlohmann::json& argData = nullptr);
         // Tells the page how save argWrite ended: "saved", "conflict", "refused", "not_sent",

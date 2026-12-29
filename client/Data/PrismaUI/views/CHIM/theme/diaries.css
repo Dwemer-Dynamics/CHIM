@@ -1,0 +1,96 @@
+
+
+/* ===== Diaries (diaries.html) ===== */
+#chim-diaries-panel {
+    background: var(--chim-surface);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), inset 0 0 50px rgba(0, 0, 0, 0.4);
+}
+
+#chim-diaries-panel .panel-header {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band) var(--chim-divider-image) no-repeat center bottom / 114px 22px;
+}
+
+#chim-diaries-panel .panel-title {
+    color: var(--chim-heading);
+    text-shadow: none;
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.14em;
+}
+
+#chim-diaries-panel .panel-controls button {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+
+#chim-diaries-panel .panel-controls button:hover {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-surface-raised-hover);
+    color: var(--chim-text-strong);
+}
+
+/* Close shows the kit's framed square, as on the other windows; its border stays, transparent. */
+#chim-diaries-panel .panel-controls .btn-close {
+    border-color: transparent;
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#chim-diaries-panel .panel-controls .btn-close:hover {
+    border-color: transparent;
+    background-image: var(--chim-close-hover-image);
+}
+
+#chim-diaries-panel .panel-body::-webkit-scrollbar-track {
+    background: var(--chim-surface-sunken);
+}
+
+#chim-diaries-panel .panel-body::-webkit-scrollbar-thumb {
+    background: var(--chim-frame);
+}
+
+/* Speakers use the chat's colours: the player warm, NPCs silver. */
+#chim-diaries-panel .diary-entry {
+    border-radius: 3px;
+    border-left-color: var(--chim-frame-dim);
+    background: var(--chim-surface-sunken);
+}
+
+#chim-diaries-panel .diary-entry.player {
+    border-left-color: var(--chim-speaker-player);
+}
+
+#chim-diaries-panel .diary-entry.npc {
+    border-left-color: var(--chim-speaker-npc);
+}
+
+#chim-diaries-panel .diary-entry.player .entry-speaker {
+    color: var(--chim-speaker-player);
+}
+
+#chim-diaries-panel .diary-entry.npc .entry-speaker {
+    color: var(--chim-speaker-npc);
+}
+
+#chim-diaries-panel .entry-text {
+    color: var(--chim-text);
+}
+
+#chim-diaries-panel .entry-timestamp,
+#chim-diaries-panel #loading-indicator,
+#chim-diaries-panel #empty-message {
+    color: var(--chim-text-dim);
+}
+
+#chim-diaries-panel .loading-spinner {
+    border-color: var(--chim-frame-dim);
+    border-top-color: var(--chim-frame-bright);
+}
+
+#chim-diaries-panel .panel-controls button:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}

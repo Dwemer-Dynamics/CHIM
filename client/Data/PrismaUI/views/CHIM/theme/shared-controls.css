@@ -1,0 +1,168 @@
+
+/* Active choices keep a visible edge even when the keyboard focus moves. */
+#focus-chatbox-shell .chatbox-target-item.active,
+#focus-chatbox-shell .chatbox-target-tab[aria-selected="true"],
+#settings-shell .top-tab.active,
+#settings-shell .sub-tab.active,
+#editor-modal .editor-tab.active,
+#bgl-panel .bgl-tab[aria-selected="true"],
+#chim-diaries-panel .diaries-author.is-selected {
+    color: var(--chim-accent);
+    border-color: var(--chim-accent);
+    box-shadow: inset 0 -2px var(--chim-accent);
+}
+#master-modal .setting-btn[aria-pressed="true"] .panel-state { color: var(--chim-enabled); }
+#master-modal .prisma-panels-layout .menu-glyph { color: var(--chim-accent); }
+#focus-chatbox-shell #chat-send,
+#editor-modal #save-button,
+#settings-shell .button.primary,
+#master-modal #object-npc-create,
+#utilities-modal #place-create {
+    border-color: var(--chim-accent);
+    color: var(--chim-heading);
+    background: var(--chim-primary-fill);
+}
+#focus-chatbox-shell #chat-send:hover:enabled,
+#editor-modal #save-button:hover:enabled,
+#master-modal #object-npc-create:hover:enabled,
+#utilities-modal #place-create:hover:enabled { background: var(--chim-primary-fill-hover); }
+#utilities-modal #quests-stop {
+    background: var(--chim-danger-fill);
+    border-color: var(--chim-danger-border);
+}
+#utilities-modal #quests-stop:hover:enabled { background: var(--chim-danger-fill-hover); }
+#chim-diaries-panel .diary-entry {
+    border-color: var(--chim-frame-dim);
+    background: transparent;
+}
+#chim-diaries-panel .diary-day, #chim-diaries-panel .entry-timestamp { color: var(--chim-text-muted); }
+#bgl-panel .bgl-roster tr.is-selected td { background: var(--chim-primary-fill); }
+#bgl-panel .bgl-roster tr:hover td { background: var(--chim-wash); }
+#bgl-panel .bgl-state-badge.bgl-own { color: var(--chim-enabled); border-color: var(--chim-enabled-border); }
+/* A dark colour scheme keeps an unticked box from drawing as a bright white square on the panels. */
+#settings-shell input[type="checkbox"], #editor-modal input[type="checkbox"] { accent-color: var(--chim-accent); color-scheme: dark; }
+/* An override that is off dims only its control; the "Global: 0.85" note says which value is in use. */
+:is(#settings-shell, #editor-modal) .override-field.disabled .field { opacity: 1; }
+:is(#settings-shell, #editor-modal) .override-field.disabled .field > :not(.override-inherited) { opacity: .48; }
+
+/* Keep artwork references in the theme directory, including Interact. */
+#chim-interact .interact-panel {
+    border-image-source: var(--chim-frame-image);
+    border-image-slice: var(--chim-frame-slice);
+}
+#chim-interact .interact-header { background-image: var(--chim-divider-image); }
+
+/* A pack may replace a button's decorative glyph. Its label and click target stay intact. */
+#master-modal .prisma-panels-layout .menu-glyph { content: var(--chim-menu-icon, normal); }
+
+#chim-diaries-panel .diaries-book-title { color: var(--chim-accent); }
+#chim-diaries-panel .diaries-author {
+    background: var(--chim-surface-raised);
+    color: var(--chim-text);
+}
+#chim-diaries-panel .diaries-author:hover { background: var(--chim-surface-raised-hover); }
+#chim-diaries-panel .diaries-author.is-selected { background: var(--chim-primary-fill); }
+#chim-diaries-panel .diaries-author:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: -2px;
+}
+#editor-modal .editor-tab:not(.active) {
+    background: var(--chim-button-fill);
+    color: var(--chim-text);
+}
+#editor-modal .editor-tab:not(.active):hover { background: var(--chim-button-fill-hover); }
+#editor-modal .form-field textarea {
+    background: var(--chim-surface-sunken);
+    color: var(--chim-text);
+    border-color: var(--chim-frame);
+}
+
+/* Use the same heading and control casing in every CHIM view. */
+:is(h1, h2, h3, h4, legend, summary, th, [role="tab"], [role="heading"]),
+:is(.group-title, .setting-btn, .toggle-label, .form-field, .check-field, .toggle-field,
+    .top-tab, .editor-tab, .button, .tool-small-btn, .scene-mode button, .focus-btn,
+    .chatbox-option-tile:not([data-model]), .layout-label, .chat-drawer-title, .chat-drawer-label, .profile-preset-label, .npc-wheel-refresh),
+label, button:not(:has(*)):not([role="option"], [data-id], [data-value]) {
+    text-transform: capitalize;
+}
+
+/* Help, dialogue, names, dates, game item names and editable values retain their original spelling. */
+:is(input, textarea, select, code, kbd, .field-note, .save-note, .status-line, .npc-card-name,
+    .scene-name, .diaries-author-name, .bgl-name, #editor-title, #npc-wheel-name,
+    #chim-diaries-panel .diary-day, #diaries-book-title, .interact-chip, .mcm-key.capturing),
+:is(label, button, summary, h1, h2, h3) :where(small, p, .muted, .hint, .description) {
+    text-transform: none;
+}
+
+/*
+ * Open dropdown list (dropdown.js). The game draws a native select's list as a white system list, so
+ * every page opens this one instead. It sits on the page body, above every window, the chat's included.
+ */
+.chim-dropdown {
+    position: fixed;
+    z-index: 10000;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 3px;
+    border: 1px solid var(--chim-frame-bright);
+    border-radius: 3px;
+    background: var(--chim-option-fill);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+    color: var(--chim-text-strong);
+    font-family: var(--chim-font-control, var(--chim-font-body, sans-serif));
+}
+
+.chim-dropdown .chim-dropdown-option {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: none;
+    box-shadow: none;
+    color: var(--chim-text);
+    font: inherit;
+    letter-spacing: normal;
+    line-height: 1.3;
+    text-align: left;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.chim-dropdown .chim-dropdown-option:hover:not(:disabled) {
+    background: var(--chim-surface-raised-hover);
+    color: var(--chim-text-strong);
+}
+
+.chim-dropdown .chim-dropdown-option[aria-selected="true"] {
+    background: var(--chim-primary-fill);
+    color: var(--chim-text-strong);
+}
+
+.chim-dropdown .chim-dropdown-option:focus {
+    outline: none;
+    border-color: var(--chim-focus);
+    box-shadow: inset 0 0 0 1px var(--chim-focus-halo);
+}
+
+.chim-dropdown .chim-dropdown-option:disabled {
+    color: var(--chim-text-dim);
+    cursor: default;
+}
+
+.chim-dropdown .chim-dropdown-group {
+    padding: 6px 10px 2px;
+    color: var(--chim-accent);
+    font-family: var(--chim-font-display, sans-serif);
+    font-size: 0.85em;
+    letter-spacing: 0.08em;
+}

@@ -19,7 +19,6 @@
 */
 (function () {
     'use strict';
-    window.chimBglVersion = 8;
     var STATES = {travel: 'Travelling', stay: 'Staying', own: 'Own Routine'};
     var STAY_WORDS = {sleep: 'Sleeping at', eat: 'Eating at', work: 'Working at', socialize: 'With others at'};
     // The roster's routine words for the server's schedule, control and relation tokens (its NPC editor's terms).
@@ -765,4 +764,7 @@
         }
         closePage();
     });
+
+    // The host may give this page focus only after its state receiver and Escape handler are ready.
+    window.chimBglVersion = 8;
 }());
