@@ -1,0 +1,418 @@
+/*
+ * Button scale. Every chat button takes one of two heights, the same border, radius, padding and type size:
+ *   control (28px): text buttons, dropdowns, toggles, the position arrows and the toolbar's icon buttons;
+ *   small (24px): the title bar buttons, the drawers' close arrows and Undo Hypnosis.
+ * Primary (Send), secondary, danger (Delete, Halt) and toggle (Vanilla Dialogue) differ only in colour, which
+ * stays with theme/default.css; the badges inside rows (Current, Add, In group) share one 20px pill. These rules
+ * come last in this file so they replace the sizes set above, and set no face, which the theme chooses.
+ */
+#focus-chatbox-shell {
+    --chat-btn-h: 28px;
+    --chat-btn-h-small: 24px;
+    --chat-btn-radius: 3px;
+    --chat-btn-pad: 10px;
+    --chat-btn-text: 13px;
+    --chat-btn-text-small: 12px;
+}
+
+#focus-chatbox-shell .focus-btn,
+#focus-chatbox-shell .chatbox-bgl-add,
+#focus-chatbox-shell .chat-drawer-actions .focus-btn,
+#focus-chatbox-shell .chat-drawer .chatbox-bgl-add {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    min-height: var(--chat-btn-h);
+    padding: 0 var(--chat-btn-pad);
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Dropdowns and the profile and narrator selectors keep their layout; only their height and type follow the scale. */
+#focus-chatbox-shell .chatbox-tile-trigger,
+#focus-chatbox-shell .chat-delete-selector .chatbox-tile-trigger,
+#focus-chatbox-shell .chatbox-profile-menu-toggle {
+    box-sizing: border-box;
+    min-height: var(--chat-btn-h);
+    padding-top: 0;
+    padding-bottom: 0;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text);
+}
+
+/* Send: the primary button, in the window's dark frame rather than a light block, and as tall as the message box. */
+#focus-chatbox-shell #chat-send {
+    min-width: 88px;
+    padding: 0 16px;
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-primary-fill, rgba(206, 210, 216, 0.2));
+    color: var(--chim-text-strong, #f6f2e9);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+#focus-chatbox-shell #chat-send:hover:enabled {
+    border-color: var(--chim-text-strong, #f6f2e9);
+    background: var(--chim-primary-fill-hover, rgba(220, 224, 230, 0.32));
+}
+
+/* Add BGL is a secondary button like Wait Here beside it; Remove BGL keeps its green text. */
+#focus-chatbox-shell .chatbox-bgl-add {
+    border-color: var(--chim-frame, rgba(172, 176, 182, 0.55));
+    background: var(--chim-chat-button-fill, linear-gradient(180deg, rgba(48, 51, 55, 0.9), rgba(20, 21, 24, 0.9)));
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+#focus-chatbox-shell .chatbox-bgl-add:hover:not(:disabled) {
+    border-color: var(--chim-frame-bright, #d4d7db);
+    background: var(--chim-chat-button-fill-hover, linear-gradient(180deg, rgba(74, 78, 84, 0.92), rgba(34, 36, 40, 0.92)));
+}
+
+#focus-chatbox-shell .chatbox-bgl-add.enrolled {
+    color: var(--chim-good-text, #a6e3b6);
+}
+
+/* Vanilla Dialogue: a toggle of the control height; its On/Off chip fits inside it. */
+#focus-chatbox-shell .focus-btn-capture .capture-background-chat-state {
+    min-width: 24px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+}
+
+/* The position arrows: square controls. */
+#focus-chatbox-shell .focus-chatbox-position-btn {
+    box-sizing: border-box;
+    width: var(--chat-btn-h);
+    height: var(--chat-btn-h);
+    border-radius: var(--chat-btn-radius);
+    font-size: 14px;
+    line-height: 1;
+}
+
+#focus-chatbox-shell .chat-chips .chatbox-tile-trigger {
+    width: var(--chat-btn-h);
+    min-height: var(--chat-btn-h);
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* Small: the title bar's Scene, Advanced and close buttons, the drawers' close arrows and Undo Hypnosis. */
+#focus-chatbox-shell .chat-drawer-toggle,
+#focus-chatbox-shell .chat-hypnosis-undo {
+    box-sizing: border-box;
+    min-height: var(--chat-btn-h-small);
+    padding: 0 9px;
+    border-radius: var(--chat-btn-radius);
+    font-size: var(--chat-btn-text-small);
+    line-height: 1.2;
+}
+
+#focus-chatbox-shell .focus-btn-close {
+    width: var(--chat-btn-h-small);
+    min-width: var(--chat-btn-h-small);
+    height: var(--chat-btn-h-small);
+    min-height: var(--chat-btn-h-small);
+    padding: 0;
+    font-size: 16px;
+}
+
+#focus-chatbox-shell .chat-drawer-close {
+    box-sizing: border-box;
+    width: var(--chat-btn-h-small);
+    height: var(--chat-btn-h-small);
+    padding: 0;
+    font-size: var(--chat-btn-text-small);
+}
+
+/* Row badges: Current, Add and In group share one pill. */
+#focus-chatbox-shell .chatbox-target-distance {
+    box-sizing: border-box;
+    min-height: 20px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 18px;
+}
+
+/* The window position, at the bottom right of the Advanced drawer. */
+.chat-drawer-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+    /* A soft shade above the footer shows that the drawer scrolls on beneath it. */
+    box-shadow: 0 -10px 12px -8px rgba(0, 0, 0, 0.75);
+}
+
+.chat-drawer-footer .focus-chatbox-position-picker {
+    width: auto;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: 0;
+    align-items: flex-end;
+}
+
+.chat-drawer-footer .focus-chatbox-position-buttons {
+    justify-content: flex-end;
+}
+
+/* The Description tab: the scene description box with Save and Clear. A dot on the tab says one is set. */
+.chatbox-target-tabpanel.scene-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chatbox-target-tabpanel.scene-note[hidden] {
+    display: none;
+}
+
+.chatbox-target-tabpanel.scene-note .scene-note-input {
+    width: 100%;
+    min-height: 90px;
+    box-sizing: border-box;
+}
+
+.chatbox-target-tab.has-note::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--chim-good-text, #a6e3b6);
+    vertical-align: middle;
+}
+
+/* The special-commands ? after the mood chip; hovering or focusing it lists every line shortcut. */
+.chat-shortcut-help {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+}
+
+.chat-shortcut-wrap {
+    position: relative;
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+}
+
+.chatbox-mode-shortcuts.chat-shortcut-list {
+    top: calc(100% + 4px);
+    left: 0;
+    width: 290px;
+    max-width: calc(100vw - 32px);
+}
+
+.chat-shortcut-list ul {
+    margin: 6px 0 0;
+    padding: 0 0 0 14px;
+}
+
+.chat-shortcut-list li + li {
+    margin-top: 3px;
+}
+
+.chat-shortcut-list kbd {
+    font-family: inherit;
+    font-weight: 700;
+    color: #ffd7b0;
+}
+
+/* One scrolling surface for the Scene drawer, including the expanded profile. */
+.scene-mode, .scene-footer, .scene-row, .scene-person, .scene-avatar {
+    display: flex;
+    align-items: center;
+}
+.scene-mode, .scene-footer { margin: 8px 0; min-height: 28px; }
+.scene-mode > span, .scene-footer > span { margin-right: auto; }
+.scene-mode button, .scene-row button.scene-person, .scene-profile {
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+.scene-mode button {
+    padding: 3px 10px;
+    font-size: 0.82em;
+    border: 1px solid var(--chim-frame-dim);
+}
+.scene-mode button[aria-pressed="true"], .scene-tag, .scene-avatar {
+    color: var(--chim-accent);
+    background: rgba(242, 124, 17, 0.12);
+}
+.chatbox-target-list { padding: 0; margin: 0; list-style: none; }
+.scene-row {
+    flex-wrap: wrap;
+    font-size: .92em;
+    padding: 2px 6px;
+    margin-bottom: 2px;
+    border-radius: 4px;
+    min-height: 46px;
+}
+.scene-row:hover, .scene-row:focus-within { background: rgba(255, 255, 255, 0.06); }
+.scene-row.will-answer, .scene-row.picked {
+    outline: 2px dotted var(--chim-accent);
+    outline-offset: -2px;
+    background: rgba(242, 124, 17, 0.08);
+}
+.scene-row.picked { outline-style: solid; }
+.scene-person {
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+    padding: 2px 0;
+    text-align: left;
+}
+.scene-avatar {
+    position: relative;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.scene-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.scene-name { font-weight: 600; }
+.scene-tag:not(:empty) { font-size: .94em; padding: 0 4px; }
+.scene-role:not(:empty) + .scene-tag:not(:empty) { margin-left: 5px; }
+.scene-detail, .scene-help, .scene-distance { font-size: .85em; color: var(--chim-text-muted, #bdbdc7); }
+/* The status line shows only with text, so the name centres beside the avatar; the row's min-height keeps rows steady. */
+.scene-detail { display: block; line-height: 1.2; }
+.scene-detail[hidden] { display: none; }
+.scene-status { display: block; }
+.scene-distance { min-width: 4ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scene-profile { opacity: 0; padding: 4px; min-width: 24px; }
+.scene-row:hover .scene-profile, .scene-row:focus-within .scene-profile, .scene-profile[aria-expanded="true"] { opacity: 1; }
+.scene-member { color-scheme: dark; width: 16px; height: 16px; margin: 4px; accent-color: var(--chim-accent); cursor: pointer; }
+.scene-member:disabled { opacity: .45; cursor: default; }
+.scene-row > #profile-panel { flex-basis: 100%; min-width: 0; }
+.scene-footer { border-top: 1px solid var(--chim-frame-dim); padding-top: 6px; }
+.scene-help { margin: 0; line-height: 1.35; }
+#chat-group :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#profile-home { display: none; }
+
+/* Let the drawer scroll with open choices, including long custom model names. */
+.chat-fold-body .chatbox-tile-selector,
+.chat-fold-body .chatbox-tile-trigger,
+.chat-fold-body .focus-btn-soulgaze { width: 100%; }
+.chat-fold-body .chatbox-tile-selector { min-width: 0; }
+.chat-fold-body .chatbox-tile-options:not(.hidden) {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chat-fold-body .chatbox-tile-options.soulgaze-options { grid-template-columns: 1fr; }
+.chat-fold-body .chat-delete-events { display: grid; grid-template-columns: 1fr auto; }
+.chat-fold-body .chat-delete-label { grid-column: 1 / -1; }
+.chat-fold-body .chat-delete-confirm { align-self: start; }
+.chat-toolbar { justify-content: flex-end; }
+#chat-group [hidden] { display: none; }
+.chat-fold-body .focus-chatbox-soulgaze { flex-direction: column; }
+.chat-fold-body .chat-delete-options:not(.hidden) { grid-template-columns: 1fr; }
+.chat-fold-body .chat-delete-selector { width: auto; }
+/* Tighter folds, so Halt AI Actions clears the Position footer at the default height. */
+.chat-fold { padding: 6px 0 8px; }
+.chat-fold-body { gap: 8px; padding-top: 6px; }
+/* No guessed On/Off chip while the plugin has not reported the setting. */
+.capture-background-chat-state:empty { display: none; }
+
+/* The message box and its placeholder use the page font, not the browser's monospace textarea default that the
+   theme's control-face rule reverts to. A theme pack's control or body font still applies. */
+#focus-chatbox-shell .chat-input-wrap .focus-chatbox-input,
+#focus-chatbox-shell .chat-input-wrap .focus-chatbox-input::placeholder {
+    font-family: var(--chim-font-control, var(--chim-font-body, inherit));
+}
+
+/* The Advanced drawer's section labels share one style: fold headers, Delete events and Position. */
+#focus-chatbox-shell .chat-drawer .chat-delete-label,
+#focus-chatbox-shell .chat-drawer .focus-chatbox-position-label {
+    font-size: 0.8em;
+    text-transform: none;
+}
+
+/* Join or Leave Background Life, Wait here and Follow me: one button style; Background Life takes the first row
+   when its longer label leaves no room for all three. The fold's own gap spaces the row, so it adds no margin. */
+#focus-chatbox-shell .chat-drawer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
+}
+
+/* Position fits on one line, label on the left and buttons on the right, so Delete events stays in view. */
+#focus-chatbox-shell .chat-drawer-footer {
+    padding: 6px 12px 8px;
+}
+
+#focus-chatbox-shell .chat-drawer-footer .focus-chatbox-position-picker {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-left: 0;
+    text-align: left;
+}
+
+/* The Model value reads from the left, like the Delete events count. */
+#focus-chatbox-shell #chat-model-toggle #chat-model-current {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+}
+
+/* Undo hypnosis keeps to the right end of the status row, apart from whatever the status line says. */
+#focus-chatbox-shell .focus-chatbox-status-row .chat-status {
+    flex: 1 1 auto;
+}
+
+#focus-chatbox-shell .chat-hypnosis-undo {
+    margin-left: auto;
+}
+
+#focus-chatbox-shell .chat-drawer-actions .chatbox-bgl-add {
+    grid-column: 1 / -1;
+}
+
+#focus-chatbox-shell .chat-drawer-actions .chatbox-bgl-add.enrolled {
+    color: var(--chim-text-strong, #f6f2e9);
+}
+
+/* Armed Halt and Delete read Confirm and keep their width, so the row does not jump. */
+#focus-chatbox-shell .chat-halt {
+    min-width: 124px;
+}
+
+#focus-chatbox-shell .chat-delete-confirm {
+    min-width: 76px;
+}
+
+/* Edit narrators reads as a button rather than a selector. */
+#focus-chatbox-shell .chatbox-profile-menu-toggle.narrator-edit-btn {
+    width: auto;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* The scene note box is taller, can be dragged taller, and scrolls past that. */
+.chatbox-target-tabpanel.scene-note .scene-note-input {
+    min-height: 120px;
+    max-height: 260px;
+    resize: vertical;
+    overflow-y: auto;
+}

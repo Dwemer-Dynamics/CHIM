@@ -428,6 +428,7 @@
     });
     var creator = document.getElementById('creator-panel');
     var creatorButton = document.getElementById('creator-button');
+    if (!window.ChimCharacterCreator) creatorButton.disabled = true;
 
     function closeCreator() {
         if (creator.hidden) return;
@@ -445,7 +446,7 @@
     }
 
     creatorButton.addEventListener('click', function () {
-        if (handedOver || !opening) return;
+        if (handedOver || !opening || !window.ChimCharacterCreator) return;
         menuGroup.hidden = true;
         creator.hidden = false;
         modal.classList.add('creating-character');

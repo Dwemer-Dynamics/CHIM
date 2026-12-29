@@ -1,0 +1,249 @@
+/* Only the active directional selection gets this ring. */
+html[data-ml-input="gamepad"][data-ml-gamepad-mode="navigation"] [data-ml-focused] {
+    outline: 3px solid #ffda89 !important;
+    outline-offset: -3px;
+}
+
+/*
+ * CHIM default theme: the Skyrim look shared by the CHIM views. Each page links its own stylesheet
+ * first, then this file, then theme/override.css, which ships empty so a theme pack can replace it.
+ * This file changes appearance only: colours, frames, ornaments, type and focus rings. Sizes,
+ * positions, layout, hidden states and pointer behaviour stay with each page's own stylesheet.
+ *
+ * Every rule is scoped by an element ID of the page it styles, so it never reaches another page and
+ * it wins over the page's class rules without !important. Panel frames are kit art drawn with
+ * border-image over the panel's existing border: border-image-outset paints the frame outside the
+ * box, so layout, scrolling and click areas do not change, and when an image is missing the browser
+ * falls back to the plain border colour underneath.
+ *
+ * The condensed display face is used for headings and small labels only; buttons and the mini HUD
+ * badges keep each page's own faces, which stay readable at their sizes and keep their text widths,
+ * until a pack sets the body, control or HUD font tokens.
+ *
+ * All ten CHIM pages link this file. The browser page themes only its own local frame, buttons and
+ * close question: the server page inside its frame is remote content and keeps its own look.
+ */
+
+/*
+ * ===== Tokens: a theme pack overrides these in theme/override.css =====
+ * The approved prototype's own tints (Chat's neutral and Stop hover buttons, small silver washes, the
+ * mini HUD fills, Settings' soft panel and its edited and error marks) are tokens too, set to the
+ * prototype's exact values, so the default look keeps its pixels.
+ */
+:root {
+    --chim-surface: rgba(7, 8, 10, 0.86);
+    --chim-surface-strong: rgba(6, 7, 9, 0.95);
+    --chim-surface-sunken: rgba(0, 0, 0, 0.42);
+    --chim-surface-popover: rgba(9, 10, 12, 0.99);
+    --chim-surface-raised: rgba(30, 32, 35, 0.88);
+    --chim-surface-raised-hover: rgba(62, 65, 70, 0.9);
+    --chim-backdrop-band: rgba(0, 0, 0, 0.3);
+
+    --chim-frame: rgba(172, 176, 182, 0.55);
+    --chim-frame-dim: rgba(150, 154, 160, 0.28);
+    --chim-frame-bright: #d4d7db;
+
+    --chim-text: #e9e5dc;
+    --chim-text-strong: #f6f2e9;
+    --chim-text-muted: #a9a7a0;
+    --chim-text-dim: #8a8880;
+    --chim-accent: #dfbe86;
+    --chim-enabled: #a6caa4;
+    --chim-enabled-border: #657d64;
+    --chim-heading: #f1ede4;
+    --chim-speaker-player: #e7c68b;
+    --chim-speaker-npc: #b1cddd;
+
+    --chim-focus: #ffffff;
+    --chim-focus-halo: rgba(0, 0, 0, 0.9);
+
+    --chim-primary-fill: rgba(173, 131, 61, .33);
+    --chim-primary-fill-hover: rgba(190, 146, 73, .5);
+    --chim-danger-border: rgba(196, 98, 86, 0.6);
+    --chim-danger-fill: rgba(112, 32, 26, 0.38);
+    --chim-danger-border-hover: rgba(226, 124, 110, 0.82);
+    --chim-danger-fill-hover: rgba(140, 40, 32, 0.56);
+    /* The confirming answer (Buy, Give Gold, Submit, the chat's Send): one solid light fill, dark text. */
+    --chim-confirm-fill: #d2b27b;
+    --chim-confirm-fill-hover: #ecd19f;
+    --chim-confirm-text: #141518;
+    --chim-stop-border: rgba(210, 80, 68, 0.7);
+    --chim-stop-fill: rgba(128, 24, 20, 0.52);
+    --chim-stop-fill-hover: rgba(156, 32, 26, 0.66);
+    --chim-soulgaze-border: rgba(170, 196, 226, 0.6);
+    --chim-soulgaze-fill: rgba(110, 140, 176, 0.2);
+    --chim-soulgaze-border-hover: rgba(196, 218, 242, 0.85);
+    --chim-soulgaze-fill-hover: rgba(122, 156, 196, 0.36);
+
+    --chim-toggle-on-border: rgba(190, 194, 200, 0.7);
+    --chim-toggle-on-fill: linear-gradient(180deg, rgba(92, 96, 102, 0.9), rgba(52, 55, 60, 0.9));
+    --chim-toggle-on-fill-hover: linear-gradient(180deg, rgba(104, 108, 114, 0.94), rgba(60, 63, 68, 0.94));
+
+    /* Neutral buttons, and the states that keep their meaning in every theme: online, offline, progress. */
+    --chim-button-fill: linear-gradient(180deg, rgba(44, 47, 51, 0.9), rgba(18, 19, 22, 0.9));
+    --chim-button-fill-hover: linear-gradient(180deg, rgba(76, 80, 86, 0.94), rgba(32, 34, 38, 0.94));
+    --chim-good-border: rgba(134, 214, 156, 0.55);
+    --chim-good-fill: rgba(74, 170, 104, 0.24);
+    --chim-good-text: #a6e3b6;
+    --chim-bad-border: rgba(226, 104, 96, 0.6);
+    --chim-bad-fill: rgba(170, 48, 40, 0.3);
+    --chim-bad-text: #f2b1aa;
+    --chim-progress-fill: linear-gradient(90deg, rgba(150, 154, 160, 0.9), #e4e6e9);
+    --chim-option-fill: #15161a;
+
+    /* Chat's neutral buttons and Stop hover edge, and the small silver washes behind badges and marks. */
+    --chim-chat-button-fill: linear-gradient(180deg, rgba(48, 51, 55, 0.9), rgba(20, 21, 24, 0.9));
+    --chim-chat-button-fill-hover: linear-gradient(180deg, rgba(74, 78, 84, 0.92), rgba(34, 36, 40, 0.92));
+    --chim-stop-border-hover: rgba(236, 120, 106, 0.85);
+    --chim-wash-faint: rgba(212, 215, 219, 0.05);
+    --chim-wash: rgba(212, 215, 219, 0.1);
+    --chim-wash-ring: rgba(212, 215, 219, 0.18);
+    --chim-paused-fill: rgba(150, 154, 160, 0.12);
+    --chim-input-focus-ring: rgba(255, 255, 255, 0.7);
+
+    /* The mini HUD: its panel, its connection and speech squares, and its resting badge. */
+    --chim-hud-surface: rgba(6, 7, 9, 0.74);
+    --chim-hud-good-fill: rgba(74, 170, 104, 0.16);
+    --chim-hud-bad-fill: rgba(170, 48, 40, 0.22);
+    --chim-badge-fill: rgba(150, 154, 160, 0.2);
+
+    /* CHIM Settings: the soft panel and the edited and error marks on its fields. */
+    --chim-panel-soft: rgba(20, 21, 24, 0.72);
+    --chim-mark-edited: #407c58;
+    --chim-mark-error: #c94e58;
+
+    /*
+     * The footer help line of the CHIM menu and Utilities. Before a menu first opens the
+     * line uses --chim-text-muted.
+     */
+    --chim-help-idle: #999;
+    --chim-help-active: #e8e8e8;
+    --chim-help-error: var(--chim-text-muted);
+
+    /*
+     * Type. --chim-font-display is for headings and small labels. --chim-font-body (panel text),
+     * --chim-font-control (buttons, lists and text boxes) and --chim-font-hud (the mini HUD and the
+     * status card) are not set here: while they are unset every page keeps the face it was built with.
+     * Only faces change; sizes stay with the pages.
+     */
+    --chim-font-display: 'Futura PT Cond', 'Futura Condensed', 'Bahnschrift SemiCondensed', 'Bahnschrift',
+        'Arial Narrow', 'Segoe UI', sans-serif;
+
+    /* Kit art. The panel frame is a nine-slice of panel-small.png: 28px corners hold the knotwork. */
+    --chim-frame-image: url('../images/panel-small.png');
+    --chim-frame-slice: 28;
+    --chim-close-image: url('../images/close.png');
+    --chim-close-hover-image: url('../images/close-hover.png');
+    --chim-divider-image: url('../images/divider.png');
+    --chim-icon-image: url('../images/chim-icon.png');
+}
+
+/*
+ * ===== Shared type =====
+ * Each page root takes --chim-font-body, falling back to the face that page's own stylesheet sets on
+ * body, so nothing changes until a pack sets the token. Controls take --chim-font-control, then
+ * --chim-font-body. Where a page leaves a control on the engine's own control face, the last fallback
+ * is revert, which keeps that face; where the page lets a control follow its text, the fallback is
+ * inherit. Close and refresh glyph buttons keep their faces, so their symbols stay centred.
+ */
+#focus-chatbox-shell,
+#chim-chatbox,
+#narrator-cue {
+    font-family: var(--chim-font-body, 'Segoe UI', 'Roboto', 'Arial', sans-serif);
+}
+
+#master-modal,
+#utilities-modal {
+    font-family: var(--chim-font-body, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+}
+
+#chim-confirmation {
+    font-family: var(--chim-font-body, Arial, Helvetica, sans-serif);
+}
+
+#chim-diaries-panel,
+#bgl-panel {
+    font-family: var(--chim-font-body, 'Segoe UI', sans-serif);
+}
+
+#settings-shell,
+#editor-backdrop {
+    font-family: var(--chim-font-body, "Trebuchet MS", "Segoe UI", sans-serif);
+}
+
+#browser-container {
+    font-family: var(--chim-font-body, Arial, sans-serif);
+}
+
+#chim-status-hud {
+    font-family: var(--chim-font-hud, var(--chim-font-body, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif));
+}
+
+/* Controls the pages leave on the engine's control face. */
+#focus-chatbox-shell .focus-btn:not(.focus-btn-close),
+#focus-chatbox-shell .focus-chatbox-position-btn,
+#focus-chatbox-shell .chatbox-tile-trigger,
+#focus-chatbox-shell .chatbox-profile-menu-toggle,
+#focus-chatbox-shell .focus-chatbox-input,
+#chim-chatbox .focus-chatbox-context-toggle,
+#chim-chatbox .focus-chatbox-story-new,
+#narrator-panel .profile-menu-select,
+#master-modal .setting-btn,
+#utilities-modal .setting-btn,
+#master-modal .layout-toggle-btn,
+#utilities-modal .layout-toggle-btn,
+#utilities-modal .layout-reset-btn {
+    font-family: var(--chim-font-control, var(--chim-font-body, revert));
+}
+
+/* Controls the pages let follow their text. */
+#focus-chatbox-shell .focus-chatbox-title,
+#chim-interact .interact-picker-search,
+#narrator-panel .narrator-form input,
+#narrator-panel .narrator-form textarea,
+#utilities-modal .breadcrumb-btn,
+#chim-confirmation .confirmation-button,
+#settings-shell button:not(.icon-button),
+#settings-shell input,
+#settings-shell select,
+#settings-shell textarea,
+#editor-modal button:not(.icon-button),
+#editor-modal input,
+#editor-modal select,
+#editor-modal textarea {
+    font-family: var(--chim-font-control, inherit);
+}
+
+/* Settings' raw metadata box keeps its fixed-width face. */
+#settings-shell .advanced-metadata textarea {
+    font-family: Consolas, monospace;
+}
+
+/* The server browser's buttons name their own face in browser.css. */
+#browser-container button {
+    font-family: var(--chim-font-control, var(--chim-font-body, Arial, sans-serif));
+}
+
+/* ===== Shared panel frame (applied to each page's panels below) ===== */
+#focus-chatbox-shell .focus-chatbox-panel,
+#focus-chatbox-shell .chatbox-targets-window,
+#chim-chatbox,
+#narrator-panel,
+#master-modal,
+#startup,
+#utilities-modal,
+#chim-confirmation .confirmation-panel,
+#chim-diaries-panel,
+#bgl-panel,
+#settings-shell,
+#editor-modal,
+#browser-container,
+#browser-container #confirm section {
+    border-color: var(--chim-frame);
+    border-radius: 3px;
+    border-image-source: var(--chim-frame-image);
+    border-image-slice: var(--chim-frame-slice);
+    border-image-width: 12px;
+    border-image-outset: 4px;
+    border-image-repeat: stretch;
+}

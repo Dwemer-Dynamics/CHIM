@@ -1,0 +1,442 @@
+/*
+ * CHIM chat window. The rules are taken from the original CHIM chatbox (CHIM fc56996, chatbox.css)
+ * with its class names, sizes and colours, keeping only the parts this page uses. Two states share
+ * one Recent Context panel: idle, it sits in the chosen corner; focused, chat.js moves it under
+ * the chat shell. The page background stays transparent so the game shows around it. CHIM additions
+ * are marked: the narrator cue, the status row, the disabled look of unavailable controls, keyboard
+ * focus rules and the private narrator form inside the profile popover. Two marked corrections apply
+ * only to short screens: the docked context stops at the viewport edge and the capped panel scrolls.
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+    background: transparent;
+    color: #e8e8e8;
+    overflow: hidden;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Idle viewer: the passive Recent Context, which never takes the mouse from the game. */
+#chim-chatbox-viewer {
+    position: fixed;
+    bottom: 19vh;
+    left: 20px;
+    width: min(720px, 36vw);
+    height: min(300px, 32vh);
+    z-index: 2001;
+    animation: slideIn 0.3s ease;
+    pointer-events: none;
+}
+
+/* Leave the top compass and bottom subtitle band clear. Only the idle viewer moves. */
+#chim-chatbox-viewer[data-corner^="t"] {
+    top: 10vh;
+    bottom: auto;
+}
+
+#chim-chatbox-viewer[data-corner$="r"] {
+    left: auto;
+    right: 20px;
+}
+
+#chim-chatbox-viewer .focus-chatbox-story-log {
+    overflow: hidden;
+}
+
+#chim-chatbox-viewer .focus-chatbox-story-log.has-older {
+    -webkit-mask-image: linear-gradient(transparent, black 2.5em);
+    mask-image: linear-gradient(transparent, black 2.5em);
+}
+
+/* context-hidden is a CHIM addition: the Context Window switch of the CHIM menu turned the viewer off. */
+#chim-chatbox-viewer.context-attached,
+#chim-chatbox-viewer.context-hidden {
+    display: none;
+}
+
+#chim-chatbox-viewer > #chim-chatbox {
+    height: 100%;
+}
+
+#chim-chatbox-viewer > #chim-chatbox .focus-chatbox-context-toggle,
+#chim-chatbox-viewer > #chim-chatbox .focus-chatbox-story-new {
+    display: none;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* CHIM addition: the private narrator cue, shown just above the idle viewer while chat is closed. */
+.narrator-cue {
+    position: fixed;
+    left: 20px;
+    bottom: calc(19vh + min(300px, 32vh) + 12px);
+    z-index: 2002;
+    max-width: min(720px, 44vw);
+    padding: 8px 14px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 8px;
+    background: rgba(8, 8, 13, 0.94);
+    color: #e8e8e8;
+    font-size: 0.95em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+/* Control strip */
+.chatbox-controls {
+    position: relative;
+    z-index: 4;
+    overflow: visible;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(242, 124, 17, 0.2);
+    background: rgba(16, 16, 24, 0.75);
+}
+
+.chatbox-control-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.chatbox-control-block {
+    min-width: 0;
+}
+
+.chatbox-control-label {
+    font-size: 0.8em;
+    color: #888;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.chatbox-control-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    font-size: 0.85em;
+    color: #ddd;
+}
+
+.chatbox-control-block.selector-stack .chatbox-control-value {
+    display: block;
+}
+
+.chatbox-profile-menu-toggle {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.3);
+    border-radius: 4px;
+    background: rgba(30, 30, 40, 0.9);
+    color: #ddd;
+    font-size: 0.82em;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-profile-inline {
+    margin-top: 10px;
+}
+
+.chatbox-current-target-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.chatbox-current-target-row .chatbox-control-value {
+    flex: 0 1 auto;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.chatbox-profile-menu-toggle[aria-expanded="true"] {
+    border-color: rgba(242, 124, 17, 0.68);
+    background: rgba(242, 124, 17, 0.16);
+}
+
+.chatbox-profile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-mode-dot {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #aaa;
+    background: rgba(100, 100, 110, 0.22);
+    border: 1px solid rgba(100, 100, 110, 0.38);
+    font-size: 0.76em;
+}
+
+.profile-mode-dot.random {
+    color: #fdba74;
+    background: rgba(249, 115, 22, 0.18);
+    border-color: rgba(249, 115, 22, 0.42);
+}
+
+.target-name {
+    min-width: 0;
+    color: rgb(242, 124, 17);
+    font-weight: 600;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.target-name.no-target {
+    color: #666;
+    font-style: italic;
+}
+
+/* Profile popover, here holding the CHIM private narrator. */
+.chatbox-profile-menu {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: min(430px, calc(100vw - 40px));
+    max-height: calc(58vh - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 300;
+    padding: 16px;
+    border: 1px solid rgba(242, 124, 17, 0.55);
+    border-radius: 8px;
+    background: linear-gradient(150deg, rgba(24, 24, 33, 0.99), rgba(10, 10, 16, 0.99));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(242, 124, 17, 0.08);
+    pointer-events: auto;
+    scrollbar-color: rgba(242, 124, 17, 0.4) rgba(20, 20, 25, 0.5);
+    scrollbar-width: thin;
+}
+
+.profile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--chim-frame-dim, rgba(150, 154, 160, 0.28));
+}
+
+.profile-menu-eyebrow {
+    color: rgb(242, 124, 17);
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-menu-target {
+    margin-top: 4px;
+    color: #f1f1f4;
+    font-size: 1.02em;
+    font-weight: 600;
+}
+
+.profile-menu-slot {
+    margin-top: 4px;
+    color: #b9a18c;
+    font-size: 0.8em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.profile-menu-close {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(130, 130, 145, 0.35);
+    border-radius: 5px;
+    background: rgba(50, 50, 62, 0.65);
+    color: #aaa;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.profile-menu-close:hover {
+    color: #fff;
+    border-color: var(--chim-accent, #dfbe86);
+}
+
+.profile-menu-section {
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(110, 110, 125, 0.16);
+}
+
+.profile-menu-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.profile-menu-label {
+    display: block;
+    color: #ddd;
+    font-size: 0.82em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-menu-select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 5px;
+    background-color: #18151c;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--chim-frame-bright, #d4d7db) 50%),
+        linear-gradient(135deg, var(--chim-frame-bright, #d4d7db) 50%, transparent 50%);
+    background-position:
+        calc(100% - 14px) 14px,
+        calc(100% - 9px) 14px;
+    background-repeat: no-repeat;
+    background-size: 5px 5px;
+    color: #fff3e6;
+    font-size: 0.92em;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.profile-menu-select:hover:not(:disabled) {
+    background-color: #21171a;
+    border-color: var(--chim-accent, #dfbe86);
+}
+
+.profile-menu-select option {
+    background: #18151c;
+    color: #fff3e6;
+}
+
+.profile-connector-list {
+    display: grid;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+/* CHIM addition: the narrator form, laid out with the popover's own label and field styles. */
+.narrator-actions,
+.narrator-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.narrator-form .narrator-actions {
+    flex: 1 1 100%;
+    margin-top: 2px;
+}
+
+.narrator-form .profile-menu-label {
+    display: flex;
+    flex: 1 1 145px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.narrator-definition-controls {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.narrator-definition-controls .profile-menu-label {
+    flex: 1 1 0;
+}
+
+.narrator-definition-controls .profile-menu-select {
+    margin-top: 0;
+}
+
+.narrator-definition-controls button {
+    flex-shrink: 0;
+}
+
+.narrator-form input,
+.narrator-form textarea {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 4px;
+    background: #18151c;
+    color: #fff3e6;
+    font: inherit;
+    font-size: 1.1em;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.narrator-form textarea {
+    resize: vertical;
+}
+
+.narrator-history {
+    color: #ddd;
+    font-size: 0.86em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+/* CHIM addition: the private narrator popover's notes and its in-panel confirmation. */
+.narrator-web-note {
+    margin: 8px 0 0;
+    color: #b9a18c;
+    font-size: 0.86em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+.narrator-web-review {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(242, 124, 17, 0.55);
+    border-radius: 6px;
+    background: rgba(242, 124, 17, 0.06);
+}

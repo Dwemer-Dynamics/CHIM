@@ -1,0 +1,324 @@
+
+/* ===== Background Life (background_life.html) ===== */
+/* The page frame, tabs and buttons follow the shared look. Inside the map the dark slate frame and gold
+   pins are the map's own palette; the three state colours keep their meaning in every theme. */
+#bgl-panel {
+    --bgl-map-frame: #1b2026;
+    --bgl-map-edge: rgba(241, 200, 109, 0.45);
+    --bgl-map-gold: #f1c86d;
+    --bgl-map-label-halo: rgba(12, 14, 17, 0.92);
+    --bgl-map-text: #e8e4da;
+    --bgl-map-place: #8a7440;
+    --bgl-map-building: #2b3442;
+    --bgl-map-ground-top: #1d2430;
+    --bgl-map-ground-bottom: #10141b;
+    --bgl-travel: rgb(242, 124, 17);
+    --bgl-stay: rgb(80, 170, 255);
+    --bgl-own: #c9ccd1;
+    border-color: var(--chim-frame);
+    background: var(--chim-surface);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), inset 0 0 50px rgba(0, 0, 0, 0.4);
+    color: var(--chim-text);
+}
+
+#bgl-panel .panel-header,
+#bgl-panel .bgl-bar {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-backdrop-band);
+}
+
+#bgl-panel .panel-title {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    letter-spacing: 0.14em;
+}
+
+#bgl-panel .bgl-tab {
+    color: var(--chim-text-muted);
+    font-family: var(--chim-font-control, inherit);
+}
+
+#bgl-panel .bgl-tab:hover {
+    color: var(--chim-text-strong);
+    background: var(--chim-wash-faint);
+}
+
+/* The selected tab keeps its shape and only gains a frame and a light fill. */
+#bgl-panel .bgl-tab[aria-selected="true"] {
+    border-color: var(--chim-frame);
+    background: var(--chim-primary-fill);
+    color: var(--chim-text-strong);
+}
+
+#bgl-panel .panel-controls button,
+#bgl-panel .btn-action {
+    border-color: var(--chim-frame);
+    background: var(--chim-button-fill);
+    color: var(--chim-text);
+    font-family: var(--chim-font-control, inherit);
+}
+
+#bgl-panel .panel-controls button:hover:enabled,
+#bgl-panel .btn-action:hover:enabled {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-button-fill-hover);
+    color: var(--chim-text-strong);
+}
+
+#bgl-panel .bgl-map-building {
+    background: var(--bgl-map-label-halo);
+    color: var(--bgl-map-text);
+}
+
+#bgl-panel .panel-controls .btn-close {
+    border-color: transparent;
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#bgl-panel .panel-controls .btn-close:hover {
+    border-color: transparent;
+    background-image: var(--chim-close-hover-image);
+}
+
+/* Red is kept for the one risky action, Remove. */
+#bgl-panel .btn-danger {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+    color: var(--chim-text-strong);
+    font-family: var(--chim-font-control, inherit);
+}
+
+#bgl-panel .btn-danger:hover:enabled {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+#bgl-panel button:focus-visible,
+#bgl-panel [tabindex]:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--chim-focus-halo);
+}
+
+#bgl-panel .bgl-target strong {
+    color: var(--chim-text-strong);
+}
+
+#bgl-panel .bgl-status,
+#bgl-panel .bgl-note,
+#bgl-panel .bgl-placeholder,
+#bgl-panel .bgl-state,
+#bgl-panel .bgl-roster td small {
+    color: var(--chim-text-muted);
+}
+
+#bgl-panel .bgl-roster th {
+    background: var(--chim-surface-strong);
+    color: var(--chim-text-muted);
+    font-family: var(--chim-font-display);
+}
+
+#bgl-panel .bgl-roster td {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#bgl-panel .bgl-roster tr:hover td {
+    background: var(--chim-wash-faint);
+}
+
+#bgl-panel .bgl-roster tr.is-selected td {
+    background: var(--chim-wash);
+}
+
+#bgl-panel .bgl-name strong {
+    color: var(--chim-heading);
+}
+
+#bgl-panel .bgl-roster td small.bgl-now {
+    color: var(--chim-text);
+}
+
+#bgl-panel .bgl-state-badge.bgl-travel {
+    border-color: var(--bgl-travel);
+    color: var(--bgl-travel);
+}
+
+#bgl-panel .bgl-state-badge.bgl-stay {
+    border-color: var(--bgl-stay);
+    color: var(--bgl-stay);
+}
+
+#bgl-panel .bgl-state-badge.bgl-own {
+    border-color: var(--bgl-own);
+    color: var(--bgl-own);
+}
+
+#bgl-panel .loading-spinner {
+    border-color: var(--chim-frame-dim);
+    border-top-color: var(--chim-frame-bright);
+}
+
+#bgl-panel .bgl-table-wrap::-webkit-scrollbar,
+#bgl-panel .bgl-history-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+#bgl-panel .bgl-table-wrap::-webkit-scrollbar-track,
+#bgl-panel .bgl-history-scroll::-webkit-scrollbar-track {
+    background: var(--chim-surface-sunken);
+}
+
+#bgl-panel .bgl-table-wrap::-webkit-scrollbar-thumb,
+#bgl-panel .bgl-history-scroll::-webkit-scrollbar-thumb {
+    background: var(--chim-frame);
+}
+
+/* A refused Run now reads in the normal text colour; red stays for Remove. */
+#bgl-panel .bgl-roster td small.bgl-run-note.is-refused {
+    color: var(--chim-text-strong);
+}
+
+/* History: neutral kind badges, the in-game time muted, the entry text in the normal colour. */
+#bgl-panel .bgl-history-bar label,
+#bgl-panel .bgl-history-count,
+#bgl-panel .bgl-history-state,
+#bgl-panel .bgl-entry-time,
+#bgl-panel .bgl-entry-note {
+    color: var(--chim-text-muted);
+}
+
+#bgl-panel .bgl-history-bar label {
+    font-family: var(--chim-font-display);
+}
+
+#bgl-panel .bgl-history-bar select {
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.6rem;
+    text-overflow: ellipsis;
+    border-color: var(--chim-frame);
+    background-color: var(--chim-surface-strong);
+    background-image:
+        linear-gradient(45deg, transparent 48%, var(--chim-accent) 50%, var(--chim-accent) 72%, transparent 74%),
+        linear-gradient(-45deg, transparent 48%, var(--chim-accent) 50%, var(--chim-accent) 72%, transparent 74%),
+        linear-gradient(var(--chim-frame-dim), var(--chim-frame-dim));
+    background-position: right 1.125rem center, right .75rem center, right 2.25rem center;
+    background-size: .375rem .375rem, .375rem .375rem, 1px 55%;
+    background-repeat: no-repeat;
+    color: var(--chim-text);
+}
+
+#bgl-panel .bgl-entry {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#bgl-panel .bgl-kind {
+    background: var(--chim-wash);
+    color: var(--chim-text-strong);
+}
+
+#bgl-panel .bgl-entry-title {
+    color: var(--chim-heading);
+}
+
+#bgl-panel .bgl-entry-text {
+    color: var(--chim-text);
+}
+
+/* The map: a dark slate frame with gold labels; the pins draw from the same tokens on the canvas. */
+#bgl-panel .bgl-map-frame {
+    border-color: var(--bgl-map-edge);
+    background: var(--bgl-map-frame);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+}
+
+#bgl-panel .bgl-map-frame:focus-within {
+    border-color: var(--bgl-map-gold);
+}
+
+#bgl-panel .bgl-map-card {
+    border-color: var(--bgl-map-edge);
+    background: rgba(20, 24, 29, 0.96);
+    color: var(--chim-text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+#bgl-panel .bgl-map-card strong {
+    color: var(--bgl-map-gold);
+}
+
+#bgl-panel .bgl-map-card small {
+    color: var(--chim-text-muted);
+}
+
+#bgl-panel .bgl-map-card .bgl-map-card-history {
+    min-height: 24px;
+    font-size: 12px;
+}
+
+#bgl-panel .bgl-map-card-entry + .bgl-map-card-entry {
+    border-top-color: var(--chim-frame-dim);
+}
+
+#bgl-panel .bgl-map-key.bgl-travel {
+    border-color: var(--bgl-map-gold);
+    background: var(--bgl-travel);
+}
+
+#bgl-panel .bgl-map-key.bgl-stay {
+    border-color: var(--bgl-map-gold);
+    background: var(--bgl-stay);
+}
+
+#bgl-panel .bgl-map-key.bgl-own {
+    border-color: var(--bgl-map-gold);
+    background: var(--bgl-own);
+}
+
+#bgl-panel .bgl-map-crumb-world,
+#bgl-panel .bgl-map-crumb-town {
+    color: var(--bgl-map-gold);
+}
+
+#bgl-panel .bgl-map-crumb-world:disabled {
+    color: var(--bgl-map-gold);
+    opacity: 1;
+}
+
+#bgl-panel .bgl-map-crumb-world:focus-visible {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 2px;
+}
+
+#bgl-panel .bgl-map-crumb-sep,
+#bgl-panel .bgl-map-crumb-note,
+#bgl-panel .bgl-map-legend,
+#bgl-panel .bgl-map-help,
+#bgl-panel .bgl-map-note,
+#bgl-panel .bgl-map-entry small {
+    color: var(--chim-text-muted);
+}
+
+#bgl-panel .bgl-map-side h3 {
+    color: var(--chim-text-muted);
+    font-family: var(--chim-font-display);
+}
+
+#bgl-panel .bgl-map-entry {
+    color: var(--chim-text);
+}
+
+#bgl-panel .bgl-map-entry:hover {
+    border-color: var(--chim-frame-dim);
+    background: var(--chim-wash-faint);
+}
+
+#bgl-panel .bgl-map-entry strong {
+    color: var(--chim-heading);
+}
+
+#bgl-panel .bgl-map-entry small.bgl-map-off {
+    color: var(--bgl-map-gold);
+}

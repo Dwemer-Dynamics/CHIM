@@ -1,0 +1,507 @@
+/* The original chatbox's dropdowns (tile selectors) and mode badges, as in AIAgent chatbox.css. */
+
+.chatbox-tile-selector {
+    position: relative;
+    width: 100%;
+    pointer-events: auto;
+}
+
+.chatbox-tile-trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid rgba(242, 124, 17, 0.38);
+    border-radius: 4px;
+    background: #18151c;
+    color: #fff3e6;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-tile-trigger:hover:not(:disabled),
+.chatbox-tile-trigger[aria-expanded="true"] {
+    border-color: rgba(242, 124, 17, 0.88);
+    background: #21171a;
+}
+
+.chatbox-tile-trigger:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.24);
+}
+
+.chatbox-tile-trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.chatbox-tile-trigger-arrow {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid rgb(242, 124, 17);
+    transition: transform 0.15s ease;
+}
+
+.chatbox-tile-trigger[aria-expanded="true"] .chatbox-tile-trigger-arrow {
+    transform: rotate(180deg);
+}
+
+.chatbox-tile-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 120;
+    width: max(220px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(242, 124, 17, 0.62);
+    border-radius: 6px;
+    background: rgba(16, 14, 20, 0.99);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+}
+
+.chatbox-tile-options.hidden {
+    display: none;
+}
+
+.chatbox-option-tile {
+    min-width: 0;
+    min-height: 30px;
+    padding: 6px 8px;
+    border: 1px solid rgba(120, 120, 132, 0.34);
+    border-radius: 4px;
+    background: #25242a;
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.chatbox-option-tile:hover:not(:disabled) {
+    border-color: rgba(242, 124, 17, 0.68);
+    background: #30251f;
+    color: #fff3e6;
+}
+
+.chatbox-option-tile.is-active,
+.chatbox-option-tile[aria-selected="true"] {
+    border-color: rgb(242, 124, 17);
+    background: rgba(242, 124, 17, 0.2);
+    color: #ffd7b0;
+}
+
+.chatbox-option-tile:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.2);
+}
+
+.chatbox-option-tile:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.mode-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+}
+
+.mode-badge.standard {
+    background: rgba(52, 152, 219, 0.2);
+    color: #5dade2;
+    border: 1px solid rgba(52, 152, 219, 0.4);
+}
+
+.mode-badge.shout {
+    background: rgba(231, 76, 60, 0.2);
+    color: #f1948a;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.mode-badge.fast {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.mode-badge.powerful {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.mode-badge.experimental {
+    background: rgba(168, 85, 247, 0.2);
+    color: #c4b5fd;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.mode-badge.tight {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.mode-badge.conversational {
+    background: rgba(14, 165, 233, 0.18);
+    color: #7dd3fc;
+    border: 1px solid rgba(14, 165, 233, 0.4);
+}
+
+.mode-badge.cheat {
+    background: rgba(234, 179, 8, 0.18);
+    color: #fde047;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.mode-badge.group {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.mode-badge.random {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.mode-badge.whisper {
+    background: rgba(155, 89, 182, 0.2);
+    color: #bb8fce;
+    border: 1px solid rgba(155, 89, 182, 0.4);
+}
+
+.mode-badge.close {
+    background: rgba(236, 72, 153, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.42);
+}
+
+.mode-badge.narrator {
+    background: rgba(241, 196, 15, 0.18);
+    color: #f7dc6f;
+    border: 1px solid rgba(241, 196, 15, 0.38);
+}
+
+.mode-badge.director {
+    background: rgba(230, 126, 34, 0.2);
+    color: #f39c12;
+    border: 1px solid rgba(230, 126, 34, 0.4);
+}
+
+.mode-badge.cheatmode {
+    background: rgba(231, 76, 60, 0.2);
+    color: #ec7063;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.mode-badge.hypnosis {
+    background: rgba(155, 89, 182, 0.2);
+    color: #c39bd3;
+    border: 1px solid rgba(155, 89, 182, 0.4);
+}
+
+.mode-badge.autochat {
+    background: rgba(46, 204, 113, 0.2);
+    color: #58d68d;
+    border: 1px solid rgba(46, 204, 113, 0.4);
+}
+
+.mode-badge.off,
+.mode-badge.paused {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+/* The original's window position picker, at the start of the first action row. */
+.focus-chatbox-position-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-right: auto;
+    min-width: 116px;
+}
+
+.focus-chatbox-position-buttons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.focus-chatbox-position-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(242, 124, 17, 0.32);
+    background: rgba(30, 30, 40, 0.9);
+    color: #ddd;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.focus-chatbox-position-btn:hover {
+    background: rgba(242, 124, 17, 0.22);
+    border-color: rgba(242, 124, 17, 0.55);
+}
+
+.focus-chatbox-position-label {
+    font-size: 0.72em;
+    color: #a7a7b0;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+}
+.focus-chatbox-position-btn.active {
+    background: rgba(242, 124, 17, 0.34);
+    color: #fff;
+    border-color: rgba(242, 124, 17, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.focus-chatbox-position-btn:focus-visible {
+    outline: none;
+    border-color: rgb(242, 124, 17);
+    box-shadow: 0 0 0 2px rgba(242, 124, 17, 0.24);
+}
+
+/* Mood has sixteen choices, so its tiles use three columns. Mood and Rechat open to the left, as the original's
+   right-hand dropdowns do, so they stay inside the window. */
+.chatbox-tile-options.chat-mood-options {
+    width: max(300px, 100%);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.chatbox-tile-options.chat-mood-options,
+.chatbox-tile-options.chat-model-options {
+    right: 0;
+    left: auto;
+}
+
+/* A chat mode the user named: neutral, with its own colour on its icon. */
+.mode-badge.custom {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+/* Rotate, which the original lacked, takes the original Random badge colour. */
+.mode-badge.rotate {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+/* The Custom mood's text box opens under Mood, in the dropdown's place, styled like its list. */
+.chat-mood-custom {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 120;
+    width: max(300px, 100%);
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--chim-frame, rgba(172, 176, 182, 0.55));
+    border-radius: 6px;
+    background: rgba(16, 14, 20, 0.99);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+    pointer-events: auto;
+}
+
+.chat-mood-custom.hidden {
+    display: none;
+}
+
+.chat-mood-custom-label {
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+.chat-mood-custom-input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid rgba(120, 120, 132, 0.5);
+    border-radius: 4px;
+    background: #25242a;
+    color: #fff3e6;
+    font: inherit;
+    font-size: 0.85em;
+}
+
+.chat-mood-custom-input:focus {
+    outline: none;
+    border-color: var(--chim-accent, #dfbe86);
+    box-shadow: 0 0 0 2px rgba(223, 190, 134, 0.2);
+}
+
+.chat-mood-custom-input[aria-invalid="true"] {
+    border-color: #ef4444;
+}
+
+.chat-mood-custom-error {
+    color: #fca5a5;
+    font-size: 0.75em;
+}
+
+.chat-mood-custom-error[hidden] {
+    display: none;
+}
+
+.chat-mood-custom-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.chat-mood-custom-button {
+    min-height: 26px;
+    padding: 3px 10px;
+    border: 1px solid rgba(120, 120, 132, 0.5);
+    border-radius: 4px;
+    background: #25242a;
+    color: #dedbe2;
+    font-size: 0.78em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chat-mood-custom-button.is-primary {
+    border-color: var(--chim-accent, #dfbe86);
+    background: var(--chim-primary-fill, rgba(173, 131, 61, 0.33));
+    color: var(--chim-heading, #f1ede4);
+}
+
+.chat-mood-custom-button:hover,
+.chat-mood-custom-button:focus-visible {
+    outline: none;
+    border-color: var(--chim-accent, #dfbe86);
+    color: #fff3e6;
+}
+
+/* A typed mood can be long, so its badge is cut with an ellipsis; the full text is the badge's title. */
+#chat-mood-current.custom {
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: none;
+    vertical-align: middle;
+}
+
+/* A mood other than Neutral, in the original badge style. */
+.mode-badge.mood {
+    background: rgba(236, 72, 153, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.42);
+}
+
+/* The message box, with the Director chip in its corner while Direct is armed. */
+.chat-input-wrap {
+    position: relative;
+}
+
+.chat-director-chip {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    padding: 2px 8px;
+    border: 1px solid var(--chim-frame-bright, rgba(242, 124, 17, 0.72));
+    border-radius: 3px;
+    background: var(--chim-primary-fill, rgba(242, 124, 17, 0.3));
+    color: var(--chim-text-strong, #fff);
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.focus-chatbox-input.is-director {
+    padding-right: 96px;
+}
+
+/* Shown under the group list while members are hidden below its end. */
+.chatbox-group-more {
+    flex-shrink: 0;
+    margin: -4px 0 0;
+    color: var(--chim-text-muted, #a9a7a0);
+    font-size: 0.78em;
+    text-align: center;
+}
+
+.focus-btn {
+    padding: 8px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(242, 124, 17, 0.35);
+    background: rgba(242, 124, 17, 0.16);
+    color: #f2f2f2;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.focus-btn:hover:enabled {
+    background: rgba(242, 124, 17, 0.3);
+}
+
+.focus-btn-primary {
+    border-color: rgba(46, 204, 113, 0.5);
+    background: rgba(46, 204, 113, 0.3);
+    color: #fff;
+}
+
+.focus-btn-primary:hover:enabled {
+    background: rgba(46, 204, 113, 0.46);
+    border-color: rgba(46, 204, 113, 0.72);
+}
+
+.focus-btn-danger {
+    border-color: rgba(230, 91, 91, 0.45);
+    background: rgba(230, 91, 91, 0.2);
+}
+
+.focus-btn-stop {
+    border-color: rgba(214, 58, 58, 0.62);
+    background: rgba(150, 26, 26, 0.42);
+    color: #fff3f3;
+}
+
+.focus-btn-stop:hover:enabled {
+    background: rgba(184, 34, 34, 0.6);
+    border-color: rgba(235, 106, 106, 0.76);
+}
+
+.focus-btn-compact {
+    padding: 6px 10px;
+    font-size: 0.86em;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.focus-btn-close {
+    padding: 2px 10px;
+    font-size: 1.3em;
+    line-height: 1;
+}

@@ -1,0 +1,83 @@
+
+/* ===== Purchase confirmation (confirmation.html) ===== */
+#chim-confirmation .confirmation-panel {
+    background: var(--chim-surface-strong);
+}
+
+#chim-confirmation .confirmation-header {
+    border-bottom-color: var(--chim-frame-dim);
+    background: var(--chim-divider-image) no-repeat center bottom / 114px 22px;
+}
+
+/* Keep the title spacing compact. */
+#chim-confirmation .confirmation-title {
+    color: var(--chim-heading);
+    font-family: var(--chim-font-display);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+#chim-confirmation .confirmation-close {
+    border-color: transparent;
+    background: var(--chim-close-image) no-repeat center / contain;
+    color: var(--chim-text-strong);
+}
+
+#chim-confirmation .confirmation-close:hover {
+    border-color: transparent;
+    background-image: var(--chim-close-hover-image);
+    color: var(--chim-text-strong);
+}
+
+#chim-confirmation .confirmation-message {
+    color: var(--chim-text);
+}
+
+#chim-confirmation .confirmation-button {
+    border-radius: 3px;
+    color: var(--chim-text-strong);
+}
+
+/* Cancel is the quiet answer in every kind: no fill, a dim frame and muted text. */
+#chim-confirmation .confirmation-button-cancel {
+    border-color: var(--chim-frame-dim);
+    background: transparent;
+    color: var(--chim-text-muted);
+}
+
+#chim-confirmation .confirmation-button-cancel:hover {
+    border-color: var(--chim-frame);
+    background: var(--chim-wash);
+    color: var(--chim-text-strong);
+}
+
+/* Buy, Give Gold and Submit are the confirming answer: the one solid button on the panel. */
+#chim-confirmation .confirmation-button-accept {
+    border-color: var(--chim-frame-bright);
+    background: var(--chim-confirm-fill);
+    color: var(--chim-confirm-text);
+}
+
+#chim-confirmation .confirmation-button-accept:hover {
+    background: var(--chim-confirm-fill-hover);
+}
+
+/* Resist keeps the danger red: red only ever marks the risky answer. */
+#chim-confirmation .confirmation-button-resist {
+    border-color: var(--chim-danger-border);
+    background: var(--chim-danger-fill);
+}
+
+#chim-confirmation .confirmation-button-resist:hover {
+    border-color: var(--chim-danger-border-hover);
+    background: var(--chim-danger-fill-hover);
+}
+
+/* The focused button is the one Enter presses, so its ring is the strongest mark on the panel. */
+#chim-confirmation .confirmation-button:focus,
+#chim-confirmation .confirmation-close:focus {
+    outline: 2px solid var(--chim-focus);
+    outline-offset: 3px;
+    border-color: var(--chim-focus);
+    box-shadow: 0 0 0 5px var(--chim-focus-halo);
+}
