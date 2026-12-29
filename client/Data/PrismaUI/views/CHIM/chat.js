@@ -34,7 +34,7 @@
  *   window.chimChatSetStatus(json) {"text"}  a status line such as "Waiting for Lydia..."; "" hides it
  *   window.chimChatSendResult(json) {"page", "request", "opening", "outcome"}  outcome of a send:
  *     "accepted" (queued for the server, not yet answered), "not_ready", "not_sent", "other_game" or
- *     "not_received" (it never reached the game and never will)
+ *     "not_received" (it never reached the game and never will). An optional "refusal" gives the reason for "not_sent".
  * The target's narrator data carries "selected" (null when no narrator is selected), "object" (the id of a narrator
  * talked to without selecting it, or "") and optionally "addressed" {"id", "history"}.
  * Layout (page version 12): the page follows the original CHIM chatbox. While closed only the Recent Context
@@ -47,7 +47,7 @@
  * game starts, empties the public Recent Context and its Jump To Latest button; a line of an earlier context
  * that arrives afterwards is dropped. window.chimChatSetContextVisible(json) {"page", "visible"} shows or
  * hides the idle viewer only: the focused window always includes the Recent Context. Neither touches the
- * private narrator, its cue, the status line or a typed draft.
+ * private narrator, its cue or a typed draft. A newer load clears only the previous game's send warning.
  * Soulgaze (page version 14): chimChatSetTarget carries "soulgaze" {"offered", "reason", "listener"}. The
  * Soulgaze button is enabled only when offered is true; listener names the NPC who would answer the scene,
  * read when the window opened, and reason says why Soulgaze is not offered. The button is the original's
@@ -120,8 +120,8 @@
  * Delete Events (page version 30): the original chatbox's "Last 5/10/20/50/100" choice and Delete button, and a delete
  * button on each player and NPC line of the focused window's Recent Context. Each sends only on a second press within
  * DELETE_CONFIRM_MS. Web -> native: {"action": "deleteEvents", "count", "token", "opening", "request"} and {"action":
- * "deleteLine", "kind", "text", "occurrence", "token", "opening", "request"}; occurrence counts the newer shown lines
- * with the same kind and text. The plugin finds the lines in the server's saved history of this game, which deletes
+ * "deleteLine", "kind", "text", "lineKey", "token", "opening", "request"}. The plugin looks up the line by its
+ * event, player chain or NPC message in this game's saved history. The server deletes
  * only what it allows and keeps lines from before the loaded save or still used by a memory. It answers once with
  * window.chimChatDeleteResult(json) {"page", "opening", "request", "mode", "outcome", "deleted": [{"kind", "text"}],
  * "message", ...} and adds the message to the Recent Context as a system line; the deleted lines are taken out of it.
@@ -210,7 +210,7 @@
     var target = document.getElementById('chat-target');
     var closeButton = document.getElementById('chat-close');
     var status = document.getElementById('chat-status');
-    var statusFromNarrator = false;
+    var statusSource = '';
     var waitButton = document.getElementById('chat-wait');
     var followButton = document.getElementById('chat-follow');
     var haltButton = document.getElementById('chat-halt');
@@ -2105,6 +2105,11 @@
             showStatus(sent === 'missing' ? 'Deleting needs the game.' : 'The delete could not be sent. Try again.');
             return false;
         }
+        // The controls can time out before the answer arrives, even on a retry of the same row.
+        if (row) {
+            if (!row.deleteRequests) row.deleteRequests = new Set();
+            row.deleteRequests.add(command.request);
+        }
         deletePending = {request: command.request, row: row, timer: setTimeout(endDeleteWait, DELETE_WAIT_MS)};
         setDeleteBusy(true);
         return true;
@@ -2153,15 +2158,7 @@
                 return;
             }
             disarmLineDelete(button);
-            // Identical newer lines are counted, so the plugin picks this one of several.
-            var text = lineText(row);
-            var occurrence = 0;
-            for (var next = row.nextElementSibling; next; next = next.nextElementSibling) {
-                if (next.dataset.kind === row.dataset.kind && lineText(next) === text) {
-                    occurrence++;
-                }
-            }
-            if (sendDelete({action: 'deleteLine', kind: row.dataset.kind, text: text, occurrence: occurrence}, row)) {
+            if (sendDelete({action: 'deleteLine', kind: row.dataset.kind, text: lineText(row), lineKey: row.dataset.lineKey}, row)) {
                 button.disabled = true;
             }
         });
@@ -2194,15 +2191,23 @@
         if (!data || data.page !== pageId || typeof data.request !== 'string' || !Array.isArray(data.deleted)) {
             return;
         }
-        var pendingRow = deletePending && deletePending.request === data.request ? deletePending.row : null;
+        // Only the original row can accept this answer. A load or an eviction drops its requests too.
+        var pendingRow = null;
+        if (data.mode === 'line') {
+            for (var row = log.lastElementChild; row; row = row.previousElementSibling) {
+                if (row.deleteRequests && row.deleteRequests.delete(data.request)) {
+                    pendingRow = row;
+                    break;
+                }
+            }
+        }
         data.deleted.forEach(function (line) {
             if (!line || (line.kind !== 'player' && line.kind !== 'npc') || typeof line.text !== 'string') {
                 return;
             }
-            // A line delete removes the very line pressed, even if the saved text reads slightly differently.
-            if (pendingRow && pendingRow.parentNode && data.mode === 'line') {
-                removeRow(pendingRow);
-                pendingRow = null;
+            // A late answer must never remove a different copy of the same words.
+            if (data.mode === 'line') {
+                if (pendingRow && pendingRow.parentNode) removeRow(pendingRow);
                 return;
             }
             removeShownLine(line.kind, line.text);
@@ -2212,11 +2217,18 @@
         }
     };
 
-    // Track narrator text separately so a new opening preserves an unrelated page notice.
-    function showStatus(text, fromNarrator = false) {
+    // Track which notice is visible so a late reply cannot clear a newer, unrelated one.
+    function showStatus(text, source = '') {
         if (!chat.hidden) { window.chimAnnounce('status', opening + ':' + text, text, true); }
         status.textContent = text;
-        statusFromNarrator = fromNarrator;
+        statusSource = source;
+    }
+
+    // Only a successful send or a change of draft context retires the send warning.
+    function clearSendWarning() {
+        if (statusSource === 'send') {
+            showStatus('');
+        }
     }
 
     // Reads the plugin's JSON argument; anything malformed is ignored.
@@ -2249,7 +2261,7 @@
         }
         asked.needsCheck = result !== 'sent';
         if (result !== 'sent') {
-            showStatus('Not sure your line arrived. Press Send to check.');
+            showStatus('Not sure your line arrived. Press Send to check.', 'send');
         }
     }
 
@@ -2295,8 +2307,11 @@
         row.appendChild(body);
         if (line.kind === 'player' || line.kind === 'npc') {
             row.dataset.kind = line.kind;
-            row.classList.add('has-delete');
-            row.appendChild(createLineDeleteButton(row));
+            if (typeof line.lineKey === 'string' && line.lineKey) {
+                row.dataset.lineKey = line.lineKey;
+                row.classList.add('has-delete');
+                row.appendChild(createLineDeleteButton(row));
+            }
         }
         log.appendChild(row);
         historyRevision++;
@@ -2333,6 +2348,10 @@
     // A newer line and a load reset both advance the public log; a delayed reset cannot erase newer lines.
     function clearPublicContext(token) {
         contextToken = token;
+        // History for the current draft can arrive after a refusal. Only a newer load invalidates it.
+        if (isNewerOpening(token, draftToken)) {
+            clearSendWarning();
+        }
         historyRevision++;
         syncReplies();
         log.textContent = '';
@@ -2440,6 +2459,7 @@
             input.value = '';
             editRevision++;
             pending = null;
+            clearSendWarning();
             draftToken = token;
             draftTarget = currentTarget;
         }
@@ -2497,8 +2517,8 @@
         showMode();
         showVanillaDialogue(data.vanillaDialogue);
         if (data.narratorStatus) {
-            showStatus(data.narratorStatus, true);
-        } else if (statusFromNarrator) {
+            showStatus(data.narratorStatus, 'narrator');
+        } else if (statusSource === 'narrator') {
             showStatus('');
         }
         // The list of an earlier opening is never offered; this opening's list follows from the plugin.
@@ -2762,6 +2782,7 @@
         if (data.outcome !== 'accepted') { syncReplies(); }
         var unedited = editRevision === sent.revision && withoutLineBreaks(input.value) === withoutLineBreaks(sent.value) && draftToken === sent.token;
         if (data.outcome === 'accepted') {
+            clearSendWarning();
             if (unedited) {
                 input.value = '';
             }
@@ -2777,13 +2798,15 @@
             updatePlaceholder();
             showMode();
             showStatus(unedited ? 'Your song topic was kept. Press Enter to try again.' : 'Your last song topic was not sent.');
+        } else if (data.outcome === 'not_sent' && typeof data.refusal === 'string' && data.refusal) {
+            showStatus(data.refusal, 'send');
         } else if (sent.kind === 'direct' && (data.outcome === 'not_ready' || data.outcome === 'not_sent' || data.outcome === 'not_received')) {
             showStatus(unedited ? 'Your instruction was kept. Press Direct to try again.' : 'Your last instruction was not sent.');
         } else if (data.outcome === 'not_ready') {
             showStatus(unedited ? 'The game is not ready yet. Your line was kept; press Send to try again.'
-                : 'The game was not ready yet, so your last line was not sent.');
+                : 'The game was not ready yet, so your last line was not sent.', 'send');
         } else if (data.outcome === 'not_sent' || data.outcome === 'not_received') {
-            showStatus(unedited ? 'Your line was not sent. It was kept; press Send to try again.' : 'Your last line was not sent.');
+            showStatus(unedited ? 'Your line was not sent. It was kept; press Send to try again.' : 'Your last line was not sent.', 'send');
         }
         updateTalkControls();
     };
@@ -2953,7 +2976,7 @@
             if (pending.needsCheck) {
                 queryPending();
             } else {
-                showStatus('Still waiting for the game to take your last line. Reopen the chat to check.');
+                showStatus('Still waiting for the game to take your last line. Reopen the chat to check.', 'send');
             }
         } else if (nobodyListening && lineTarget !== 'assistant') {
             showStatus('Nobody nearby can hear you. Look at an NPC and open the chat again.');
@@ -2983,10 +3006,10 @@
             var result = sendCommand(command);
             if (pending === sent && result === 'missing') {
                 pending = null;
-                showStatus('The chat is not connected to the game. Your line was kept.');
+                showStatus('The chat is not connected to the game. Your line was kept.', 'send');
             } else if (pending === sent && result === 'failed') {
                 sent.needsCheck = true;
-                showStatus('Not sure your line arrived. Press Send to check.');
+                showStatus('Not sure your line arrived. Press Send to check.', 'send');
             }
         }
         input.focus();
@@ -3116,7 +3139,7 @@
         sceneNoteInput.value = data.text || '';
         var off = data.director ? '' : ' Director Mode is off in Global Settings, so NPCs do not read it yet.';
         if (data.text) {
-            showNoteStatus((wasBusy ? 'Saved. ' : '') + 'All NPCs see this until you clear it.' + off, wasBusy ? 'posted' : '');
+            showNoteStatus(((wasBusy ? 'Saved.' : '') + off).trim(), wasBusy ? 'posted' : '');
         } else {
             showNoteStatus(wasBusy ? 'Scene note cleared.' : 'No scene note. Write one and press Save.', wasBusy ? 'posted' : '');
         }
@@ -3506,5 +3529,5 @@
     refreshFoldSummaries();
 
     // Report compatibility only after the page can receive commands and handle Escape.
-    window.chimChatVersion = 48;
+    window.chimChatVersion = 49;
 }());

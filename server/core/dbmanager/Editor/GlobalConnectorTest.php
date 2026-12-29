@@ -144,9 +144,9 @@ final class GlobalConnectorTest
     private const READ_SECONDS = 15.0;
     private const TOTAL_SECONDS = 20.0;
     private const MAX_RESPONSE_BYTES = 65536;
-    private const MAX_TOKENS = 64;
+    private const MAX_TOKENS = 512;
     // Reasoning models spend tokens before any text; they get more room, still bounded.
-    private const MAX_REASONING_TOKENS = 1024;
+    private const MAX_REASONING_TOKENS = 2048;
     // Completion text returned to the connector test UI. Longer valid text is cut on a UTF-8 boundary.
     private const DIAGNOSTIC_TEXT_BYTES = 4096;
     // A saved model or provider name longer than this is left out rather than cut, so it stays exact.
@@ -736,7 +736,8 @@ final class GlobalConnectorTest
      * The wrapper resolves the key as runtime does and no option from the caller is passed on. Only
      * the token limit is capped and, on OpenRouter, upstream fallbacks are turned off (see
      * openRouterRouting()). The request is not recorded and nothing is logged while the wrapper is
-     * built and the request runs. A reply with no text is a failure. A route test drops the reply
+     * built and the request runs. A reply with no text is a failure, unless the provider stopped at the
+     * token limit after producing tokens: that passes with advice to raise the limit. A route test drops the reply
      * inside that closure, so it is neither returned nor logged. A dedicated connector test keeps
      * it only long enough to build diagnostic.request and diagnostic.response, which are not logged.
      */
@@ -765,7 +766,7 @@ final class GlobalConnectorTest
         try {
             // Logging is off for the wrapper and the request: their lines can hold the saved endpoint or provider text.
             // It is back on before any catch below, so only this method's fixed lines are written.
-            $answered = Logger::withoutLogging(function () use ($connector, $request, $withDiagnostic, &$captured): bool {
+            $answered = Logger::withoutLogging(function () use ($connector, $request, $withDiagnostic, &$captured): string {
                 $wrapper = LLMWrapper::fromConnector($connector, $this->transport, recorder: new DatabaseLlmRequestRecorder());
                 if ($withDiagnostic) {
                     $captured = ['wrapper' => $wrapper];
@@ -775,11 +776,23 @@ final class GlobalConnectorTest
                     $captured['response'] = $response;
                 }
 
-                return trim($response->content) !== '';
+                if (trim($response->content) !== '') {
+                    return 'answered';
+                }
+                // A reasoning model can spend the whole limit thinking: the provider still worked, but wrote no text.
+                $completionTokens = $response->getUsage()['completion_tokens'] ?? null;
+
+                return $response->getFinishReason() === 'length' && is_int($completionTokens) && $completionTokens > 0
+                    ? 'limit_reached'
+                    : 'empty';
             });
-            $result = $answered
-                ? ['outcome' => 'success', 'message' => 'The provider answered the test request.', 'provider_tested' => true]
-                : ['outcome' => 'failure', 'message' => 'The provider answered without any text.', 'provider_tested' => true];
+            $result = match ($answered) {
+                'answered' => ['outcome' => 'success', 'message' => 'The provider answered the test request.', 'provider_tested' => true],
+                'limit_reached' => ['outcome' => 'success', 'provider_tested' => true,
+                    'message' => 'The provider answered, but the model used its whole token limit before writing a reply. '
+                        . 'Turn on Reasoning Model Fix or raise Max Tokens.'],
+                default => ['outcome' => 'failure', 'message' => 'The provider answered without any text.', 'provider_tested' => true],
+            };
         } catch (DriverConfigurationException) {
             $result = ['outcome' => 'not_ready', 'message' => 'The connector could not be prepared. Check its shared API key and settings.'];
         } catch (DriverTimeoutException) {

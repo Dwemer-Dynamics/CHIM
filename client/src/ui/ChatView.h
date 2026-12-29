@@ -101,7 +101,8 @@ namespace chim {
         // reports narrator_group), "chorusHistory" and "group" (the whole chorus is addressed), the "Everyone in the
         // chorus" item sending narratorPick with "narrator": "group", and lines sent with "target": "group".
         // Version 48 adds a separate preview request and binds a clicked reply to its intended NPC.
-        static constexpr auto PAGE_VERSION = "48";
+        // Version 49 identifies each line by its saved event or originating turn.
+        static constexpr auto PAGE_VERSION = "49";
         static constexpr auto PAGE_CHECK_SCRIPT = "String(window.chimChatVersion) + '/' + window.chimChatPageId";
 
         // Receives the text the player sent and the ready epoch captured when PrismaUI delivered it,
@@ -167,7 +168,7 @@ namespace chim {
         // Appends a line to the window's log. argKind is "player", "npc", "system" or "assistant" (an answer of the
         // in-game assistant, shown only, never part of the public history).
         // History is displayed without announcing it as new dialogue.
-        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false);
+        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false, const std::string& argLineKey = {});
         // Game thread, once a load is ready: reads the save's latest public lines from the server and shows them in
         // the Recent Context, oldest first, so the conversation picks up where it was saved.
         static void showRecentLines(const LoadSession& argSession);
@@ -323,8 +324,9 @@ namespace chim {
         static void reportSceneNote(const std::string& argPage, std::uint64_t argRequest);
 
         // Tells the page the outcome of its request: "accepted" (queued for the server), "not_ready",
-        // "not_sent", "other_game" or "not_received".
-        static void reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome);
+        // "not_sent", "other_game" or "not_received". A refused line may include a reason.
+        static void reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome,
+            const std::string& argRefusal = {});
 
         // Sends the group conversation list of the ready game argEpoch, and who would answer now, to this
         // opening of the page (game thread). Nothing is sent once argEpoch is no longer the ready game.

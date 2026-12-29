@@ -679,11 +679,11 @@ namespace chim {
         clear.dispatch();
     }
 
-    void ChatView::addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory) {
+    void ChatView::addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory, const std::string& argLineKey) {
         // The log keeps lines even while the window is hidden, so they are there when it opens. Each
         // line carries the local epoch it is shown in, so the page can drop one of a game already ended.
         callPage(ADD_LINE_FUNCTION, nlohmann::json{{"speaker", Text::limit(argSpeaker, 128)}, {"text", Text::limit(argText, MAX_LINE_LENGTH)}, {"kind", argKind},
-                                        {"context", std::to_string(LoadEpoch::current())}, {"history", argHistory},
+                                        {"context", std::to_string(LoadEpoch::current())}, {"history", argHistory}, {"lineKey", argLineKey},
                                         {"vanillaDialogue", VanillaDialogue::isEnabled()}}
                                         .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }
@@ -721,8 +721,10 @@ namespace chim {
                     if (kind == item.end() || (*kind != "player" && *kind != "npc" && *kind != "vanilla-player" && *kind != "vanilla-npc")) {
                         continue;
                     }
+                    const auto id = item.find("id");
+                    const auto key = id != item.end() && id->is_number_integer() && *id > 0 ? "event:" + id->dump() : std::string();
                     addLine(Text::limit(item["speaker"].get<std::string>(), 128), Text::limit(item["text"].get<std::string>(), MAX_LINE_LENGTH),
-                        kind->get_ref<const std::string&>().c_str(), true);
+                        kind->get_ref<const std::string&>().c_str(), true, key);
                 }
             });
         }, argSession.localEpoch);
@@ -1228,10 +1230,10 @@ namespace chim {
         }
         const auto kind = argCommand.value("kind", nlohmann::json());
         const auto text = argCommand.value("text", nlohmann::json());
-        const auto occurrence = argCommand.value("occurrence", nlohmann::json());
+        const auto key = argCommand.find("lineKey");
         ChatEventDelete::deleteLine(*session,
             {kind.is_string() ? kind.get<std::string>() : std::string(), text.is_string() ? Text::limit(text.get<std::string>(), MAX_LINE_LENGTH) : std::string()},
-            occurrence.is_number_integer() && occurrence.get<int>() < 100 ? occurrence.get<int>() : -1, report);
+            key != argCommand.end() && key->is_string() ? key->get<std::string>() : std::string(), report);
     }
 
     void ChatView::showModelMode(const std::string& argProblem) {
@@ -2073,10 +2075,7 @@ namespace chim {
         }
         receiptOutcome = outcome;
         spdlog::info("chat_send_decided request={} outcome={}", argRequest, outcome);
-        reportOutcome(argPage, argRequest, outcome);
-        if (!refusal.empty()) {
-            setStatus(refusal);
-        }
+        reportOutcome(argPage, argRequest, outcome, refusal);
         // The window closes once the line is queued, so the player can watch the reply in the game.
         if (outcome == "accepted" || outcome == "other_game") {
             close();
@@ -2232,9 +2231,11 @@ namespace chim {
                                                  .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }
 
-    void ChatView::reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome) {
-        // Carries the current opening: the page ignores an outcome meant for an earlier opening.
+    void ChatView::reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome,
+        const std::string& argRefusal) {
+        // Keep the reason with its request so a late refusal cannot replace an unrelated notice.
         callPage(SEND_RESULT_FUNCTION, nlohmann::json{{"page", argPage}, {"request", std::to_string(argRequest)},
+                                           {"refusal", Text::limit(argRefusal, MAX_LINE_LENGTH)},
                                            {"opening", std::to_string(openingSequence)}, {"outcome", argOutcome}}
                                            .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }

@@ -210,8 +210,6 @@
         frame.appendChild(card);
         frame.appendChild(layers);
         main.appendChild(frame);
-        var help = element('p', 'bgl-map-help');
-        main.appendChild(help);
         var side = element('aside', 'bgl-map-side');
         side.setAttribute('aria-label', 'NPCs');
         side.appendChild(element('h3', '', 'NPCs'));
@@ -269,7 +267,7 @@
             };
         }
 
-        // The breadcrumb, Fit's title, the help line and the canvas label follow the view.
+        // The breadcrumb, Fit's title and the canvas label follow the view.
         function renderChrome() {
             var inTown = mode === 'town';
             var mapName = shownMap ? shownMap.name : 'Skyrim';
@@ -284,7 +282,6 @@
             crumbTown.textContent = inTown ? town.name : '';
             crumbNote.textContent = '';
             fit.title = inTown ? 'Show the whole town' : 'Show the whole map';
-            help.textContent = inTown ? 'Press Esc or Backspace to go back.' : 'Use + and − to zoom. Select a town to open it.';
             canvas.setAttribute('aria-label', inTown
                 ? 'Local map of ' + town.name + '. Arrow keys pan, plus and minus zoom, Tab moves between buildings and NPCs, Enter opens one, Backspace returns to ' + mapName + '.'
                 : 'Map of ' + mapName + '. Arrow keys pan, plus and minus zoom, Tab moves between NPCs and towns, Enter opens one' + (onHistory ? ' and H shows an NPC\'s History.' : '.'));

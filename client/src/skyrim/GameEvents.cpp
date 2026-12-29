@@ -566,7 +566,7 @@ namespace chim {
                 }
                 for (auto* event = argEvents; event; event = event->next) {
                     const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
-                    if (!button || event->GetDevice() != RE::INPUT_DEVICE::kKeyboard || !button->IsDown() || button->GetIDCode() != code) {
+                    if (!button || !button->IsDown() || ViewSupport::keyCode(*button) != code) {
                         continue;
                     }
                     spdlog::info("npc_key_pressed key={} code={} game_thread={}", argKeyName, code, ActorCondition::onMainThread());
@@ -709,10 +709,10 @@ namespace chim {
                         auto* event = argEvents;
                         argEvents = event->next;
                         const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
-                        if (!button || event->GetDevice() != RE::INPUT_DEVICE::kKeyboard) {
+                        key = button ? ViewSupport::keyCode(*button) : 0;
+                        if (key == 0) {
                             continue;
                         }
-                        key = button->GetIDCode();
                         down = button->IsDown();
                         if (down && key == 1) {  // Escape before a deferred page takes focus.
                             UiHost::cancelOpening();
@@ -1054,6 +1054,10 @@ namespace chim {
                 // update too, so select a source even when push-to-talk, orders and trading are all off.
                 {
                     const bool openMic = OpenMic::get().start();
+                    if (openMic) {
+                        // The server usually connects before game data loads, while open mic was not running to read its settings.
+                        OpenMic::get().refreshSettings("start");
+                    }
                     const bool voice = PushToTalk::get().start(openMic ||
                         (Config::get().vr && (VrInput::wheelInstalled() || (Config::get().vrGestures && GetModuleHandleW(L"VRIK.dll")))));
                     const bool orders = CompanionOrders::get().install();
@@ -1655,7 +1659,7 @@ namespace chim {
                 }
                 for (auto* event = argEvents; event; event = event->next) {
                     const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
-                    if (button && event->GetDevice() == RE::INPUT_DEVICE::kKeyboard && button->IsDown() && button->GetIDCode() == interactKey) {
+                    if (button && button->IsDown() && ViewSupport::keyCode(*button) == interactKey) {
                         InteractPower::get().onKey();
                     }
                 }
@@ -1673,7 +1677,7 @@ namespace chim {
                 }
                 for (auto* event = argEvents; event; event = event->next) {
                     const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
-                    if (button && event->GetDevice() == RE::INPUT_DEVICE::kKeyboard && button->IsDown() && button->GetIDCode() == grabKey) {
+                    if (button && button->IsDown() && ViewSupport::keyCode(*button) == grabKey) {
                         InventoryGrab::get().onKey();
                     }
                 }
@@ -1697,7 +1701,7 @@ namespace chim {
                     const auto* button = event->GetEventType() == RE::INPUT_EVENT_TYPE::kButton ? event->AsButtonEvent() : nullptr;
                     // Press, hold and release go to SoulgazeKey: tap, double-tap and hold, or a plain press with
                     // [Soulgaze] Gestures=0. Every action stops push-to-talk and a background frame first.
-                    if (button && event->GetDevice() == RE::INPUT_DEVICE::kKeyboard && button->GetIDCode() == visionKey) {
+                    if (button && ViewSupport::keyCode(*button) == visionKey) {
                         SoulgazeKey::get().onButton(button->IsDown(), button->IsUp(), button->HeldDuration());
                     }
                 }

@@ -99,7 +99,7 @@
 <div id="tts-fallbacks" class="tab-content{{ studio_tab|default('samples') == 'fallbacks' ? ' active' : '' }}" data-tab-type="fallbacks" data-studio-panel="fallbacks"{{ studio_tab|default('samples') == 'fallbacks' ? '' : ' hidden' }}>
     <div class="content-section full-width-section" role="region" aria-labelledby="tts-fallback-title">
         <h2 class="tts-section-title" id="tts-fallback-title" tabindex="-1">Fallback Voices</h2>
-        <p>The voice an NPC uses when it has none of its own. These apply to every TTS connector.</p>
+        <p>The voice an NPC uses when it has none of its own.</p>
         <p class="tts-prov-note"><strong>Order:</strong> the NPC's own voice, then race and gender, then the connector default. Leave a field blank to skip that race.</p>
         <p class="tts-hint" role="status" data-f="load-status">Loading fallback voices…</p>
         <div class="tts-error" role="alert" tabindex="-1" data-f="load-error" hidden>

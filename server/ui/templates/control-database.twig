@@ -10,7 +10,7 @@
   previews and runs Reset Game Data (POST .../reset/preview, then POST .../reset with RESET).
   Opening the page never starts a backup. The page shell is static; the script fills the forms and the list after each read.
 #}
-<p class="control-meta db-backup-intro">A backup is a compressed copy of the whole CHIM database: saves, NPCs, memories, events, profiles and settings. API keys, voice samples, the audio cache and the configuration file are kept elsewhere and are not included. The game can keep running while a backup is made.</p>
+<p class="control-meta db-backup-intro">A backup is a compressed copy of the whole CHIM database: saves, NPCs, memories, events, profiles and settings. API keys, voice samples, the audio cache and the configuration file are kept elsewhere and are not included.</p>
 <form class="btn-row db-backup-form" data-db-form novalidate>
 <label>Label (Optional) <input type="text" name="label" maxlength="80" autocomplete="off"></label>
 <label class="db-backup-check"><input type="checkbox" name="include_request_logs" checked> Include Request Logs</label>
@@ -27,7 +27,7 @@
 <p class="control-meta db-backup-next">Restoring replaces the whole CHIM database with the backup. A safety backup of the current database is made first, and the previous database is kept until you delete it. Protect a backup to keep scheduled backups from pruning it.</p>
 <section class="db-backup-section db-maintenance" data-db-maintenance aria-labelledby="db-maintenance-title">
 <h2 id="db-maintenance-title" class="db-backup-heading">Maintenance</h2>
-<p class="control-meta">Checks and tidies the database without touching your data. Nothing runs until you press a button.</p>
+<p class="control-meta">Checks and tidies the database without touching your data.</p>
 <div class="btn-row"><button type="button" class="btn-base" data-db-check>Check Database</button></div>
 <div data-db-maintenance-report></div>
 </section>

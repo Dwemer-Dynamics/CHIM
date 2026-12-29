@@ -196,7 +196,7 @@ final class ActionCatalog
         // switch for it yet, so the text names the permission instead of a setting label the reader could not find.
         // TravelToAction needs only a managed NPC, so it lists no requirement.
         $perNpc = static fn (string $what): array => [
-            'text' => 'Background Life on for the NPC, and that NPC allowed to ' . $what . '. That permission is off by default and is not yet set on any page.',
+            'text' => 'Background Life on for the NPC, and that NPC allowed to ' . $what . '.',
             'href' => null,
             'link' => '',
             'ready' => null,

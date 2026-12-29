@@ -7,7 +7,7 @@
  * through PHP, which keeps saving fast. Each save or load runs in one
  * transaction and locks the single core_timeline_control row first, so saves,
  * loads and the first activation of a playthrough cannot interleave, even
- * before any playthrough exists. Each one also advances control_revision,
+ * before any playthrough exists. Each applied change advances control_revision,
  * which background workers compare to drop results computed before it. The
  * ordinary dialogue path keeps no load fence or receipt: stale results after a load are
  * dropped by the DLL, which compares the session_id echoed on them. The
@@ -299,7 +299,8 @@ final class PlaythroughDAO
     }
 
     /**
-     * Restores a load: NPCs go back to the loaded save point and everything after it is discarded.
+     * Restores NPCs to the loaded save point and discards everything after it.
+     * A retry with the same session and game time on the active playthrough does neither.
      *
      * $cancelPending runs inside the same transaction, so cancelled dialogue
      * and restored NPCs are committed or rolled back together. The control
@@ -314,7 +315,7 @@ final class PlaythroughDAO
      * back under "returned", and "branch" is the timeline that load left.
      *
      * @param (callable(): int)|null $cancelPending Cancels pending dialogue in the database and returns how many messages it cancelled.
-     * @return array{outcome: string, switched: bool, started: bool, deleted: int, reset: int, restored: int, known_point: bool, events_discarded: int, messages_cancelled: int, branch: ?array<string, mixed>, returned?: array<string, mixed>}
+     * @return array{outcome: string, switched: bool, started: bool, deleted: int, reset: int, restored: int, known_point: bool, events_discarded: int, messages_cancelled: int, duplicate?: bool, branch: ?array<string, mixed>, returned?: array<string, mixed>}
      */
     public static function restoreLoad(
         string $playthroughId,
@@ -329,6 +330,18 @@ final class PlaythroughDAO
 
         return $dao->connection()->transactional(static function () use ($dao, $playthroughId, $gamets, $cancelPending, $session, $archiveGap, $keptBranches, $player): array {
             $revision = $dao->lockControl(true);
+            // A save can activate this session before its first load reaches us. Only a completed load counts.
+            if ($session !== null && $dao->connection()->fetchOne(
+                'SELECT 1 FROM core_playthrough WHERE playthrough_id = :playthrough AND active '
+                . 'AND last_loaded_session = :session AND last_loaded_gamets = :gamets',
+                ['playthrough' => $playthroughId, 'session' => $session, 'gamets' => $gamets]
+            ) !== false) {
+                return [
+                    'outcome' => self::ACCEPTED, 'duplicate' => true, 'switched' => false, 'started' => false,
+                    'deleted' => 0, 'reset' => 0, 'restored' => 0, 'known_point' => false,
+                    'events_discarded' => 0, 'messages_cancelled' => 0, 'branch' => null,
+                ];
+            }
             $return = $dao->returnToBranch($playthroughId, $gamets, $session, $archiveGap, $keptBranches);
             $result = $dao->restoreRows($playthroughId, $gamets, $session, $archiveGap, $keptBranches);
             if ($return !== null) {
@@ -485,6 +498,7 @@ final class PlaythroughDAO
                 UPDATE core_playthrough SET
                     last_saved_gamets = (c.doc ->> 'last_saved_gamets')::bigint,
                     last_loaded_gamets = (c.doc ->> 'last_loaded_gamets')::bigint,
+                    last_loaded_session = NULL,
                     updated_at = NOW()
                 FROM chim_restore_copy c
                 WHERE playthrough_id = :playthrough
@@ -1146,8 +1160,9 @@ final class PlaythroughDAO
         NpcGreetingDAO::dropLeases($playthroughId);
 
         $connection->executeStatement(
-            'UPDATE core_playthrough SET last_loaded_gamets = :gamets, updated_at = NOW() WHERE playthrough_id = :playthrough',
-            ['playthrough' => $playthroughId, 'gamets' => $gamets]
+            'UPDATE core_playthrough SET last_loaded_gamets = :gamets, last_loaded_session = :session, updated_at = NOW() '
+            . 'WHERE playthrough_id = :playthrough',
+            ['playthrough' => $playthroughId, 'gamets' => $gamets, 'session' => $session]
         );
 
         return [

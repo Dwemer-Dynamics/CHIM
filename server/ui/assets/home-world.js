@@ -149,8 +149,7 @@
         const records = await get(apiBase + '/event-calendar/day?' + query({...base, limit: TALE_MOMENTS, offset}));
         const html = chapter(Array.isArray(records.items) ? records.items : []);
         if (!html) return;
-        const section = fill('tale', `<div class="journal-page hd-journal"><div class="journal-head"><span class="journal-title">${escape(records.label || day.label)}</span>
-            <p class="journal-sub">The latest moments of the day</p></div><div class="journal-body">${html}</div></div>`);
+        const section = fill('tale', `<div class="journal-page hd-journal"><div class="journal-head"><span class="journal-title">${escape(records.label || day.label)}</span></div><div class="journal-body">${html}</div></div>`);
         section.querySelector('[data-tale-link]').href = uiBase + '/?' + query({section: 'roleplay', tab: 'events', view: 'adventure', ...base});
         // The newest moment is last, so the capped page opens at its end.
         const page = section.querySelector('.hd-journal');

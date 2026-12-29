@@ -203,7 +203,6 @@
     const panelHtml = (id) => `
         <section class="panel player-diary" aria-labelledby="${id}-title">
             <h2 id="${id}-title">Diary</h2>
-            <p class="muted player-card-note">Private entries written as your character. Nothing is sent without your OK.</p>
             <p class="muted" role="status" data-role="load-status">Loading the diary…</p>
             <p class="error" role="alert" tabindex="-1" data-role="load-error" hidden></p>
             <div class="form-actions" data-role="reload-row" hidden>

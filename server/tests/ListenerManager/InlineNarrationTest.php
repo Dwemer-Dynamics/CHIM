@@ -87,6 +87,8 @@ final class InlineNarrationTest extends TestCase
         self::assertSame('Hello there.', InlineNarration::playerVoiceText('*She leans in.* Hello there.', 'skip_actions'));
         self::assertSame('Bold 3*4.', InlineNarration::playerVoiceText('**Bold** 3*4.', 'skip_actions'));
         self::assertSame('Fine.', InlineNarration::spokenOnly('*She nods.* (laughs) Fine.'));
+        self::assertSame('Fine.', InlineNarration::spokenOnly('*sighs* Fine.'));
+        self::assertSame('She sighs.', InlineNarration::spokenOnly('She sighs.'));
         self::assertSame('I do not trust you.', InlineNarration::spokenOnly('I do *not* trust you.'));
         self::assertSame('Never trust that agent.', InlineNarration::spokenOnly('*Never* trust that agent.'));
         self::assertSame('Not again.', InlineNarration::spokenOnly('*Not* again.'));

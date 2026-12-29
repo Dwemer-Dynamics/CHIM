@@ -210,14 +210,13 @@
                 option.selected = String(item.playthrough_id) === draft.playthrough;
                 return option;
             }));
-        const input = el('input', {type: 'text', name: 'label', required: true, maxlength: LABEL_MAX, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'pt-copy-label-help'});
+        const input = el('input', {type: 'text', name: 'label', required: true, maxlength: LABEL_MAX, autocomplete: 'off', spellcheck: 'false'});
         input.value = draft.label;
         const submit = el('button', {type: 'submit', className: 'btn-base btn-save', 'data-pt-submit': true, text: 'Make Copy'});
-        const help = el('p', {id: 'pt-copy-label-help', className: 'pt-copy-help', text: `A name to recognise the copy by, up to ${LABEL_MAX} characters on one line.`});
         const form = el('form', {className: 'control-filters pt-copy-form', novalidate: true},
             el('label', {}, 'Save', select),
             el('label', {}, 'Copy name', input),
-            submit, help);
+            submit);
         select.addEventListener('change', () => { draft.playthrough = select.value; });
         input.addEventListener('input', () => { draft.label = input.value; input.removeAttribute('aria-invalid'); });
         form.addEventListener('submit', event => {
@@ -351,7 +350,6 @@
             section.append(el('p', {className: 'empty-state', text: 'This server did not report deleted copies, so none can be recovered from here.'}));
             return section;
         }
-        section.append(el('p', {className: 'pt-copy-help', text: 'Deleted copies stay here on the server. Recover puts the exact copy back in the Copies list.'}));
         if (data.deleted_copies.length === 0) {
             section.append(el('p', {className: 'empty-state', text: 'No deleted copies.'}));
             return section;

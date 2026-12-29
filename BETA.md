@@ -1,8 +1,8 @@
-# CHIM 4.0.0 Beta Release
+# CHIM 4 Beta
 
-> **Requires a new save.** CHIM is a new mod, not an update of CHIM (Legacy). Disable or remove
-> CHIM (Legacy) / AIAgent first. Saves from CHIM (Legacy) or earlier CHIM betas are not supported.
-> Start a new game with a new, empty CHIM database.
+> **Updating from CHIM 4.0.2 Beta?** Back up your saves, database and settings, then update both the server and the game client. You can keep your current playthrough.
+>
+> **First install or switching from CHIM (Legacy)?** Disable CHIM (Legacy) / AIAgent and start a new game with an empty CHIM database. Legacy and development saves are unsupported.
 
 ## What This Is
 

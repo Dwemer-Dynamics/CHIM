@@ -558,7 +558,7 @@
 
     // The spec of a setting for fieldRow: its label, help and why it may be shown only.
     function settingSpec(setting, extraNote) {
-        var spec = {control: setting.control, label: labelOf(setting.key), title: setting.key, description: setting.description,
+        var spec = {control: setting.control, label: labelOf(setting.key), description: setting.description,
             min: setting.min, max: setting.max, maxLength: setting.maxLength, options: setting.options || []};
         if (setting.control === 'readonly') {
             spec.note = (setting.description ? setting.description + ' ' : '') + (setting.withheld ? 'Not shown in the game. ' : '') + WEB_NOTE;
@@ -616,7 +616,6 @@
         toggle.setAttribute('data-fid', scope + '|' + field + '|on');
         enable.appendChild(toggle);
         var caption = el('span', '', name);
-        caption.title = setting.key;
         enable.appendChild(caption);
         row.appendChild(enable);
         // The value in use while the override is off, as "Global: 0.85".
@@ -663,7 +662,7 @@
             copy.setAttribute('aria-label', 'Copy ' + name + ' To All Profiles');
             copy.setAttribute('data-copy', setting.key);
             copy.disabled = !canSave || !!saving || !!profileAct.pending || count(drafts, scope) > 0;
-            copy.title = count(drafts, scope) > 0 ? 'Save or undo this profile\'s edits first.' : 'Copies the saved value, not an unsaved edit.';
+            copy.title = count(drafts, scope) > 0 ? 'Save or undo this profile\'s edits first.' : '';
             copy.addEventListener('click', function () { startProfileAction('copyPreview', {key: setting.key}); });
             box.appendChild(copy);
         }
@@ -698,7 +697,6 @@
         toggle.setAttribute('data-fid', scope + '|' + field);
         toggle.setAttribute('aria-label', labelOf(setting.key));
         var caption = el('span', 'toggle-label', labelOf(setting.key));
-        caption.title = setting.key;
         if (setting.description) { card.dataset.help = setting.description; }
         // Encounter permissions belong only to this NPC. Removing a value always turns it off.
         var encounter = setting.key.indexOf('bgl.encounter.') === 0;
@@ -950,8 +948,8 @@
             line.parentNode.classList.toggle('error', mcm.status === 'error');
             line.textContent = mcm.status === 'loading' ? 'Loading the CHIM MCM settings...'
                 : mcm.status === 'error' ? 'The CHIM MCM settings could not be read. Press Refresh to try again.'
-                : 'Saved automatically. Some changes need a game restart.';
-            line.parentNode.hidden = false;
+                : '';
+            line.parentNode.hidden = line.textContent === '';
             if (active) { window.chimAnnounce('settings', opening + ':mcm:' + mcm.status, line.textContent, mcm.status === 'error'); }
             byId('editor-reload').disabled = !!saving || view.status === 'loading';
             byId('save-notice').hidden = canSave;
@@ -1020,7 +1018,7 @@
             var intro = el('div', 'settings-section common-intro');
             intro.appendChild(el('span', '', 'Starred settings'));
             intro.appendChild(el('small', 'field-note', shownSettings.length
-                ? 'The settings you star here and on the web Settings page. Press a star to add or remove one, then Save.'
+                ? 'Press a star to add or remove one.'
                 : 'No starred settings yet. Press the star beside any setting on the other tabs, then Save.'));
             sections.appendChild(track('globals', FAVORITES_KEY, intro));
         }
@@ -1276,7 +1274,6 @@
         copyBox.hidden = !(profile && profileAct.mode === 'copy' && profileAct.copy);
         if (!copyBox.hidden) {
             var copy = profileAct.copy;
-            copyBox.title = copy.key;
             var names = copy.names.join(', ') + (copy.count > copy.names.length ? ' and ' + (copy.count - copy.names.length) + ' more' : '');
             confirmBox(copyBox, (copy.present ? 'Copy the saved value of ' : 'Remove the override of ') + labelOf(copy.key) + ' '
                 + (copy.present ? 'to ' : 'from ') + copy.count + (copy.count === 1 ? ' profile' : ' profiles') + (names ? ': ' + names : '') + '.',
@@ -1716,11 +1713,10 @@
             row.appendChild(head);
             if (schedule.conflict) row.appendChild(el('p', 'history-event-text', schedule.conflict));
             // Sets out "travel" minutes before arriving, and leaves once the stay is over. The place key
-            // (a form or place id) stays in the tooltip only.
+            // (a form or place id) is not shown.
             var setsOut = (schedule.arrive - schedule.travel + 1440) % 1440;
             var leaves = (schedule.arrive + schedule.duration) % 1440;
             var place = schedule.name ? '' : ' at an unnamed place';
-            row.title = schedule.destination;
             row.appendChild(el('p', 'history-event-text', 'Sets out at ' + clockOf(setsOut) + ' (' + lengthOf(schedule.travel) + ' of travel), arrives at '
                 + clockOf(schedule.arrive) + place + (schedule.kind === 'stay' ? ', stays until ' : ', leaves by ') + clockOf(leaves) + '.'));
             list.appendChild(row);
@@ -2395,14 +2391,17 @@
         111: 181, 112: 59, 113: 60, 114: 61, 115: 62, 116: 63, 117: 64, 118: 65, 119: 66, 120: 67, 121: 68, 122: 87, 123: 88,
         144: 69, 145: 70, 186: 39, 187: 13, 188: 51, 189: 12, 190: 52, 191: 53, 192: 41, 219: 26, 220: 43, 221: 27, 222: 40
     };
-    // Names of the keys the tab shows, by scan code; other codes show as "Key <code>".
+    // Names of the keys the tab shows, by key code; other codes show as "Key <code>".
     var KEY_NAMES = {
         1: 'Esc', 14: 'Backspace', 15: 'Tab', 28: 'Enter', 29: 'Left Ctrl', 42: 'Left Shift', 54: 'Right Shift', 55: 'Num *',
         56: 'Left Alt', 57: 'Space', 58: 'Caps Lock', 69: 'Num Lock', 70: 'Scroll Lock', 71: 'Num 7', 72: 'Num 8', 73: 'Num 9',
         74: 'Num -', 75: 'Num 4', 76: 'Num 5', 77: 'Num 6', 78: 'Num +', 79: 'Num 1', 80: 'Num 2', 81: 'Num 3', 82: 'Num 0',
         83: 'Num .', 86: '\\ (102nd key)', 156: 'Num Enter', 157: 'Right Ctrl', 181: 'Num /', 183: 'Print Screen', 184: 'Right Alt',
         197: 'Pause', 199: 'Home', 200: 'Up', 201: 'Page Up', 203: 'Left', 205: 'Right', 207: 'End', 208: 'Down', 209: 'Page Down',
-        210: 'Insert', 211: 'Delete', 219: 'Left Win', 220: 'Right Win', 221: 'Menu'
+        210: 'Insert', 211: 'Delete', 219: 'Left Win', 220: 'Right Win', 221: 'Menu',
+        266: 'D-Pad Up', 267: 'D-Pad Down', 268: 'D-Pad Left', 269: 'D-Pad Right', 270: 'Gamepad Start', 271: 'Gamepad Back',
+        272: 'Left Stick Click', 273: 'Right Stick Click', 274: 'Left Bumper', 275: 'Right Bumper', 276: 'Gamepad A',
+        277: 'Gamepad B', 278: 'Gamepad X', 279: 'Gamepad Y', 280: 'Left Trigger', 281: 'Right Trigger'
     };
 
     // The tab's state for one opening: the last values, which MCM page is shown, the command numbers,

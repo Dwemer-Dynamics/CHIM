@@ -1421,6 +1421,7 @@ namespace chim {
         const auto groupEpoch = [this]() { return channel == AudioManager::EXTRA_VOICE ? get().readingEpoch.load() : readingEpoch.load(); };
         const auto groupOrigin = argLine.groupReadingEpoch;
         if ((argLine.groupTurnBound && groupEpoch() != groupOrigin) || (argLine.rechatTurnCurrent && !argLine.rechatTurnCurrent())) {
+            spdlog::info("speech_line_skipped reason=turn_ended {}", playbackIds(argLine));
             report(argLine, SpeechOutcome::SKIPPED);
             return;
         }
@@ -1947,6 +1948,9 @@ namespace chim {
         if (!fullPlayback && lineId && player.playingId() == lineId) {
             player.stop();
         }
+        if (awaitingOutput && !aborted) {
+            spdlog::info("rechat_start_unconfirmed reason=no_output_start {}", playbackIds(argLine));
+        }
         spdlog::info("speech_line_ended {} aborted={}", playbackIds(argLine), aborted);
         const bool outputCompleted = (trackRechat || trackScene) && !aborted && !stoppedByInput() && lineId && player.outputCompletedId() == lineId;
         auto outcome = SpeechOutcome::SPOKEN;
@@ -2354,7 +2358,7 @@ namespace chim {
                 *argSubtitleDispatched = shown;
             }
             if (!argLine.onPresentation && !argLine.gameLine) {
-                ChatView::addLine(objectName, said, "npc");
+                ChatView::addLine(objectName, said, "npc", false, argLine.messageId > 0 ? "npc:" + std::to_string(argLine.messageId) : std::string());
             }
             const int flags = PluginApi::LINE_FLAGS_PRESENT | (shown ? PluginApi::LINE_SUBTITLE_SENT : 0) |
                 (toNpc ? PluginApi::LINE_TO_NPC : 0);
@@ -2404,7 +2408,8 @@ namespace chim {
             } else {
                 author = Text::from(actor->GetDisplayFullName());
             }
-            ChatView::addLine(author, argLine.subtitle.empty() ? argLine.text : argLine.subtitle, "npc");
+            ChatView::addLine(author, argLine.subtitle.empty() ? argLine.text : argLine.subtitle, "npc", false,
+                argLine.messageId > 0 ? "npc:" + std::to_string(argLine.messageId) : std::string());
         }
         // Plugins hear every AI line as it starts (CHIM_LineSpoken); a game line is the game's own. The narrator has no sender.
         // The flags tell a plugin whether CHIM sent a subtitle and whether an NPC said the line to another NPC.

@@ -52,15 +52,14 @@
         {{ ui.page_head(roleplay_title, roleplay_notes[roleplay_tab]|default(null), {actions_html: head_actions}) }}
 {% if roleplay_tab == 'events' %}
         <nav class="event-log-views" aria-label="Events views">
-            <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events{{ scope_query|e }}"{% if page_tab == 'events' %} aria-current="page"{% endif %}><b>Events</b><small>Every recorded event, for inspection</small></a>
-            <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events&amp;view=adventure{{ scope_query|e }}"{% if page_tab == 'adventure' %} aria-current="page"{% endif %}><b>Adventure</b><small>The playthrough day by day</small></a>
+            <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events{{ scope_query|e }}"{% if page_tab == 'events' %} aria-current="page"{% endif %}><b>Events</b></a>
+            <a href="{{ ui_base_path|e }}/?section=roleplay&amp;tab=events&amp;view=adventure{{ scope_query|e }}"{% if page_tab == 'adventure' %} aria-current="page"{% endif %}><b>Adventure</b></a>
         </nav>
         {# The subtabs come first; the playthrough bar and filters below them apply to the subtab shown. #}
         <form id="activity-filters" class="event-log-toolbar{{ page_tab == 'adventure' ? ' roleplay-scope-bar' : '' }}" aria-label="{{ page_tab == 'adventure' ? 'Adventure playthrough' : 'Event filters' }}" method="get" action="{{ ui_base_path|e }}/" hidden></form>
 {% if page_tab == 'adventure' %}
         <div id="roleplay-content"><p role="status">Loading the journal…</p></div>
 {% else %}
-        <div class="event-log-note">Not every event reaches the AI. Prompt status shows what the current settings would send.</div>
         <div id="roleplay-content"><p role="status">Loading events…</p></div>
 {% endif %}
 {% elseif roleplay_tab == 'responselog' %}

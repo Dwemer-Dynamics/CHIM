@@ -4,8 +4,8 @@
  * Holds a validated save.created or save.loaded signal sent by the DLL.
  *
  * A signal names its type, the playthrough and the game time of the save.
- * session_id is optional: the UUID the DLL created for the load (or new game)
- * it is playing, kept only for the log. The server stores nothing for it.
+ * The optional session_id identifies one load or new game. A retry of
+ * save.loaded reuses both that ID and the game time of the completed load.
  * The fields of the retired guarded protocol (operation_id, client_load_id,
  * expected_control_revision, load_generation, starts_load and
  * registration_protocol) are refused, so a client that still sends them
@@ -52,7 +52,7 @@ final class SaveSignal
      * @param string $type save.created or save.loaded.
      * @param string $playthroughId Lowercase UUID the DLL keeps in the SKSE co-save.
      * @param int $gamets In-game time of the save.
-     * @param string|null $sessionId Lowercase UUID of the load the game is playing, for the log; null when not sent.
+     * @param string|null $sessionId Lowercase UUID of the current load, or null when omitted.
      * @param array{name?: string, race?: string, level?: int, location?: string, save_file?: string}|null $player
      *        The known values the game reported, unknown (empty) and missing keys left out; null when not sent or malformed.
      * @param bool $newGame True for the save.created of a new game, which has no save on disk yet.

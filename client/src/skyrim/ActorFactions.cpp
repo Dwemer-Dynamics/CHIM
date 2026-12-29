@@ -117,10 +117,15 @@ namespace chim {
         memberships.reserve(order.size());
         for (auto* faction : order) {
             const auto rank = ranks[faction];
-            if (rank < 0 || faction->IsDeleted() || faction->GetFormID() >= RUNTIME_FORMS) {
+            if (rank < 0) {
                 continue;
             }
-            memberships.push_back({faction->GetFormID(), rank, Text::limit(Text::from(faction->GetFullName()), MAX_NAME_LENGTH),
+            // Confirm the membership still points to the registered faction before asking for its name.
+            const auto formId = faction->GetFormID();
+            if (formId >= RUNTIME_FORMS || RE::TESForm::LookupByID<RE::TESFaction>(formId) != faction || faction->IsDeleted()) {
+                continue;
+            }
+            memberships.push_back({formId, rank, Text::limit(Text::from(faction->GetFullName()), MAX_NAME_LENGTH),
                 faction->IsVendor(), faction == crimeFaction});
         }
 

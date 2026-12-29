@@ -174,7 +174,7 @@ ChimUi.page('oghma-audit', ctx => {
             area.append(h('div', {class: 'empty-state', role: 'status'}, text, filtered && offset === 0 ? h('a', {href: clearUrl(), text: 'Clear Filters'}) : null));
             return;
         }
-        area.append(h('p', {class: 'meta-line', role: 'status', text: `Showing ${range} ${filtered ? 'matching ' : ''}decisions, newest first.`}));
+        area.append(h('p', {class: 'meta-line', role: 'status', text: `Showing ${range} ${filtered ? 'matching ' : ''}decisions.`}));
         const table = h('table', {class: 'oghma-audit-table'},
             h('colgroup', {}, ['time', 'status', 'routing', 'topics', 'request'].map(name => h('col', {class: `col-${name}`}))),
             h('thead', {}, h('tr', {}, COLUMNS.map(text => h('th', {scope: 'col', text})))),

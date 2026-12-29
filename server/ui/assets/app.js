@@ -339,8 +339,6 @@
     // (every playthrough). Only this page edits the player.* voice settings; Settings > Connectors no longer shows them.
     const playerVoiceSection = '<section class="panel player-voice-defaults" aria-labelledby="player-voice-title">'
         + '<h2 id="player-voice-title">Voice</h2>'
-        + '<p class="muted player-card-note">Used in every save. Each setting saves on its own.</p>'
-        + `<p class="muted player-card-note" data-player-inline-link>Marked *text* and stage directions in your own speech are set in <a href="${escapeHtml(uiBase)}/configuration?tab=settings&amp;settings_tab=prompt-rechat#group-global-prompt-rechat-Your-speech">Conversations › Player Voice</a>.</p>`
         + '<div id="player-voice"><p class="muted" role="status">Loading voice settings…</p></div></section>';
     // Every Player page state opens with the same short title. The character name under it is read-only game data.
     // Its actions box gets Export and Import once the Voice card has read its settings (renderPlayerVoice).
@@ -1371,11 +1369,10 @@
             <section class="panel background-panel player-character" aria-labelledby="background-heading">
                 <div class="background-heading"><h2 id="background-heading">Character</h2>
                     <span class="muted player-card-meta" id="background-meta">Loading…</span></div>
-                <p class="muted player-card-note" id="background-help">Kept for this save only.</p>
                 <div class="player-character-grid">
                     <div class="player-character-field">
                         <label for="background-text">Biography</label>
-                        <textarea id="background-text" class="prose" rows="9" readonly aria-describedby="background-count background-help"></textarea>
+                        <textarea id="background-text" class="prose" rows="9" readonly aria-describedby="background-count"></textarea>
                         ${counter('background-count')}
                         ${withAudience ? `<label class="checkbox player-audience chim-keep-case" for="background-audience"><input id="background-audience" type="checkbox" disabled> Share biography with the NPC you talk to</label>` : ''}
                     </div>

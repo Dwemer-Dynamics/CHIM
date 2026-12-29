@@ -151,10 +151,10 @@
     var QUEST_STOP_CONFIRM_LABEL = 'Confirm Stop';
     var QUEST_STOP_IDLE = 'Press twice to stop every AI quest.';
     // Idle status lines: when each tool should be run.
-    var INIT_IDLE = 'Runs by itself once. Run again after adding mods.';
-    var LOCATIONS_IDLE = 'Run again after adding location mods.';
+    var INIT_IDLE = 'Run after adding mods.';
+    var LOCATIONS_IDLE = 'Run after adding location mods.';
     var MAP_TILES_IDLE = 'Run once in each world.';
-    var VOICES_IDLE = 'Run again after adding voice mods.';
+    var VOICES_IDLE = 'Run after adding voice mods.';
     // Stopping cannot be undone in game, so the first press only asks, like Remove. True while the
     // question waits for its second press; when it was asked, so a double click is not an answer.
     var questStopArmed = false;
@@ -527,7 +527,7 @@
         var parent = typeof state.parent === 'string' ? state.parent : '';
         var hold = typeof state.hold === 'string' ? state.hold : '';
         if (hasPlace) {
-            placeHere.textContent = state.name + (placeIsShared ? ' (all saves)' : ' (this save)');
+            placeHere.textContent = state.name + (placeIsShared ? ' (all saves)' : '');
             var where = parent !== '' ? parent : hold;
             if (parent !== '' && hold !== '' && hold !== parent) { where += ', ' + hold; }
             // Types are shown capitalised whatever case the server stored them in.

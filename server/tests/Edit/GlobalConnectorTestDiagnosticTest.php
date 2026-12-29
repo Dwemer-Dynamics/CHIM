@@ -82,7 +82,7 @@ final class GlobalConnectorTestDiagnosticTest extends TestCase
         self::assertSame(self::MESSAGES, $result['diagnostic']['request']['messages']);
         self::assertSame('google/gemini-2.5-flash', $result['diagnostic']['request']['model']);
         self::assertFalse($result['diagnostic']['request']['stream']);
-        self::assertSame(64, $result['diagnostic']['request']['max_tokens']);
+        self::assertSame(250, $result['diagnostic']['request']['max_tokens']);
         self::assertSame(['order' => ['google'], 'allow_fallbacks' => false], $result['diagnostic']['request']['provider']);
         self::assertSame(
             ['messages', 'model', 'stream', 'max_tokens', 'provider'],
@@ -103,7 +103,7 @@ final class GlobalConnectorTestDiagnosticTest extends TestCase
         self::assertFalse($result['diagnostic']['response']['truncated']);
         self::assertSame(['text', 'finish', 'usage', 'elapsed_ms', 'truncated'], array_keys($result['diagnostic']['response']));
         self::assertFalse($transport->lastBody()['stream']);
-        self::assertSame(64, $transport->lastBody()['max_tokens']);
+        self::assertSame(250, $transport->lastBody()['max_tokens']);
         self::assertSame(self::MESSAGES, $transport->lastBody()['messages']);
         self::assertSame(['order' => ['google'], 'allow_fallbacks' => false], $transport->lastBody()['provider']);
         $this->assertHidden($result, [
@@ -171,7 +171,7 @@ final class GlobalConnectorTestDiagnosticTest extends TestCase
         self::assertSame(401, $result['http_status']);
         self::assertTrue($result['provider_tested']);
         self::assertSame(self::MESSAGES, $result['diagnostic']['request']['messages']);
-        self::assertSame(64, $result['diagnostic']['request']['max_tokens']);
+        self::assertSame(512, $result['diagnostic']['request']['max_tokens']);
         self::assertNull($result['diagnostic']['response']['text']);
         self::assertNull($result['diagnostic']['response']['finish']);
         self::assertNull($result['diagnostic']['response']['usage']);
@@ -192,8 +192,8 @@ final class GlobalConnectorTestDiagnosticTest extends TestCase
         $result = $this->runSaved($transport, $id);
 
         self::assertSame('success', $result['outcome']);
-        self::assertSame(1024, $result['diagnostic']['request']['max_tokens']);
-        self::assertSame(1024, $transport->lastBody()['max_tokens']);
+        self::assertSame(2048, $result['diagnostic']['request']['max_tokens']);
+        self::assertSame(2048, $transport->lastBody()['max_tokens']);
         $text = $result['diagnostic']['response']['text'];
         self::assertIsString($text);
         self::assertLessThanOrEqual(4096, strlen($text));

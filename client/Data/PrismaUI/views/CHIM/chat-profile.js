@@ -179,7 +179,7 @@
         } else if (profiles.length === 0) {
             assignHint.textContent = 'No profiles yet. Create one on the server\'s Profiles page.';
         } else {
-            assignHint.textContent = 'Only affects ' + (data.target || 'this NPC') + '.';
+            assignHint.textContent = '';
         }
     }
 
@@ -250,7 +250,7 @@
         } else if (!data.rotateMode) {
             randomHint.textContent = 'Set Model to Random to use this.';
         } else {
-            randomHint.textContent = 'Picks a random model each reply. Affects the whole profile.';
+            randomHint.textContent = '';
         }
         showSwitch(middleToggle, middle.on, editable);
         if (!data) {

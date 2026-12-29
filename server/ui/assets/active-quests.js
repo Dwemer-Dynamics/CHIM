@@ -239,7 +239,7 @@
             host.setAttribute('aria-labelledby', `${id}-title`);
             const heading = element(headingLevel, 'Active quests');
             heading.id = `${id}-title`;
-            host.append(heading, element('p', 'The quests the save loaded in Skyrim tracks, with the objectives its journal shows. Read live from the game and never stored.', 'muted player-card-note'));
+            host.append(heading);
             container.append(host);
         } else {
             host.classList.add('active-quests', 'active-quests-compact');

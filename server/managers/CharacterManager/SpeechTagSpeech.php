@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Chim\Managers\CharacterManager;
 
+use Chim\Drivers\Tts\DeliveryCues;
 use Chim\Drivers\Tts\TTSWrapper;
 use Throwable;
 
@@ -207,7 +208,7 @@ final class SpeechTagSpeech
      */
     public function takeNpcSound(string $words): ?string
     {
-        if ($this->prefix === '' || trim($words) === '') {
+        if ($this->prefix === '' || trim($words) === '' || DeliveryCues::isCueOnly($words)) {
             return null;
         }
         $sound = $this->prefix;

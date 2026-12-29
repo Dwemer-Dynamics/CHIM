@@ -160,7 +160,7 @@
         section.setAttribute('aria-labelledby', `${id}-title`);
         const heading = element('h2', 'Books read');
         heading.id = `${id}-title`;
-        section.append(heading, element('p', 'Books your character read in this playthrough. Open one to read its current text.', 'muted player-card-note'));
+        section.append(heading);
         container.replaceChildren(section);
         if (typeof apiBase !== 'string' || apiBase === '' || !UUID.test(String(playthroughId ?? ''))) {
             section.append(element('p', 'This playthrough cannot be read here. Reload the page.', 'error'));
