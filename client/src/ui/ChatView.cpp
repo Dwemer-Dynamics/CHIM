@@ -2075,10 +2075,7 @@ namespace chim {
         }
         receiptOutcome = outcome;
         spdlog::info("chat_send_decided request={} outcome={}", argRequest, outcome);
-        reportOutcome(argPage, argRequest, outcome);
-        if (!refusal.empty()) {
-            setStatus(refusal);
-        }
+        reportOutcome(argPage, argRequest, outcome, refusal);
         // The window closes once the line is queued, so the player can watch the reply in the game.
         if (outcome == "accepted" || outcome == "other_game") {
             close();
@@ -2234,9 +2231,11 @@ namespace chim {
                                                  .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }
 
-    void ChatView::reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome) {
-        // Carries the current opening: the page ignores an outcome meant for an earlier opening.
+    void ChatView::reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome,
+        const std::string& argRefusal) {
+        // Keep the reason with its request so a late refusal cannot replace an unrelated notice.
         callPage(SEND_RESULT_FUNCTION, nlohmann::json{{"page", argPage}, {"request", std::to_string(argRequest)},
+                                           {"refusal", Text::limit(argRefusal, MAX_LINE_LENGTH)},
                                            {"opening", std::to_string(openingSequence)}, {"outcome", argOutcome}}
                                            .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }

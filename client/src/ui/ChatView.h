@@ -324,8 +324,9 @@ namespace chim {
         static void reportSceneNote(const std::string& argPage, std::uint64_t argRequest);
 
         // Tells the page the outcome of its request: "accepted" (queued for the server), "not_ready",
-        // "not_sent", "other_game" or "not_received".
-        static void reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome);
+        // "not_sent", "other_game" or "not_received". A refused line may include a reason.
+        static void reportOutcome(const std::string& argPage, std::uint64_t argRequest, const std::string& argOutcome,
+            const std::string& argRefusal = {});
 
         // Sends the group conversation list of the ready game argEpoch, and who would answer now, to this
         // opening of the page (game thread). Nothing is sent once argEpoch is no longer the ready game.
