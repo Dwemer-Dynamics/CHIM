@@ -65,6 +65,7 @@ find_package(spdlog CONFIG REQUIRED)
 add_library(
 	chim_net STATIC
 	src/net/ApiClient.cpp src/net/ApiClient.h
+	src/net/NetworkSelfTest.cpp src/net/NetworkSelfTest.h
 	src/net/ServerSocket.cpp src/net/ServerSocket.h
 )
 target_compile_features(chim_net PUBLIC cxx_std_23)
