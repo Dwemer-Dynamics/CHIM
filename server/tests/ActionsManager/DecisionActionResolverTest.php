@@ -1130,7 +1130,7 @@ final class DecisionActionResolverTest extends TestCase
         $this->assertSame([$people[4]['rid'], '0x00012E04'], [$given['action_target'], $given['action_item']]);
         $text = implode("\n", $calls[0]);
         $this->assertStringNotContainsString('action_target Hulda; action_item Cabbage', $text);
-        $this->assertStringContainsString('action_target Varek; action_item Torch', $text);
+        $this->assertStringContainsString('action_target the player (Varek); action_item Torch', $text);
 
         // A possessive still names the person, and the exact name is kept though Nazeem is far away.
         $followNazeem = 'already here.; action_target Nazeem';
@@ -1139,7 +1139,7 @@ final class DecisionActionResolverTest extends TestCase
         $this->assertStringNotContainsString('already here.; action_target Hulda', implode("\n", $calls[0]));
 
         // A vague line keeps the nearest people, the player and the first items: still one call.
-        $vague = $run('Give me something.', 'Take this.', 'action_target Varek; action_item Iron Dagger');
+        $vague = $run('Give me something.', 'Take this.', 'action_target the player (Varek); action_item Iron Dagger');
         $this->assertCount(1, $calls);
         $this->assertSame(['00000014', '0x00012E00'], [$vague['action_target'], $vague['action_item']]);
         $first = $calls[0];
@@ -1149,7 +1149,7 @@ final class DecisionActionResolverTest extends TestCase
         $this->assertStringNotContainsString('Torch', $vagueText);
 
         // Same turn, same options in the same order.
-        $run('Give me something.', 'Take this.', 'action_target Varek; action_item Iron Dagger');
+        $run('Give me something.', 'Take this.', 'action_target the player (Varek); action_item Iron Dagger');
         $this->assertSame($first, $calls[0]);
     }
 
