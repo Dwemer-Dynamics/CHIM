@@ -752,7 +752,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                 const choice = (key,label,options) => `<div><label for="reasoning-${key}"><span class="tip-label" data-tip="${escape(reasoningTips[key])}">${label}</span></label></div>
                     <div><select id="reasoning-${key}" data-reasoning="${key}"><option value="">Default</option>${options.map(([optionValue,optionLabel]) => `<option value="${optionValue}">${optionLabel}</option>`).join('')}</select></div>`;
                 return `<details class="collapsible" id="reasoning_box"><summary class="collapsible-header">Reasoning (OpenRouter)</summary><div class="collapsible-content">
-                    <small class="hint" style="display:block;margin-bottom:8px;color:#9fb1c9;">Saved in metadata.reasoning. Default leaves the setting out, so the model uses its own. Reasoning tokens count toward Max Tokens on most models.</small>
+                    <small class="hint" style="display:block;margin-bottom:8px;color:#9fb1c9;">Reasoning counts toward Max Tokens. With all settings below at Default, CHIM disables reasoning for DeepSeek V4.1 Flash dialogue when Reasoning Model Fix is on and Max Tokens is 300, 400 or 500. Choose On to enable it.</small>
                     <div class="kv-grid">
                         ${choice('enabled','Reasoning',[['true','On'],['false','Off']])}
                         ${choice('effort','Effort',reasoningEfforts.map((effort) => [effort,effort]))}

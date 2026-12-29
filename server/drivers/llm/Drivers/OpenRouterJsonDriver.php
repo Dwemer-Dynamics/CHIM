@@ -61,6 +61,17 @@ final class OpenRouterJsonDriver extends OpenAiJsonDriver
         }
 
         $reasoning = $this->buildReasoning();
+        // Hiding reasoning still spends the starter dialogue budget before the first spoken word.
+        // Apply this default at request time so saved connectors and their other jobs stay intact.
+        if (($request->meta['purpose'] ?? null) === 'dialogue'
+            && $this->settings->model === 'deepseek/deepseek-v4.1-flash'
+            && $this->settings->reasoningModel
+            && in_array($body['max_tokens'] ?? null, [300, 400, 500], true)
+            && ($this->settings->metadata['reasoning'] ?? []) === []
+            && !array_intersect(['reasoning', 'reasoning_effort', 'include_reasoning', 'thinking'], array_keys($request->options))
+        ) {
+            $reasoning = ['enabled' => false, 'exclude' => true];
+        }
         if ($reasoning !== []) {
             $openRouterOptions['reasoning'] = $reasoning;
         }

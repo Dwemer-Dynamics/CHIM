@@ -178,6 +178,42 @@ final class OpenAiJsonDriverTest extends TestCase
         ];
     }
 
+    /** Keep the starter dialogue budget for speech, including connectors picked by a profile. */
+    public function testShortDialogueReasoningDefault(): void
+    {
+        $hidden = ['exclude' => true];
+        $off = ['enabled' => false, 'exclude' => true];
+        foreach ([
+            [500, 'dialogue', true, [], [], $off],
+            [400, 'dialogue', true, [], [], $off],
+            [300, 'dialogue', true, [], [], $off],
+            [500, 'dialogue', true, ['enabled' => true], [], ['enabled' => true] + $hidden],
+            [500, 'dialogue', true, ['effort' => 'low'], [], $hidden + ['effort' => 'low']],
+            [500, 'dialogue', true, ['exclude' => false], [], ['exclude' => false]],
+            [500, 'dialogue', true, [], ['reasoning' => ['effort' => 'high']], ['effort' => 'high']],
+            [500, 'dialogue', false, [], [], null],
+            [500, 'memory', true, [], [], $hidden],
+            [1000, 'dialogue', true, [], [], $hidden],
+        ] as [$limit, $purpose, $fix, $reasoning, $options, $expected]) {
+            $settings = new DriverSettings(
+                driver: 'openrouterjson',
+                url: $this->settings()->url,
+                model: 'deepseek/deepseek-v4.1-flash',
+                apiKey: self::API_KEY,
+                connectorId: 42,
+                maxTokens: $limit,
+                reasoningModel: $fix,
+                metadata: $reasoning === [] ? [] : ['reasoning' => $reasoning],
+            );
+            $transport = new FakeTransport([]);
+            $request = new LLMRequest(self::MESSAGES, options: $options, meta: ['purpose' => $purpose]);
+            (new OpenRouterJsonDriver($settings, $transport))->open($request);
+            $body = $transport->lastBody();
+            $this->assertSame($expected, $body['reasoning'] ?? null);
+            $this->assertSame($limit, $body['max_tokens']);
+        }
+    }
+
     /**
      * A reasoning value OpenRouter would refuse is reported when the driver is created.
      */
