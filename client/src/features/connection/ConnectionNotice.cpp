@@ -245,8 +245,9 @@ namespace chim {
                 const auto result = NetworkSelfTest::run();
                 std::lock_guard lock(stateMutex);
                 selfTestRunning = false;
-                // A socket that opened meanwhile proves the network works, whatever the test saw.
-                const bool blocked = result.blocked() && !(socketEverOpen && !socketDown);
+                // A socket that opened or an API answer that arrived meanwhile proves the network
+                // works, whatever the test saw.
+                const bool blocked = result.blocked() && !(socketEverOpen && !socketDown) && apiAnsweredAt < selfTestAt;
                 const bool changed = blocked != gameNetworkBlocked || result.hook != blockingHook;
                 gameNetworkBlocked = blocked;
                 blockingHook = blocked ? result.hook : std::string();

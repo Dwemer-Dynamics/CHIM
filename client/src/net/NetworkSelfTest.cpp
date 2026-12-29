@@ -42,7 +42,7 @@ namespace chim {
             FD_ZERO(&failed);
             FD_SET(argSocket, &ready);
             FD_SET(argSocket, &failed);
-            timeval timeout{0, STEP_TIMEOUT_MS * 1000};
+            timeval timeout{STEP_TIMEOUT_MS / 1000, (STEP_TIMEOUT_MS % 1000) * 1000};
             const int count = select(0, argWrite ? nullptr : &ready, argWrite ? &ready : nullptr, &failed, &timeout);
             return count > 0 && FD_ISSET(argSocket, &ready) && !FD_ISSET(argSocket, &failed);
         }
