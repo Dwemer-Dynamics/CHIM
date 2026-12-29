@@ -257,9 +257,8 @@ namespace chim {
         static constexpr std::size_t MAX_FACTION_READS = 8;
         static constexpr std::size_t FACTION_JSON_BYTES = 8000;
 
-        // Sends argText as said by the player to the NPC the chat opened on (noteChatOpening), else the NPC
-        // under the crosshair, or else the nearest NPC,
-        // in argSession: LoadEpoch::sessionOf() the epoch captured when the line was typed. When nobody
+        // An ordinary typed line uses the Scene pick while that NPC can answer, otherwise Auto targeting.
+        // argSession is the load captured when the line was typed. When nobody
         // can answer, or argSession is empty (that game is no longer the one being played, or no game
         // is ready yet), the chat shows why and nothing is sent. Returns true only when the request was
         // queued for the server (not that the server answered).
@@ -330,8 +329,8 @@ namespace chim {
         // Name of the NPC who would answer now, or empty when nobody would.
         static std::string describeTarget(std::uint32_t& argActorHandle, std::string& argRid);
 
-        // Game thread, as CHIM Chat opens. The NPC under the crosshair who can answer becomes the one this opening's
-        // typed lines go to without changing group membership. Looking at nobody keeps the ordinary choice.
+        // Game thread, as CHIM Chat opens. Remember the NPC under the crosshair for Auto targeting
+        // while the menu is paused. This leaves the Scene pick and group membership unchanged.
         static void noteChatOpening();
 
         // The NPC who would answer a line now, chosen like sendPlayerLine does, with the session of the

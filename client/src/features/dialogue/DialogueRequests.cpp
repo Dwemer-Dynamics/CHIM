@@ -493,9 +493,11 @@ namespace chim {
             if (!player || chatOpenTargetId == 0 || chatOpenTargetEpoch != argSession.localEpoch || !LoadEpoch::matches(argSession)) {
                 return nullptr;
             }
-            // Both the preview and typed send follow a new aim in Auto. Only a paused menu can
-            // hide the pick and still keep the opening actor as the intended listener.
-            if (!chosenActor(DialogueRequests::hearingRange())) {
+            if (chosenActor(DialogueRequests::hearingRange())) {
+                // Let chooseListener route both preview and typed speech to the Scene pick as "chosen".
+                return nullptr;
+            } else {
+                // Auto follows a new aim unless a paused menu hides the crosshair.
                 if (auto* aimed = aimedListener(Config::get().vr)) {
                     return aimed;
                 }
