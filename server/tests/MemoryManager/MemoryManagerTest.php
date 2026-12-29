@@ -400,6 +400,24 @@ final class MemoryManagerTest extends TestCase
         $this->assertSame([], (new MemoryManager(null, false))->memoriesFor($this->lydia, 2999, $this->query('Let us go.', $quiet, 2999)));
     }
 
+    /** Even a memory that survives the load must not be carried by the reply it undid. */
+    public function testLoadDuringRecallDiscardsThePendingMatch(): void
+    {
+        $this->embedAll();
+        $miniMe = new FakeMiniMe();
+        $miniMe->afterEmbed = fn () => $this->database->load(2500);
+        $memories = new MemoryManager($miniMe);
+        $memories->auditRequest('req-load', 'chain-load', 'standard');
+
+        $recalled = $memories->recallAfterReply(
+            WorkerDatabase::PLAYTHROUGH, $this->lydia, 3000, 0, 'I am hungry.', 'Have a sweetroll from Whiterun.', 'req-load', 'chain-load'
+        );
+
+        self::assertNull($recalled);
+        self::assertSame(0, $this->database->count('core_context_event', 'event_type = :type', ['type' => 'memory.recall']));
+        self::assertSame('skipped', MemoryRecallAudit::forRequest('req-load')[0]['outcome']);
+    }
+
     /**
      * An audited request leaves one row per search: what MiniMe said, what was found and, when nothing was, why.
      */
