@@ -175,6 +175,8 @@ final class OpenAiJsonDriverTest extends TestCase
             'explicit exclude false beats the fix' => [['reasoning' => ['enabled' => true, 'exclude' => false]], true, ['enabled' => true, 'exclude' => false]],
             'disabled sends only enabled and exclude' => [['reasoning' => ['enabled' => false, 'effort' => 'high', 'mode' => 'pro']], true, ['enabled' => false, 'exclude' => true]],
             'empty object' => [['reasoning' => []], false, null],
+            'off for short replies at the limit' => [['reasoning' => ['off_up_to_max_tokens' => 250, 'effort' => 'high']], true, ['enabled' => false, 'exclude' => true]],
+            'longer reply limit keeps reasoning' => [['reasoning' => ['off_up_to_max_tokens' => 249, 'effort' => 'high']], true, ['exclude' => true, 'effort' => 'high']],
         ];
     }
 
@@ -198,6 +200,7 @@ final class OpenAiJsonDriverTest extends TestCase
         return [
             'not an object' => ['high', 'must be an object'],
             'unknown key' => [['budget' => 100], 'unknown keys: budget'],
+            'short reply limit below one' => [['off_up_to_max_tokens' => 0], 'off_up_to_max_tokens must be a whole number'],
             'effort' => [['effort' => 'extreme'], 'effort must be one of'],
             'max tokens' => [['max_tokens' => 0], 'max_tokens must be a whole number'],
             'enabled' => [['enabled' => 'yes'], 'enabled must be true or false'],

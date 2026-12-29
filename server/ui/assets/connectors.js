@@ -187,6 +187,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
         effort:'How hard the model thinks. Not every model offers every level. Ignored when Reasoning Max Tokens is set.',
         max_tokens:'Caps the reasoning tokens directly. Best on Anthropic, Gemini and Qwen thinking models; on effort-only models OpenRouter turns it into an effort level. Wins over Effort.',
         exclude:'Hide runs and bills the reasoning but leaves its text out of the reply. CHIM never uses that text, so hiding only saves traffic. Default follows Reasoning Model Fix.',
+        off_up_to_max_tokens:'Turns reasoning off for requests whose Max Tokens is this number or lower. Hidden reasoning counts toward Max Tokens and can leave short replies empty. Blank keeps reasoning on every request.',
         mode:'pro sends supported models to their deeper multi-pass -pro variant. Slower and dearer.'};
     const flagLabels = {reasoning_model:'Reasoning Model Fix',enforce_json:'Enforce JSON',json_schema:'JSON Schema',prefill_json:'Prefill JSON',turbo:'Turbo'};
     const advancedNames = ['presence_penalty','frequency_penalty','repetition_penalty','top_p','top_k','min_p','top_a'];
@@ -759,6 +760,8 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                         <div><label for="reasoning-max_tokens"><span class="tip-label" data-tip="${escape(reasoningTips.max_tokens)}">Reasoning Max Tokens</span></label></div>
                         <div><input type="number" class="inline-num" id="reasoning-max_tokens" data-reasoning="max_tokens" min="1" step="1" placeholder="Default"></div>
                         ${choice('exclude','Reasoning Text',[['true','Hide from the Reply'],['false','Keep in the Reply']])}
+                        <div><label for="reasoning-off_up_to_max_tokens"><span class="tip-label" data-tip="${escape(reasoningTips.off_up_to_max_tokens)}">Off for Short Replies</span></label></div>
+                        <div><input type="number" class="inline-num" id="reasoning-off_up_to_max_tokens" data-reasoning="off_up_to_max_tokens" min="1" step="1" placeholder="Never"></div>
                         ${choice('mode','Mode',[['standard','standard'],['pro','pro']])}
                     </div></div></details>`;
             };
@@ -1152,9 +1155,9 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                 const reasoning = {...storedReasoning(next)};
                 const name = control.dataset.reasoning;
                 if (control.value === '') delete reasoning[name];
-                else if (name === 'max_tokens') {
+                else if (name === 'max_tokens' || name === 'off_up_to_max_tokens') {
                     const tokens = Number(control.value);
-                    if (!Number.isInteger(tokens) || tokens < 1) throw new Error('Reasoning Max Tokens must be a whole number of at least 1.');
+                    if (!Number.isInteger(tokens) || tokens < 1) throw new Error('Token counts must be whole numbers of at least 1.');
                     reasoning[name] = tokens;
                 } else if (name === 'enabled' || name === 'exclude') reasoning[name] = control.value === 'true';
                 else reasoning[name] = control.value;
@@ -1165,7 +1168,7 @@ function chimFrameDialog(dialog, {foot = null, cancel = null} = {}) {
                 metadata.dispatchEvent(new Event('input',{bubbles:true}));
             } catch {
                 invalidProviderValues.add(control);
-                feedback.textContent = 'Enter a valid reasoning value (max tokens: a whole number of at least 1), or correct the Metadata JSON. The previous metadata is kept.';
+                feedback.textContent = 'Enter a valid reasoning value (token counts: whole numbers of at least 1), or correct the Metadata JSON. The previous metadata is kept.';
                 refresh();
             }
         });
