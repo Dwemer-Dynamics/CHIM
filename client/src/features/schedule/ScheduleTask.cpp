@@ -1,7 +1,7 @@
 // The NPC schedule task slot. See ScheduleTask.h. The alias fill and clear helpers are
-// QuestAliasHelpers (desktop and VR), and the session check is the one schedule.clock.get
-// uses. Package location inputs are checked by the generator; this file checks the fields the
-// pinned SDK exposes, then refuses the slot when they differ.
+// QuestAliasHelpers (desktop 1.6.1170 and 1.5.97, and VR), and the session check is the one
+// schedule.clock.get uses. Package location inputs are checked by the generator; this file checks
+// the fields the pinned SDK exposes, then refuses the slot when they differ.
 
 #include "features/schedule/ScheduleTask.h"
 #include "skyrim/PluginForms.h"
@@ -367,7 +367,7 @@ namespace chim {
             spdlog::info("schedule_task_unavailable reason=records_missing plugin={} first_id={:03X}", PLUGIN, FIRST_ID);
             return false;
         }
-        const auto found = QuestAliasHelpers::find("schedule_task", true);
+        const auto found = QuestAliasHelpers::find("schedule_task", true, true);
         if (!found) {
             return false;
         }

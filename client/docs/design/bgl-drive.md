@@ -53,7 +53,7 @@ sends a plain stay).
 
 `src/features/bgl/BglDrive` owns the slots, as `OrderQuest` owns the order slots. The alias fill and
 clear helpers and their fingerprint checks are shared with `OrderQuest` (moved to one place), so
-both run only on 1.6.1170 with the same checks.
+both run on 1.6.1170 and 1.5.97 with the same checks. Drive is not allowed on VR.
 
 At `kDataLoaded` each slot is qualified: records only from CHIM.esp, the two packages matching
 (owner quest, template, input count, the three conditions), the two aliases with the expected

@@ -344,7 +344,7 @@ namespace chim {
             return false;
         }
         sleepAndEat = withSleepAndEat == usable;
-        const auto found = QuestAliasHelpers::find("bgl_drive");
+        const auto found = QuestAliasHelpers::find("bgl_drive", false, true);
         if (!found) {
             return false;
         }
