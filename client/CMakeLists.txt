@@ -385,6 +385,7 @@ add_commonlibsse_plugin(
 		src/ui/ChatViewInternal.h
 		src/ui/ChatViewSettings.cpp
 		src/ui/ChatProfilePanel.cpp src/ui/ChatProfilePanel.h
+		src/ui/NpcSettings.cpp src/ui/NpcSettings.h
 		src/ui/UtilitiesView.cpp src/ui/UtilitiesView.h
 		src/ui/MasterMenuView.cpp src/ui/MasterMenuView.h
 		src/ui/MasterMenuViewCommands.cpp

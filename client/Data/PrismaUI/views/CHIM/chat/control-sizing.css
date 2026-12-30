@@ -295,8 +295,9 @@
 .scene-detail[hidden] { display: none; }
 .scene-status { display: block; }
 .scene-distance { min-width: 4ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.scene-profile { opacity: 0; padding: 4px; min-width: 24px; }
-.scene-row:hover .scene-profile, .scene-row:focus-within .scene-profile, .scene-profile[aria-expanded="true"] { opacity: 1; }
+.scene-profile { padding: 5px; min-width: 28px; color: var(--chim-text-muted); }
+.scene-profile svg { display: block; pointer-events: none; }
+.scene-profile:hover, .scene-profile:focus, .scene-profile[aria-expanded="true"] { color: var(--chim-accent); }
 .scene-member { color-scheme: dark; width: 16px; height: 16px; margin: 4px; accent-color: var(--chim-accent); cursor: pointer; }
 .scene-member:disabled { opacity: .45; cursor: default; }
 .scene-row > #profile-panel { flex-basis: 100%; min-width: 0; }

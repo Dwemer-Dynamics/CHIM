@@ -6,6 +6,14 @@ actors get a new joining number. Proximity alone gives no order authority. Chang
 within the same worldspace preserves eligible members. The full hearing range
 controls exits. A legacy connection keeps the three-member picker.
 
+## NPC settings in chat
+
+In **Scene → NPCs**, open the gear beside an NPC. This leaves the group and the next speaker
+unchanged. **NPC Settings** uses the wheel's eight switches for that row, including Background Life.
+Changing an inherited switch sets an override for that NPC. The separate **Actions** shortcut still
+uses the NPC chat opened on. **Assigned Profile** changes the selected NPC's profile.
+In **Profile & Services**, **Random Model** changes the shared profile for everyone using it.
+
 ## Direct line or group line
 
 Whether a line is for one NPC or for the group depends only on whether the player picks someone when

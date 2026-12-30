@@ -10,6 +10,7 @@
 #include "features/bgl/BglRoster.h"
 #include "features/references/ReferenceResolver.h"
 #include "net/ApiClient.h"
+#include "ui/NpcSettings.h"
 #include "ui/ViewSupport.h"
 
 #include <algorithm>
@@ -69,7 +70,9 @@ namespace chim {
         std::int64_t registeredId(RE::FormID argActor, const LoadSession& argSession) {
             auto* actor = RE::TESForm::LookupByID<RE::Actor>(argActor);
             const auto agent = actor ? AgentRegistry::get().find(ReferenceResolver::toRid(argActor)) : std::nullopt;
-            if (!agent || agent->state != Agent::State::MANAGED || !agent->active || agent->sessionId != argSession.sessionId ||
+            if (!agent || actor->IsDeleted() || actor->IsDead() || !actor->HasKeywordString("ActorTypeNPC") ||
+                (agent->actorHandle != 0 && agent->actorHandle != actor->GetHandle().native_handle()) ||
+                agent->state != Agent::State::MANAGED || !agent->active || agent->sessionId != argSession.sessionId ||
                 (ReferenceResolver::isRuntimeForm(argActor) && agent->name != Text::from(actor->GetDisplayFullName()))) {
                 return 0;
             }
@@ -191,9 +194,12 @@ namespace chim {
     }
 
     void ChatProfilePanel::read() {
-        // Five reads, one after another, each only while this opening is current. The menu shows nothing it
-        // has not read in this chain, so a half-read state is never offered for a change.
+        // Load the small switch snapshot alongside the profile chain, only for the opened row.
         ++profileRead;
+        shown = nullptr;
+        switches = nullptr;
+        readingSwitches = true;
+        requestSwitches({}, nullptr);
         showProfile("loading");
         fetch(std::string(EDIT_PATH) + "config/" + MODE_KEY, [](const Json& argMode) {
             const bool rotateMode = textOf(member(argMode, "item"), "value") == "rotate";
@@ -288,9 +294,44 @@ namespace chim {
         });
     }
 
+    void ChatProfilePanel::requestSwitches(const std::string& argKey, const Json& argCommand) {
+        // A switch write returns the next snapshot. Do not re-read the profile catalog on every press.
+        if (!argKey.empty()) {
+            writing = true;
+            showProfile("ready");
+        }
+        NpcSettings::request(*session, characterId, argKey, argCommand,
+            [originOpening = opening, originPage = page, request = profileRead, key = argKey, desired = member(argCommand, "on")](const Json& argReply) {
+                // Reads for a replaced Scene row and replies from a previous game must never update this popup.
+                if (request != profileRead || !isCurrent(originOpening, originPage)) {
+                    return;
+                }
+                readingSwitches = false;
+                switches = member(argReply, "wheel");
+                if (!key.empty()) {
+                    writing = false;
+                    if (member(member(switches, key.c_str()), "on") != desired) {
+                        switches = nullptr;
+                        showProfile("ready", "Save unconfirmed. Read again before making another change.");
+                        return;
+                    }
+                }
+                // The Actions shortcut always belongs to the original listener, even in a group.
+                const auto& enrolled = member(member(switches, "bgl.enabled"), "on");
+                if (key == "bgl.enabled" && actor == bglActor && enrolled.is_boolean()) {
+                    bglEnrolled = enrolled.get<bool>();
+                    showBgl();
+                }
+                if (!shown.is_null()) {
+                    showProfile("ready");
+                }
+            });
+    }
+
     bool ChatProfilePanel::onCommand(const std::string& argAction, const Json& argCommand, std::uint64_t argToken, std::uint64_t argOriginEpoch) {
         // A change needs this opening's game to be the one played, and one change at a time.
-        if (argAction != "profileRefresh" && argAction != "profileAssign" && argAction != "profileSetting" && argAction != "bgl") {
+        if (argAction != "profileRefresh" && argAction != "profileAssign" && argAction != "profileSetting" && argAction != "npcSetting" &&
+            argAction != "bgl") {
             return false;
         }
         if (!call || !session || argToken != argOriginEpoch || session->localEpoch != argOriginEpoch || !LoadEpoch::matches(*session)) {
@@ -299,7 +340,7 @@ namespace chim {
         }
         if (argAction == "bgl") {
             const auto& enabled = member(argCommand, "enabled");
-            if (!enabled.is_boolean() || !bglRegistered || bglWriting || bglUnsupported) {
+            if (!enabled.is_boolean() || !bglRegistered || (writing && actor == bglActor) || bglWriting || bglUnsupported) {
                 showBgl();
                 return true;
             }
@@ -312,11 +353,11 @@ namespace chim {
             const auto form = ReferenceResolver::parseRid(rid);
             auto* npc = form ? RE::TESForm::LookupByID<RE::Actor>(*form) : nullptr;
             const auto rows = npc ? DialogueRequests::targetChoices(npc->GetHandle().native_handle()) : Json::array();
-            if (!npc || writing || narrator || std::ranges::none_of(rows, [&rid](const Json& argRow) {
+            if (!npc || writing || (bglWriting && *form == bglActor) || narrator || std::ranges::none_of(rows, [&rid](const Json& argRow) {
                     return textOf(argRow, "rid") == rid && argRow.contains("handle");
                 })) {
                 spdlog::info("chat_profile_refused reason=row_unavailable");
-                showProfile("error", writing ? "Wait for the current change to finish." : "This NPC is unavailable.", rid);
+                showProfile("error", writing || bglWriting ? "Wait for the current change to finish." : "This NPC is unavailable.", rid);
                 return true;
             }
             actor = *form;
@@ -338,6 +379,20 @@ namespace chim {
         }
         if (writing || shown.is_null()) {
             showProfile("ready", "The last change is still waiting for the server.");
+            return true;
+        }
+        if (argAction == "npcSetting") {
+            // The page can only invert a switch it saw for this same registered character.
+            const auto key = textOf(argCommand, "key");
+            const auto& field = member(switches, key.c_str());
+            const auto& on = member(argCommand, "on");
+            if (key.empty() || (bglWriting && actor == bglActor) || !on.is_boolean() || !member(field, "on").is_boolean() || member(field, "on") == on ||
+                member(field, "reason") != "" || !field.contains("expected") || !argCommand.contains("expected") ||
+                field["expected"] != argCommand["expected"] || registeredId(actor, *session) != characterId) {
+                showProfile("error", "This setting is unavailable. Read again to check this NPC.");
+                return true;
+            }
+            requestSwitches(key, argCommand);
             return true;
         }
         if (argAction == "profileAssign") {
@@ -498,6 +553,7 @@ namespace chim {
         Json message = {{"page", page}, {"opening", std::to_string(opening)}, {"token", session ? std::to_string(session->localEpoch) : std::string()},
             {"rid", argRid.empty() && actor ? ReferenceResolver::toRid(actor) : argRid},
             {"state", argState}, {"reason", reason}, {"problem", argProblem}, {"writing", writing},
+            {"switches", argState == "ready" ? switches : Json()}, {"readingSwitches", readingSwitches},
             {"data", argState == "ready" ? shown : Json()}};
         call(SET_PROFILE_FUNCTION, message.dump(-1, ' ', false, Json::error_handler_t::replace));
     }

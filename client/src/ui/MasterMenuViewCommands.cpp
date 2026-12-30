@@ -7,7 +7,6 @@
 #include "core/LoadEpoch.h"
 #include "core/Text.h"
 #include "core/Uuid.h"
-#include "features/bgl/BglRoster.h"
 #include "features/narrator/NarratorObject.h"
 #include "features/npcs/CharacterAssets.h"
 #include "features/npcs/CharacterCreator.h"
@@ -25,6 +24,7 @@
 #include "ui/ConfigManagerView.h"
 #include "ui/DiariesView.h"
 #include "ui/InteractView.h"
+#include "ui/NpcSettings.h"
 #include "ui/PluginsView.h"
 #include "ui/StatusHudView.h"
 #include "ui/UtilitiesView.h"
@@ -332,60 +332,7 @@ namespace chim {
                 }
                 return;
             }
-            const auto path = "/api/v1/edit/npc/" + std::to_string(agent->characterId);
-            const auto receive = [reply, key, origin = *session](const ApiResponse& argResponse) {
-                // Older servers may return the whole catalog. Never forward that to the wheel.
-                const auto& body = argResponse.body;
-                const bool valid = argResponse.status == 200 && body.contains("wheel") &&
-                    (body["wheel"].is_null() || (body["wheel"].is_object() && body["wheel"].size() == 8 && body["wheel"].dump().size() <= 2048));
-                if (!valid) {
-                    spdlog::warn("npc_wheel_settings_failed status={}", argResponse.status);
-                }
-                ViewSupport::onGameThread([reply, origin, key, data = valid ? nlohmann::json{{"wheel", body["wheel"]}} : nlohmann::json(nullptr)]() {
-                    if (LoadEpoch::matches(origin)) {
-                        if (key == "bgl.enabled" && !data.is_null()) {
-                            BglRoster::synchronize();
-                        }
-                        reply(data);
-                    }
-                });
-            };
-            if (key.empty()) {
-                if (!ApiClient::get().get(path + "/settings?wheel=1", receive, session->localEpoch)) {
-                    reply(nullptr);
-                }
-                return;
-            }
-            // Only these eight fields can be written. Never accept a path or arbitrary record from the page.
-            if (!command.contains("on") || !command.contains("expected")) {
-                reply(nullptr);
-                return;
-            }
-            const auto& value = command["on"];
-            const auto& expected = command["expected"];
-            if (!value.is_boolean()) {
-                reply(nullptr);
-                return;
-            }
-            auto target = path;
-            nlohmann::json body;
-            if (key == "dynamic_profile" && (expected.is_null() || expected == 0 || expected == 1)) {
-                body = {{"dynamic_profile", value.get<bool>() ? 1 : 0}, {"expected_dynamic_profile", expected}};
-            } else if (key == "individual_memory_enabled" && expected.is_boolean()) {
-                body = {{"individual_memory_enabled", value}, {"expected_individual_memory_enabled", expected}};
-            } else if ((key == "bgl.enabled" || key == "diary.auto.enabled" || key == "dialogue.private_thoughts.enabled" ||
-                key == "memory.middle_term.enabled" || key == "memory.compact_scene_history" || key == "dialogue.auto_greeting.enabled") &&
-                expected.is_string() && expected.get_ref<const std::string&>().size() == 64) {
-                target += "/settings/" + key;
-                body = {{"present", true}, {"value", value}, {"expected", expected}};
-            } else {
-                reply(nullptr);
-                return;
-            }
-            if (!ApiClient::get().patch(target + "?wheel=1", std::move(body), receive, session->localEpoch,
-                    [origin = *session]() { return LoadEpoch::matches(origin); })) {
-                reply(nullptr);
-            }
+            NpcSettings::request(*session, agent->characterId, key, command, reply);
         } else if (action == "creatorBack") {
             draftWorker.request_stop();
             creatorTicket.clear();

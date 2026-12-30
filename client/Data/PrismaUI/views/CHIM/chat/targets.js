@@ -239,7 +239,7 @@ window.ChimChat.createTargets = function (session, {
             }
             menu.hidden = !!entry.object || !!entry.groupOnly || session.draftTarget !== 'npc' || typeof entry.eligible !== 'boolean';
             if (menu.hidden && menu.getAttribute('aria-expanded') === 'true') { menu.click(); }
-            menu.title = 'Profile for ' + entry.name;
+            menu.title = 'NPC Settings for ' + entry.name;
             menu.setAttribute('aria-label', menu.title);
             checkbox.checked = member;
             var eligible = member || (typeof entry.eligible === 'boolean' ? entry.eligible : !!choice);

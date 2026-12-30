@@ -1,5 +1,5 @@
-// The Scene drawer edits the chosen row's profile, Random LLM, Middle Term Memory and connectors.
-// Background Life stays bound to the opening NPC. The narrator form lists all profile labels.
+// The Scene drawer edits the chosen row's profile and NPC settings.
+// The separate Background Life shortcut stays bound to the opening NPC. The narrator form lists all profile labels.
 // ChatView owns the page and opening. This class handles profile edits and Background Life rules.
 
 #pragma once
@@ -24,7 +24,7 @@ namespace chim {
         static constexpr auto SET_BGL_FUNCTION = "chimChatSetBgl";
         static constexpr auto SET_NARRATOR_PROFILES_FUNCTION = "chimChatSetNarratorProfiles";
         static constexpr auto EDIT_PATH = "/api/v1/edit/";
-        // The two switches the menu offers, as ConfigManager names them.
+        // Profile settings and the single Recollections command supported by earlier chat pages.
         static constexpr auto RANDOM_KEY = "dialogue.connector.rotate";
         static constexpr auto MIDDLE_TERM_KEY = "memory.middle_term.enabled";
         static constexpr auto MODE_KEY = "llm.conversation_mode";
@@ -46,7 +46,8 @@ namespace chim {
 
         // A Profile menu or Background Life command of the current opening, for the game of argOriginEpoch:
         // {"action":"profileRefresh"}, {"action":"profileAssign","profile"}, {"action":"profileSetting",
-        // "setting":"random"|"middleTerm","enabled"} or {"action":"bgl","enabled"}. Returns false for any
+        // "setting":"random"|"middleTerm","enabled"}, {"action":"npcSetting","key","on","expected"}
+        // or {"action":"bgl","enabled"}. Returns false for any
         // other action, so ChatView can go on looking.
         static bool onCommand(const std::string& argAction, const nlohmann::json& argCommand, std::uint64_t argToken, std::uint64_t argOriginEpoch);
 
@@ -54,6 +55,8 @@ namespace chim {
         // Reads, one after another, the LLM Model, the profiles, the NPC record, the NPC's settings and
         // the profile's settings, then shows the menu. Any failure shows it as unavailable.
         static void read();
+        // Read or edit the selected row's switches, independently of the profile catalog.
+        static void requestSwitches(const std::string& argKey, const nlohmann::json& argCommand);
         // Reads every profile's label for the narrator form's Profile choice, whoever answers. A failed read is
         // logged and leaves that choice with Default and the profile IDs it already has.
         static void readNarratorProfiles();
@@ -88,6 +91,8 @@ namespace chim {
         static inline bool          narrator = false;
         // What the last read found, shown to the page as it was read; null before a read finished.
         static inline nlohmann::json shown;
+        static inline nlohmann::json switches;
+        static inline bool readingSwitches = false;
         static inline std::set<std::int64_t> listedProfiles;
         static inline std::int64_t  profileInUse = 0;
         static inline bool          profileLocked = false;
