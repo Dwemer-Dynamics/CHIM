@@ -446,25 +446,32 @@ final class DialogueRequestDAO
     }
 
     /**
-     * Returns the texts of the newest unprompted lines (post-combat, event and quest comments, bored lines) the NPC
-     * spoke in the playthrough up to game time $gamets, newest first. A line from a save that was loaded over is later
-     * than $gamets and is left out. Only the newest $scan unprompted requests of the server are read, as in unpromptedSince().
+     * Returns the texts of the newest unprompted lines (post-combat, event and quest comments, bored lines, and nearby
+     * background conversation openers) the NPC spoke in the playthrough up to game time $gamets, newest first. A line
+     * from a save that was loaded over is later than $gamets and is left out. Segments of one spoken reply are joined
+     * in order so one multi-segment opener counts as a single recent line. Only the newest $scan unprompted requests
+     * of the server are read, as in unpromptedSince().
      *
      * @return list<string>
      */
     public static function spokenUnpromptedLines(string $playthroughId, int $characterId, int $gamets, int $limit, int $scan = 500): array
     {
+        // Background openers store the generating NPC in listener_character_id (the engine treats routing.listener as
+        // the speaker); the other unprompted request types store it in speaker_character_id.
         $texts = self::getInstance()->entityManager->getConnection()->fetchFirstColumn(
-            "SELECT e.payload->>'text'
-             FROM (SELECT request_id, status, speaker_character_id
+            "SELECT string_agg(e.payload->>'text', ' ' ORDER BY e.id)
+             FROM (SELECT request_id, status,
+                          CASE WHEN request_type = 'dialogue.background' THEN listener_character_id ELSE speaker_character_id END AS author_character_id
                    FROM core_dialogue_request
                    WHERE input_mode IN ('companion_comment', 'event_comment', 'npc_bored', 'quest_comment')
+                       OR request_type = 'dialogue.background'
                    ORDER BY id DESC LIMIT ?) recent
              JOIN core_context_event e ON e.request_id = recent.request_id
-             WHERE recent.status = 'completed' AND recent.speaker_character_id = ?
+             WHERE recent.status = 'completed' AND recent.author_character_id = ?
                  AND e.playthrough_id = ? AND e.event_type = 'dialogue' AND e.dialogue_status = 'spoken' AND e.gamets <= ?
                  AND COALESCE(e.payload->>'text', '') <> ''
-             ORDER BY e.id DESC LIMIT ?",
+             GROUP BY recent.request_id
+             ORDER BY MAX(e.id) DESC LIMIT ?",
             [$scan, $characterId, $playthroughId, $gamets, $limit]
         );
 

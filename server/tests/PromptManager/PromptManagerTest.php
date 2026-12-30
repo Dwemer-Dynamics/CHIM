@@ -1443,4 +1443,35 @@ final class PromptManagerTest extends TestCase
         self::assertStringNotContainsString('PERIOD-TOKEN', $withoutTime);
         self::assertStringContainsString('DATE-TOKEN', $withoutTime);
     }
+
+    /**
+     * A nearby background conversation opener asks the NPC for a fresh subject instead of repeating history topics.
+     */
+    public function testBackgroundOpenerPromptAsksForAFreshSubject(): void
+    {
+        $context = $this->context([
+            'character' => ['name' => 'Lydia', 'personality' => 'Resolute.'],
+            'history' => [
+                ['speaker' => 'Lydia', 'text' => 'I worry about bandits on this road.', 'own' => true],
+                ['speaker' => 'Faendal', 'text' => 'We already checked the ridge, Lydia.'],
+            ],
+        ]);
+        $messages = (new PromptManager())->render(
+            $context,
+            'Lydia',
+            rechat: [
+                'speaker' => 'Faendal',
+                'lines' => [],
+                'opener' => true,
+                'others' => [],
+                'final' => false,
+            ],
+        );
+
+        $turn = $messages[count($messages) - 2]['content'];
+        self::assertStringContainsString('## Nearby conversation', $turn);
+        self::assertStringContainsString('Start a short, natural conversation with Faendal.', $turn);
+        self::assertStringContainsString('pick a fresh subject rather than repeating topics already covered in the conversation history', $turn);
+        self::assertStringContainsString('Put Faendal in listener.', $turn);
+    }
 }

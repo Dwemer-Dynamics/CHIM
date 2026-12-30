@@ -5982,6 +5982,14 @@ function processDialogue(
                 : PromptWording::owned('npc_overlap') . ' At most ten words.';
             array_splice($prompt, count($prompt) - 1, 0, [['role' => 'system', 'content' => $guidance]]);
         }
+        // A nearby background opener is unprompted speech: list what this NPC already brought up recently so it
+        // starts on a different subject instead of repeating the same topic across background exchanges.
+        if (($input['type'] ?? null) === 'dialogue.background' && $prompt !== [] && $npcId !== null && is_numeric($input['gamets'] ?? null)) {
+            $said = UnpromptedLine::recentFor($playthroughId, $npcId, (int) $input['gamets']);
+            if (($saidNote = UnpromptedLine::alreadySaidNote($said)) !== null) {
+                array_splice($prompt, count($prompt) - 1, 0, [['role' => 'system', 'content' => $saidNote]]);
+            }
+        }
         $publishReadyPlayerSpeech();
         // The NPC's own newest requested or automatic diary entry, after the scene classification, only on an ordinary direct typed or
         // spoken line to the admitted NPC, with or without action choices and alongside any of the line's other readings.

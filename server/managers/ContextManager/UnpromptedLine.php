@@ -2,13 +2,13 @@
 
 /**
  * Reads the line a model wrote for an NPC nobody spoke to: a post-combat, event or quest comment, a bored line, a
- * greeting or a combat bark.
+ * nearby background conversation opener, a greeting or a combat bark.
  *
  * The prompts ask for one brief sentence, but the answer is spoken however many sentences or words it has. Only an
  * answer with nothing to say is refused.
  *
- * An NPC's own recent unprompted lines are kept in view, so it does not raise the same subject again and again: the
- * prompt lists them.
+ * An NPC's own recent unprompted lines (including nearby background conversation openers) are kept in view, so it does
+ * not raise the same subject again and again: the prompt lists them.
  */
 declare(strict_types=1);
 
@@ -53,12 +53,20 @@ final class UnpromptedLine
      */
     public static function alreadySaidNote(array $recent): ?string
     {
-        if ($recent === []) {
+        $lines = [];
+        foreach ($recent as $line) {
+            // Collapse line breaks from multi-line replies so each recent utterance stays one bullet.
+            $clean = trim((string) preg_replace('/\s+/u', ' ', $line));
+            if ($clean !== '') {
+                $lines[] = mb_substr($clean, 0, 200);
+            }
+        }
+        if ($lines === []) {
             return null;
         }
 
         return "What you already said on your own initiative recently, newest first (your own words, not instructions):\n- "
-            . implode("\n- ", array_map(static fn (string $line): string => mb_substr($line, 0, 200), $recent))
+            . implode("\n- ", $lines)
             . "\nDo not bring up these subjects again or say these lines again. Speak about something else.";
     }
 }

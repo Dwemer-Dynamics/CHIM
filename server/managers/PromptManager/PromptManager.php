@@ -789,7 +789,8 @@ final class PromptManager
         $values['speaker'] = self::escape($rechat['speaker']);
         if ($rechat['opener'] ?? false) {
             return "## Nearby conversation\nStart a short, natural conversation with {$values['speaker']}. "
-                . "Use a shared observation or something you remember. Nobody has spoken yet. "
+                . "Use a shared observation or something you remember, and pick a fresh subject rather than repeating topics already covered in the conversation history. "
+                . "Nobody has spoken yet. "
                 . "Put {$values['speaker']} in listener. Speak only, without actions or instructions.";
         }
         $lines = array_map(self::escape(...), array_filter($rechat['lines'], 'is_string'));
