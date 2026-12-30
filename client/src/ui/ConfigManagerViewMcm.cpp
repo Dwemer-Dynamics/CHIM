@@ -21,9 +21,9 @@ namespace chim {
         constexpr std::array<std::string_view, 10> MCM_KEYS = {"Menu.ToggleKey", "Chat.ToggleKey", "Chat.ContextKey",
             "Voice.PushToTalkKey", "Voice.OpenMicKey", "Soulgaze.Key", "Npcs.ActivateKey", "Npcs.ResetKey",
             "Interact.Key", "Npcs.EditKey"};
-        constexpr std::array<std::string_view, 12> MCM_FLAGS = {"Audio.DuckMusic", "Audio.Muffle", "Npcs.NamedOnly", "Soulgaze.Gestures", "Audio.Spatial", "Audio.PauseWithMenus",
+        constexpr std::array<std::string_view, 13> MCM_FLAGS = {"Audio.DuckMusic", "Audio.Muffle", "Npcs.NamedOnly", "Soulgaze.Gestures", "Audio.Spatial", "Audio.PauseWithMenus",
             "LipSync.BetterFacialAnimations", "LipSync.DCMFEmotions", "Chat.ShowRecentContext", "Menu.ShowInfoHud", "Perception.Enabled",
-            "Dialogue.SceneSafety"};
+            "Dialogue.SceneSafety", "Dialogue.BackgroundSubtitles"};
         constexpr std::array<std::string_view, 23> MCM_NUMBERS = {
             "Npcs.Humanoids", "Npcs.Followers", "Npcs.Undead", "Npcs.Daedra", "Npcs.Dragons", "Npcs.Automatons",
             "Npcs.Creatures", "Npcs.Wildlife", "Npcs.Pets", "Npcs.Children", "Npcs.Guards",

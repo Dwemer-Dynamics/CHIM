@@ -55,7 +55,10 @@ Other groups keep their channels.
 | Strict reply | Off | Directs each follow-up to the NPC it answers |
 
 Background volume defaults to 40% while you speak into the microphone or
-your conversation plays. Only your conversation uses native subtitles.
+your conversation plays. By default only your conversation uses native subtitles;
+enable **Background Subtitles** (`[Dialogue] BackgroundSubtitles=1` in `chim.ini` or the MCM)
+to show native subtitles for nearby conversations whenever no foreground line is speaking and
+the speaker is within subtitle range.
 A nearby line without playable audio is skipped and cannot create a memory.
 Speech in a nearby group cannot issue actions or invite a private narrator.
 [Director scenes](director-mode.md) require a player or plugin request.

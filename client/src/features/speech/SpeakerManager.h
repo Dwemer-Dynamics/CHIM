@@ -56,6 +56,9 @@ namespace chim {
         // True for a line whose words are already on screen, such as a dialogue-menu choice (MenuVoice):
         // no subtitle is shown for it.
         bool hideSubtitle = false;
+        // True for a background-channel line whose subtitle is shown only with [Dialogue] BackgroundSubtitles
+        // enabled, when no foreground line is speaking and the speaker is within subtitle range.
+        bool backgroundSubtitle = false;
         // A filler is disposable audio, never a dialogue result or a game subtitle.
         std::uint64_t fillerTicket = 0;
         std::uint64_t fillerConnection = 0;
@@ -438,11 +441,14 @@ namespace chim {
         // the line may then still clean up its own speaker. Read on the game thread.
         static bool ownsActor(std::uint64_t argOriginEpoch);
 
-        // Game thread: removes the line's subtitle and, when argMoveMouth, closes the speaker's mouth.
-        // argGameLine: a game line (SpeechLine::gameLine) started no fake dialogue, so none is ended.
-        // argClearExpression: the line set an expression that belongs to it alone, so the face is released.
+        // Game thread: removes the line's subtitle (when argClearSubtitle is true) and, when argMoveMouth, closes
+        // the speaker's mouth. argGameLine: a game line (SpeechLine::gameLine) started no fake dialogue, so none is
+        // ended. argClearExpression: the line set an expression that belongs to it alone, so the face is released.
         static void clearSpeaker(RE::FormID argSpeakerId, bool argMoveMouth, bool argGameLine = false, bool argFiller = false,
-            bool argClearExpression = false);
+            bool argClearExpression = false, bool argClearSubtitle = true);
+
+        // Any thread: true while a foreground line, foreground audio, player echo or microphone hold owns subtitle priority.
+        static bool foregroundBusy();
 
         // Calls argLine.onEnded with argOutcome, when set.
         static void report(const SpeechLine& argLine, SpeechOutcome argOutcome, const char* argPresentation = nullptr, bool argSubtitleDispatched = false);
@@ -512,5 +518,7 @@ namespace chim {
         std::uint64_t           microphoneHolder = 0;
         // Written under mutex, read by microphoneEpoch() without it.
         std::atomic<std::uint64_t> currentMicrophoneEpoch{0};
+        // Foreground lines currently inside their speaking window across all channels.
+        static inline std::atomic<int> activeForegroundLines{0};
     };
 }

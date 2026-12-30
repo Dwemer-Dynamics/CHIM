@@ -627,8 +627,9 @@ namespace chim {
                 speech.groupActorId = argLine.listener.formId;
             }
             speech.text = argPart.text;
-            // The native HUD can display only the foreground conversation.
-            speech.hideSubtitle = channel != 0;
+            // Background scenes show native subtitles only when Background Subtitles is enabled, never for narration parts.
+            speech.hideSubtitle = channel != 0 && argPart.narration;
+            speech.backgroundSubtitle = channel != 0 && !argPart.narration;
             speech.subtitle = argPart.subtitle.empty() ? argPart.text : argPart.subtitle;
             speech.audioPath = argPart.audioPath;
             speech.expression = argPart.expression;

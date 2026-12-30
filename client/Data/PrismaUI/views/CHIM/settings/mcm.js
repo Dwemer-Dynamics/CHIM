@@ -383,7 +383,10 @@ window.ChimSettings.createMcm = function (session, definitions, sendCommand, ren
             return code === 0 ? {text: 'Key works until you quit, but could not be saved.', kind: 'error'}
                 : {text: 'Saved. Applies now.', kind: 'ok'};
         }
-        if (result.op === 'setFlag') { return code === 1 ? {text: MCM_NEXT_START, kind: 'ok'} : {text: MCM_NOT_SAVED, kind: 'error'}; }
+        if (result.op === 'setFlag') {
+            if (code !== 1) { return {text: MCM_NOT_SAVED, kind: 'error'}; }
+            return row && row.live ? {text: 'Saved. Applies now.', kind: 'ok'} : {text: MCM_NEXT_START, kind: 'ok'};
+        }
         if (result.op === 'setNumber') {
             if (code < 0) { return {text: 'Value not accepted. Try another value.', kind: 'error'}; }
             if (code === 0) { return {text: MCM_NOT_SAVED, kind: 'error'}; }

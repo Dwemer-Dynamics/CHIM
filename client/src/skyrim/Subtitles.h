@@ -26,9 +26,14 @@ namespace chim {
 
         // Replace only the marked line for this speaker. A player echo (argEchoSeconds above zero) has no audio, so it
         // stays on screen that long and then expires. With argHoldReplies, NPC lines wait for it (playerEchoEnd()).
+        // Showing a foreground line clears any active background subtitles so player-facing dialogue keeps priority.
         // Game thread only.
         static bool show(RE::TESObjectREFR* argSpeaker, const std::string& argText, double argEchoSeconds = 0.0,
             bool argHoldReplies = false);
+
+        // Shows a background-channel subtitle when no foreground AI subtitle, player echo or vanilla dialogue menu is
+        // active and argSpeaker is within Skyrim's fMaxSubtitleDistance and CHIM's ListenDistance. Game thread only.
+        static bool showBackground(RE::TESObjectREFR* argSpeaker, const std::string& argText);
 
         // When the player's echo that holds replies finishes being "said", or the epoch value when none does. Any thread.
         static std::chrono::steady_clock::time_point playerEchoEnd();
@@ -36,6 +41,10 @@ namespace chim {
         // Removes the plugin's own subtitles said by argSpeaker, leaving the game's subtitles alone.
         // Game thread only.
         static void clear(RE::TESObjectREFR* argSpeaker, bool argKeepTimed = false);
+
+        // Removes only the plugin's active background subtitles, leaving foreground and game subtitles alone.
+        // Game thread only.
+        static void clearBackground();
 
         // Shows argText as a narration line said by argName (the record's own "Narrator" when empty), on the narration
         // speaker placed next to the player. Without that record in CHIM.esp, or while the player has no cell, it is

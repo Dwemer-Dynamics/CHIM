@@ -538,6 +538,8 @@ namespace chim {
                 config.playerMood = lower(value);
             } else if (section == "dialogue" && key == "scenesafety") {
                 config.sceneSafety = flag(value);
+            } else if (section == "dialogue" && key == "backgroundsubtitles") {
+                config.backgroundSubtitles = flag(value);
             } else if (section == "audio" && key == "volume") {
                 number(key, value, "Audio.Volume", config.audio.volume);
             } else if (section == "audio" && key == "headvoicevolume") {
@@ -806,6 +808,7 @@ namespace chim {
             }
         }
         publishKeys(config);
+        liveBackgroundSubtitles.store(config.backgroundSubtitles);
         spdlog::info("config_loaded path={} api_transport={} socket_transport={} npc_keywords={} npc_races={} npc_add_distance={} npc_name_settle_seconds={} "
                      "listen_distance={} nearby_distance={} location_settle_seconds={}",
             argPath.string(), Log::transport(config.apiUrl), Log::transport(config.socketUrl), fmt::join(config.npcKeywords, ","),
@@ -822,10 +825,21 @@ namespace chim {
             config.voice.microphoneDeviceId.empty() ? "default" : "configured", config.voice.openMicKey);
         spdlog::info("config_vision background={} use_soulgaze={} soulgaze_key={} soulgaze_gestures={}", config.visionBackground,
             config.visionUseSoulGaze, config.soulgazeKey, config.soulgazeGestures);
-        spdlog::info("config_dialogue player_mood={} scene_safety={}", config.playerMood, config.sceneSafety);
+        spdlog::info("config_dialogue player_mood={} scene_safety={} background_subtitles={}", config.playerMood, config.sceneSafety,
+            config.backgroundSubtitles);
         spdlog::info("config_quests run_method={} max_distance={}", config.quests.vanillaDialogueRunMethod, config.quests.vanillaDialogueMaxDistance);
         spdlog::info("config_quest_milestones read_journal_entry={}", config.questMilestones.readJournalEntry);
         spdlog::info("config_inventory grab_key={}", config.inventoryGrabKey);
+    }
+
+    bool Config::backgroundSubtitlesEnabled() {
+        // Read atomically so MCM changes apply immediately without restarting the game.
+        return liveBackgroundSubtitles.load();
+    }
+
+    void Config::setBackgroundSubtitlesEnabled(bool argEnabled) {
+        // Published immediately after the MCM writes chim.ini; the startup Config copy stays immutable.
+        liveBackgroundSubtitles.store(argEnabled);
     }
 
     void Config::number(const std::string& argKey, const std::string& argValue, float argMin, float argMax, float& argTarget) {

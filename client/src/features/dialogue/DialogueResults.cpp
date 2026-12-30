@@ -3006,7 +3006,7 @@ namespace chim {
                     }
                     turnChannel = exchange->turnChannel;
                     line->backgroundConversation = exchange->channel != 0;
-                    line->hideSubtitle = line->backgroundConversation;
+                    line->backgroundSubtitle = line->backgroundConversation;
                     // Every tracked line records its output; the speaker only stores the proof, so playback is unchanged.
                     playback->output = std::make_shared<std::atomic<SpeechOutputProof>>(SpeechOutputProof::NONE);
                     if (rechat->value("completion", nlohmann::json()) == true) {
