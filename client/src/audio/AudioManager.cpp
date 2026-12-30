@@ -86,7 +86,8 @@ namespace chim {
         return true;
     }
 
-    std::uint64_t AudioManager::play(std::shared_ptr<const WavData> argWav, float argVolume, bool argTrackOutput, bool argBackground) {
+    std::uint64_t AudioManager::play(std::shared_ptr<const WavData> argWav, float argVolume, bool argTrackOutput, bool argBackground,
+        const AudioPlacement& argPlacement) {
         // A new line ID tells the audio thread to drop the old voice and build a new one.
         std::lock_guard lock(get().mutex);
         desired.wav = std::move(argWav);
@@ -95,7 +96,7 @@ namespace chim {
         desired.trackOutput = argTrackOutput;
         desired.background = argBackground;
         desired.volume = std::clamp(argVolume, 0.0f, MAX_VOLUME);
-        desired.placement = {};
+        desired.placement = argPlacement;
         desired.placementChanged = true;
         get().wakeUp.notify_one();
         return desired.lineId;
@@ -233,6 +234,44 @@ namespace chim {
                 }
                 voiceWav.reset();
             };
+            // Applies the low-pass filter matching a normalized muffle factor (0 clear to 1 submerged).
+            const auto applyMuffleFilter = [&](float argMuffle) {
+                const float rate = static_cast<float>(voiceWav->sampleRate());
+                const float cutoff = argMuffle <= 0.5f ? std::lerp(rate / 6.0f, 2400.0f, argMuffle * 2.0f)
+                                                       : std::lerp(2400.0f, 650.0f, argMuffle * 2.0f - 1.0f);
+                const XAUDIO2_FILTER_PARAMETERS filter{LowPassFilter, XAudio2CutoffFrequencyToRadians(cutoff, voiceWav->sampleRate()), 1.0f};
+                if (FAILED(voice->SetFilterParameters(&filter))) {
+                    spdlog::warn("voice_filter_failed line={}", voiceId);
+                }
+            };
+            // Only mono voices are positioned; other layouts keep XAudio2's default mix.
+            const auto applyPlacement = [&](const AudioPlacement& argPlace) {
+                if (voiceWav->channels() != 1 || matrix.empty()) {
+                    return;
+                }
+                const bool hasPosition = !argPlace.centered && std::isfinite(argPlace.x) &&
+                    std::isfinite(argPlace.y) && std::isfinite(argPlace.z);
+                emitter.Position = hasPosition
+                    ? X3DAUDIO_VECTOR{argPlace.x / UNITS_PER_METRE, argPlace.y / UNITS_PER_METRE, argPlace.z / UNITS_PER_METRE}
+                    : X3DAUDIO_VECTOR{0, 0, 0};
+                X3DAUDIO_DSP_SETTINGS dsp{};
+                dsp.SrcChannelCount = 1;
+                dsp.DstChannelCount = masterDetails.InputChannels;
+                dsp.pMatrixCoefficients = matrix.data();
+                X3DAudioCalculate(positioner, &listener, &emitter, X3DAUDIO_CALCULATE_MATRIX, &dsp);
+                if (distanceScaler <= 0) {
+                    // No distance attenuation: keep the direction, scale the loudest channel back to 1.
+                    const float loudest = *std::max_element(matrix.begin(), matrix.end());
+                    if (loudest > 0.0001f) {
+                        for (auto& coefficient : matrix) {
+                            coefficient /= loudest;
+                        }
+                    }
+                }
+                const HRESULT matrixResult = voice->SetOutputMatrix(master, 1, masterDetails.InputChannels, matrix.data());
+                outputEligible = outputEligible && SUCCEEDED(matrixResult) &&
+                    std::ranges::any_of(matrix, [](float coefficient) { return std::abs(coefficient) > 0.0001f; });
+            };
 
             if (wanted.lineId != voiceId) {
                 release();
@@ -257,17 +296,29 @@ namespace chim {
                     buffer.AudioBytes = static_cast<UINT32>(wanted.wav->sampleBytes());
                     buffer.pAudioData = wanted.wav->samples();
                     buffer.Flags = XAUDIO2_END_OF_STREAM;
-                    if (SUCCEEDED(engine->CreateSourceVoice(&voice, waveFormat, XAUDIO2_VOICE_USEFILTER, XAUDIO2_DEFAULT_FREQ_RATIO, &voiceCompletion)) && SUCCEEDED(voice->SubmitSourceBuffer(&buffer)) &&
-                        SUCCEEDED(voice->SetVolume(0.0f)) && SUCCEEDED(voice->Start(0))) {
+                    if (SUCCEEDED(engine->CreateSourceVoice(&voice, waveFormat, XAUDIO2_VOICE_USEFILTER, XAUDIO2_DEFAULT_FREQ_RATIO, &voiceCompletion)) &&
+                        SUCCEEDED(voice->SubmitSourceBuffer(&buffer)) && SUCCEEDED(voice->SetVolume(0.0f))) {
                         voiceWav = wanted.wav;
                         voicePaused = false;
                         appliedVolume = 0.0f;
-                        muffle = 0.0f;
+                        const float initialMuffle = std::isfinite(wanted.placement.muffle) ? std::clamp(wanted.placement.muffle, 0.0f, 1.0f) : 0.0f;
+                        muffle = initialMuffle;
                         filterTime = std::chrono::steady_clock::now();
-                        voiceStarted = std::chrono::steady_clock::now();
-                        wanted.placementChanged = true;
-                        argSlot.playing = voiceId;
-                        argSlot.elapsed = 0.0;
+                        // Apply initial muffle and spatial matrix before starting the voice so the first audible
+                        // sample is already positioned and filtered.
+                        if (muffle > 0.0f) {
+                            applyMuffleFilter(muffle);
+                        }
+                        applyPlacement(wanted.placement);
+                        wanted.placementChanged = false;
+                        if (SUCCEEDED(voice->Start(0))) {
+                            voiceStarted = std::chrono::steady_clock::now();
+                            argSlot.playing = voiceId;
+                            argSlot.elapsed = 0.0;
+                        } else {
+                            spdlog::error("audio_play_failed line={} channels={} rate={}", voiceId, wanted.wav->channels(), wanted.wav->sampleRate());
+                            release();
+                        }
                     } else {
                         spdlog::error("audio_play_failed line={} channels={} rate={}", voiceId, wanted.wav->channels(), wanted.wav->sampleRate());
                         release();
@@ -294,16 +345,10 @@ namespace chim {
             const auto filterNow = std::chrono::steady_clock::now();
             const float step = std::chrono::duration<float>(filterNow - filterTime).count() / 0.08f;
             filterTime = filterNow;
-            const float target = wanted.placement.muffle;
+            const float target = std::isfinite(wanted.placement.muffle) ? std::clamp(wanted.placement.muffle, 0.0f, 1.0f) : 0.0f;
             if (target != muffle) {
                 const float next = muffle + std::clamp(target - muffle, -step, step);
-                const float rate = static_cast<float>(voiceWav->sampleRate());
-                const float cutoff = next <= 0.5f ? std::lerp(rate / 6.0f, 2400.0f, next * 2.0f)
-                                                  : std::lerp(2400.0f, 650.0f, next * 2.0f - 1.0f);
-                const XAUDIO2_FILTER_PARAMETERS filter{LowPassFilter, XAudio2CutoffFrequencyToRadians(cutoff, voiceWav->sampleRate()), 1.0f};
-                if (FAILED(voice->SetFilterParameters(&filter))) {
-                    spdlog::warn("voice_filter_failed line={}", voiceId);
-                }
+                applyMuffleFilter(next);
                 muffle = next;
             }
             const float environmentGain = 1.0f - 0.292f * std::min(1.0f, 2.0f * muffle);
@@ -319,28 +364,8 @@ namespace chim {
                 }
             }
 
-            // Only mono voices are positioned; other layouts keep XAudio2's default mix.
-            if (wanted.placementChanged && voiceWav->channels() == 1 && !matrix.empty()) {
-                const auto& place = wanted.placement;
-                emitter.Position = place.centered ? X3DAUDIO_VECTOR{0, 0, 0}
-                                                  : X3DAUDIO_VECTOR{place.x / UNITS_PER_METRE, place.y / UNITS_PER_METRE, place.z / UNITS_PER_METRE};
-                X3DAUDIO_DSP_SETTINGS dsp{};
-                dsp.SrcChannelCount = 1;
-                dsp.DstChannelCount = masterDetails.InputChannels;
-                dsp.pMatrixCoefficients = matrix.data();
-                X3DAudioCalculate(positioner, &listener, &emitter, X3DAUDIO_CALCULATE_MATRIX, &dsp);
-                if (distanceScaler <= 0) {
-                    // No distance attenuation: keep the direction, scale the loudest channel back to 1.
-                    const float loudest = *std::max_element(matrix.begin(), matrix.end());
-                    if (loudest > 0.0001f) {
-                        for (auto& coefficient : matrix) {
-                            coefficient /= loudest;
-                        }
-                    }
-                }
-                const HRESULT matrixResult = voice->SetOutputMatrix(master, 1, masterDetails.InputChannels, matrix.data());
-                outputEligible = outputEligible && SUCCEEDED(matrixResult) &&
-                    std::ranges::any_of(matrix, [](float coefficient) { return std::abs(coefficient) > 0.0001f; });
+            if (wanted.placementChanged) {
+                applyPlacement(wanted.placement);
             }
 
             XAUDIO2_VOICE_STATE state{};

@@ -59,9 +59,10 @@ namespace chim {
         // Report actual output initialization separately from worker startup.
         bool outputReady() const { return initialized.load(); }
 
-        // Starts argWav from the beginning at argVolume (1 = normal), replacing only this slot.
+        // Starts argWav from the beginning at argVolume (1 = normal) and argPlacement, replacing only this slot.
         // Returns an ID to compare with playingId().
-        std::uint64_t play(std::shared_ptr<const WavData> argWav, float argVolume, bool argTrackOutput = false, bool argBackground = false);
+        std::uint64_t play(std::shared_ptr<const WavData> argWav, float argVolume, bool argTrackOutput = false, bool argBackground = false,
+            const AudioPlacement& argPlacement = {});
 
         // Stops and releases the current line. Returns the ID of the stop request, to compare with
         // appliedId(): playingId() alone may read 0 before an earlier play() was applied.

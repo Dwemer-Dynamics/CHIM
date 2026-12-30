@@ -1574,10 +1574,14 @@ namespace chim {
         }
         SpeakingScope speakingScope(mutex, speaking, speakingActor, quiet);
         // The task gets its own copy of the line and result, because it may run after a timeout.
+        const bool isHeadVoice = argLine.speakerId == SpeechLine::NARRATOR_ID || argLine.speakerId == SpeechLine::PLAYER_ID;
+        const bool sampleInitialPlacement = wav != nullptr && audio.spatial && !isHeadVoice;
         auto began = std::make_shared<std::atomic<bool>>(false);
         auto deliveryGain = std::make_shared<std::atomic<float>>(1.0f);
         auto subtitleDispatched = std::make_shared<std::atomic<bool>>(false);
-        if (!runOnGameThread([this, began, deliveryGain, subtitleDispatched, line = argLine, readingOrigin, groupOrigin, groupEpoch, argGeneration]() {
+        auto state = std::make_shared<TickState>();
+        if (!runOnGameThread([this, began, deliveryGain, subtitleDispatched, state, sampleInitialPlacement, line = argLine, readingOrigin,
+                groupOrigin, groupEpoch, argGeneration]() {
                 if (stopGeneration.load() == argGeneration && (!line.readingPassage || readingEpoch.load() == readingOrigin) &&
                     (!line.groupTurnBound || groupEpoch() == groupOrigin) &&
                     (!line.playbackCurrent || line.playbackCurrent()) && (!line.beforePresentation || line.beforePresentation())) {
@@ -1601,6 +1605,16 @@ namespace chim {
                         }
                     }
                     *began = beginOnGameThread(line, subtitleDispatched.get());
+                    if (*began && sampleInitialPlacement) {
+                        // Sample the speaker's initial position and muffle on the game thread before playback starts,
+                        // so the first audible sample is already spatialized and filtered.
+                        const auto initial = tickOnGameThread(line.speakerId, false, {}, *state);
+                        if (!initial.speakerGone) {
+                            std::lock_guard lock(state->mutex);
+                            state->snapshot = initial;
+                            state->hasSnapshot = true;
+                        }
+                    }
                 }
             })) {
             // The begin task may still run late. Game-thread tasks run in the order they were queued,
@@ -1641,7 +1655,6 @@ namespace chim {
         NamedGesture::LineScope gestureScope(argLine.fillerTicket ? nullptr : NamedGesture::openLine(argLine));
         NamedGesture::captureSpeaker(gestureScope.get(), argLine.speakerId, argLine.originEpoch);
 
-        const bool isHeadVoice = argLine.speakerId == SpeechLine::NARRATOR_ID || argLine.speakerId == SpeechLine::PLAYER_ID;
         const bool moveMouth = argLine.speakerId != SpeechLine::NARRATOR_ID;
         float      volume = audio.volume / 100.0f * argLine.volumeBoost * deliveryGain->load();
         if (isHeadVoice) {
@@ -1696,6 +1709,13 @@ namespace chim {
         if (!aborted && argLine.journalActorsCurrent) {
             aborted = !argLine.journalActorsCurrent();
         }
+        AudioPlacement initialPlacement;
+        if (sampleInitialPlacement) {
+            std::lock_guard lock(state->mutex);
+            if (state->hasSnapshot && !state->snapshot.speakerGone) {
+                initialPlacement = placementFor(state->snapshot);
+            }
+        }
         std::uint64_t lineId = 0;
         {
             std::lock_guard lock(mutex);
@@ -1711,7 +1731,7 @@ namespace chim {
                     fillerCooldowns[argLine.speakerId] = std::chrono::steady_clock::now() + std::chrono::seconds(30);
                 }
                 lineId = player.play(wav, volume, argLine.bardSong || trackRechat || trackScene ||
-                    trackPresentation || argLine.commentCurrent || argOutputProof, argLine.backgroundConversation);
+                    trackPresentation || argLine.commentCurrent || argOutputProof, argLine.backgroundConversation, initialPlacement);
                 speakerVoice = lineId;
                 aborted = (argLine.bardSong || argLine.backgroundConversation) && !lineId;
             }
@@ -1753,7 +1773,6 @@ namespace chim {
 
         // Line time excludes paused stretches; it drives the mouth and the end of the line.
         const auto tick = std::chrono::microseconds(static_cast<long long>(Config::get().lipSync.resolutionMicroseconds));
-        auto       state = std::make_shared<TickState>();
         auto       lastTick = std::chrono::steady_clock::now();
         double     lineSeconds = 0;
         bool       paused = false;
@@ -1828,8 +1847,8 @@ namespace chim {
                     // The text starts again, so the mouth does too, timed to the text instead of the audio.
                     lipSync = LipSync(lipSyncText, playbackSeconds, {}, profile, Config::get().lipSync.intensity);
                 }
-                // After the lead-in the voice follows the speaker; until then it stays where it started.
-                if (lineId && hasSnapshot && lineSeconds > audio.preClip) {
+                // Follow the speaker from the start of playback; preClip applies only to silence detection.
+                if (lineId && hasSnapshot) {
                     player.setPlacement(audio.spatial && !isHeadVoice ? placementFor(snapshot) : AudioPlacement{});
                 }
                 frame = lipSync.advance(lineSeconds, step);
