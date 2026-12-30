@@ -410,11 +410,20 @@ namespace chim {
         class SpeakingScope {
         public:
             // speaking was set to true under argMutex by the caller. actor is cleared with it.
-            SpeakingScope(std::mutex& argMutex, bool& argSpeaking, RE::FormID& argActor, std::condition_variable& argQuiet) :
-                mutex(argMutex), speaking(argSpeaking), actor(argActor), quiet(argQuiet) {}
+            // argForegroundCounter tracks foreground lines so background subtitles yield without taking a queue lock.
+            SpeakingScope(std::mutex& argMutex, bool& argSpeaking, RE::FormID& argActor, std::condition_variable& argQuiet,
+                std::atomic<int>* argForegroundCounter = nullptr) :
+                mutex(argMutex), speaking(argSpeaking), actor(argActor), quiet(argQuiet), foregroundCounter(argForegroundCounter) {
+                if (foregroundCounter) {
+                    ++(*foregroundCounter);
+                }
+            }
 
             // Runs after the line's audio was stopped and its face handed back.
             ~SpeakingScope() {
+                if (foregroundCounter) {
+                    --(*foregroundCounter);
+                }
                 {
                     std::lock_guard lock(mutex);
                     speaking = false;
@@ -431,6 +440,7 @@ namespace chim {
             bool&                    speaking;
             RE::FormID&              actor;
             std::condition_variable& quiet;
+            std::atomic<int>*        foregroundCounter = nullptr;
         };
 
         // Holds the actor whose line is inside speak(), including the download before sound starts.
@@ -1033,6 +1043,11 @@ namespace chim {
             }
             workerRunning = running && !processingBackground;
         }
+        if (!channel && Config::backgroundSubtitlesEnabled()) {
+            if (const auto* tasks = SKSE::GetTaskInterface()) {
+                GameTask::add(tasks, []() { Subtitles::clearBackground(); });
+            }
+        }
         for (const auto& entry : skipped) {
             report(entry.line, SpeechOutcome::SKIPPED);
         }
@@ -1250,7 +1265,12 @@ namespace chim {
             report(argLine, SpeechOutcome::SKIPPED);
             return;
         }
-        SpeakingScope speakingScope(mutex, speaking, speakingActor, quiet);
+        SpeakingScope speakingScope(mutex, speaking, speakingActor, quiet, &activeForegroundLines);
+        if (Config::backgroundSubtitlesEnabled()) {
+            if (const auto* tasks = SKSE::GetTaskInterface()) {
+                GameTask::add(tasks, []() { Subtitles::clearBackground(); });
+            }
+        }
         std::uint64_t cue = 0;
         // Reuse the bounded existing cue rather than crop long text or introduce another UI surface.
         const auto showPage = [&](const std::string& argPage, double argSeconds) {
@@ -1572,7 +1592,9 @@ namespace chim {
             report(argLine, SpeechOutcome::SKIPPED);
             return;
         }
-        SpeakingScope speakingScope(mutex, speaking, speakingActor, quiet);
+        const bool    isForegroundLine = !argLine.backgroundConversation && !argLine.fillerTicket &&
+            (channel == 0 || channel == AudioManager::EXTRA_VOICE);
+        SpeakingScope speakingScope(mutex, speaking, speakingActor, quiet, isForegroundLine ? &activeForegroundLines : nullptr);
         // The task gets its own copy of the line and result, because it may run after a timeout.
         auto began = std::make_shared<std::atomic<bool>>(false);
         auto deliveryGain = std::make_shared<std::atomic<float>>(1.0f);
@@ -1612,12 +1634,14 @@ namespace chim {
                 const auto originEpoch = argLine.originEpoch;
                 const auto gameLine = argLine.gameLine;
                 const auto releaseFace = releasesExpression(argLine);
-                GameTask::add(tasks, [began, speakerId, listenerId, originEpoch, gameLine, releaseFace, filler = argLine.fillerTicket != 0, handle = argLine.commentSpeaker]() {
+                GameTask::add(tasks, [began, subtitleDispatched, speakerId, listenerId, originEpoch, gameLine, releaseFace,
+                        backgroundSubtitle = argLine.backgroundSubtitle, filler = argLine.fillerTicket != 0, handle = argLine.commentSpeaker]() {
                     if (!filler) {
                         releaseLineActors(speakerId, listenerId);
                     }
                     if (*began && ownsActor(originEpoch) && (!handle || handle.get().get() == speakerActor(speakerId))) {
-                        clearSpeaker(speakerId, speakerId != SpeechLine::NARRATOR_ID, gameLine, filler, releaseFace);
+                        clearSpeaker(speakerId, speakerId != SpeechLine::NARRATOR_ID, gameLine, filler, releaseFace,
+                            !backgroundSubtitle || subtitleDispatched->load());
                     }
                 });
             }
@@ -1817,7 +1841,7 @@ namespace chim {
                     if (player.completedId() == lineId) {
                         break;
                     }
-                    if (argLine.fillerTicket || argLine.bardSong) {
+                    if (argLine.fillerTicket || argLine.bardSong || argLine.backgroundConversation) {
                         aborted = true;
                         break;
                     }
@@ -1921,7 +1945,9 @@ namespace chim {
         const auto listenerId = argLine.listenerId;
         const auto gameLine = argLine.gameLine;
         const auto releaseFace = releasesExpression(argLine);
-        runOnGameThread([speakerId, listenerId, moveMouth, facial, aborted, originEpoch, gameLine, performer, releaseFace, filler = argLine.fillerTicket != 0, handle = argLine.commentSpeaker]() {
+        const bool clearSubtitle = !argLine.backgroundSubtitle || subtitleDispatched->load();
+        runOnGameThread([speakerId, listenerId, moveMouth, facial, aborted, originEpoch, gameLine, performer, releaseFace, clearSubtitle,
+                            filler = argLine.fillerTicket != 0, handle = argLine.commentSpeaker]() {
             // BFA hands the face back to the engine when its utterance ends; that only ends this
             // line's own utterance, so it runs even after a load. The actor is cleaned up in the
             // same game, including while it is not ready, and left alone once another game was loaded,
@@ -1942,7 +1968,7 @@ namespace chim {
                         process->StopCurrentIdle(actor.get(), false);
                     }
                 }
-                clearSpeaker(speakerId, moveMouth, gameLine, filler, releaseFace);
+                clearSpeaker(speakerId, moveMouth, gameLine, filler, releaseFace, clearSubtitle);
             }
         });
         if (!fullPlayback && lineId && player.playingId() == lineId) {
@@ -1971,7 +1997,7 @@ namespace chim {
         if (trackRechat && argLine.rechatOutputProof && !aborted && !stoppedByInput()) {
             if (outputCompleted) {
                 argLine.rechatOutputProof->store(SpeechOutputProof::AUDIO_COMPLETED);
-            } else if (textFallback && *subtitleDispatched) {
+            } else if (!argLine.backgroundConversation && textFallback && *subtitleDispatched) {
                 argLine.rechatOutputProof->store(SpeechOutputProof::SUBTITLE_COMPLETED);
             }
         }
@@ -1981,7 +2007,7 @@ namespace chim {
         if (argOutputProof && !aborted && !stoppedByInput()) {
             if (lineId && player.outputCompletedId() == lineId) {
                 argOutputProof->store(SpeechOutputProof::AUDIO_COMPLETED);
-            } else if (textFallback && *subtitleDispatched) {
+            } else if (!argLine.backgroundConversation && textFallback && *subtitleDispatched) {
                 argOutputProof->store(SpeechOutputProof::SUBTITLE_COMPLETED);
             }
         }
@@ -2134,7 +2160,14 @@ namespace chim {
         return argOriginEpoch == 0 || LoadEpoch::current() == argOriginEpoch;
     }
 
-    void SpeakerManager::clearSpeaker(RE::FormID argSpeakerId, bool argMoveMouth, bool argGameLine, bool argFiller, bool argClearExpression) {
+    bool SpeakerManager::foregroundBusy() {
+        // Lock-free foreground priority check for background subtitles on the game thread.
+        return activeForegroundLines.load() > 0 || AudioManager::get().foregroundPlaying() ||
+            AudioManager::get().isMicrophoneHeld() || std::chrono::steady_clock::now() < Subtitles::playerEchoEnd();
+    }
+
+    void SpeakerManager::clearSpeaker(RE::FormID argSpeakerId, bool argMoveMouth, bool argGameLine, bool argFiller, bool argClearExpression,
+        bool argClearSubtitle) {
         // Takes the line's subtitle off the speaker and closes the mouth, if the speaker is still there.
         auto* actor = speakerActor(argSpeakerId);
         if (!actor) {
@@ -2143,13 +2176,13 @@ namespace chim {
             }
             // An object NPC only shows a subtitle; once its line ends its reply no longer needs watching.
             std::string objectName;
-            if (auto* object = ObjectNpcs::speaker(argSpeakerId, objectName)) {
+            if (auto* object = ObjectNpcs::speaker(argSpeakerId, objectName); object && argClearSubtitle) {
                 Subtitles::clear(object);
             }
             ObjectNpcs::onLineEnded(argSpeakerId);
             return;
         }
-        if (!argFiller) {
+        if (!argFiller && argClearSubtitle) {
             Subtitles::clear(actor, true);
         }
         if (argSpeakerId == SpeechLine::NARRATOR_ID) {
@@ -2353,7 +2386,17 @@ namespace chim {
         std::string objectName;
         if (auto* object = actor ? nullptr : ObjectNpcs::speaker(argLine.speakerId, objectName)) {
             const auto& said = argLine.subtitle.empty() ? argLine.text : argLine.subtitle;
-            const bool shown = !argLine.hideSubtitle && Subtitles::show(object, objectName + ": " + said);
+            bool shown = false;
+            if (argLine.hideSubtitle) {
+                if (!argLine.backgroundConversation && !argLine.backgroundSubtitle) {
+                    Subtitles::clearBackground();
+                }
+            } else if (argLine.backgroundSubtitle) {
+                shown = Config::backgroundSubtitlesEnabled() && !foregroundBusy() &&
+                    Subtitles::showBackground(object, objectName + ": " + said);
+            } else {
+                shown = Subtitles::show(object, objectName + ": " + said);
+            }
             if (argSubtitleDispatched) {
                 *argSubtitleDispatched = shown;
             }
@@ -2387,11 +2430,23 @@ namespace chim {
         }
         // With Speak my lines on, a silent echo is shown again for its reading time and holds the reply.
         if (typed && argLine.silentPlayerEcho && !argLine.echoHoldsReply) {
+            Subtitles::clearBackground();
             dispatched = true;
-        } else if (!argLine.hideSubtitle && argLine.speakerId == SpeechLine::NARRATOR_ID) {
-            const auto name = argLine.subtitleSpeaker.empty() ? inlineNarrationAuthor(argLine) : argLine.subtitleSpeaker;
-            dispatched = Subtitles::showNarration(name, onScreen);
-        } else if (!argLine.hideSubtitle) {
+        } else if (argLine.hideSubtitle) {
+            // A foreground line whose text is shown elsewhere still preempts lingering background subtitles.
+            if (!argLine.backgroundConversation && !argLine.backgroundSubtitle) {
+                Subtitles::clearBackground();
+            }
+        } else if (argLine.speakerId == SpeechLine::NARRATOR_ID) {
+            if (!argLine.backgroundSubtitle) {
+                const auto name = argLine.subtitleSpeaker.empty() ? inlineNarrationAuthor(argLine) : argLine.subtitleSpeaker;
+                dispatched = Subtitles::showNarration(name, onScreen);
+            }
+        } else if (argLine.backgroundSubtitle) {
+            if (Config::backgroundSubtitlesEnabled() && !foregroundBusy()) {
+                dispatched = Subtitles::showBackground(actor, onScreen);
+            }
+        } else {
             const double echoSeconds = !argLine.silentPlayerEcho ? 0.0 :
                 (argLine.echoHoldsReply ? estimateSeconds(onScreen) : Subtitles::ECHO_SECONDS);
             dispatched = Subtitles::show(actor, onScreen, echoSeconds, argLine.echoHoldsReply);

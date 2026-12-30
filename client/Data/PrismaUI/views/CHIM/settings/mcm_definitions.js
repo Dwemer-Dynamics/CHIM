@@ -52,6 +52,7 @@ window.ChimSettings.mcmDefinitions = (function () {
                 {kind: 'flag', label: 'Scene Safety', setting: 'Dialogue.SceneSafety', help: 'Leaves NPCs alone during game scenes and vanilla dialogue.'}
             ]},
             {title: 'HUD', rows: [
+                {kind: 'flag', label: 'Background Subtitles', setting: 'Dialogue.BackgroundSubtitles', optional: true, live: true, help: 'Shows Skyrim subtitles for nearby NPC-to-NPC conversations when nobody in your conversation is speaking.'},
                 {kind: 'flag', label: 'Recent Context At Startup', setting: 'Chat.ShowRecentContext', help: 'Shows the Recent Context viewer when a game loads.'},
                 {kind: 'flag', label: 'Info HUD At Startup', setting: 'Menu.ShowInfoHud', help: 'Shows the Info HUD when a game loads.'},
                 {kind: 'number', label: 'Menu Scale', setting: 'Menu.UiScale', min: 100, max: 200, step: 10, decimals: 0, unit: '%', zero: '', live: true, help: 'Makes every CHIM window bigger.'}

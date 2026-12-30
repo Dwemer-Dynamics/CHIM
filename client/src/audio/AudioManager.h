@@ -79,6 +79,7 @@ namespace chim {
 
         // The speaker holds the microphone token. Background voices continue at reduced volume.
         void setMicrophoneHeld(bool argHeld) { microphoneHeld = argHeld; }
+        bool isMicrophoneHeld() const { return microphoneHeld.load(); }
 
         // The handshake validates this percentage before publishing it to the mixer.
         void setBackgroundVolume(int argPercent) { backgroundGain.store(static_cast<float>(argPercent) / 100.0f); }

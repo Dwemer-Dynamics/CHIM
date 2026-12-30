@@ -186,6 +186,9 @@ namespace chim {
         // [Dialogue] SceneSafety: CHIM lines and actions wait for an NPC that is in a game scene or in vanilla
         // dialogue with the player, and never silence such an NPC's own voice (SpeakerEligibility::busyInGame).
         bool sceneSafety = true;
+        // [Dialogue] BackgroundSubtitles: when enabled, nearby NPC-to-NPC background conversations also show
+        // native Skyrim subtitles while no foreground line is speaking and the speaker is within subtitle range.
+        bool backgroundSubtitles = false;
 
         // [Audio]: how AI voice lines are played. 100% dropoff keeps the original CHIM distance curve.
         struct Audio {
@@ -305,6 +308,12 @@ namespace chim {
         // sections and keys are ignored. Each outcome is written to the log.
         static void load(const std::filesystem::path& argPath, bool argVr);
 
+        // Any thread: whether nearby background conversations may show Skyrim subtitles right now.
+        static bool backgroundSubtitlesEnabled();
+
+        // Game thread: updates the live background subtitles switch when changed in the MCM or CHIM Settings.
+        static void setBackgroundSubtitlesEnabled(bool argEnabled);
+
         // Any thread: the DirectInput code argKey uses now, 0 when it has none.
         static std::uint32_t key(Hotkey argKey);
 
@@ -396,6 +405,8 @@ namespace chim {
 
         // The live code of every Hotkey, written by load and setKey, read by the input sinks.
         static inline std::array<std::atomic<std::uint32_t>, static_cast<std::size_t>(Hotkey::Count)> liveKeys{};
+        // Live toggle for [Dialogue] BackgroundSubtitles, written by load and the MCM, read on speech start.
+        static inline std::atomic<bool> liveBackgroundSubtitles{false};
         // The chim.ini load read, which writeIniValue rewrites.
         static inline std::filesystem::path iniPath;
     };

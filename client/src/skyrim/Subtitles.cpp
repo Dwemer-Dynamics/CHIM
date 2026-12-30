@@ -4,17 +4,66 @@
 
 #include "skyrim/PluginForms.h"
 
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <vector>
 #include "core/Config.h"
 #include "core/LoadEpoch.h"
 
 namespace chim {
     namespace {
+        // Fallback for Skyrim's [Interface] fMaxSubtitleDistance when the INI setting cannot be read.
+        constexpr float DEFAULT_MAX_SUBTITLE_DISTANCE = 1500.0f;
+
         std::uint64_t timedEpoch = 0;
         std::chrono::steady_clock::time_point timedEnd{};
         // End of the player's echo, published for the speech workers. Zero when no echo is timed.
         std::atomic<std::chrono::steady_clock::rep> echoEnd{0};
+        // Speaker handles whose current AI_SUBTITLE_MARK entry belongs to a background conversation. Game thread only.
+        std::vector<RE::ObjectRefHandle> backgroundSpeakers;
+        std::uint64_t                    backgroundEpoch = 0;
+
+        // Clears tracked background handles when a new game load replaced the previous session.
+        void syncBackgroundEpoch() {
+            const auto ready = LoadEpoch::ready();
+            if (backgroundEpoch != ready) {
+                backgroundSpeakers.clear();
+                backgroundEpoch = ready;
+            }
+        }
+
+        // True when argSpeaker is currently tracked as a background AI subtitle speaker.
+        bool isBackgroundSpeaker(const RE::ObjectRefHandle& argSpeaker) {
+            return std::ranges::find(backgroundSpeakers, argSpeaker) != backgroundSpeakers.end();
+        }
+
+        // Records argSpeaker as a background subtitle speaker without duplicating an existing entry.
+        void trackBackgroundSpeaker(const RE::ObjectRefHandle& argSpeaker) {
+            if (!isBackgroundSpeaker(argSpeaker)) {
+                backgroundSpeakers.push_back(argSpeaker);
+            }
+        }
+
+        // Drops argSpeaker from the tracked background set when its subtitle is replaced or cleared.
+        void untrackBackgroundSpeaker(const RE::ObjectRefHandle& argSpeaker) {
+            std::erase(backgroundSpeakers, argSpeaker);
+        }
+
+        // Maximum range for a background subtitle: Skyrim's fMaxSubtitleDistance capped by CHIM's ListenDistance.
+        float maxBackgroundDistance() {
+            float limit = DEFAULT_MAX_SUBTITLE_DISTANCE;
+            if (auto* settings = RE::INISettingCollection::GetSingleton()) {
+                if (const auto* setting = settings->GetSetting("fMaxSubtitleDistance:Interface");
+                    setting && setting->GetType() == RE::Setting::Type::kFloat) {
+                    const float configured = setting->GetFloat();
+                    if (std::isfinite(configured)) {
+                        limit = configured;
+                    }
+                }
+            }
+            return (std::min)(limit, Config::get().listenDistance);
+        }
 
         // Game thread only. Keeps the published echo end in step with the timer.
         void setTimedEnd(std::chrono::steady_clock::time_point argEnd, bool argEcho) {
@@ -96,7 +145,25 @@ namespace chim {
         subtitle.forceDisplay = true;
 
         RE::BSSpinLockGuard lock(manager->lock);
+        syncBackgroundEpoch();
         auto& entries = manager->subtitles;
+        // Foreground subtitles always preempt any active background conversation subtitles.
+        if (!backgroundSpeakers.empty()) {
+            std::vector<RE::SubtitleInfo> kept;
+            kept.reserve(entries.size());
+            for (const auto& entry : entries) {
+                if (entry.pad04 != AI_SUBTITLE_MARK || !isBackgroundSpeaker(entry.speaker)) {
+                    kept.push_back(entry);
+                }
+            }
+            if (kept.size() != entries.size()) {
+                entries.clear();
+                for (const auto& entry : kept) {
+                    entries.push_back(entry);
+                }
+            }
+            backgroundSpeakers.clear();
+        }
         auto oldest = entries.end();
         int count = 0;
         for (auto it = entries.begin(); it != entries.end(); ++it) {
@@ -115,6 +182,73 @@ namespace chim {
             entries.erase(oldest);
         }
         manager->subtitles.push_back(subtitle);
+        return true;
+    }
+
+    bool Subtitles::showBackground(RE::TESObjectREFR* argSpeaker, const std::string& argText) {
+        // Background subtitles yield to player dialogue, player echoes and any active foreground CHIM subtitle.
+        auto* manager = RE::SubtitleManager::GetSingleton();
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!manager || !player || !argSpeaker || argSpeaker->IsPlayerRef() || argText.empty()) {
+            return false;
+        }
+        if (auto* ui = RE::UI::GetSingleton(); ui && ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
+            return false;
+        }
+        if (timedEpoch && timedEnd != std::chrono::steady_clock::time_point{} && std::chrono::steady_clock::now() < timedEnd) {
+            return false;
+        }
+        // Check both Skyrim's subtitle distance and CHIM's own hearing range before queuing the entry.
+        const float limit = maxBackgroundDistance();
+        const float distance = player->GetPosition().GetDistance(argSpeaker->GetPosition());
+        if (!(limit > 0.0f) || !std::isfinite(distance) || distance > limit) {
+            return false;
+        }
+
+        RE::SubtitleInfo subtitle;
+        subtitle.speaker = argSpeaker->GetHandle();
+        subtitle.pad04 = AI_SUBTITLE_MARK;
+        const auto line = caption(argSpeaker, argText);
+        subtitle.subtitle = line.c_str();
+        subtitle.targetDistance = (std::max)(10.0f, distance);
+        subtitle.forceDisplay = true;
+
+        RE::BSSpinLockGuard lock(manager->lock);
+        syncBackgroundEpoch();
+        auto& entries = manager->subtitles;
+        std::erase_if(backgroundSpeakers, [&entries](const RE::ObjectRefHandle& argHandle) {
+            return std::none_of(entries.begin(), entries.end(), [&argHandle](const RE::SubtitleInfo& argEntry) {
+                return argEntry.pad04 == AI_SUBTITLE_MARK && argEntry.speaker == argHandle;
+            });
+        });
+        auto existing = entries.end();
+        auto oldest = entries.end();
+        int count = 0;
+        for (auto it = entries.begin(); it != entries.end(); ++it) {
+            if (it->pad04 != AI_SUBTITLE_MARK) {
+                continue;
+            }
+            if (!isBackgroundSpeaker(it->speaker)) {
+                return false;
+            }
+            if (it->speaker == subtitle.speaker) {
+                existing = it;
+            }
+            if (++count == 1) {
+                oldest = it;
+            }
+        }
+        if (existing != entries.end()) {
+            *existing = subtitle;
+            trackBackgroundSpeaker(subtitle.speaker);
+            return true;
+        }
+        if (Config::get().vr && count >= Config::get().vrCaptionLimit && oldest != entries.end()) {
+            untrackBackgroundSpeaker(oldest->speaker);
+            entries.erase(oldest);
+        }
+        entries.push_back(subtitle);
+        trackBackgroundSpeaker(subtitle.speaker);
         return true;
     }
 
@@ -204,12 +338,49 @@ namespace chim {
         bool       nothingLeft = false;
         {
             RE::BSSpinLockGuard          lock(manager->lock);
+            syncBackgroundEpoch();
+            untrackBackgroundSpeaker(speaker);
             std::vector<RE::SubtitleInfo> kept;
             for (const auto& subtitle : manager->subtitles) {
                 if (subtitle.pad04 != AI_SUBTITLE_MARK || subtitle.speaker != speaker) {
                     kept.push_back(subtitle);
                 }
             }
+            if (kept.size() == manager->subtitles.size()) {
+                return;
+            }
+            manager->subtitles.clear();
+            for (const auto& subtitle : kept) {
+                manager->subtitles.push_back(subtitle);
+            }
+            nothingLeft = kept.empty();
+        }
+        if (nothingLeft) {
+            manager->KillSubtitles();
+        }
+    }
+
+    void Subtitles::clearBackground() {
+        // Drops only tracked background subtitles; foreground CHIM subtitles and game subtitles stay untouched.
+        auto* manager = RE::SubtitleManager::GetSingleton();
+        if (!manager) {
+            return;
+        }
+        bool nothingLeft = false;
+        {
+            RE::BSSpinLockGuard lock(manager->lock);
+            syncBackgroundEpoch();
+            if (backgroundSpeakers.empty()) {
+                return;
+            }
+            std::vector<RE::SubtitleInfo> kept;
+            kept.reserve(manager->subtitles.size());
+            for (const auto& subtitle : manager->subtitles) {
+                if (subtitle.pad04 != AI_SUBTITLE_MARK || !isBackgroundSpeaker(subtitle.speaker)) {
+                    kept.push_back(subtitle);
+                }
+            }
+            backgroundSpeakers.clear();
             if (kept.size() == manager->subtitles.size()) {
                 return;
             }
