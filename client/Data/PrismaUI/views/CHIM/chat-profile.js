@@ -1,17 +1,17 @@
 /*
- * CHIM chat edits the profile of the Scene row named by rid. Background Life stays
+ * CHIM chat edits the profile and switches of the Scene row named by rid. The separate Actions shortcut stays
  * bound to the NPC who answers when the chat opens.
  * Profile commands and responses carry rid as well as the opening and game token.
  * Native -> web (sent when the window opens and after each change):
  *   window.chimChatSetProfile(json) {"page", "opening", "token", "state": "none" | "loading" | "ready" | "error",
  *     "reason" (why there is no menu, for "none"), "problem" (why the last change did not apply, or ""), "writing",
- *     "data"} where data, for "ready", is {"target", "locked", "rotateMode", "profile": {"id", "assigned", "label"},
+ *     "switches" (the eight wheel settings), "readingSwitches", "data"} where data, for "ready", is {"target", "locked", "rotateMode", "profile": {"id", "assigned", "label"},
  *     "profiles": [{"id", "label"}], "random": {"on", "source"}, "middleTerm": {"on", "source"},
  *     "connectors": [{"role", "label"}]}.
  *   window.chimChatSetBgl(json) {"page", "opening", "token", "state": "none" | "ready" | "busy" | "unregistered" |
  *     "unsupported", "name", "enrolled", "message" (the outcome of the last press, or "")}.
- * Web -> native: {"action": "profileAssign", "profile"}, {"action": "profileSetting", "setting": "random" |
- *   "middleTerm", "enabled"}, {"action": "profileRefresh"} and {"action": "bgl", "enabled"}, each with "token"
+ * Web -> native: {"action": "npcSetting", "key", "on", "expected"}, {"action": "profileAssign", "profile"},
+ *   {"action": "profileSetting", "setting": "random", "enabled"}, {"action": "profileRefresh"} and {"action": "bgl", "enabled"}, each with "token"
  *   and "opening". The menu and the button change only when the plugin answers with what the server holds.
  * Random LLM is the switch of the profile the NPC uses (dialogue.connector.rotate), which applies while Model
  * is Random (the rotate mode); Middle Term Memory is the NPC's own switch. Automatic diaries need consent on the server's Diaries
@@ -36,8 +36,20 @@
     var assignHint = document.getElementById('profile-assign-hint');
     var randomToggle = document.getElementById('profile-random');
     var randomHint = document.getElementById('profile-random-hint');
-    var middleToggle = document.getElementById('profile-middle-term');
-    var middleHint = document.getElementById('profile-middle-term-hint');
+    var pages = panel.querySelectorAll('.profile-pages button');
+    var switchList = document.getElementById('profile-switches');
+    var switchHint = document.getElementById('profile-switch-hint');
+    var pendingSwitch = null;
+    var switchLabels = {
+        'bgl.enabled': 'Background Life',
+        'diary.auto.enabled': 'Auto Diary',
+        'dynamic_profile': 'Dynamic Profile',
+        'dialogue.private_thoughts.enabled': 'Private Thoughts',
+        'memory.middle_term.enabled': 'Recollections',
+        'memory.compact_scene_history': 'Short-Term Memory',
+        'individual_memory_enabled': 'Memory Bank',
+        'dialogue.auto_greeting.enabled': 'Auto Greeting'
+    };
     var connectorList = document.getElementById('profile-connectors');
     var refreshButton = document.getElementById('profile-refresh');
     var bglButton = document.getElementById('chat-bgl');
@@ -88,6 +100,7 @@
             opening = data.opening;
             setPanelOpen(false, false);
             profileWriting = false;
+            pendingSwitch = null;
             bglAsked = null;
             showProblem('');
         }
@@ -154,6 +167,66 @@
         button.disabled = !enabled;
     }
 
+    // Only the shared profile page exposes Random Model. A row always opens on its own settings.
+    function selectPage(active) {
+        pages.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button === active));
+            document.getElementById(button.getAttribute('aria-controls')).hidden = button !== active;
+        });
+    }
+
+    pages.forEach(function (button) {
+        button.addEventListener('click', function () { selectPage(button); });
+    });
+
+    // Keep the buttons in place across saves so the keyboard stays on the same switch.
+    Object.keys(switchLabels).forEach(function (key) {
+        var button = document.getElementById('profile-switch').content.firstElementChild.cloneNode(true);
+        button.dataset.key = key;
+        button.querySelector('strong').textContent = switchLabels[key];
+        button.addEventListener('click', function () {
+            var field = profileData && profileData.switches && profileData.switches[key];
+            if (!field || field.reason || profileWriting || pendingSwitch) { return; }
+            showProblem('');
+            pendingSwitch = key;
+            renderProfile('');
+            if (!sendCommand({action: 'npcSetting', key: key, on: !field.on, expected: field.expected})) {
+                pendingSwitch = null;
+                renderProfile('');
+                showProblem('The change did not reach CHIM. Try again.');
+            }
+        });
+        switchList.appendChild(button);
+    });
+
+    // Keep the last confirmed values until the server supplies the next snapshot.
+    function renderSwitches(data, editable) {
+        var fields = data && data.switches;
+        var unavailable = data && !data.readingSwitches && !fields;
+        switchList.hidden = !fields;
+        if (fields) {
+            Array.prototype.forEach.call(switchList.children, function (button) {
+                var key = button.dataset.key;
+                var field = fields[key];
+                var valid = field && typeof field.on === 'boolean' && typeof field.inherited === 'boolean' &&
+                    typeof field.reason === 'string' && field.expected !== undefined;
+                var reason = valid ? field.reason : 'Unavailable';
+                showSwitch(button, valid && field.on, !reason);
+                button.setAttribute('aria-disabled', String(!editable || !!reason));
+                var state = button.querySelector('.profile-default-state');
+                if (!valid) { unavailable = true; state.textContent = reason; return; }
+                if (field.inherited) { state.textContent += ' · Inherited'; }
+                if (reason) { state.textContent += ' · ' + reason; }
+                if (pendingSwitch === key) { state.textContent += ' · Saving…'; }
+            });
+        }
+        switchHint.textContent = !data ? '' : data.readingSwitches ? 'Reading NPC settings...' :
+            unavailable ? 'NPC settings unavailable. Read again to check.' :
+            'Changing an inherited setting overrides it for this NPC only.';
+        refreshButton.hidden = profileState !== 'error' && !unavailable;
+        refreshButton.disabled = !!pendingSwitch || profileWriting;
+    }
+
     // Fills the assigned profile select with every profile, plus the one in use when the list does not hold it.
     function showProfileChoices(data, enabled) {
         select.replaceChildren();
@@ -214,8 +287,7 @@
     function renderProfile(reason) {
         var data = profileState === 'ready' ? profileData : null;
         var random = data && data.random ? data.random : {on: false, source: ''};
-        var middle = data && data.middleTerm ? data.middleTerm : {on: false, source: ''};
-        var editable = !!data && !profileWriting;
+        var editable = !!data && !profileWriting && !pendingSwitch;
         // Before the profile is read the popup names the Scene row it was opened from.
         var rowName = toggle && toggle.parentNode.querySelector('.scene-name');
         title.textContent = data && data.target ? data.target : (rowName && rowName.textContent) || 'no NPC';
@@ -234,7 +306,7 @@
         } else {
             select.replaceChildren(new Option('No profile available', ''));
             select.disabled = true;
-            assignHint.textContent = profileState === 'none' ? reason : 'Select a single NPC to assign a profile.';
+            assignHint.textContent = profileState === 'none' ? reason : '';
         }
         // Random model is the profile's switch; an NPC that overrides it keeps its own, set on the NPC page.
         var npcOwnsRandom = random.source === 'npc';
@@ -252,16 +324,11 @@
         } else {
             randomHint.textContent = '';
         }
-        showSwitch(middleToggle, middle.on, editable);
-        if (!data) {
-            middleHint.textContent = 'Select a single NPC to change this.';
-        } else if (profileWriting) {
-            middleHint.textContent = 'Saving the last change...';
-        } else {
-            middleHint.textContent = 'Adds a summary of recent conversations.';
+        if (data && !npcOwnsRandom && data.profile && data.profile.id && !profileWriting) {
+            randomHint.textContent += (randomHint.textContent ? ' ' : '') + 'Affects all NPCs using this profile.';
         }
+        renderSwitches(data, editable);
         showConnectors(data);
-        refreshButton.hidden = profileState !== 'error';
     }
 
     window.chimChatSetProfile = function (json) {
@@ -269,13 +336,17 @@
         if (!acceptOpening(data) || ['none', 'loading', 'ready', 'error'].indexOf(data.state) < 0) {
             return;
         }
-        if (!toggle) { profileWriting = data.writing === true; return; }
+        if (!toggle) { profileWriting = data.writing === true; pendingSwitch = null; return; }
         if (data.rid !== toggle.parentNode.dataset.rid) { return; }
         profileState = data.state;
         profileWriting = data.writing === true;
+        if (!profileWriting) { pendingSwitch = null; }
         if (data.state === 'ready') {
             profileData = data.data && typeof data.data === 'object' ? data.data : null;
-            if (!profileData) {
+            if (profileData) {
+                profileData.switches = data.switches;
+                profileData.readingSwitches = data.readingSwitches;
+            } else {
                 profileState = 'error';
             }
         } else if (data.state !== 'loading') {
@@ -330,13 +401,15 @@
         var button = event.target.closest('.scene-profile');
         if (!button) { return; }
         var same = button === toggle;
-        if (profileWriting && !same) {
-            showProblem('Wait for the current profile change to finish.');
+        if ((profileWriting || pendingSwitch) && !same) {
+            chatStatus.textContent = 'Wait for the current NPC change to finish.';
             return;
         }
         setPanelOpen(false, false);
         if (same) { return; }
         toggle = button;
+        selectPage(pages[0]);
+        panel.scrollTop = 0;
         profileState = 'loading';
         profileData = null;
         showProblem('');
@@ -371,7 +444,7 @@
     });
     refreshButton.addEventListener('click', function () {
         showProblem('');
-        sendCommand({action: 'profileRefresh'});
+        if (!sendCommand({action: 'profileRefresh'})) { showProblem('The request did not reach CHIM.'); }
     });
     select.addEventListener('change', function () {
         var profile = Number(select.value);
@@ -385,18 +458,14 @@
             renderProfile('');
         }
     });
-    [randomToggle, middleToggle].forEach(function (button) {
-        button.addEventListener('click', function () {
-            if (button.disabled) {
-                return;
-            }
-            showProblem('');
-            button.disabled = true;
-            if (!sendCommand({action: 'profileSetting', setting: button.dataset.setting, enabled: button.getAttribute('aria-checked') !== 'true'})) {
-                showProblem('The change did not reach CHIM. Try again.');
-                renderProfile('');
-            }
-        });
+    randomToggle.addEventListener('click', function () {
+        if (randomToggle.disabled) { return; }
+        showProblem('');
+        randomToggle.disabled = true;
+        if (!sendCommand({action: 'profileSetting', setting: 'random', enabled: randomToggle.getAttribute('aria-checked') !== 'true'})) {
+            showProblem('The change did not reach CHIM. Try again.');
+            renderProfile('');
+        }
     });
     bglButton.addEventListener('click', function () {
         if (bglButton.disabled) {

@@ -79,7 +79,12 @@
                                         </span>
                                         <span class="scene-distance"></span>
                                     </button>
-                                    <button type="button" class="scene-profile" aria-haspopup="dialog" aria-controls="profile-panel" aria-expanded="false">&#8943;</button>
+                                    <button type="button" class="scene-profile" aria-haspopup="dialog" aria-controls="profile-panel" aria-expanded="false">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M10 2h4l.6 2.5 2.2 1.3 2.5-.7 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.7-2.2 1.3L14 22h-4l-.6-2.5-2.2-1.3-2.5.7-2-3.5 1.8-1.9v-3L2.7 8.6l2-3.5 2.5.7 2.2-1.3Z"/>
+                                            <circle cx="12" cy="12" r="3.5"/>
+                                        </svg>
+                                    </button>
                                     <input type="checkbox" class="scene-member">
                                 </li>
                             </template>
@@ -425,7 +430,7 @@
             </aside>
 
         </div>
-        <!-- The original chatbox's Profile menu, for the NPC who answers, as a popup over the chat. Each change asks
+        <!-- Settings for the selected Scene row, regardless of who answers. Each change asks
              the plugin; the popup shows only what the server then reports. Behaviour is in chat-profile.js. -->
         <div id="profile-dialog" class="profile-dialog" hidden>
             <div class="profile-dialog-backdrop"></div>
@@ -435,17 +440,31 @@
                         <h2 id="profile-panel-title" class="profile-menu-target"><span id="profile-panel-target">no NPC</span></h2>
                         <div id="profile-panel-slot" class="profile-menu-slot">No profile in use</div>
                     </div>
-                    <button id="profile-close" class="profile-menu-close" type="button" aria-label="Close Profile" title="Close (Esc)">&times;</button>
+                    <button id="profile-close" class="profile-menu-close" type="button" aria-label="Close NPC Settings" title="Close (Esc)">&times;</button>
                 </div>
                 <p id="profile-problem" class="profile-menu-problem" role="status" aria-live="polite" hidden></p>
-                <div class="profile-menu-section">
+                <div class="profile-menu-section profile-assignment">
                     <label class="profile-menu-label" for="profile-select">Assigned Profile</label>
                     <select id="profile-select" class="profile-menu-select" aria-describedby="profile-assign-hint" disabled>
                         <option value="">No profile available</option>
                     </select>
                     <div id="profile-assign-hint" class="profile-menu-hint">Select a single NPC to assign a profile.</div>
                 </div>
-                <div class="profile-menu-section profile-default-list">
+                <div class="profile-pages" role="group" aria-label="Settings Pages">
+                    <button type="button" aria-controls="profile-npc" aria-pressed="true">NPC Settings</button>
+                    <button type="button" aria-controls="profile-services" aria-pressed="false">Profile &amp; Services</button>
+                </div>
+                <div id="profile-npc">
+                    <div id="profile-switches"></div>
+                    <p id="profile-switch-hint" class="profile-menu-hint" role="status"></p>
+                    <template id="profile-switch">
+                        <button type="button" class="profile-default-toggle" role="switch" aria-checked="false" disabled>
+                            <span><strong></strong><span class="profile-default-state"></span></span>
+                            <span class="profile-switch-track" aria-hidden="true"><span class="profile-switch-knob"></span></span>
+                        </button>
+                    </template>
+                </div>
+                <div id="profile-services" class="profile-menu-section" hidden>
                     <div class="profile-switch-row">
                         <div>
                             <div id="profile-random-label" class="profile-menu-label">Random Model</div>
@@ -456,24 +475,12 @@
                             <span class="profile-default-state">Off</span>
                         </button>
                     </div>
-                    <div class="profile-switch-row">
-                        <div>
-                            <div id="profile-middle-term-label" class="profile-menu-label">Recollections</div>
-                            <div id="profile-middle-term-hint" class="profile-menu-hint">This NPC only.</div>
-                        </div>
-                        <button id="profile-middle-term" class="profile-default-toggle off" type="button" role="switch" data-setting="middleTerm" aria-checked="false" aria-labelledby="profile-middle-term-label" aria-describedby="profile-middle-term-hint" disabled>
-                            <span class="profile-switch-track" aria-hidden="true"><span class="profile-switch-knob"></span></span>
-                            <span class="profile-default-state">Off</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="profile-menu-section">
                     <div id="profile-connectors-label" class="profile-menu-label">Services</div>
                     <div id="profile-connectors" class="profile-connector-list" role="list" aria-labelledby="profile-connectors-label">
                         <div class="profile-connector-empty">Select a single NPC to see its services.</div>
                     </div>
-                    <button id="profile-refresh" class="focus-btn focus-btn-compact profile-refresh" type="button" hidden>Read Again</button>
                 </div>
+                <button id="profile-refresh" class="focus-btn focus-btn-compact profile-refresh" type="button" hidden>Read Again</button>
             </div>
         </div>
     </div>
