@@ -426,10 +426,18 @@ namespace chim {
                 return text;
             };
             auto address = normalize(argText);
-            if (address.starts_with("hey ") || address.starts_with("hello ")) {
-                address.erase(0, address.find(' ') + 1);
+            for (const std::string_view opener : {"hey", "hello"}) {
+                if (address.size() > opener.size() && address.starts_with(opener)) {
+                    const char after = address[opener.size()];
+                    if (after == ' ' || after == ',' || after == '!' || after == '?' || after == '.') {
+                        address.erase(0, opener.size());
+                        const auto next = address.find_first_not_of(" \t\r\n,!?.");
+                        address = next == std::string::npos ? "" : address.substr(next);
+                        break;
+                    }
+                }
             }
-            const auto end = address.find_first_of(",!?:");
+            const auto end = address.find_first_of(",!?.:");
             if (end != std::string::npos) {
                 address.resize(end);
             }
@@ -1256,7 +1264,8 @@ namespace chim {
         return target;
     }
 
-    bool DialogueRequests::sendPlayerLine(const std::string& argText, const DialogueTarget& argTarget, std::uint64_t argTakeId, bool argOpenMic) {
+    bool DialogueRequests::sendPlayerLine(const std::string& argText, const DialogueTarget& argTarget, std::uint64_t argTakeId, bool argOpenMic,
+        bool argTargetResolved) {
         if (!ActorCondition::onMainThread() || argTakeId == 0 || !PushToTalk::get().isCurrent(argTakeId)) {
             return true;
         }
@@ -1266,7 +1275,7 @@ namespace chim {
             spdlog::info("dialogue_request_dropped reason=load_changed listener={:08X} epoch={}", argTarget.listenerId, argTarget.session.localEpoch);
             return false;
         }
-        if (!argOpenMic && argTarget.objectRid.empty()) {
+        if (!argTargetResolved && !argOpenMic && argTarget.objectRid.empty()) {
             if (auto named = namedListener(argText, argTarget.session)) {
                 const auto actor = named->handle.get();
                 if (!actor) {
@@ -1342,50 +1351,96 @@ namespace chim {
 
     std::vector<DialogueRequests::SpeechCandidate> DialogueRequests::speechCandidates(const DialogueTarget& argOrigin) {
         auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player || !LoadEpoch::matches(argOrigin.session) || std::string_view(argOrigin.reason) != "nearest") {
+        const bool targeted = targetedReason(argOrigin.reason);
+        if (!player || !LoadEpoch::matches(argOrigin.session) || (!argOrigin.objectRid.empty() && targeted)) {
             return {};
         }
         const auto& group = currentGroup(argOrigin.session, *player);
-        if ((argOrigin.groupJoined != 0) != !group.empty() ||
-            (argOrigin.groupJoined != 0 && !isGroupMember(ReferenceResolver::toRid(argOrigin.listenerId), argOrigin.groupJoined))) {
+        if (argOrigin.groupJoined != 0) {
+            if (group.empty() || !isGroupMember(ReferenceResolver::toRid(argOrigin.listenerId), argOrigin.groupJoined)) {
+                return {};
+            }
+        } else if (!targeted && !group.empty()) {
             return {};
         }
 
         constexpr std::size_t MAX_CANDIDATES = 8;
-        std::vector<SpeechCandidate> candidates;
-        const auto add = [&](RE::Actor* argActor, std::uint64_t argJoined) {
-            // Nobody was pointed at, so sleepers are not offered.
-            if (!canListen(argActor) || !SpeakerEligibility::awake(*argActor) || argActor->IsDeleted() || argActor->IsDisabled()) {
+        struct RankedCandidate {
+            SpeechCandidate candidate;
+            bool isOrigin = false;
+            bool isTeammate = false;
+        };
+        std::vector<RankedCandidate> ranked;
+        const auto hasId = [&](RE::FormID argId) {
+            return std::ranges::any_of(ranked, [argId](const RankedCandidate& argEntry) { return argEntry.candidate.formId == argId; });
+        };
+        const auto add = [&](RE::Actor* argActor, std::uint64_t argJoined, bool argAllowOrigin) {
+            // Non-aimed sleepers are not offered; an explicitly aimed origin stays eligible so it can fall back cleanly.
+            if (!argActor || argActor->IsDeleted() || argActor->IsDisabled()) {
                 return;
             }
+            const bool isOrigin = argAllowOrigin && argActor->GetFormID() == argOrigin.listenerId;
+            if (isOrigin ? !canAnswer(argActor) : (!canListen(argActor) || !SpeakerEligibility::awake(*argActor))) {
+                return;
+            }
+            const float limit = isOrigin ? std::max(MAX_LISTENER_DISTANCE, hearingRange()) : MAX_LISTENER_DISTANCE;
             const auto distance = distanceToPlayer(argActor);
-            if (!(distance <= MAX_LISTENER_DISTANCE)) {
+            if (!(distance <= limit)) {
                 return;
             }
             const auto id = argActor->GetFormID();
-            if (RE::TESForm::LookupByID<RE::Actor>(id) != argActor ||
-                std::ranges::any_of(candidates, [id](const SpeechCandidate& argCandidate) { return argCandidate.formId == id; })) {
+            if (RE::TESForm::LookupByID<RE::Actor>(id) != argActor || hasId(id)) {
                 return;
             }
             RE::ActorHandle handle(argActor);
-            const auto readiness = NpcRegistration::readiness(argActor);
-            if (handle && readiness.ready && LoadEpoch::matches(readiness.session)) {
-                candidates.push_back({id, handle, argJoined, readiness.requestId, readiness.characterId,
-                    Text::limit(Text::from(argActor->GetDisplayFullName()), 96), distance});
+            if (!handle) {
+                return;
             }
+            const auto readiness = NpcRegistration::readiness(argActor);
+            const bool ready = readiness.ready && LoadEpoch::matches(readiness.session);
+            if (!ready && !isOrigin) {
+                return;
+            }
+            ranked.push_back({SpeechCandidate{id, handle, argJoined, ready ? readiness.requestId : std::string{},
+                ready ? readiness.characterId : 0, Text::limit(Text::from(argActor->GetDisplayFullName()), 96), distance},
+                isOrigin, argActor->IsPlayerTeammate()});
         };
-        if (!group.empty()) {
+        if (argOrigin.groupJoined != 0) {
             // The group roster stays below the candidate cap.
             for (const auto& member : group) {
-                add(member.handle.get().get(), member.joined);
+                add(member.handle.get().get(), member.joined, targeted);
             }
         } else if (auto* processes = RE::ProcessLists::GetSingleton()) {
             for (const auto& handle : processes->highActorHandles) {
-                add(handle.get().get(), 0);
-                if (candidates.size() > MAX_CANDIDATES) {
-                    return {};
-                }
+                add(handle.get().get(), 0, targeted);
             }
+            // Keep an aimed actor in the offered set even when unregistered or reached by shout range.
+            if (targeted && argOrigin.objectRid.empty() && !hasId(argOrigin.listenerId)) {
+                add(argOrigin.listenerHandle.get().get(), 0, true);
+            }
+            if (ranked.size() > MAX_CANDIDATES) {
+                // In crowds keep the aimed actor and followers ahead of distant bystanders, then trim to the cap.
+                std::sort(ranked.begin(), ranked.end(), [](const RankedCandidate& argLeft, const RankedCandidate& argRight) {
+                    if (argLeft.isOrigin != argRight.isOrigin) {
+                        return argLeft.isOrigin;
+                    }
+                    if (argLeft.isTeammate != argRight.isTeammate) {
+                        return argLeft.isTeammate;
+                    }
+                    return argLeft.candidate.distance < argRight.candidate.distance;
+                });
+                ranked.resize(MAX_CANDIDATES);
+            }
+            std::sort(ranked.begin(), ranked.end(), [](const RankedCandidate& argLeft, const RankedCandidate& argRight) {
+                return argLeft.candidate.distance < argRight.candidate.distance;
+            });
+        }
+        std::vector<SpeechCandidate> candidates;
+        candidates.reserve(MAX_CANDIDATES);
+        for (auto& entry : ranked) {
+            candidates.push_back(std::move(entry.candidate));
+        }
+        if (argOrigin.groupJoined == 0 && group.empty()) {
             // Object NPCs within hearing, or held, take the places the actors left, so the player can name one. They
             // are never group members, so a group conversation offers none.
             for (const auto& object : ObjectNpcs::around(MAX_LISTENER_DISTANCE)) {
@@ -1409,8 +1464,9 @@ namespace chim {
         if (!player || !LoadEpoch::matches(argOrigin.session)) {
             return std::nullopt;
         }
+        const bool targeted = targetedReason(argOrigin.reason);
         const auto& group = currentGroup(argOrigin.session, *player);
-        if (argOrigin.groupJoined == 0 && !group.empty()) {
+        if (argOrigin.groupJoined == 0 && !targeted && !group.empty()) {
             return std::nullopt;
         }
 
@@ -1439,6 +1495,7 @@ namespace chim {
                 target.listenerName = object->name;
                 target.objectRid = rid;
                 target.groupJoined = 0;
+                target.otherListeners = 0;
                 if (rid == argSelected) {
                     target.reason = "chosen";
                     return target;
@@ -1449,15 +1506,32 @@ namespace chim {
                 }
                 continue;
             }
+            const bool isOrigin = targeted && candidate.formId == argOrigin.listenerId;
             const auto actor = candidate.handle.get();
             if (!actor || actor->GetFormID() != candidate.formId ||
                 RE::TESForm::LookupByID<RE::Actor>(candidate.formId) != actor.get() ||
-                !canListen(actor.get()) || !SpeakerEligibility::awake(*actor) || actor->IsDeleted() || actor->IsDisabled()) {
+                actor->IsDeleted() || actor->IsDisabled() ||
+                (isOrigin ? !canAnswer(actor.get()) : (!canListen(actor.get()) || !SpeakerEligibility::awake(*actor)))) {
                 continue;
             }
             const auto distance = distanceToPlayer(actor.get());
-            if (!(distance <= MAX_LISTENER_DISTANCE) ||
+            const float limit = isOrigin ? std::max(MAX_LISTENER_DISTANCE, hearingRange()) : MAX_LISTENER_DISTANCE;
+            if (!(distance <= limit) ||
                 (candidate.joined != 0 && groupJoinOf(actor.get(), argOrigin.session, *player) != candidate.joined)) {
+                continue;
+            }
+            if (candidate.registration.empty()) {
+                if (!isOrigin) {
+                    continue;
+                }
+                if (ReferenceResolver::toRid(candidate.formId) == argSelected) {
+                    return argOrigin;
+                }
+                continue;
+            }
+            const auto readiness = NpcRegistration::readiness(actor.get());
+            if (!readiness.ready || !LoadEpoch::matches(readiness.session) ||
+                readiness.requestId != candidate.registration || readiness.characterId != candidate.characterId) {
                 continue;
             }
             auto target = argOrigin;
@@ -1467,16 +1541,17 @@ namespace chim {
             target.listenerHandle = candidate.handle;
             target.listenerName = candidate.name;
             target.groupJoined = candidate.joined;
-            const auto readiness = NpcRegistration::readiness(actor.get());
-            if (!readiness.ready || !LoadEpoch::matches(readiness.session) ||
-                readiness.requestId != candidate.registration || readiness.characterId != candidate.characterId) {
-                continue;
-            }
             // The NPC the player named is spoken to directly, like one aimed at. Inside the player's group the line stays
             // a group line, so the group keeps hearing it.
             if (ReferenceResolver::toRid(candidate.formId) == argSelected) {
+                if (isOrigin) {
+                    return argOrigin;
+                }
                 if (candidate.joined == 0) {
                     target.reason = "chosen";
+                    target.otherListeners = 0;
+                } else {
+                    target.reason = "nearest";
                 }
                 return target;
             }
@@ -1484,6 +1559,10 @@ namespace chim {
                 nearestDistance = distance;
                 nearest = std::move(target);
             }
+        }
+        // When nobody was named, an aimed or chosen target stays priority #2 ahead of the nearest fallback.
+        if (targeted) {
+            return argOrigin;
         }
         if (argOrigin.groupJoined == 0) {
             // Ordinary voice retains the existing nearest scan on fallback.

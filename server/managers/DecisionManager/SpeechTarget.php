@@ -24,7 +24,8 @@ final class SpeechTarget
             throw new InvalidArgumentException('Voice targeting request is too large.');
         }
         $input = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
-        if (!is_array($input) || count($input) !== 4 || DecisionModelDriver::hasDuplicateKey($body)) {
+        $hasAimed = is_array($input) && array_key_exists('aimed_id', $input);
+        if (!is_array($input) || count($input) !== ($hasAimed ? 5 : 4) || DecisionModelDriver::hasDuplicateKey($body)) {
             throw new InvalidArgumentException('Invalid voice targeting request.');
         }
         foreach (['playthrough_id', 'session_id'] as $key) {
@@ -55,13 +56,38 @@ final class SpeechTarget
             $seen[$id] = true;
         }
 
+        if ($hasAimed) {
+            $aimedId = $input['aimed_id'];
+            if (!is_string($aimedId) || !isset($seen[$aimedId])) {
+                throw new InvalidArgumentException('Invalid voice targeting aimed candidate.');
+            }
+        }
+
         return $input;
     }
 
-    // Short openers allowed before the name: "Hey Lydia, ...". Matched as whole words after normalising.
-    private const NAME_OPENERS = ['hey', 'hi', 'hello', 'oi', 'okay', 'ok', 'excuse me', 'listen', 'look'];
+    // Short openers allowed before the name: "Hey Lydia, ...". Multi-word openers come before their prefix.
+    private const NAME_OPENERS = ['hey there', 'hey', 'hi', 'hello', 'oi', 'yo', 'okay', 'ok', 'excuse me', 'listen', 'look'];
     // A first name shorter than this is not matched on its own ("Bo" would match too many words).
     private const MIN_FIRST_NAME_LETTERS = 3;
+
+    /**
+     * Resolves an opening spoken address, using an aimed candidate only to break a tie between matching names.
+     */
+    public static function namedTarget(array $input): ?string
+    {
+        $named = self::candidatesNamedAtStart($input);
+        if (count($named) === 1) {
+            return $named[0];
+        }
+        if (count($named) > 1) {
+            $aimedId = is_string($input['aimed_id'] ?? null) ? $input['aimed_id'] : null;
+
+            return $aimedId !== null && in_array($aimedId, $named, true) ? $aimedId : self::AMBIGUOUS;
+        }
+
+        return null;
+    }
 
     /**
      * Returns candidate IDs so the caller can distinguish an ambiguous name from no name.
@@ -84,7 +110,7 @@ final class SpeechTarget
             }
             foreach (array_unique(array_filter($forms)) as $form) {
                 $pattern = implode('\s+', array_map(static fn (string $word): string => preg_quote($word, '/'), explode(' ', $form)));
-                $vocative = '/\A\s*(?:' . $pattern . '\s*(?:[,!?.:;]|\z)|(?:' . $openers . ')[\s,!]+' . $pattern . '(?=[\s,!?.:;]|\z))/iu';
+                $vocative = '/\A\s*(?:' . $pattern . '\s*(?:[,!?.:;]|\z)|(?:' . $openers . ')[\s,!?.]+' . $pattern . '(?=[\s,!?.:;]|\z))/iu';
                 if (preg_match($vocative, $input['text']) === 1) {
                     if (str_contains($form, ' ')) {
                         $fullNames[] = $candidate['id'];
@@ -100,9 +126,9 @@ final class SpeechTarget
         }
 
         // Join a split address only before a pause. STT can repeat the boundary sound ("Gor Rags").
-        $split = '/\A\s*(?:(?i:' . $openers . ')[\s,!]+)?([a-zA-Z]{2,16})\s+([a-zA-Z]{2,16})\s*(?:[,!?.:;]|\z)/u';
+        $split = '/\A\s*(?:(?i:' . $openers . ')[\s,!?.]+)?([a-zA-Z]{2,16})\s+([a-zA-Z]{2,16})\s*(?:[,!?.:;]|\z)/u';
         // A greeting can replace the pause after a name in an unpunctuated transcript.
-        $greeting = '/\A\s*(?i:' . $openers . ')[\s,!]+([a-zA-Z]{5,32})(?=[\s,!?.:;]|\z)/u';
+        $greeting = '/\A\s*(?i:' . $openers . ')[\s,!?.]+([a-zA-Z]{5,32})(?=[\s,!?.:;]|\z)/u';
         $address = '/\A\s*([a-zA-Z]{5,32})\s*(?:[,!?.:;]|\z)/u';
         // A greeting can make the first fragment look like a complete name. Check both words up to the pause first.
         if (preg_match($split, $input['text'], $heard) && !in_array(strtolower($heard[1]), self::NAME_OPENERS, true)) {
@@ -302,8 +328,18 @@ final class SpeechTarget
             noneDescription: 'No candidate is being addressed by name or other clear cue.',
         ));
 
-        // A split vote is different from a confident "nobody". Do not redirect it to the nearest NPC.
+        // When an aimed target exists or the model leans toward undirected speech, let the game fall back cleanly.
         if ($answer->reason === ChoiceResult::REASON_LOW_CONFIDENCE) {
+            if (is_string($input['aimed_id'] ?? null)) {
+                return null;
+            }
+            $top = $answer->options[0] ?? null;
+            $second = $answer->options[1] ?? null;
+            if (($top['id'] ?? null) === ChoiceQuestion::NONE
+                && ($second === null || ($top['probability'] ?? 0.0) > ($second['probability'] ?? 0.0))) {
+                return null;
+            }
+
             return self::AMBIGUOUS;
         }
 

@@ -28,12 +28,10 @@ try {
             static fn (): bool => Playthrough::companionCommentSessionMatches($input['playthrough_id'], $input['session_id']),
         )['result'] ?? false
     ) === true;
-    // Never ask a connector to break a tie between similar names.
-    $named = SpeechTarget::candidatesNamedAtStart($input);
-    if (count($named) === 1) {
-        $id = $sessionCurrent() ? $named[0] : null;
-    } elseif (count($named) > 1) {
-        $id = $sessionCurrent() ? SpeechTarget::AMBIGUOUS : null;
+    // Never ask a connector to break a tie between similar names; an aimed candidate in the tie breaks it locally.
+    $named = SpeechTarget::namedTarget($input);
+    if ($named !== null) {
+        $id = $sessionCurrent() ? $named : null;
     } elseif (($connectorId = $config->decisionConnectorId(ConfigManager::SPEECH_TARGET_CONNECTOR_ID)) !== null) {
         if ($sessionCurrent()) {
             $service = TypedChoice::forDecisionConnector($connectorId);

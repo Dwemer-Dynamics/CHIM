@@ -277,15 +277,20 @@ Not verified before or since:
 
 ## Ambiguous targeting pilot
 
-Ordinary push-to-talk can ask the server who the player is addressing after
-transcription. This is attempted only for nearest-listener takes with two to
-eight eligible candidates. An active group limits the offered candidates to
-its current roster. Crosshair and other pinned targets keep their existing path.
+Ordinary push-to-talk and open mic actor takes ask the server who the player is
+addressing after transcription when two to eight eligible candidates are present,
+so spoken names take priority over crosshair/VR focus targets and nearest-NPC
+fallbacks. An active group limits the offered candidates to its current roster on
+group takes; in crowds, the aimed actor and followers stay ahead of distant
+bystanders within the eight-candidate cap. Aimed or held object NPCs keep their
+existing path.
 
 The game sends one short request on the voice worker, outside the ordered
-dialogue queue. The server setting speech.target_connector_id is unset by
-default. Without an accepted result, the game uses local nearest-listener
-routing within the original scope. The normal dialogue request still uses the
-full transcript. The offered actor and group joining must still match when a
-choice arrives. New input, cancellation, another load, connection replacement
-or a player cell change cancel the pending result.
+dialogue queue, including `aimed_id` when a crosshair or focus actor is among
+the candidates. The server setting `speech.target_connector_id` inherits the
+global decision model by default. Without an accepted spoken-name result, the
+game falls back to the aimed/focus target first and otherwise uses local
+nearest-listener routing within the original scope. The normal dialogue request
+still uses the full transcript. The offered actor and group joining must still
+match when a choice arrives. New input, cancellation, another load, connection
+replacement or a player cell change cancel the pending result.

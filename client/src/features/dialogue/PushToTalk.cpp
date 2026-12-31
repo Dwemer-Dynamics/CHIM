@@ -884,9 +884,11 @@ namespace chim {
             ServerSocket::get().connectionEpoch() == argTake.connection && cell && cell->GetFormID() == argTake.cell;
     }
 
-    // Direct targets use the existing path. An ambiguous take transfers ownership to one query.
+    // Spoken names outrank aimed and nearest targets for actor voice takes; aimed object NPCs keep their path.
     bool PushToTalk::startTargeting(Transcript& argLine) {
-        if (std::string_view(argLine.take.target.reason) != "nearest" || !targetContextCurrent(argLine.take)) {
+        const auto reason = std::string_view(argLine.take.target.reason);
+        const bool aimed = reason == "crosshair" || reason == "chosen";
+        if ((!argLine.take.target.objectRid.empty() && aimed) || !targetContextCurrent(argLine.take)) {
             return false;
         }
         auto candidates = DialogueRequests::speechCandidates(argLine.take.target);
@@ -895,12 +897,19 @@ namespace chim {
         }
 
         auto offered = nlohmann::json::array();
+        bool aimedOffered = false;
         for (const auto& candidate : candidates) {
+            if (aimed && candidate.formId == argLine.take.target.listenerId) {
+                aimedOffered = true;
+            }
             offered.push_back({{"id", ReferenceResolver::toRid(candidate.formId)}, {"name", candidate.name}, {"distance", candidate.distance}});
         }
         const auto& session = argLine.take.target.session;
-        const nlohmann::json request = {{"playthrough_id", session.playthroughId}, {"session_id", session.sessionId},
+        nlohmann::json request = {{"playthrough_id", session.playthroughId}, {"session_id", session.sessionId},
             {"text", argLine.text}, {"candidates", std::move(offered)}};
+        if (aimedOffered) {
+            request["aimed_id"] = ReferenceResolver::toRid(argLine.take.target.listenerId);
+        }
         auto body = request.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
         if (body.size() > 4096) {
             return false;
@@ -975,8 +984,14 @@ namespace chim {
         if (target) {
             applyLoudness(take);
         }
-        if (!target || !DialogueRequests::sendPlayerLine(completed->line.text, *target, take.id, take.openMic != 0)) {
-            RE::SendHUDMessage::ShowHUDMessage("CHIM: Nobody is close enough to hear you.", nullptr, false);
+        if (!target || !DialogueRequests::sendPlayerLine(completed->line.text, *target, take.id, take.openMic != 0,
+                !completed->selected.empty())) {
+            const auto reason = std::string_view(take.target.reason);
+            const bool keptAimed = completed->selected.empty() && (reason == "crosshair" || reason == "chosen");
+            const auto text = keptAimed
+                ? "CHIM: " + take.target.listenerName + " can no longer hear you; nothing was sent."
+                : std::string("CHIM: Nobody is close enough to hear you.");
+            RE::SendHUDMessage::ShowHUDMessage(text.c_str(), nullptr, false);
         }
     }
 
