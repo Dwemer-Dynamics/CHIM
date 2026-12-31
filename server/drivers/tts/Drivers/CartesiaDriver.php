@@ -7,9 +7,11 @@
  * the key, sent only as a bearer token over HTTPS, and the API version is fixed
  * in the Cartesia-Version header, which is part of the cache key. Each request
  * names a voice by its Cartesia voice ID, an explicit language and an
- * uncompressed 24 kHz 16-bit PCM WAV output. The reply is checked chunk by chunk
- * before it is published, so cut audio or a WAV header with placeholder sizes
- * (as a streamed WAV may carry) is refused rather than cached.
+ * uncompressed 24 kHz 16-bit PCM WAV output. Because /tts/bytes streams WAV
+ * audio before its final length is known, streaming placeholder sizes in the
+ * RIFF and data headers are finalized to the received length before the reply
+ * is checked chunk by chunk and published; cut replies with finite sizes are
+ * still refused rather than cached.
  *
  * The driver never creates, clones, lists or changes voices on the account.
  */
@@ -37,6 +39,8 @@ final class CartesiaDriver extends AbstractHttpTtsDriver
     private const API_VERSION = '2026-08-14';
     private const MODEL_ID = 'sonic-3.6';
     private const SAMPLE_RATE = 24000;
+    // Bound chunk scanning to match PcmWavValidator when finalizing a streamed WAV header.
+    private const MAX_WAV_CHUNKS = 32;
     // Cartesia voice IDs are opaque; this only bounds what is sent and logged.
     private const MAX_VOICE_ID_BYTES = 128;
     // The range Cartesia accepts for generation_config.speed.
@@ -255,9 +259,11 @@ final class CartesiaDriver extends AbstractHttpTtsDriver
     /**
      * Checks that the reply is one complete 16-bit PCM WAV file at 24 kHz.
      *
-     * The chunk check refuses a cut reply and a header whose RIFF or data size
-     * is a placeholder (zero or larger than the bytes received), so only audio
-     * whose header matches what arrived is published.
+     * Cartesia's /tts/bytes streams WAV audio with placeholder RIFF and data
+     * chunk sizes; those sentinels are rewritten to the actual received length
+     * so both PcmWavValidator and the game's WAV reader accept the cached file.
+     * Replies with finite sizes that disagree with the bytes received are still
+     * refused.
      */
     protected function finishAudio(TTSJob $job): void
     {
@@ -269,8 +275,11 @@ final class CartesiaDriver extends AbstractHttpTtsDriver
 
         // Closing flushes the file so it can be read back; process() closes it again safely.
         $job->closeFile();
+        $path = (string) $job->getTemporaryPath();
+        $maxBytes = $job->getRequest()->maxResponseBytes;
         try {
-            $format = PcmWavValidator::check((string) $job->getTemporaryPath(), $job->getRequest()->maxResponseBytes);
+            $this->finalizeStreamingWavHeader($path, $maxBytes);
+            $format = PcmWavValidator::check($path, $maxBytes);
         } catch (UnexpectedValueException $exception) {
             throw new TTSRequestException(
                 "{$this->settings->describe()} returned unusable WAV audio: {$exception->getMessage()}.",
@@ -286,6 +295,123 @@ final class CartesiaDriver extends AbstractHttpTtsDriver
                 "{$this->settings->describe()} returned {$kind} WAV audio instead of the 16-bit PCM at 24000 Hz it was asked for.",
                 $status
             );
+        }
+    }
+
+    /**
+     * Rewrites streaming placeholder sizes in a completed WAV reply to match the received bytes.
+     *
+     * Only recognized streaming sentinels (zero, or near INT32_MAX / UINT32_MAX)
+     * in the RIFF header and final data chunk are updated. Files that are not
+     * RIFF/WAVE or carry a real finite size mismatch are left untouched so
+     * PcmWavValidator rejects them with its usual reason.
+     *
+     * @throws UnexpectedValueException When an updated header cannot be written back to disk.
+     */
+    private function finalizeStreamingWavHeader(string $path, int $maxBytes): void
+    {
+        $file = @fopen($path, 'r+b');
+        if ($file === false) {
+            return;
+        }
+
+        try {
+            $size = fstat($file)['size'] ?? null;
+            if (!is_int($size) || $size < 12 || $size > $maxBytes || $size > 0xFFFFFFFF) {
+                return;
+            }
+
+            $header = fread($file, 12);
+            if (!is_string($header) || strlen($header) !== 12 || !str_starts_with($header, 'RIFF') || substr($header, 8, 4) !== 'WAVE') {
+                return;
+            }
+
+            $riffSize = unpack('V', substr($header, 4, 4))[1];
+            $actualRiffSize = $size - 8;
+            $riffIsPlaceholder = self::isStreamingPlaceholder($riffSize);
+            if ($riffSize !== $actualRiffSize && !$riffIsPlaceholder) {
+                return;
+            }
+
+            $position = 12;
+            $dataSizeOffset = null;
+            $dataChunkSize = null;
+            $dataPayloadOffset = null;
+            for ($count = 0; $position < $size && $count < self::MAX_WAV_CHUNKS; $count++) {
+                if ($size - $position < 8) {
+                    return;
+                }
+                $chunkHeader = fread($file, 8);
+                if (!is_string($chunkHeader) || strlen($chunkHeader) !== 8) {
+                    return;
+                }
+                $id = substr($chunkHeader, 0, 4);
+                $chunkSize = unpack('V', substr($chunkHeader, 4, 4))[1];
+                if (preg_match('/^[\x20-\x7e]{4}$/', $id) !== 1) {
+                    return;
+                }
+
+                if ($id === 'data') {
+                    $dataSizeOffset = $position + 4;
+                    $dataChunkSize = $chunkSize;
+                    $dataPayloadOffset = $position + 8;
+                    break;
+                }
+
+                $next = $position + 8 + $chunkSize + ($chunkSize % 2);
+                if ($next > $size || fseek($file, $next) !== 0) {
+                    return;
+                }
+                $position = $next;
+            }
+
+            if ($dataSizeOffset === null || $dataChunkSize === null || $dataPayloadOffset === null) {
+                return;
+            }
+
+            $dataIsPlaceholder = self::isStreamingPlaceholder($dataChunkSize);
+            if (!$riffIsPlaceholder && !$dataIsPlaceholder) {
+                return;
+            }
+
+            // Update only the placeholder fields so a concrete but truncated data size still fails validation.
+            if ($riffIsPlaceholder) {
+                self::writeUint32At($file, 4, $actualRiffSize);
+            }
+            if ($dataIsPlaceholder) {
+                self::writeUint32At($file, $dataSizeOffset, $size - $dataPayloadOffset);
+            }
+            if (!fflush($file)) {
+                throw new UnexpectedValueException('the audio file could not be updated');
+            }
+        } finally {
+            fclose($file);
+        }
+    }
+
+    /**
+     * Tells whether a 32-bit WAV size field is a streaming placeholder rather than a real audio length.
+     *
+     * Streaming WAV writers emit 0 or values near INT32_MAX / UINT32_MAX (such as
+     * 0xFFFFFFFF, 0x7FFFFFFF, or those minus the header size), far above any TTS reply.
+     */
+    private static function isStreamingPlaceholder(int $declaredSize): bool
+    {
+        return $declaredSize === 0
+            || ($declaredSize >= 0x7FFFF000 && $declaredSize <= 0x7FFFFFFF)
+            || ($declaredSize >= 0xFFFFF000 && $declaredSize <= 0xFFFFFFFF);
+    }
+
+    /**
+     * Writes an unsigned 32-bit little-endian integer at an exact byte offset in the temporary file.
+     *
+     * @param resource $file
+     * @throws UnexpectedValueException When the file cannot be updated.
+     */
+    private static function writeUint32At($file, int $offset, int $value): void
+    {
+        if (fseek($file, $offset) !== 0 || @fwrite($file, pack('V', $value)) !== 4) {
+            throw new UnexpectedValueException('the audio file could not be updated');
         }
     }
 
