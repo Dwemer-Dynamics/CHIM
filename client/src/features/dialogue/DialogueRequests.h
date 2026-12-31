@@ -381,8 +381,10 @@ namespace chim {
         // Sends argText (input_mode "voice") to argTarget, chosen earlier by prepareTarget. Returns false,
         // sending nothing, when another load began, that NPC can no longer listen, it is no longer the group
         // member of the captured joining, or a group conversation now leaves it out: the line is never
-        // given to a different NPC or session.
-        static bool sendPlayerLine(const std::string& argText, const DialogueTarget& argTarget, std::uint64_t argTakeId, bool argOpenMic);
+        // given to a different NPC or session. argTargetResolved skips local name re-matching when the server
+        // already selected the spoken target.
+        static bool sendPlayerLine(const std::string& argText, const DialogueTarget& argTarget, std::uint64_t argTakeId, bool argOpenMic,
+            bool argTargetResolved = false);
 
         struct SpeechCandidate {
             RE::FormID formId;
@@ -396,8 +398,9 @@ namespace chim {
             bool object = false;
         };
 
-        // Freeze the eligible identities in the original listener scope, on the game thread. Object NPCs within
-        // hearing are offered after the actors, up to the same cap, and never in a group conversation.
+        // Freeze the eligible identities in the original listener scope, on the game thread. Spoken names take
+        // priority over crosshair/focus targets and nearest fallbacks; aimed actors are kept in the offered set.
+        // Object NPCs within hearing are offered after the actors, up to the same cap, and never in a group conversation.
         static std::vector<SpeechCandidate> speechCandidates(const DialogueTarget& argOrigin);
 
         // Game thread. argActor as an idle speaker in argSession, by the group member rules: a living, loaded,
@@ -406,8 +409,8 @@ namespace chim {
         static std::optional<SpeechCandidate> idleSpeaker(RE::Actor* argActor, const LoadSession& argSession);
 
 
-        // Resolve the selected live identity, or nearest eligible fallback in the original scope. An object NPC is
-        // the fallback only when no actor is.
+        // Resolve the selected live identity, falling back to an aimed/chosen origin target when nobody was named,
+        // or the nearest eligible fallback in the original scope. An object NPC is the fallback only when no actor is.
         static std::optional<DialogueTarget> resolveSpeechTarget(const DialogueTarget& argOrigin,
             const std::vector<SpeechCandidate>& argCandidates, const std::string& argSelected);
 

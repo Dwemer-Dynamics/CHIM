@@ -585,6 +585,13 @@ final class TypedChoiceTest extends TestCase
         $this->assertSame(['00012345'], SpeechTarget::candidatesNamedAtStart(['text' => 'Hey Faren Gar, wait.', 'candidates' => $listeners]));
         $input['candidates'][1]['name'] = 'Gorag';
         $this->assertCount(2, SpeechTarget::candidatesNamedAtStart(['text' => 'Gorugs, wait.'] + $input));
+        $this->assertSame(SpeechTarget::AMBIGUOUS, SpeechTarget::namedTarget(['text' => 'Gorugs, wait.'] + $input));
+        $this->assertSame('0001348C', SpeechTarget::namedTarget(['text' => 'Gorugs, wait.', 'aimed_id' => '0001348C'] + $input));
+        $this->assertSame(SpeechTarget::AMBIGUOUS, SpeechTarget::namedTarget(['text' => 'Gorugs, wait.', 'aimed_id' => '00099999'] + $input));
+        $followers = [['id' => '000A2C94', 'name' => 'Lydia'], ['id' => '0001348C', 'name' => 'Serana']];
+        foreach (['Hey. Lydia, follow me.', 'Hey... Lydia wait.', 'Hey there, Lydia!', 'Yo Lydia, come here.'] as $line) {
+            $this->assertSame('000A2C94', SpeechTarget::namedTarget(['text' => $line, 'candidates' => $followers, 'aimed_id' => '0001348C']));
+        }
     }
 
     /** Exercises the pilot through the actual decision parser using a controlled provider reply. */
@@ -612,11 +619,31 @@ final class TypedChoiceTest extends TestCase
             $this->decisionReplying(['o1' => 0.4, 'o2' => 0.3, 'o3' => 0.0, 'none' => 0.3], 'o1'),
         )->choose(...), 500));
         $this->assertNull(SpeechTarget::choose($parsed, $this->throughDecisionModel(
+            $this->decisionReplying(['o1' => 0.25, 'o2' => 0.25, 'o3' => 0.05, 'none' => 0.45], 'none'),
+        )->choose(...), 500));
+        $this->assertNull(SpeechTarget::choose($parsed, $this->throughDecisionModel(
             $this->decisionReplying(['o1' => 0.1, 'o2' => 0.1, 'o4' => 0.8], 'o4'),
         )->choose(...), 500));
         $this->assertSame(SpeechTarget::AMBIGUOUS, SpeechTarget::choose($parsed, $this->throughDecisionModel(
             $this->decisionReplying(['o1' => 0.1, 'o2' => 0.1, 'o3' => 0.8, 'none' => 0.0], 'o3'),
         )->choose(...), 500));
+
+        // Optional aimed_id never reaches the provider, lets low-confidence results fall back to the aimed NPC, and still rejects unknown IDs.
+        $aimedLine = $line + ['aimed_id' => '000A2C94'];
+        $parsedAimed = SpeechTarget::parse(json_encode($aimedLine, JSON_THROW_ON_ERROR));
+        $aimedProvider = $this->decisionReplying(['o1' => 0.1, 'o2' => 0.8, 'o3' => 0.0, 'none' => 0.1], 'o2');
+        $this->assertSame('0001348C', SpeechTarget::choose($parsedAimed, $this->throughDecisionModel($aimedProvider)->choose(...), 500));
+        $this->assertStringNotContainsString('000A2C94', $aimedProvider->requests[0]->body);
+        $this->assertNull(SpeechTarget::choose($parsedAimed, $this->throughDecisionModel(
+            $this->decisionReplying(['o1' => 0.4, 'o2' => 0.3, 'o3' => 0.0, 'none' => 0.3], 'o1'),
+        )->choose(...), 500));
+        try {
+            SpeechTarget::parse(json_encode($line + ['aimed_id' => '00099999'], JSON_THROW_ON_ERROR));
+            $this->fail('Unknown aimed_id must be rejected.');
+        } catch (InvalidArgumentException) {
+            // Expected.
+        }
+
         $line['candidates'][1]['id'] = $line['candidates'][0]['id'];
         $this->expectException(InvalidArgumentException::class);
         SpeechTarget::parse(json_encode($line, JSON_THROW_ON_ERROR));

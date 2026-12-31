@@ -324,14 +324,16 @@ to look at the intended listener and repeat. Older clients keep local fallback.
 The transcript and typed dialogue stay unchanged.
 
 Only unresolved lines use the decision model. The global Decisions switch gates the call.
-A tie or a result below the confidence floor asks the player to clarify.
-A confident choice of nobody, a timeout or a failed call returns no ID and
-leaves local routing available. Without a connector there is no
-provider call. Explicit targets such as the crosshair are chosen in the game
-and never reach this endpoint.
+A tie or a result below the confidence floor asks the player to clarify when nobody is aimed
+at (unless the model leans toward undirected speech). When the client sends an optional
+`aimed_id` for a crosshair or VR focus target, a spoken name still overrides it, an aimed
+candidate breaks a tie among competing names, and a low-confidence or undirected answer
+falls back to that aimed target instead of the nearest NPC. A confident choice of nobody,
+a timeout or a failed call returns no ID and leaves local routing available. Without a
+connector there is no provider call. Aimed or held object NPCs keep their local path.
 
-The game sends a short transcript and two to eight nearby candidate names,
-distances and runtime IDs to `POST /api/v1/speech/target`. The active server
+The game sends a short transcript, two to eight nearby candidate names, distances and
+runtime IDs, and an optional `aimed_id` to `POST /api/v1/speech/target`. The active server
 load must match. The provider receives numbered options and no runtime IDs.
 The response is `{"type":"speech.target","id":null}` on abstention or failure,
 or contains one offered ID. The game rechecks it before submitting dialogue.
