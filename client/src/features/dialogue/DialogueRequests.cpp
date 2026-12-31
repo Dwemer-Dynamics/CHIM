@@ -105,6 +105,7 @@
 #include <cmath>
 #include <map>
 #include <mutex>
+#include <random>
 #include <thread>
 #include <vector>
 
@@ -722,10 +723,10 @@ namespace chim {
             return;
         }
         std::map<RE::FormID, Clock::time_point> idle;
-        std::vector<Member> candidates;
+        std::vector<Member> ready;
         std::size_t checked = 0;
         for (const auto& handle : processes->highActorHandles) {
-            if (++checked > 48 || candidates.size() >= 12) {
+            if (++checked > 48 || ready.size() >= 12) {
                 break;
             }
             const auto actor = handle.get();
@@ -740,7 +741,7 @@ namespace chim {
                 continue;
             }
             const bool moving = actor->IsMoving();
-            if (moving || (!available && !expanding) || candidates.size() >= 12) {
+            if (moving || (!available && !expanding)) {
                 continue;
             }
             auto member = groupCandidate(actor.get(), *session);
@@ -752,27 +753,39 @@ namespace chim {
             if (now - idle[id] < std::chrono::seconds(3)) {
                 continue;
             }
+            ready.push_back(std::move(*member));
+        }
+        // Shuffle ready actors so highActorHandles order never favors the same opener, pair or joiner.
+        static std::mt19937 random{std::random_device{}()};
+        if (ready.size() > 1 && (expanding || (available && now >= nextStart))) {
+            std::shuffle(ready.begin(), ready.end(), random);
+        }
+        std::vector<Member> candidates;
+        for (auto& member : ready) {
             // A newcomer must stay close to the group, not merely stand somewhere near the player.
             bool joined = false;
-            for (auto& group : background) {
-                if (group.group.empty() || group.group.size() >= static_cast<std::size_t>(policy.groupSize)) {
-                    continue;
-                }
-                const bool closeToGroup = std::ranges::all_of(group.group, [&](const Member& other) {
-                    const auto peer = other.handle.get();
-                    return peer && !actor->IsHostileToActor(peer.get()) &&
-                        actor->GetPosition().GetDistance(peer->GetPosition()) <= std::min(groupRange(), 300.0f);
-                });
-                if (closeToGroup) {
-                    member->joined = ++groupJoins;
-                    spdlog::info("background_join rid={} joined={} conversation_id={}", member->rid, member->joined, group.id);
-                    group.group.push_back(std::move(*member));
-                    joined = true;
-                    break;
+            if (expanding) {
+                const auto actor = member.handle.get();
+                for (auto& group : background) {
+                    if (!actor || group.group.empty() || group.group.size() >= static_cast<std::size_t>(policy.groupSize)) {
+                        continue;
+                    }
+                    const bool closeToGroup = std::ranges::all_of(group.group, [&](const Member& other) {
+                        const auto peer = other.handle.get();
+                        return peer && !actor->IsHostileToActor(peer.get()) &&
+                            actor->GetPosition().GetDistance(peer->GetPosition()) <= std::min(groupRange(), 300.0f);
+                    });
+                    if (closeToGroup) {
+                        member.joined = ++groupJoins;
+                        spdlog::info("background_join rid={} joined={} conversation_id={}", member.rid, member.joined, group.id);
+                        group.group.push_back(std::move(member));
+                        joined = true;
+                        break;
+                    }
                 }
             }
             if (!joined && available) {
-                candidates.push_back(std::move(*member));
+                candidates.push_back(std::move(member));
             }
         }
         if (previousCount != candidates.size()) {
