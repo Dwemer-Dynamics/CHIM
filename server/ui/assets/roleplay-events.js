@@ -235,12 +235,18 @@
     const validId = id => /^[1-9][0-9]*$/.test(String(id)) && Number.isSafeInteger(Number(id));
     let scope = null;
     // Deleting is done by roleplay-event-edits.js on the paged view (select rows, Delete latest, Recently deleted).
-    const preferenceKey = document.querySelector('.roleplay-page').dataset.uiBase + ':event-log:hidden-types';
+    const pageRoot = document.querySelector('.roleplay-page');
+    const preferenceKey = pageRoot.dataset.uiBase + ':event-log:hidden-types';
+    const thoughtsPreferenceKey = pageRoot.dataset.uiBase + ':event-log:show-private-thoughts';
     let hidden = [];
+    let showThoughts = true;
     try {
         const saved = JSON.parse(localStorage.getItem(preferenceKey));
         if (Array.isArray(saved)) hidden = [...new Set(saved.filter(name => typeof name === 'string' && name.trim()))];
+        const savedThoughts = localStorage.getItem(thoughtsPreferenceKey);
+        if (savedThoughts === '0') showThoughts = false;
     } catch { /* Storage can be disabled. Keep the log readable. */ }
+    pageRoot.classList.toggle('thoughts-hidden', !showThoughts);
 
     // Restart at the newest page so live polling, totals and row selection all use the same filter.
     const changeHidden = names => {
@@ -304,12 +310,54 @@
         title.id = 'activity-thought-title';
         title.style.cssText = 'margin:0 0 4px;font-size:1rem';
         const name = typeof thought.owner === 'string' && thought.owner.trim() ? thought.owner.trim() : '';
-        title.textContent = name ? `Private thought · ${name}` : 'Private thought';
+        title.textContent = name ? `Private Thought · ${name}` : 'Private Thought';
         const text = document.createElement('p');
         text.style.cssText = 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere';
         text.textContent = thought.text;
         block.append(title, text);
         (view.raw ?? view.body).before(block);
+    };
+
+    // Loads private thoughts for every eligible spoken NPC dialogue row on the current page in one batch call,
+    // attaching each as a subtle subtext line under its spoken text. Refusals or failures stay silent.
+    let thoughtBatchGen = 0;
+    let lastShownList = null;
+    let lastShownItems = [];
+    const loadRowThoughts = async (list, items, owner, missingOnly = false) => {
+        if (!showThoughts || !list || !owner || !Array.isArray(items) || !items.length) return;
+        const ids = [];
+        for (const item of items) {
+            if (!item || !thoughtEligible(item) || !validId(item.id)) continue;
+            const id = Number(item.id);
+            if (missingOnly && list.querySelector(`tr[data-row="${id}"] .event-row-thought`)) continue;
+            ids.push(id);
+        }
+        if (!ids.length) return;
+        const gen = ++thoughtBatchGen;
+        let result;
+        try {
+            const query = new URLSearchParams({playthrough_id:owner, ids:ids.slice(0, 100).join(',')});
+            result = await api('/context-event/private-thoughts?' + query);
+        } catch { return; }
+        if (signal.aborted || gen !== thoughtBatchGen || owner !== scope || !result?.items || typeof result.items !== 'object') return;
+        for (const [rawId, entry] of Object.entries(result.items)) {
+            if (!validId(rawId) || typeof entry?.text !== 'string' || !entry.text.trim()) continue;
+            const cell = list.querySelector(`tr[data-row="${Number(rawId)}"] td.event-text-cell`);
+            if (!cell || cell.querySelector('.event-row-thought')) continue;
+            const block = document.createElement('div');
+            block.className = 'event-row-thought';
+            const ownerName = typeof entry.owner === 'string' && entry.owner.trim() ? entry.owner.trim() : '';
+            block.title = ownerName ? `Private Thought · ${ownerName}: ${entry.text}` : `Private Thought: ${entry.text}`;
+            const icon = document.createElement('span');
+            icon.className = 'event-row-thought-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = '\u{1F4AD}';
+            const text = document.createElement('span');
+            text.className = 'event-row-thought-text';
+            text.textContent = entry.text;
+            block.append(icon, text);
+            cell.append(block);
+        }
     };
 
     // What the server worked out for the event: whether prompts are offered it, and the reason when they are not.
@@ -376,7 +424,7 @@
         const [utcDate, utcTime] = timeParts(item.recorded_at);
         const select = selectable ? `<td class="event-select">${validId(item.id) ? `<input type="checkbox" data-select="${Number(item.id)}" aria-label="Select event #${Number(item.id)}">` : ''}</td>` : '';
         return `<tr${fresh ? ' class="activity-fresh"' : ''} data-row="${escape(item.id)}">${select}<td>${fresh ? '<strong class="activity-new">New</strong><br>' : ''}<span class="activity-tag">${escape(item.event_type)}</span><br><small class="muted">${escape(item.dialogue_status)}</small></td>
-            <td>${preview.json ? `<pre>${escape(preview.text)}</pre>` : `<span class="activity-text">${escape(preview.text)}</span>`}</td>
+            <td class="event-text-cell">${preview.json ? `<pre>${escape(preview.text)}</pre>` : `<span class="activity-text">${escape(preview.text)}</span>`}</td>
             <td>${people.map(personRow).join('')}</td>
             <td class="event-clock">${escape(item._display?.clock?.date)}<br><small class="muted" title="gamets ${escape(item.gamets)}">${escape(item._display?.clock?.time)}</small></td><td class="event-utc" title="${escape(item.recorded_at)}">${escape(utcDate)}${utcTime ? `<br><small class="muted">${escape(utcTime)}</small>` : ''}</td>
             <td>${escape(item._display?.location || (item.location_id === null ? 'Not recorded' : '#' + item.location_id))}</td>
@@ -506,7 +554,11 @@
                     // A row stays marked for three reads after it first appeared; nothing is marked on the first read.
                     const html = table(result.items, q || eventType || hidden.length ? 'No events in this playthrough match these filters.' : 'No events are recorded in this playthrough yet.',
                         item => firstSeen.get(item.id) > 0 && tick - firstSeen.get(item.id) < 3);
-                    if (html !== shown) { showList(list, html); shown = html; }
+                    const changed = html !== shown;
+                    if (changed) { showList(list, html); shown = html; }
+                    lastShownList = list;
+                    lastShownItems = result.items;
+                    loadRowThoughts(list, result.items, scope, !changed);
                     announce(`Live · ${result.total} events · newest ${result.items.length} by recording order`, ` · updated ${new Date().toLocaleTimeString()}`);
                     tick++;
                 } else again = true;
@@ -552,9 +604,17 @@
         const typeLabel = form.elements.event_type?.closest('label');
         (typeLabel ?? form).insertAdjacentHTML(typeLabel ? 'afterend' : 'beforeend', `
             <label>Hide Type<select data-hide-type><option value="">None</option>${options.map(option => `<option>${escape(option.value)}</option>`).join('')}</select></label>
+            <label class="event-thoughts-toggle"><input type="checkbox" data-show-thoughts${showThoughts ? ' checked' : ''}><span>Private Thoughts</span></label>
             ${hidden.map(name => `<button type="button" data-show-type="${escape(name)}">Show <span class="chim-keep-case">${escape(name)}</span></button>`).join('')}
             ${hidden.length > 1 ? '<button type="button" data-clear-hidden>Show all types</button>' : ''}
             <span role="alert" data-hide-error></span>`);
+        const thoughtsToggle = form.querySelector('[data-show-thoughts]');
+        thoughtsToggle?.addEventListener('change', () => {
+            showThoughts = thoughtsToggle.checked;
+            pageRoot.classList.toggle('thoughts-hidden', !showThoughts);
+            try { localStorage.setItem(thoughtsPreferenceKey, showThoughts ? '1' : '0'); } catch { /* Storage can be disabled. */ }
+            if (showThoughts && lastShownList) loadRowThoughts(lastShownList, lastShownItems, scope, true);
+        });
         const picker = form.querySelector('[data-hide-type]');
         picker.addEventListener('change', () => {
             if (picker.value) changeHidden([...hidden, picker.value]);
@@ -573,9 +633,13 @@
             if (signal.aborted) return;
             content.innerHTML = `<div class="activity-pager">${pagination('Event pages', offset, list.total, 50, pageUrl)}</div>
                 <p class="activity-summary">${list.total} events</p>${referencePanel}<div data-event-list></div>`;
-            showList(content.querySelector('[data-event-list]'), table(list.items, q || eventType || hidden.length ? 'No events in this playthrough match these filters.' : 'No events are recorded in this playthrough.', () => false, true));
+            const listEl = content.querySelector('[data-event-list]');
+            showList(listEl, table(list.items, q || eventType || hidden.length ? 'No events in this playthrough match these filters.' : 'No events are recorded in this playthrough.', () => false, true));
+            lastShownList = listEl;
+            lastShownItems = list.items;
+            loadRowThoughts(listEl, list.items, scope, false);
             // roleplay-event-edits.js adds the delete controls to this page of events.
-            document.dispatchEvent(new CustomEvent('chim:eventlog-page', {detail:{scope, content, list:content.querySelector('[data-event-list]'), total:list.total}}));
+            document.dispatchEvent(new CustomEvent('chim:eventlog-page', {detail:{scope, content, list:listEl, total:list.total}}));
         }
         // Auto Refresh (or Stop Live) sits with the page's Refresh link, or before Pause while live.
         const tools = form.querySelector('.activity-tools');

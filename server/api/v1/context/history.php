@@ -20,8 +20,13 @@ try {
         throw new InvalidArgumentException();
     }
     Database::boot();
-    sendJsonResponse(200, PrismaHistoryReadDAO::read($input['playthrough_id'] ?? null, $input['session_id'] ?? null,
-        ($input['include_vanilla'] ?? false) === true, is_string($input['line_key'] ?? null) ? $input['line_key'] : ''));
+    sendJsonResponse(200, PrismaHistoryReadDAO::read(
+        $input['playthrough_id'] ?? null,
+        $input['session_id'] ?? null,
+        ($input['include_vanilla'] ?? false) === true,
+        is_string($input['line_key'] ?? null) ? $input['line_key'] : '',
+        ($input['include_thoughts'] ?? false) === true
+    ));
 } catch (InvalidArgumentException | JsonException) {
     sendJsonResponse(400, ['error' => 'Invalid history request.']);
 } catch (DomainException) {

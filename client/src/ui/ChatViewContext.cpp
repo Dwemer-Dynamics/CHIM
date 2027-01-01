@@ -25,13 +25,27 @@
 
 namespace chim {
 
-    void ChatView::addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory, const std::string& argLineKey) {
+    void ChatView::addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory,
+        const std::string& argLineKey, const std::string& argThought) {
         // The log keeps lines even while the window is hidden, so they are there when it opens. Each
         // line carries the local epoch it is shown in, so the page can drop one of a game already ended.
-        callPage(ADD_LINE_FUNCTION, nlohmann::json{{"speaker", Text::limit(argSpeaker, 128)}, {"text", Text::limit(argText, MAX_LINE_LENGTH)}, {"kind", argKind},
-                                        {"context", std::to_string(LoadEpoch::current())}, {"history", argHistory}, {"lineKey", argLineKey},
-                                        {"vanillaDialogue", VanillaDialogue::isEnabled()}}
-                                        .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+        nlohmann::json payload{{"speaker", Text::limit(argSpeaker, 128)}, {"text", Text::limit(argText, MAX_LINE_LENGTH)}, {"kind", argKind},
+            {"context", std::to_string(LoadEpoch::current())}, {"history", argHistory}, {"lineKey", argLineKey},
+            {"vanillaDialogue", VanillaDialogue::isEnabled()}};
+        if (!argThought.empty()) {
+            payload["thought"] = Text::limit(argThought, MAX_THOUGHT_LENGTH);
+        }
+        callPage(ADD_LINE_FUNCTION, payload.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+    }
+
+    void ChatView::attachThought(const std::string& argLineKey, const std::string& argThought) {
+        // Updates an already-rendered NPC line once its private thought is stored and the line is confirmed played.
+        if (argLineKey.empty() || argThought.empty()) {
+            return;
+        }
+        callPage(ATTACH_THOUGHT_FUNCTION, nlohmann::json{{"context", std::to_string(LoadEpoch::current())},
+            {"lineKey", argLineKey}, {"thought", Text::limit(argThought, MAX_THOUGHT_LENGTH)}}
+            .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
     }
 
     void ChatView::showRecentLines(const LoadSession& argSession) {
@@ -41,7 +55,7 @@ namespace chim {
             return;
         }
         static constexpr std::size_t RECENT_LINES = 30;
-        const auto body = nlohmann::json{{"type", "history.read"}, {"include_vanilla", true},
+        const auto body = nlohmann::json{{"type", "history.read"}, {"include_vanilla", true}, {"include_thoughts", true},
             {"playthrough_id", argSession.playthroughId}, {"session_id", argSession.sessionId}};
         ApiClient::get().post("/api/v1/context/history", body, [argSession, generation = domGeneration](const ApiResponse& argResponse) {
             const auto response = argResponse;
@@ -69,8 +83,10 @@ namespace chim {
                     }
                     const auto id = item.find("id");
                     const auto key = id != item.end() && id->is_number_integer() && *id > 0 ? "event:" + id->dump() : std::string();
+                    const auto thought = item.find("thought");
+                    const auto thoughtText = thought != item.end() && thought->is_string() ? thought->get<std::string>() : std::string();
                     addLine(Text::limit(item["speaker"].get<std::string>(), 128), Text::limit(item["text"].get<std::string>(), MAX_LINE_LENGTH),
-                        kind->get_ref<const std::string&>().c_str(), true, key);
+                        kind->get_ref<const std::string&>().c_str(), true, key, thoughtText);
                 }
             });
         }, argSession.localEpoch);

@@ -25,6 +25,7 @@ namespace chim {
         // JavaScript functions: web -> native command, native -> web updates.
         static constexpr auto COMMAND_FUNCTION = "chimChatCommand";
         static constexpr auto ADD_LINE_FUNCTION = "chimChatAddLine";
+        static constexpr auto ATTACH_THOUGHT_FUNCTION = "chimChatAttachThought";
         static constexpr auto SET_TARGET_FUNCTION = "chimChatSetTarget";
         static constexpr auto SET_STATUS_FUNCTION = "chimChatSetStatus";
         static constexpr auto SEND_RESULT_FUNCTION = "chimChatSendResult";
@@ -52,6 +53,8 @@ namespace chim {
         // Longest rid a group command may carry; a longer one is malformed and ignored.
         static constexpr std::size_t MAX_RID_LENGTH = 16;
         static constexpr std::size_t MAX_LINE_LENGTH = 1000;
+        // Longest private thought subtext shown beneath an NPC line.
+        static constexpr std::size_t MAX_THOUGHT_LENGTH = 600;
         // Longest page id a send or query may carry; a longer one is malformed and ignored.
         static constexpr std::size_t MAX_PAGE_ID_LENGTH = 64;
         // Each narrator prompt text a staged web edit may carry, with its largest size in UTF-8 bytes. The same
@@ -102,7 +105,8 @@ namespace chim {
         // chorus" item sending narratorPick with "narrator": "group", and lines sent with "target": "group".
         // Version 48 adds a separate preview request and binds a clicked reply to its intended NPC.
         // Version 49 identifies each line by its saved event or originating turn.
-        static constexpr auto PAGE_VERSION = "49";
+        // Version 50 displays private NPC thoughts as subtext beneath NPC lines (chimChatAttachThought and thought on chimChatAddLine).
+        static constexpr auto PAGE_VERSION = "50";
         static constexpr auto PAGE_CHECK_SCRIPT = "String(window.chimChatVersion) + '/' + window.chimChatPageId";
 
         // Receives the text the player sent and the ready epoch captured when PrismaUI delivered it,
@@ -168,7 +172,10 @@ namespace chim {
         // Appends a line to the window's log. argKind is "player", "npc", "system" or "assistant" (an answer of the
         // in-game assistant, shown only, never part of the public history).
         // History is displayed without announcing it as new dialogue.
-        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false, const std::string& argLineKey = {});
+        static void addLine(const std::string& argSpeaker, const std::string& argText, const char* argKind, bool argHistory = false,
+            const std::string& argLineKey = {}, const std::string& argThought = {});
+        // Game thread: attaches a private NPC thought subtext to an already-rendered NPC line matching argLineKey.
+        static void attachThought(const std::string& argLineKey, const std::string& argThought);
         // Game thread, once a load is ready: reads the save's latest public lines from the server and shows them in
         // the Recent Context, oldest first, so the conversation picks up where it was saved.
         static void showRecentLines(const LoadSession& argSession);

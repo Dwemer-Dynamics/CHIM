@@ -29,6 +29,7 @@ use Chim\Managers\MessageHandler\MessageHandler;
 use Chim\Lib\DiagnosticEvents;
 use Chim\Lib\Logger;
 use Chim\Lib\RequestBody;
+use Chim\Managers\PrivateThoughts\PrivateThoughts;
 use Chim\Managers\QuestEngine\QuestDialogueOrigin;
 use Chim\Managers\QuestEngine\QuestEvidence;
 use Chim\Managers\QuestEngine\QuestProgression;
@@ -308,6 +309,18 @@ try {
     // The timeline is captured now, before the answer is sent or filtered, so a save made meanwhile leaves the capture stale.
     $questCapture = $next === null && $questEvidence !== null ? prepareNpcQuestProgression($quests, $questEvidence) : null;
     if (!$completionReport && $status === 200 && ($body['type'] ?? null) === DialogueSpokenHandler::RECORDED) {
+        if ($receipt['status'] === PlaybackStatus::Spoken && isset($body['event_id']) && is_int($body['event_id'])) {
+            // Return the line's private thought once confirmed played, so the in-game Recent Context can show it inline.
+            try {
+                $thought = PrivateThoughts::forViewer($receipt['playthrough_id'], $body['event_id']);
+                if ($thought !== null) {
+                    header('Cache-Control: no-store');
+                    $body['private_thought'] = $thought['text'];
+                }
+            } catch (Throwable $exception) {
+                \Chim\Lib\SoftFailure::log('DialogueSpokenApi', 'Reading the private thought of a spoken line', $exception);
+            }
+        }
         DiagnosticEvents::record(DiagnosticEvents::DIALOGUE_RECEIPT, [
             'message_id' => $receipt['message_id'],
             'request_id' => $receipt['request_id'],

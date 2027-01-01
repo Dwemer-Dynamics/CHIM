@@ -362,7 +362,11 @@ kept exception for it. Edit NPC → General shows **Private NPC Thoughts**
 (Inherit, On or Off) right after Auto Greeting, with the same Metadata draft,
 settings GET and Save as Auto Greeting; it appears only once that read reports
 the setting. Off is saved as an explicit false, so the NPC stays off when its
-profile or Global is On.
+profile or Global is On. Heard thoughts appear inline as subtle italic subtext
+under their spoken NPC lines on **Roleplay → Events** (fetched in one batch via
+`GET /api/v1/edit/context-event/private-thoughts?playthrough_id=...&ids=...`,
+with a **Private Thoughts** toolbar toggle) as well as in the event's **View**
+dialog.
 
 Old links keep working. `tab=settings&scope=npc` (the retired NPC page) and
 `profile=default` open Global Settings, in the category named by
