@@ -81,6 +81,14 @@ body {
     display: none;
 }
 
+/* Keep the passive corner overlay compact when an NPC thought runs long. */
+#chim-chatbox-viewer > #chim-chatbox .story-entry-thought-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 @keyframes slideIn {
     from {
         opacity: 0;

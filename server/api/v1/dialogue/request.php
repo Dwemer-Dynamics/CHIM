@@ -8277,7 +8277,23 @@ function processDialogue(
         // the model's own. It never fails the reply.
         if ($thought !== null && $thoughtEventId !== null && !$bookAction && !$wordless && $generatedText === ($modelData['message'] ?? null)) {
             try {
-                attachThoughtInTurn($thoughtOwner, $messages, $request, $thoughtEventId, $thought);
+                $storedThought = attachThoughtInTurn($thoughtOwner, $messages, $request, $thoughtEventId, $thought);
+                $firstMessageId = $publishedMessageIds[0] ?? null;
+                if ($storedThought && is_int($firstMessageId)
+                    && PrivateThoughts::forViewer($playthroughId, $thoughtEventId) !== null
+                ) {
+                    // The first segment was already confirmed played before the reply finished; push its thought directly.
+                    try {
+                        \Chim\Managers\MessageHandler\Notification\HttpMessageNotifier::fromConfig()->push([
+                            'type' => 'dialogue.private_thought',
+                            'playthrough_id' => $playthroughId,
+                            'message_id' => $firstMessageId,
+                            'thought' => $thought,
+                        ]);
+                    } catch (Throwable $pushException) {
+                        \Chim\Lib\SoftFailure::log('DialogueApi', 'Pushing a private thought to the game', $pushException);
+                    }
+                }
             } catch (Throwable $exception) {
                 Logger::log(Logger::ERROR, 'DialogueApi', "Request {$request->requestId}: private thought not kept (" . $exception::class . ').');
             }

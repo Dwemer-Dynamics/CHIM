@@ -44,7 +44,13 @@ final class PrismaHistoryReadDAO
     }
 
     /** Checks the exact load, then projects only proven public fields before anything leaves the server. */
-    public static function read(mixed $playthrough, mixed $session, bool $includeVanilla = false, string $lineKey = ''): array
+    public static function read(
+        mixed $playthrough,
+        mixed $session,
+        bool $includeVanilla = false,
+        string $lineKey = '',
+        bool $includeThoughts = false
+    ): array
     {
         $uuid = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D';
         if (!is_string($playthrough) || !is_string($session)
@@ -55,7 +61,7 @@ final class PrismaHistoryReadDAO
         if ($connection->isTransactionActive()) {
             throw new LogicException('History requires its own read snapshot.');
         }
-        return $connection->transactional(static function () use ($connection, $playthrough, $session, $includeVanilla, $lineKey): array {
+        return $connection->transactional(static function () use ($connection, $playthrough, $session, $includeVanilla, $lineKey, $includeThoughts): array {
             $connection->executeStatement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
             // The existing load witness is replaced by restoreLoad, including a reload of the same save.
             if ($connection->fetchOne('SELECT 1 FROM core_playthrough WHERE active AND playthrough_id = ? '
@@ -110,6 +116,25 @@ final class PrismaHistoryReadDAO
                             || ($source !== null && $source !== '' && $lineKey === $item['kind'] . ':' . $source);
                     }
                     $items[] = $item;
+                }
+            }
+            if ($includeThoughts && $items !== []) {
+                // Attach heard private thoughts only when the Recent Context viewer explicitly opts in.
+                $npcEventIds = [];
+                foreach ($items as $item) {
+                    if (($item['kind'] ?? null) === 'npc' && isset($item['id']) && is_int($item['id'])) {
+                        $npcEventIds[] = $item['id'];
+                    }
+                }
+                if ($npcEventIds !== []) {
+                    $thoughts = PrivateThoughtDAO::findForViewerBatch($playthrough, $npcEventIds, $connection);
+                    foreach ($items as &$item) {
+                        $id = $item['id'] ?? null;
+                        if (($item['kind'] ?? null) === 'npc' && is_int($id) && isset($thoughts[$id])) {
+                            $item['thought'] = $thoughts[$id]['text'];
+                        }
+                    }
+                    unset($item);
                 }
             }
             return ['type' => 'history.result', 'playthrough_id' => $playthrough, 'session_id' => $session, 'items' => $items];

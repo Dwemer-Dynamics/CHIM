@@ -1017,6 +1017,25 @@ namespace chim {
         } else if (type == "plugins.status") {
             // A plugin's state changed outside a sync (sync.md, "Report"); CHIM_API's status cache follows it.
             PluginSync::get().onStatusPush(*data);
+        } else if (type == "dialogue.private_thought") {
+            // A private thought finished storing after its spoken line was already confirmed played.
+            const auto playthrough = data->find("playthrough_id");
+            const auto messageId = data->find("message_id");
+            const auto thought = data->find("thought");
+            if (playthrough != data->end() && playthrough->is_string()
+                && messageId != data->end() && messageId->is_number_integer() && messageId->get<std::int64_t>() > 0
+                && thought != data->end() && thought->is_string() && !thought->get_ref<const std::string&>().empty()) {
+                if (const auto* tasks = SKSE::GetTaskInterface()) {
+                    auto playthroughId = playthrough->get<std::string>();
+                    const auto id = messageId->get<std::int64_t>();
+                    auto text = thought->get<std::string>();
+                    GameTask::add(tasks, [playthroughId = std::move(playthroughId), id, text = std::move(text)]() {
+                        if (SaveState::playthroughId() == playthroughId) {
+                            ChatView::attachThought("npc:" + std::to_string(id), text);
+                        }
+                    });
+                }
+            }
         }
     }
 

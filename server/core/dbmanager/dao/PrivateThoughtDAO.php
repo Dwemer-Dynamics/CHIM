@@ -59,6 +59,14 @@ final class PrivateThoughtDAO
     }
 
     /**
+     * Tells whether the shared DAO instance has been configured.
+     */
+    public static function isConfigured(): bool
+    {
+        return self::$instance !== null;
+    }
+
+    /**
      * Attaches a thought to one dialogue event once; returns whether it was stored.
      *
      * The event row is read with FOR SHARE in the same statement, which
@@ -167,6 +175,42 @@ final class PrivateThoughtDAO
             'owner' => (string) $row['owner_name'],
             'text' => (string) $row['thought'],
         ];
+    }
+
+    /**
+     * Returns the owner and thought for each heard event in $eventIds of a playthrough, keyed by event ID.
+     *
+     * Accepts an optional connection so callers inside an existing read snapshot can reuse it directly.
+     * Only heard dialogue lines spoken by each thought's owner are returned.
+     *
+     * @param list<int> $eventIds
+     * @return array<int, array{owner: string, text: string}>
+     */
+    public static function findForViewerBatch(string $playthroughId, array $eventIds, ?Connection $connection = null): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+        $db = $connection ?? self::connection();
+        $rows = $db->fetchAllAssociative(
+            'SELECT t.event_id, t.owner_name, t.thought FROM core_npc_private_thought t '
+            . 'JOIN core_context_event e ON e.id = t.event_id '
+            . 'WHERE t.event_id IN (:ids) AND t.playthrough_id = CAST(:playthrough AS UUID) '
+            . "AND e.event_type = 'dialogue' AND e.playthrough_id = t.playthrough_id AND e.request_id = t.request_id "
+            . "AND e.characters_present @> jsonb_build_array(jsonb_build_object('role', 'speaker', 'character_id', t.owner_character_id)) "
+            . 'AND ' . self::HEARD_SQL,
+            ['ids' => $eventIds, 'playthrough' => $playthroughId],
+            ['ids' => ArrayParameterType::INTEGER]
+        );
+        $thoughts = [];
+        foreach ($rows as $row) {
+            $thoughts[(int) $row['event_id']] = [
+                'owner' => (string) $row['owner_name'],
+                'text' => (string) $row['thought'],
+            ];
+        }
+
+        return $thoughts;
     }
 
     /**

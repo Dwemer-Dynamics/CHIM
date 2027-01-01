@@ -487,6 +487,7 @@
 
     controls.bindSoulgaze();
     transcript.bindVanilla();
+    transcript.bindPrivateThoughts();
     modes.bindSpectator();
 
     closeButton.addEventListener('click', function () {
@@ -529,5 +530,5 @@
     controls.bindDrawers();
 
     // Report compatibility only after the page can receive commands and handle Escape.
-    window.chimChatVersion = 49;
+    window.chimChatVersion = 50;
 }());

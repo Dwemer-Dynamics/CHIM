@@ -38,7 +38,61 @@ window.ChimChat.createTranscript = function (session, {
     var vanillaStateChip = document.getElementById('chat-vanilla-dialogue-state');
     // The per-save Vanilla Dialogue switch as the plugin reported it; null while unknown or while a change waits.
     var vanillaEnabled = null;
+    var thoughtsButton = document.getElementById('chat-private-thoughts');
+    var thoughtsStateChip = document.getElementById('chat-private-thoughts-state');
+    var THOUGHTS_STORAGE_KEY = 'chim:chat:show-private-thoughts';
+    var thoughtsVisible = true;
+    try {
+        if (localStorage.getItem(THOUGHTS_STORAGE_KEY) === '0') {
+            thoughtsVisible = false;
+        }
+    } catch (error) { /* Storage may be disabled. */ }
     var playerPortrait = '';
+
+    // Applies the local visibility preference for private thought subtext across both focused and idle Recent Context.
+    function applyThoughtsVisibility(visible) {
+        thoughtsVisible = !!visible;
+        context.classList.toggle('thoughts-hidden', !thoughtsVisible);
+        if (!thoughtsButton || !thoughtsStateChip) {
+            return;
+        }
+        var description = thoughtsVisible
+            ? 'On. Private NPC thoughts show as subtle subtext under NPC lines.'
+            : 'Off. Private NPC thoughts stay hidden in Recent Context.';
+        thoughtsStateChip.textContent = thoughtsVisible ? 'On' : 'Off';
+        thoughtsButton.className = 'focus-btn focus-btn-capture ' + (thoughtsVisible ? 'is-on' : 'is-off');
+        thoughtsButton.setAttribute('aria-pressed', String(thoughtsVisible));
+        thoughtsButton.title = 'Private Thoughts. ' + description;
+        thoughtsButton.setAttribute('aria-label', 'Private Thoughts. ' + description);
+    }
+
+    // Attaches or updates the subtle unspoken thought subtext outside .story-entry-text so line matching stays exact.
+    function attachThoughtElement(row, thoughtText) {
+        if (!row || !row.classList.contains('npc') || typeof thoughtText !== 'string') {
+            return false;
+        }
+        var clean = thoughtText.trim();
+        if (!clean) {
+            return false;
+        }
+        var block = row.querySelector('.story-entry-thought');
+        if (!block) {
+            block = document.createElement('div');
+            block.className = 'story-entry-thought';
+            var icon = document.createElement('span');
+            icon.className = 'story-entry-thought-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = '\u{1F4AD}';
+            var text = document.createElement('span');
+            text.className = 'story-entry-thought-text';
+            block.appendChild(icon);
+            block.appendChild(text);
+            row.appendChild(block);
+        }
+        block.title = clean;
+        block.querySelector('.story-entry-thought-text').textContent = clean;
+        return true;
+    }
 
     // Native owns the Vanilla Dialogue value, so anything but a boolean leaves the button pending and disabled.
     function showVanillaDialogue(enabled) {
@@ -314,6 +368,9 @@ window.ChimChat.createTranscript = function (session, {
                 row.classList.add('has-delete');
                 row.appendChild(createLineDeleteButton(row));
             }
+            if (line.kind === 'npc' && typeof line.thought === 'string' && line.thought.trim()) {
+                attachThoughtElement(row, line.thought);
+            }
         }
         log.appendChild(row);
         historyChanged();
@@ -333,6 +390,27 @@ window.ChimChat.createTranscript = function (session, {
             scrollLogToBottom();
         } else {
             logNewButton.hidden = false;
+        }
+    };
+
+    // Attaches a private thought subtext to an already-rendered NPC line matching lineKey.
+    window.chimChatAttachThought = function (json) {
+        var data = parse(json);
+        if (!data || typeof data.lineKey !== 'string' || !data.lineKey || typeof data.thought !== 'string' || !data.thought.trim()) {
+            return;
+        }
+        if (typeof data.context !== 'string' || !CONTEXT_PATTERN.test(data.context) || data.context !== contextToken) {
+            return;
+        }
+        var following = chat.hidden || log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+        for (var row = log.lastElementChild; row; row = row.previousElementSibling) {
+            if (row.dataset.kind === 'npc' && row.dataset.lineKey === data.lineKey) {
+                attachThoughtElement(row, data.thought);
+                if (following) {
+                    scrollLogToBottom();
+                }
+                return;
+            }
         }
     };
 
@@ -424,6 +502,21 @@ window.ChimChat.createTranscript = function (session, {
         vanillaButton.addEventListener('click', toggleVanillaDialogue);
     }
 
+    // Local display toggle for private NPC thought subtext in Recent Context.
+    function bindPrivateThoughts() {
+        applyThoughtsVisibility(thoughtsVisible);
+        if (!thoughtsButton) {
+            return;
+        }
+        thoughtsButton.addEventListener('click', function () {
+            applyThoughtsVisibility(!thoughtsVisible);
+            try {
+                localStorage.setItem(THOUGHTS_STORAGE_KEY, thoughtsVisible ? '1' : '0');
+            } catch (error) { /* Storage may be disabled. */ }
+            scrollLogToBottom();
+        });
+    }
+
     // Bind the count selector before the confirmation button.
     function bindDeletion() {
         // Delete Events deletes the newest saved conversation lines of this game, so the first press only arms it
@@ -457,6 +550,6 @@ window.ChimChat.createTranscript = function (session, {
 
     return {
         setContextPlacement, showVanillaDialogue, updatePortrait, disarmDeleteEvents, bindVanilla,
-        bindDeletion
+        bindPrivateThoughts, bindDeletion
     };
 };

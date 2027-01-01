@@ -55,6 +55,8 @@ final class PrivateThoughts
     // The most thoughts one prompt shows again, and the most rendered event IDs one read looks at.
     public const MAX_PROMPT_THOUGHTS = 4;
     public const MAX_READ_IDS = 64;
+    // The most event IDs one batch viewer read accepts at once.
+    public const MAX_VIEWER_BATCH = 100;
 
     private const LOG = 'PrivateThoughts';
 
@@ -228,8 +230,38 @@ final class PrivateThoughts
         if ($eventId < 1 || trim($playthroughId) === '') {
             return null;
         }
+        if (!PrivateThoughtDAO::isConfigured()) {
+            PrivateThoughtDAO::configure(Database::getEntityManager());
+        }
 
         return PrivateThoughtDAO::findForViewer($playthroughId, $eventId);
+    }
+
+    /**
+     * Returns the owner's name and thought for up to MAX_VIEWER_BATCH heard events of one playthrough, keyed by event ID.
+     *
+     * Like forViewer(), this does not depend on the owner's current setting and ignores invalid or unheard event IDs.
+     *
+     * @param array<int, mixed> $eventIds
+     * @return array<int, array{owner: string, text: string}>
+     */
+    public static function forViewerBatch(string $playthroughId, array $eventIds): array
+    {
+        if (trim($playthroughId) === '') {
+            return [];
+        }
+        $ids = array_values(array_unique(array_filter(
+            $eventIds,
+            static fn (mixed $id): bool => is_int($id) && $id > 0
+        )));
+        if ($ids === []) {
+            return [];
+        }
+        if (!PrivateThoughtDAO::isConfigured()) {
+            PrivateThoughtDAO::configure(Database::getEntityManager());
+        }
+
+        return PrivateThoughtDAO::findForViewerBatch($playthroughId, array_slice($ids, 0, self::MAX_VIEWER_BATCH));
     }
 
     /**

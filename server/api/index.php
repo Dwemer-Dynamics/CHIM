@@ -356,6 +356,15 @@ if (count($thoughtSegments) === 4 && $thoughtSegments[0] === 'edit' && $thoughtS
     handlePrivateThoughtRead($method, $exactThought ? $thoughtMatch[1] : null);
     return;
 }
+if (count($thoughtSegments) === 3 && $thoughtSegments[0] === 'edit' && $thoughtSegments[1] === 'context-event'
+    && $thoughtSegments[2] === 'private-thoughts'
+) {
+    $exactThoughtBatch = $route === 'edit/context-event/private-thoughts'
+        && str_ends_with($requestPath, '/api/v1/' . $route);
+    require __DIR__ . '/v1/editing/private-thought.php';
+    handlePrivateThoughtBatchRead($method, $exactThoughtBatch);
+    return;
+}
 
 // The NPC schedule editor is answered here too, with its own access, origin
 // and body checks (ScheduleEditor); no plugin sees or replaces a schedule.

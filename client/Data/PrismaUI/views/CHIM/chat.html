@@ -371,6 +371,15 @@
                                 <span class="chatbox-mode-help" tabindex="0" aria-label="Spectator Help" aria-describedby="chat-spectator-help">?</span>
                                 <div id="chat-spectator-help" class="chatbox-mode-shortcuts capture-background-chat-help" role="tooltip">NPCs ignore you and talk among themselves.</div>
                             </div>
+                            <!-- Local Recent Context display switch for private NPC thoughts subtext. -->
+                            <div class="focus-chatbox-capture-controls">
+                                <button id="chat-private-thoughts" class="focus-btn focus-btn-capture is-on" type="button" aria-pressed="true" title="Private Thoughts. Shown as subtext under NPC lines in Recent Context." aria-label="Private Thoughts. Shown as subtext under NPC lines in Recent Context.">
+                                    <span>Private Thoughts</span>
+                                    <span id="chat-private-thoughts-state" class="capture-background-chat-state">On</span>
+                                </button>
+                                <span class="chatbox-mode-help" tabindex="0" aria-label="Private Thoughts Help" aria-describedby="chat-private-thoughts-help">?</span>
+                                <div id="chat-private-thoughts-help" class="chatbox-mode-shortcuts capture-background-chat-help" role="tooltip">Show unspoken NPC private thoughts as subtle subtext in Recent Context.</div>
+                            </div>
                             </div>
                     </details>
                     <details class="chat-fold" data-fold="actions" open>

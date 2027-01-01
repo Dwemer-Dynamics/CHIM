@@ -3274,12 +3274,25 @@ namespace chim {
             if (parts) {
                 body["presentation_parts"] = *parts;
             }
-            const auto onAnswer = [argMessageId, argRequestId, argChainId, argSessionId, status, argOnRecorded](const ApiResponse& argResponse) {
+            const auto onAnswer = [argMessageId, argRequestId, argChainId, argOriginEpoch, argSessionId, status, argOnRecorded](const ApiResponse& argResponse) {
                 if (argResponse.withdrawn) {
                     return;
                 }
                 if (argResponse.status == 200) {
                     spdlog::info("dialogue_spoken_recorded message_id={} status={} {}", argMessageId, status, turnIds(argRequestId, argChainId, argSessionId));
+                    if (std::string_view(status) == "spoken" && argMessageId > 0 && argResponse.body.is_object()) {
+                        const auto thought = argResponse.body.find("private_thought");
+                        if (thought != argResponse.body.end() && thought->is_string() && !thought->get_ref<const std::string&>().empty()) {
+                            if (const auto* gameTasks = SKSE::GetTaskInterface()) {
+                                auto thoughtText = thought->get<std::string>();
+                                GameTask::add(gameTasks, [argOriginEpoch, argSessionId, argMessageId, thoughtText = std::move(thoughtText)]() {
+                                    if (LoadEpoch::matches(argOriginEpoch, argSessionId)) {
+                                        ChatView::attachThought("npc:" + std::to_string(argMessageId), thoughtText);
+                                    }
+                                });
+                            }
+                        }
+                    }
                     if (argOnRecorded && std::string_view(status) == "spoken") {
                         argOnRecorded();
                     }
